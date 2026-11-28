@@ -125,8 +125,8 @@ test('F5d T002 · AC5: el escapado para LaTeX de los diez caracteres especiales 
   assert.ok(tz.startsWith('% a\\_b \\& c · Project Network Lab\n'));
 });
 
-test('F5d T002 · AC6: la escala por defecto deja el dibujo en 16 cm como mucho (sin pasar de 1); la primera línea la dice; con menos de 0,5, la letra baja un tamaño; standalone', () => {
-  assert.deepEqual([F.defaultScale(100), F.defaultScale(457), F.defaultScale(1072), F.defaultScale(1540)], [1, 1, 0.42, 0.29]);
+test('F5d T002 · AC6: la escala por defecto deja el dibujo en 16 cm como mucho (sin pasar de 1 ni bajar de 0,4, T010); la primera línea la dice; con menos de 0,5, la letra baja un tamaño; standalone', () => {
+  assert.deepEqual([F.defaultScale(100), F.defaultScale(457), F.defaultScale(1072), F.defaultScale(1540)], [1, 1, 0.42, 0.4]);   // 0,4 como mínimo desde T010
   const tz = tikzOf('ej6-roy7');
   assert.match(tz.split('\n')[1], /^% Escala del dibujo: cambia 0\.42 en la línea siguiente/);
   assert.match(tz.split('\n')[2], /^\\begin\{tikzpicture\}\[scale=0\.42, x=0\.035cm, y=-0\.035cm/);
@@ -166,4 +166,41 @@ test('F5d T007: los signos de la corrección del detective (✓, ✗, ½) salen 
   assert.match(out, /\{\$\\surd\$ \$\\times\$ \$\\frac\{1\}\{2\}\$\}/);
   assert.doesNotMatch(out, /·\/·\/·/);
   assert.match(out, /\{·\/3\/·\}/);
+});
+
+// ---------- F5d T010: lo que encontró la evidencia (figuras compiladas con pdfLaTeX) ----------
+
+test('F5d T010: un trazo sin pintar (la zona para pulsar de una flecha, sin relleno y con trazo transparente) no se dibuja: la flecha a trazos que va encima no sale continua', () => {
+  const tz = F.toTikz(F.parse('<svg viewBox="0 0 100 50"><g class="dt-arc missed"><path class="hit" d="M0 0 L60 30" fill="none" stroke="transparent"/>'
+    + '<path class="edge" d="M0 0 L60 30" fill="none" stroke="#a3271d" stroke-dasharray="8 3" marker-end="url(#m)"/></g>'
+    + '<path class="hit" d="M5 5 L9 9" fill="none" stroke="none"/></svg>'), {});
+  const draws = tz.split('\n').filter((l) => /\\draw/.test(l));
+  assert.deepEqual(draws, ['  \\draw[pnl line, dashed, -{Stealth[length=5pt]}] (0,0) -- (60,30);']);
+});
+
+test('F5d T010: el contorno de un grupo crítico (la caja del detective, el suceso de la PERT) sale en grueso, como en pantalla; sus separadores y su texto, no', () => {
+  const tz = F.toTikz(F.parse('<svg viewBox="0 0 200 60">'
+    + '<g class="dt-box crit"><rect class="frame" x="0" y="0" width="60" height="40" stroke="#000"/><line class="sep" x1="0" y1="13" x2="60" y2="13" stroke="#ccc"/></g>'
+    + '<g class="dt-box"><rect class="frame" x="70" y="0" width="60" height="40" stroke="#000"/></g>'
+    + '<g class="ev crit" transform="translate(150,20)"><circle r="18" stroke="#000"/><rect x="-14" y="-40" width="28" height="14" stroke="#000"/><text x="0" y="4">3</text></g>'
+    + '<g class="ev" transform="translate(190,20)"><circle r="18" stroke="#000"/></g></svg>'), {});
+  const draws = tz.split('\n').filter((l) => /\\draw/.test(l)).map((l) => l.trim());
+  assert.deepEqual(draws, [
+    '\\draw[pnl thick] (0,0) rectangle (60,40);',
+    '\\draw[pnl sep] (0,13) -- (60,13);',
+    '\\draw[pnl line] (70,0) rectangle (130,40);',
+    '\\draw[pnl thick] (0,0) circle[radius=18];',
+    '\\draw[pnl line] (-14,-40) rectangle (14,-26);',
+    '\\draw[pnl line] (0,0) circle[radius=18];',
+  ]);
+  // La PERT del Ejercicio 6: los 8 sucesos críticos (todos menos el 4) en grueso.
+  const pert = tikzOf('ej6-pert');
+  assert.equal((pert.match(/\\draw\[pnl thick\] \(0,0\) circle\[radius=/g) || []).length, 8);
+  assert.equal((pert.match(/\\draw\[pnl line\] \(0,0\) circle\[radius=/g) || []).length, 1);
+});
+
+test('F5d T010: la escala por defecto no baja de 0,4 (con redes grandes, el texto no cabría en las cajas); hasta ahí, el dibujo en 16 cm', () => {
+  assert.deepEqual([F.defaultScale(100), F.defaultScale(1072), F.defaultScale(1142), F.defaultScale(1540), F.defaultScale(2286)], [1, 0.42, 0.4, 0.4, 0.4]);
+  const tz = F.toTikz(F.parse('<svg viewBox="0 0 2286 400"><text x="1" y="2" font-weight="700" font-size="13">A1</text></svg>'), {});
+  assert.match(tz.split('\n')[2], /^\\begin\{tikzpicture\}\[scale=0\.4,/);
 });

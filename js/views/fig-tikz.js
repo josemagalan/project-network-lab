@@ -85,8 +85,10 @@
   const num = (el, k) => parseFloat(el.attrs[k]) || 0;
   const CM = 0.035;   // 1 px de la figura = 0,035 cm (plan §0)
 
-  /** La escala por defecto: el dibujo en 16 cm como mucho, sin pasar de 1, con dos decimales. */
-  const defaultScale = (w) => Math.min(1, Math.floor((16 / (CM * Math.max(w, 1))) * 100) / 100);
+  /** La escala por defecto: el dibujo en 16 cm como mucho, sin pasar de 1, con dos decimales; nunca por debajo de 0,4, donde
+   *  el texto (que no escala) ya no cabría en las cajas: una red grande pasa de 16 cm (evidencia de T010). */
+  const MIN_SCALE = 0.4;
+  const defaultScale = (w) => Math.min(1, Math.max(MIN_SCALE, Math.floor((16 / (CM * Math.max(w, 1))) * 100) / 100));
   const viewBoxOf = (svg) => {
     const v = String(svg.attrs.viewBox || '').trim().split(/[\s,]+/).map(Number);
     if (v.length === 4 && v.every(Number.isFinite)) return { x: v[0], y: v[1], w: v[2], h: v[3] };
@@ -128,8 +130,11 @@
     const fontOf = (st) => `\\sffamily${st.weight >= 600 ? '\\bfseries' : ''}${st.size >= 15 ? SIZES[0] : st.size >= 13 ? SIZES[1] : SIZES[2]}`;
     const lines = [];
     const out = (s, depth) => lines.push(`${'  '.repeat(depth)}${s}`);
-    const styleOfEl = (el, arrow) => {
-      const s = [has(el, THICK) ? 'pnl thick' : has(el, GRID) ? 'pnl grid' : has(el, THIN) ? 'pnl sep' : 'pnl line'];
+    // El contorno de un grupo crítico (la caja del detective, .dt-box.crit .frame; el suceso de la PERT, .ev.crit circle) va
+    // en grueso como en pantalla, aunque la clase esté en el grupo; sus separadores y sus casillas, no (T010).
+    const outlineOfCrit = (el, parent) => !!parent && has(parent, ['crit']) && (el.tag === 'circle' || has(el, ['frame']));
+    const styleOfEl = (el, arrow, parent) => {
+      const s = [has(el, THICK) || outlineOfCrit(el, parent) ? 'pnl thick' : has(el, GRID) ? 'pnl grid' : has(el, THIN) ? 'pnl sep' : 'pnl line'];
       if (has(el, DASHED) || el.style.dashed) s.push('dashed');
       if (arrow) s.push(arrow);
       return s.join(', ');
@@ -168,7 +173,7 @@
           const rx = Math.min(num(c, 'rx') || num(c, 'ry'), h / 2, w / 2);
           const round = rx > 0 ? `, rounded corners=${f1(rx * CM * sc * 10)}mm` : '';
           if (bar) out(`\\filldraw[${styleOfEl(c)}, fill=black!${has(c, ['bar-c']) ? 75 : 20}${round}] ${P(x, y)} rectangle ${P(x + w, y + h)};`, depth);
-          else out(`\\draw[${styleOfEl(c)}${round}] ${P(x, y)} rectangle ${P(x + w, y + h)};`, depth);
+          else out(`\\draw[${styleOfEl(c, null, el)}${round}] ${P(x, y)} rectangle ${P(x + w, y + h)};`, depth);
         } else if (c.tag === 'line') {
           if (!st.stroke && !has(c, [...THICK, ...DASHED, ...GRID, ...THIN])) continue;
           out(`\\draw[${styleOfEl(c, arrowOf(c))}] ${P(num(c, 'x1'), num(c, 'y1'))} -- ${P(num(c, 'x2'), num(c, 'y2'))};`, depth);
@@ -178,14 +183,16 @@
           for (let k = 0; k + 1 < v.length; k += 2) if (Number.isFinite(v[k]) && Number.isFinite(v[k + 1])) pts.push(P(v[k], v[k + 1]));
           if (pts.length > 1) out(`\\draw[${styleOfEl(c, arrowOf(c))}] ${pts.join(' -- ')}${c.tag === 'polygon' ? ' -- cycle' : ''};`, depth);
         } else if (c.tag === 'path') {
-          if (!st.stroke && st.fill) continue;   // puntas de flecha y rellenos: las flechas salen de marker-end
+          // Puntas de flecha y rellenos (las flechas salen de marker-end) y trazos sin pintar, como la zona para pulsar de una
+          // flecha del detective, que saldría continua bajo la flecha a trazos (T010).
+          if (!st.stroke) continue;
           const d = pathOf(c.attrs.d || '', P);
           if (d) out(`\\draw[${styleOfEl(c, arrowOf(c))}] ${d};`, depth);
         } else if (c.tag === 'circle' || c.tag === 'ellipse') {
           if (!st.stroke) continue;
           const r = num(c, 'r');
           const rr = c.tag === 'circle' ? `radius=${f1(r)}` : `x radius=${f1(num(c, 'rx'))}, y radius=${f1(num(c, 'ry'))}`;
-          out(`\\draw[${styleOfEl(c)}] ${P(num(c, 'cx'), num(c, 'cy'))} circle[${rr}];`, depth);
+          out(`\\draw[${styleOfEl(c, null, el)}] ${P(num(c, 'cx'), num(c, 'cy'))} circle[${rr}];`, depth);
         } else if (c.tag === 'text') {
           const s = textOf(c).replace(/\s+/g, ' ').trim();
           if (!s || /^[·/\s]+$/.test(s)) continue; // vacío, «·» o «·/·/·» (la caja compacta sin cifras)
