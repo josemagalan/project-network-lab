@@ -264,8 +264,15 @@
         empty: 'Escribe tu primera actividad o carga un ejemplo.',
       },
       results: {
-        title: 'Tiempos y holguras', act: 'Act.', paths: 'Los {n} caminos de la red', pathsMany: 'La red tiene {n} caminos: demasiados para listarlos.',
+        title: 'Tiempos y holguras', act: 'Act.', pred: 'Pred.', paths: 'Los {n} caminos de la red', pathsMany: 'La red tiene {n} caminos: demasiados para listarlos.',
         criticalPath: 'Camino crítico · {d} {unit}', criticalPaths: 'Caminos críticos · {d} {unit}', criticalMore: '… y {n} caminos críticos más', ganttTitle: 'Gantt', early: 'Fechas tempranas', late: 'Fechas tardías',
+      },
+      // D1 (T002): la tabla de precedencias de la ruta guiada ROY.
+      prec: {
+        caption: 'Tabla de precedencias de {name}', colAct: 'Actividad', colName: 'Nombre', colPred: 'Predecesoras',
+        read: 'Cada fila: la actividad, su duración y las actividades que tienen que terminar antes de que empiece.',
+        succNote: 'La tabla del enunciado da las posteriores de cada actividad ({sample}…); aquí se escriben las predecesoras que se deducen.',
+        hover: 'Pasa el ratón o el foco por una fila: se resaltan su nodo y las flechas que llegan a él.',
       },
       node: { start: 'Inicio', end: 'Fin' },
       a11y: { tableCaption: 'Tiempos de {name} hasta el paso actual' },
@@ -586,8 +593,15 @@
         empty: 'Write your first activity or load an example.',
       },
       results: {
-        title: 'Times and floats', act: 'Act.', paths: 'The {n} paths of the network', pathsMany: 'The network has {n} paths: too many to list.',
+        title: 'Times and floats', act: 'Act.', pred: 'Pred.', paths: 'The {n} paths of the network', pathsMany: 'The network has {n} paths: too many to list.',
         criticalPath: 'Critical path · {d} {unit}', criticalPaths: 'Critical paths · {d} {unit}', criticalMore: '… and {n} more critical paths', ganttTitle: 'Gantt', early: 'Early dates', late: 'Late dates',
+      },
+      // D1 (T002): the precedence table of the activity-on-node guided tour.
+      prec: {
+        caption: 'Precedence table of {name}', colAct: 'Activity', colName: 'Name', colPred: 'Predecessors',
+        read: 'Each row: the activity, its duration and the activities that must finish before it starts.',
+        succNote: 'The given table lists the successors of each activity ({sample}…); here are the predecessors they imply.',
+        hover: 'Move the mouse or the focus over a row: its node and the arrows into it are highlighted.',
       },
       node: { start: 'Start', end: 'End' },
       a11y: { tableCaption: 'Times of {name} up to the current step' },
@@ -1098,7 +1112,7 @@
   };
 
   const SAME_IN_BOTH = ['app.subtitle', 'ctl.notaEn', 'ctl.notaEs', 'formula.TF', 'results.ganttTitle', 'cmp.names.kim', 'cmp.names.spinrad', 'cmp.selDummy', 'm0.diag.errorsOne',
-    'unc.legend.pert', 'unc.cmp.pert', 'unc.legend.tri', 'unc.cmp.tri', 'unc.exam.tie', 'unc.sim.colNormal', 'ex.kind.det', 'mq.stage.detective'];
+    'unc.legend.pert', 'unc.cmp.pert', 'unc.legend.tri', 'unc.cmp.tri', 'unc.exam.tie', 'unc.sim.colNormal', 'ex.kind.det', 'mq.stage.detective', 'results.pred'];
 
   function lookup(lang, key) {
     const table = dict[lang] || dict.es;
