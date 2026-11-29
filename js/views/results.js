@@ -18,11 +18,13 @@
     const rows = solution.order.map((id) => h('tr', { class: crit.has(id) ? 'crit' : '' }, [
       h('th', { scope: 'row' }, [id, crit.has(id) ? h('span', { class: 'sr-only' }, [` (${t('legend.critical')})`]) : null]),
       h('td', {}, [numFmt(dur[id])]),
+      // D1 (T005): con ctx.predCol («Ver como tabla»), las predecesoras de la tabla, junto a d.
+      ctx.predCol ? h('td', {}, [(project.preds[id] || []).slice().sort((a, b) => a.localeCompare(b, 'en', { numeric: true })).join(', ') || '—']) : null,
       ...FIELDS.map((f) => h('td', {}, [revealed.has(`${id}.${f}`) ? numFmt(revealed.get(`${id}.${f}`)) : '·'])),
     ]));
     clear(container).appendChild(h('table', { class: 'data' }, [
       h('caption', { class: 'sr-only' }, [t('a11y.tableCaption', { name: ctx.name })]),
-      h('thead', {}, [h('tr', {}, [h('th', { scope: 'col' }, [t('results.act')]), h('th', { scope: 'col' }, ['d']),
+      h('thead', {}, [h('tr', {}, [h('th', { scope: 'col' }, [t('results.act')]), h('th', { scope: 'col' }, ['d']), ctx.predCol ? h('th', { scope: 'col' }, [t('results.pred')]) : null,
         ...FIELDS.map((f) => h('th', { scope: 'col' }, [N[f]]))])]),
       h('tbody', {}, rows),
     ]));

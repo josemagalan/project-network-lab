@@ -43,6 +43,7 @@
   let lastAnnounced = '';
   let editor;
   let selected = null;     // actividad o ficticia seleccionada (sin URL; se borra al cambiar de tabla)
+  let precHover = null;    // D1 (T004): la fila de la tabla con el ratón o el foco en el paso 2 de la ruta ROY (sin URL)
   let minCache = { key: null, res: null, lay: null };   // mínimo de ficticias de la estructura actual
   let cmpCache = { key: null, cards: new Map() };        // tarjetas del comparador de la estructura actual
   let reto = null;          // { key, st }: la red del alumno (st de js/reto) de la estructura actual
@@ -577,6 +578,10 @@
     const head = $('panelMain').querySelector('.panel-head');
     if (!fxHolder('net').isConnected) head.querySelector('.row-wrap').appendChild(fxHolder('net'));
     const svgIn = (el) => () => el.querySelector('svg.net');
+    // D1: la tabla de precedencias en los pasos 1 (sola) y 2 (junto a la red) de la ruta guiada ROY; no en el taller (P1).
+    const precOn = !isPert && state.v === 'route' && state.view === 'net' && (step.kind === 'table' || step.kind === 'build');
+    if (!precOn || step.kind !== 'build') precHover = null;
+    $('boxHint').parentNode.hidden = ownView || (precOn && step.kind === 'table');
     if (isPert && minOn) {
       minCompare(pctx, count);
       $('boxHint').textContent = t('view.pertHint');
@@ -594,22 +599,26 @@
         G.royView.render($('royHolder'), rc);
         fxBtn('sr', 'roy', svgIn($('royHolder')), (c) => G.royView.render(c, Object.assign({}, rc, FX_BLANK)));
       }
+    } else if (precOn && step.kind === 'table') {
+      // D1 (T003): el paso 1 de la ruta ROY es la tabla de precedencias, sin la red (ni «Exportar», ni «Ver como tabla»).
+      precStep();
+      fxBtn('net');
     } else {
-      if (state.view === 'net') G.royView.render($('netView'), royCtx(ctx)); else G.matrixView.render($('matrixView'), ctx);
-      $('boxHint').textContent = state.view === 'matrix' ? t('view.matrixHint') : NR.relabel(t(`view.boxHint${state.box}`), state.nota);
+      if (precOn) precBuild(royCtx(ctx)); else if (state.view === 'net') G.royView.render($('netView'), royCtx(ctx)); else G.matrixView.render($('matrixView'), ctx);
+      $('boxHint').textContent = state.view === 'matrix' ? t('view.matrixHint') : `${precOn ? `${t('prec.hover')} ` : ''}${NR.relabel(t(`view.boxHint${state.box}`), state.nota)}`;
       fxBtn('net', state.view === 'net' ? 'roy' : null, svgIn($('netView')), (c) => G.royView.render(c, Object.assign({}, ctx, FX_BLANK)));
     }
 
-    renderSelInfo(isPert && k < placeIdx && !minOn ? null : selInfo);
+    renderSelInfo((isPert && k < placeIdx && !minOn) || (precOn && step.kind === 'table') ? null : selInfo);
 
     const lateSteps = ['float', 'floats', 'critical', 'gantt'].includes(step.kind);
     // En PERT la tabla de arcos es la alternativa en texto de la red: se ofrece en todos los pasos desde «colocar».
-    const tableOk = isPert ? (progOn ? step.kind === 'progEnd' : k >= placeIdx) : !lateSteps;
+    const tableOk = isPert ? (progOn ? step.kind === 'progEnd' : k >= placeIdx) : !lateSteps && !(precOn && step.kind === 'table');
     $('btnTable').hidden = !tableOk;
     $('btnTable').textContent = tableOpen ? t('view.hideTable') : t('view.asTable');
     $('btnTable').setAttribute('aria-expanded', String(tableOpen));
     $('altTable').hidden = !tableOpen || !tableOk;
-    if (tableOpen && tableOk) { if (isPert) G.pertView.arcTable($('altTable'), pctx); else G.results.table($('altTable'), ctx); }
+    if (tableOpen && tableOk) { if (isPert) G.pertView.arcTable($('altTable'), pctx); else G.results.table($('altTable'), Object.assign({}, ctx, { predCol: true })); }
     $('resultsView').hidden = !lateSteps;
     if (lateSteps) {
       // En PERT, las holguras y el camino crítico son los de ROY (spec, Behaviour): se muestran con su traza completa.
@@ -727,6 +736,35 @@
     return G.figButton(fxHolder(k), { kind, project: state.ex || null, title: `${t(kind === 'gantt' ? 'steps.gantt' : kind === 'pert' ? 'view.graphAoa' : 'view.graphAon')} · ${model.name}`,
       lang: lang(), states: ['blank', 'solved'], note: route ? 'route' : null, ctx: route ? 'route' : 'work',
       solved: svgOf, blank: () => { const c = G.figExport.offscreen(); draw(c); return c.querySelector('svg'); } });
+  }
+
+  // D1 (T003, T004): la tabla de precedencias de la ruta guiada ROY (views/prec-table). Paso 1: la tabla y, a su lado, qué
+  // dice cada fila y, si la tabla viene dada por posteriores, el aviso. Paso 2: la tabla (sin nombres) a la izquierda de la
+  // red; la actividad resaltada es la pulsada en la red, si no la de la fila con el ratón o el foco, y si no la de entrada
+  // (P5), con la selección de la red: su caja y sus flechas entrantes (P2).
+  const PT = () => G.precTable;
+  function precStep() {
+    const aside = [h('p', { class: 'small' }, [t('prec.read')])];
+    const sample = PT().succSample(model.rows, model.mode);
+    if (sample) aside.push(h('p', { class: 'muted small', id: 'precNote' }, [t('prec.succNote', { sample })]));
+    const tb = h('div', { class: 'prec-table' });
+    clear($('netView')).appendChild(h('div', { class: 'prec-wrap prec-step' }, [tb, h('div', { class: 'prec-aside' }, aside)]));
+    PT().render(tb, { project: model.project, lang: lang(), t, caption: t('prec.caption', { name: model.name }), names: PT().hasNames(model.project), numFmt });
+  }
+  function precBuild(rc) {
+    const acts = new Set(model.project.activities.map((a) => a.id));
+    const tb = h('div', { class: 'prec-table' });
+    const net = h('div', { class: 'prec-net' });
+    clear($('netView')).appendChild(h('div', { class: 'prec-wrap' }, [tb, net]));
+    const draw = () => {
+      const hl = selected && acts.has(selected) ? selected : precHover || PT().defaultRow(model.project);
+      const preds = hl ? (model.project.preds[hl] || []).map((p) => [p, hl]) : [];
+      G.royView.render(net, Object.assign({}, rc, { selected: hl, selPrecs: preds }));
+      tb.querySelectorAll('tr[data-act]').forEach((tr) => tr.classList.toggle('sel', tr.dataset.act === hl));
+    };
+    PT().render(tb, { project: model.project, lang: lang(), t, caption: t('prec.caption', { name: model.name }), names: false, numFmt,
+      onRow: (id) => { if (precHover === id) return; precHover = id; draw(); } });
+    draw();
   }
 
   // Dos columnas dentro de #netView: la red PERT (devuelve su contenedor) y la ROY (#royHolder).

@@ -135,6 +135,20 @@ table.data th, table.data td { padding: 5px 6px; text-align: center; border-top:
 table.data thead th { border-top: 0; color: var(--muted); }
 table.data th[scope="row"] { text-align: left; }
 table.data tr.crit { color: var(--critical-text); font-weight: 600; }
+/* D1: la tabla de precedencias de la ruta guiada ROY (paso 1, sola; paso 2, a la izquierda de la red; encima con poco ancho). */
+.prec-wrap { display: flex; gap: 16px; align-items: flex-start; }
+.prec-wrap.prec-step { gap: 24px; padding: 4px 0; }
+.prec-wrap > .prec-net { flex: 1 1 auto; min-width: 0; overflow-x: auto; }
+.prec-aside { display: flex; flex-direction: column; gap: 12px; max-width: 300px; padding-top: 6px; }
+.prec-aside p { margin: 0; }
+table.data.prec { width: auto; }
+.prec-step table.data.prec { font-size: 15px; min-width: 330px; }
+table.data.prec .num { text-align: right; }
+table.data.prec .prec-name { max-width: 260px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+table.data.prec tr.sel { background: var(--select-soft); box-shadow: inset 3px 0 0 var(--select); }
+table.data.prec.prec-live tr { cursor: default; }
+table.data.prec.prec-live tr:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+@media (max-width: 700px) { .prec-wrap { flex-direction: column; } .prec-wrap > .prec-net { width: 100%; } .prec-aside { max-width: none; } }
 .paths { font-family: var(--mono); font-size: 13px; display: grid; grid-template-columns: max-content max-content; gap: 2px 24px; }
 .crit-path { margin: 0; font-size: 18px; font-weight: 700; color: var(--critical-text); }
 .net, .gantt { display: block; height: auto; }

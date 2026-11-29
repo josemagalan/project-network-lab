@@ -149,10 +149,11 @@ for (const lang of ['es', 'en']) {
       }
       if (!['float', 'critical', 'gantt'].includes(s.kind)) {
         // AC15: con 15 actividades o menos, la red y la explicación caben sin desplazar la página.
+        // D1: en el paso 1, la tabla de precedencias en lugar de la red.
         const box = await page.evaluate(() => {
           const r = (sel) => document.querySelector(sel).getBoundingClientRect();
           const nv = document.getElementById('netView');
-          return { net: r('#netView svg').bottom, text: r('.narration').bottom, over: nv.scrollWidth - nv.clientWidth, y: window.scrollY };
+          return { net: r('#netView svg, #netView table.prec').bottom, text: r('.narration').bottom, over: nv.scrollWidth - nv.clientWidth, y: window.scrollY };
         });
         assert.ok(box.y === 0 && box.net <= 720 && box.text <= 720, `paso ${i}: la red o la explicación quedan por debajo de 720 px (${JSON.stringify(box)})`);
         assert.ok(box.over <= 1, `paso ${i}: la red se desborda en horizontal`);
@@ -984,7 +985,8 @@ check('AC16 · la matriz muestra el mismo paso con la casilla activa y la red si
 // ---------- AC14: teclado, tabla alternativa y axe ----------
 
 check('AC14 · con el teclado se alcanza todo, el foco se ve y cada red tiene su tabla', async () => {
-  const page = await lab('v=route&ex=ej6&step=0&lang=es');
+  // D1: en el paso 1 la red es la tabla de precedencias (sin «Ver como tabla»): se recorre desde el paso 3.
+  const page = await lab('v=route&ex=ej6&step=2&lang=es');
   const reached = new Set();
   for (let i = 0; i < 40; i++) {
     await page.keyboard.press('Tab');
@@ -1021,7 +1023,7 @@ check('AC14 · con el teclado se alcanza todo, el foco se ve y cada red tiene su
   await page.locator('body').click({ position: { x: 5, y: 700 } });
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('ArrowRight');
-  assert.equal((await state(page)).step, 2);
+  assert.equal((await state(page)).step, 4);
   await page.keyboard.press('Home');
   assert.equal((await state(page)).step, 0);
   await page.locator('#navWork').focus();
@@ -15521,6 +15523,129 @@ check('F5d T012 · I-F2, I-F4 e I-F5 (AC7): «Resuelta» aparece al comprobar au
   await page.waitForSelector(`${FX_EX} > details.fx`);
   assert.deepEqual((await fxSeg(page, FX_EX)).seg, ['En blanco*', 'Resuelta']);
   await close(page);
+});
+
+// ---------- D1: la tabla antes de la red (ruta guiada ROY) ----------
+const PT0 = require(path.join(ROOT, 'js', 'views', 'prec-table.js'));
+const precRows = (page) => page.evaluate(() => [...document.querySelectorAll('#netView table.prec tbody tr')].map((tr) => [...tr.children].map((c) => c.textContent.trim())));
+const precHl = (page) => page.evaluate(() => {
+  const svg = document.querySelector('#netView svg.net');
+  const box = svg.querySelector('rect.box.sel');
+  const nid = box ? box.parentNode.querySelector('.nid') : null;
+  return { box: nid ? nid.firstChild.nodeValue.trim() : null, edges: svg.querySelectorAll('path.edge.sel').length,
+    row: [...document.querySelectorAll('#netView table.prec tr.sel')].map((tr) => tr.dataset.act) };
+});
+
+check('D1 T003 · AC1 y AC2: el paso 1 de la ruta ROY es la tabla de precedencias sin la red, con las predecesoras del núcleo; el aviso solo si viene dada por posteriores; sin «Exportar» ni «Ver como tabla»; el taller, igual que antes', async () => {
+  for (const lang of ['es', 'en']) {
+    const page = await lab(`v=route&ex=ej6&step=0&lang=${lang}`);
+    await page.waitForSelector('#netView table.prec');
+    assert.equal(await page.locator('#netView svg.net').count(), 0, 'sin la red');
+    const e = EXS0.get('ej6'); const pr = PRJ0.parse(e.rows, e.mode).project;
+    assert.deepEqual(await precRows(page), PT0.rows(pr, lang).map((r) => [r.id, String(r.d), r.preds.join(', ') || '—']));
+    assert.deepEqual((await precRows(page)).find((r) => r[0] === 'E'), ['E', '4', 'A, B']);
+    assert.equal(await page.locator('#netView table.prec caption').textContent(), I0.t(lang, 'prec.caption', { name: await page.evaluate(() => PNL.app.model().name) }));
+    assert.equal((await page.locator('#precNote').textContent()).trim(), I0.t(lang, 'prec.succNote', { sample: 'A < E, B < E, F, G' }));
+    assert.equal(await visible(page, '#btnTable'), false, 'sin «Ver como tabla»');
+    assert.equal(await page.locator('#panelMain .panel-head .fx-holder > details.fx').count(), 0, 'sin «Exportar»');
+    assert.equal(await page.locator('#netView table.prec tr[tabindex]').count(), 0, 'en el paso 1 las filas no se enfocan');
+    await close(page);
+  }
+  // Dada por predecesoras (Hillier): sin aviso y con la columna de nombres.
+  const h = await lab('v=route&ex=hillier&step=0&lang=es');
+  await h.waitForSelector('#netView table.prec');
+  assert.equal(await h.locator('#precNote').count(), 0);
+  assert.deepEqual(await h.locator('#netView table.prec thead th').allTextContents(), ['Actividad', 'Nombre', 'd', 'Predecesoras']);
+  assert.equal((await precRows(h))[0][1], 'Excavar');
+  await close(h);
+  // Una tabla propia (por predecesoras) en la ruta: su tabla, sin aviso.
+  const t = [{ id: 'A', name: '', duration: '2', links: '' }, { id: 'B', name: '', duration: '3', links: 'A' }, { id: 'C', name: '', duration: '1', links: 'A, B' }];
+  const own = await lab(`${U0.encode(Object.assign(U0.defaults(), { v: 'route', t, mode: 'pred', lang: 'es' })).slice(1)}`);
+  await own.waitForSelector('#netView table.prec');
+  assert.deepEqual(await precRows(own), [['A', '2', '—'], ['B', '3', 'A'], ['C', '1', 'A, B']]);
+  await close(own);
+  // El taller abre en el paso 1 con la red, como antes (P1).
+  const w = await lab('v=work&ex=ej6&lang=es');
+  await w.waitForSelector('#netView svg.net');
+  assert.equal(await w.locator('#netView table.prec').count(), 0);
+  await close(w);
+});
+
+check('D1 T004 · AC3 y AC4: en el paso 2, la tabla a la izquierda de la red; E resaltada de entrada (su caja y A → E, B → E); el ratón, el foco y la caja pulsada cambian la fila; al salir, vuelve E', async () => {
+  const page = await lab('v=route&ex=ej6&step=1&lang=es');
+  await page.waitForSelector('#netView .prec-wrap svg.net');
+  const pos = await page.evaluate(() => [document.querySelector('#netView table.prec').getBoundingClientRect().right, document.querySelector('#netView svg.net').getBoundingClientRect().left]);
+  assert.ok(pos[0] <= pos[1], 'la tabla a la izquierda');
+  assert.deepEqual(await page.locator('#netView table.prec thead th').allTextContents(), ['Actividad', 'd', 'Predecesoras']);
+  assert.deepEqual(await precHl(page), { box: 'E', edges: 2, row: ['E'] });
+  await page.locator('#netView tr[data-act="K"]').hover();
+  assert.deepEqual(await precHl(page), { box: 'K', edges: 3, row: ['K'] });
+  await page.mouse.move(1200, 700);
+  assert.deepEqual(await precHl(page), { box: 'E', edges: 2, row: ['E'] });
+  // Con el teclado: Tab hasta la primera fila y flecha abajo no; Tab recorre las filas.
+  await page.locator('#netView tr[data-act="H"]').focus();
+  assert.deepEqual(await precHl(page), { box: 'H', edges: 2, row: ['H'] });
+  await page.keyboard.press('Tab');
+  assert.deepEqual(await precHl(page), { box: 'I', edges: 3, row: ['I'] });
+  await page.locator('#btnNext').focus();
+  assert.deepEqual(await precHl(page), { box: 'E', edges: 2, row: ['E'] });
+  // Una actividad sin predecesoras: su caja y ninguna flecha.
+  await page.locator('#netView tr[data-act="A"]').hover();
+  assert.deepEqual(await precHl(page), { box: 'A', edges: 0, row: ['A'] });
+  // Pulsar una caja la selecciona (como siempre) y su fila queda resaltada, por encima del ratón.
+  await page.mouse.move(1200, 700);
+  await page.locator('#netView svg.net g.node', { has: page.locator('.nid', { hasText: /^G/ }) }).first().click();
+  assert.deepEqual(await precHl(page), { box: 'G', edges: 2, row: ['G'] });
+  assert.ok(await visible(page, '#selInfo'));
+  await page.locator('#netView tr[data-act="K"]').hover();
+  assert.deepEqual(await precHl(page), { box: 'G', edges: 2, row: ['G'] });
+  // Del paso 3 en adelante, como antes: sin tabla.
+  await page.locator('#btnNext').click();
+  await page.waitForFunction(() => PNL.app.state().step === 2);
+  assert.equal(await page.locator('#netView table.prec').count(), 0);
+  assert.equal(await page.locator('#netView svg.net').count(), 1);
+  await close(page);
+  // Hillier: la fila de entrada es H (la primera con dos predecesoras), sin columna de nombres.
+  const h = await lab('v=route&ex=hillier&step=1&lang=en');
+  await h.waitForSelector('#netView .prec-wrap svg.net');
+  assert.deepEqual((await precHl(h)).row, ['H']);
+  assert.deepEqual(await h.locator('#netView table.prec thead th').allTextContents(), ['Activity', 'd', 'Predecessors']);
+  await close(h);
+});
+
+check('D1 T005 · AC5: «Ver como tabla» lleva la columna de predecesoras junto a d desde el paso 2, en ES y EN y en las dos notaciones; en el paso 1 no está', async () => {
+  for (const [lang, nota] of [['es', 'en'], ['es', 'es'], ['en', 'en']]) {
+    const page = await lab(`v=route&ex=ej6&step=8&lang=${lang}&nota=${nota}`);
+    await page.locator('#btnTable').click();
+    await page.waitForSelector('#altTable table');
+    const head = await page.locator('#altTable thead th').allTextContents();
+    assert.deepEqual(head.slice(0, 3), [I0.t(lang, 'results.act'), 'd', I0.t(lang, 'results.pred')]);
+    const row = await page.evaluate(() => [...document.querySelectorAll('#altTable tbody tr')].map((tr) => [...tr.children].map((c) => c.textContent.trim())).find((r) => r[0].startsWith('E')));
+    assert.equal(row[2], 'A, B');
+    // Al volver al paso 1, no hay «Ver como tabla» ni tabla de tiempos; al volver al 2, sigue abierta.
+    await page.goto(`${BASE}/cpm.html#v=route&ex=ej6&step=0&lang=${lang}&nota=${nota}`);
+    await page.waitForSelector('#netView table.prec');
+    assert.equal(await visible(page, '#btnTable'), false);
+    assert.equal(await visible(page, '#altTable'), false);
+    await close(page);
+  }
+});
+
+check('D1 T004 · AC7: pasos 1 y 2 de la ruta ROY: axe sin violaciones en claro y oscuro (ES y EN); a 1280×720 la tabla y la red caben; a 360 px, sin desplazamiento horizontal', async () => {
+  for (const [scheme, lang] of [['light', 'es'], ['dark', 'en']]) {
+    for (const st of [0, 1]) {
+      const page = await lab(`v=route&ex=ej6&step=${st}&lang=${lang}`, { scheme });
+      await page.waitForSelector('#netView table.prec');
+      await axe(page, `D1 · paso ${st + 1} · ${scheme} · ${lang}`);
+      const b = await page.evaluate(() => ({ y: window.scrollY, bottom: Math.max(...[...document.querySelectorAll('#netView table.prec, #netView svg.net')].map((e) => e.getBoundingClientRect().bottom)) }));
+      assert.ok(b.bottom <= 720, `paso ${st + 1}: ${JSON.stringify(b)}`);
+      await close(page);
+      const m = await lab(`v=route&ex=ej6&step=${st}&lang=${lang}`, { scheme, width: 360, height: 740 });
+      await m.waitForSelector('#netView table.prec');
+      assert.ok(await m.evaluate(() => document.documentElement.scrollWidth) <= 360, `360 px, paso ${st + 1}`);
+      await close(m);
+    }
+  }
 });
 
 // ---------- Ejecución ----------
