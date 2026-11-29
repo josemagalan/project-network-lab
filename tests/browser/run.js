@@ -14959,8 +14959,12 @@ async function fxCopy(page, holderSel, state) {
   if (await seg.count()) await seg.click();
   await page.evaluate(() => navigator.clipboard.writeText(''));
   await page.locator(`${holderSel} .fx-act[data-act="copy"]`).click();
-  await page.waitForFunction(() => navigator.clipboard.readText().then((x) => x !== ''), null, { polling: 100 }).catch(() => {});
+  // T012 (I-F7): se espera el aviso de la región viva y, si no se copió nada, falla (antes devolvía '' y las pruebas solo
+  // con afirmaciones negativas pasaban).
+  await page.waitForFunction((h) => document.querySelector(`${h} .fx-panel [role="status"]`).textContent !== '', holderSel);
+  const live = await page.locator(`${holderSel} .fx-panel [role="status"]`).textContent();
   const tex = await page.evaluate(() => navigator.clipboard.readText());
+  assert.ok(tex !== '', `no se copió nada: «${live}»`);
   await page.keyboard.press('Escape');
   return tex;
 }
@@ -15002,7 +15006,7 @@ check('F5d T006 · AC1 y AC2: la red PERT del taller: «Resuelta» con sus 9 suc
   assert.equal((blank.match(/circle\[radius=/g) || []).length, 9);
   const nums = tikzTexts(blank).filter((x) => /^\d+$/.test(x)).sort((a, b) => a - b);
   assert.deepEqual(nums, ['1', '2', '3', '4', '5', '6', '7', '8', '9'], 'solo los números de los sucesos');
-  assert.equal((blank.match(/\\draw\[pnl line, rounded corners=[\d.]+mm\] \(0,0\) rectangle \(52,20\)/g) || []).length, 9, 'nueve casillas de tiempos vacías');
+  assert.equal((blank.match(/\\draw\[pnl line, rounded corners=\\pnlsc\*[\d.]+mm\] \(0,0\) rectangle \(52,20\)/g) || []).length, 9, 'nueve casillas de tiempos vacías');
   assert.equal((blank.match(/\[pnl line, dashed/g) || []).length, 3, 'las tres ficticias, a trazos');
   for (const lbl of ['A = 2', 'D = 8', 'K = 1', 'F1', 'F2', 'F3']) assert.ok(tikzTexts(blank).includes(lbl), lbl);
   await close(page);
@@ -15135,6 +15139,8 @@ check('F5d T007 · AC7 (P2): ejercicio de probabilidad (TCL): la ROY en blanco a
   await page.waitForSelector(`${H} > details.fx`);
   assert.deepEqual((await fxSeg(page, H)).seg, ['En blanco*']);
   const blank = await fxCopy(page, H, 'blank');
+  assert.match(blank, /^% Red ROY · Semilla 50 · Project Network Lab\n/);
+  assert.ok(tikzTexts(blank).length > 0, 'la red en blanco, con sus nombres');
   assert.doesNotMatch(blank, /\[pnl thick/);
   await page.locator('#pbCheck').click();
   assert.deepEqual((await fxSeg(page, H)).seg, ['En blanco*', 'Resuelta']);
@@ -15346,6 +15352,175 @@ check('F5d T009 · AC11 (principio 27): con el código de exportar cargado (men�
     assert.ok(bytes > 0 && bytes <= BUDGET, `${name}: ${bytes} bytes`);
     await ctx.close();
   }
+});
+
+// ---------- F5d T012: lo que encontró la revisión de cierre ----------
+const fxDownload = async (page, H, act) => {
+  const d = page.locator(`${H} > details.fx`).first();
+  if (!(await d.evaluate((x) => x.open))) await d.locator('summary').click();
+  await d.locator('.fx-panel').waitFor();
+  const [dl] = await Promise.all([page.waitForEvent('download'), d.locator(`.fx-act[data-act="${act}"]`).click()]);
+  return { name: dl.suggestedFilename(), body: fs.readFileSync(await dl.path()).toString() };
+};
+const FX_NET = '#panelMain .panel-head .fx-holder';
+const FX_EX = '#exView .ex-net-card .fx-holder';
+
+check('F5d T012 · I-F3: el reto ROY del taller no tiene botón «Exportar» (decisión de T006: sin botón en los retos); construir la ROY sí', async () => {
+  const page = await rrLab({});
+  await page.waitForSelector('#royRetoView svg.xb-svg');
+  assert.equal(await page.locator('#royRetoView details.fx').count(), 0);
+  await close(page);
+});
+
+check('F5d T012 · I-F6: el ejercicio de cálculo con solo sucesos enseña la PERT y «Exportar» da la PERT desde el primer dibujo (antes, la ROY hasta repintar)', async () => {
+  const page = await open(exUrl({ sd: 7, lang: 'es', ask: ['events'] }));
+  await page.waitForSelector(`${FX_EX} > details.fx`);
+  assert.equal(await page.locator('#exView .ex-net-card h2').innerText(), I0.t('es', 'ex.pert'));
+  assert.equal(await page.locator('#exView .ex-net-card svg.net.pert').count(), 1);
+  const blank = await fxCopy(page, FX_EX, 'blank');
+  assert.match(blank, /^% Red PERT · Semilla 7 · Project Network Lab\n/);
+  await close(page);
+});
+
+check('F5d T012 · C-F3 (principio 11): el TikZ en inglés lleva la línea de la escala en inglés, y después \\def\\pnlsc (C-F2)', async () => {
+  for (const [lang, line] of [['es', '% Escala del dibujo: cambia 0.42 en la línea siguiente (las letras no cambian de tamaño).'], ['en', '% Drawing scale: change 0.42 on the next line (the lettering keeps its size).']]) {
+    const page = await open(`cpm.html#v=work&ex=ej6&lang=${lang}&step=999`);
+    const tex = await fxCopy(page, FX_NET, 'solved');
+    assert.deepEqual(tex.split('\n').slice(1, 3), [line, '\\def\\pnlsc{0.42}%'], lang);
+    const f = await fxDownload(page, FX_NET, 'tex');
+    assert.equal(f.body.split('\n')[5], line, `${lang}: el .tex`);
+    await close(page);
+  }
+});
+
+check('F5d T012 · C-F8 y AC8: en la ruta PERT, cada suceso con el círculo grueso en pantalla (crítico o el del paso) sale grueso en el TikZ, y solo esos', async () => {
+  for (const step of [10, 14, 30]) {
+    const page = await open(`cpm.html#v=route&ex=ej6&step=${step}&lang=es&graph=aoa`);
+    await page.waitForSelector(`${FX_NET} > details.fx`);
+    const thickOnScreen = await page.evaluate(() => [...document.querySelectorAll('#netView svg .ev circle')].filter((c) => parseFloat(getComputedStyle(c).strokeWidth) >= 2.5).length);
+    const tex = await fxCopy(page, FX_NET, 'solved');
+    assert.equal((tex.match(/\\draw\[pnl thick\] \(0,0\) circle\[radius=/g) || []).length, thickOnScreen, `paso ${step + 1}`);
+    if (step !== 30) assert.ok(thickOnScreen >= 1, `paso ${step + 1}: el suceso del paso`);
+    await close(page);
+  }
+});
+
+check('F5d T012 · C-F6 (AC3): el SVG descargado conserva la cursiva de pantalla (las ficticias de la PERT)', async () => {
+  const page = await open('cpm.html#v=route&ex=ej6&step=30&lang=es&graph=aoa');
+  await page.waitForSelector(`${FX_NET} > details.fx`);
+  const f = await fxDownload(page, FX_NET, 'svg');
+  assert.match(f.body, /<text[^>]*font-style="italic"[^>]*>F1<\/text>/);
+  await close(page);
+});
+
+check('F5d T012 · I-F10: en un examen hecho con un ejemplo, el archivo lleva el ejemplo (pnl-roy-ej6A-…), no «snull»', async () => {
+  const page = await open('examen.html#lang=es&ep=det&ee=ej6', { wait: false });
+  await page.waitForSelector('#exPreview .fx-holder > details.fx', { timeout: 60000 });
+  const f = await fxDownload(page, '#exPreview .fx-holder', 'svg');
+  assert.match(f.name, /^pnl-(roy|pert)-ej6A-blanco\.svg$/);
+  await close(page);
+});
+
+check('F5d T012 · C-F1: en el detective, las zonas para pulsar de las flechas (trazo transparente) no se pintan en el árbol que se convierte ni salen en el TikZ', async () => {
+  const page = await open(dtUrl({ sd: 92846, lv: 'hard', dg: 'aoa', dk: 'all', lang: 'es' }));
+  await page.waitForSelector('#dtSee');
+  await page.locator('#dtSee').click();
+  await page.waitForSelector('#exView .dt-head .fx-holder > details.fx');
+  await fxCopy(page, '#exView .dt-head .fx-holder', 'solved');   // carga fx
+  const r = await page.evaluate(() => {
+    const svg = document.querySelector('#exView .dt-net-box svg');
+    const hits = []; const w = (n) => { if (n.tag === 'path' && n.cls.includes('hit')) hits.push(n.style.stroke); n.children.forEach(w); }; w(PNL.figExport.treeOf(svg));
+    const tz = PNL.figTikz.toTikz(PNL.figExport.treeOf(svg), { title: '__' });
+    return { hits, plain: tz.split('\n').filter((l) => /\\draw\[pnl line\] \([^)]*\) -- /.test(l) && !/Stealth/.test(l)).length,
+      edges: svg.querySelectorAll('.dt-arc .edge').length, arrows: tz.split('\n').filter((l) => /Stealth/.test(l)).length };
+  });
+  assert.ok(r.hits.length > 10, 'hay zonas para pulsar');
+  assert.ok(r.hits.every((x) => x === false), 'ninguna se pinta');
+  assert.equal(r.arrows, r.edges, 'una flecha por arco');
+  assert.equal(r.plain, 0, 'ninguna línea suelta bajo las flechas');
+  await close(page);
+});
+
+check('F5d T012 · C-F5 (AC2): en tablas al azar, cada caja de la ROY y cada suceso de la PERT van en el TikZ donde están en pantalla', async () => {
+  const RNG0 = require(path.join(ROOT, 'js', 'core', 'rng.js'));
+  for (const [seed, n] of [[21, 9], [22, 18]]) {
+    const rng = RNG0.mulberry32(seed); const t = [];
+    for (let i = 0; i < n; i++) { const l = []; for (let j = Math.max(0, i - 5); j < i; j++) if (rng() < 0.35) l.push(`A${j}`); t.push({ id: `A${i}`, name: '', duration: String(RNG0.int(rng, 1, 9)), links: l.join(', ') }); }
+    for (const graph of ['aon', 'aoa']) {
+      const page = await open(`cpm.html#${U0.encode(Object.assign(U0.defaults(), { v: 'work', t, mode: 'pred', lang: 'es', graph })).slice(1).replace(/(^|&)step=\d+/, '')}&step=999`);
+      const tex = await fxCopy(page, FX_NET, 'solved');
+      const want = await page.evaluate(() => {
+        const svg = document.querySelector('#netView svg'); const vb = svg.viewBox.baseVal; const out = [];
+        const r1 = (v) => Math.round(v * 10) / 10;
+        const w = (el) => { for (const c of el.children) {
+          if (getComputedStyle(c).display === 'none') continue;
+          const m = c.tagName === 'g' && /translate\(\s*([-\d.eE]+)(?:[\s,]+([-\d.eE]+))?/.exec(c.getAttribute('transform') || '');
+          if (m && c.children.length) out.push([r1(+m[1] - vb.x), r1(+(m[2] || 0) - vb.y)]); else if (c.tagName === 'g') w(c);
+        } };
+        w(svg); return out;
+      });
+      const got = [...tex.matchAll(/^ {2}\\begin\{scope\}\[shift=\{\(([-\d.]+),([-\d.]+)\)\}\]/gm)].map((m) => [+m[1], +m[2]]);
+      assert.ok(got.length >= (graph === 'aon' ? n + 2 : 4), `${seed} ${graph}: ${got.length} bloques`);
+      assert.deepEqual(got, want, `${seed} ${graph}`);
+      await close(page);
+    }
+  }
+});
+
+check('F5d T012 · I-F1 (AC8): en la ruta PERT con dibujo progresivo, «En blanco» es lo ya dibujado (3 sucesos en el paso 3), no la red entera', async () => {
+  const page = await open('cpm.html#v=route&ex=ej6&graph=aoa&m=prog&step=2&lang=es');
+  await page.waitForSelector(`${FX_NET} > details.fx`);
+  const onScreen = await page.evaluate(() => [...document.querySelectorAll('#netView svg .ev')].filter((g) => getComputedStyle(g).display !== 'none' && getComputedStyle(g).visibility !== 'hidden' && getComputedStyle(g).opacity !== '0').length);
+  const blank = await fxCopy(page, FX_NET, 'blank');
+  assert.equal((blank.match(/circle\[radius=/g) || []).length, onScreen);
+  assert.ok(onScreen < 9, `${onScreen} sucesos a la vista`);
+  await close(page);
+});
+
+check('F5d T012 · I-F2, I-F4 e I-F5 (AC7): «Resuelta» aparece al comprobar aunque el menú no se haya abierto antes, y en el examen entregado; un ejercicio nuevo vuelve a solo «En blanco»', async () => {
+  // Cálculo: comprobar sin haber abierto el menú.
+  let page = await open(exUrl({ sd: 14844, lv: 'medium', lang: 'es', ask: ['times', 'events'] }));
+  await page.waitForSelector(`${FX_EX} > details.fx`);
+  await page.locator('#exCheck').click();
+  assert.deepEqual((await fxSeg(page, FX_EX)).seg, ['En blanco*', 'Resuelta']);
+  await close(page);
+  // Examen entregado → otro ejercicio sin abrir el menú → solo «En blanco».
+  page = await open(exUrl({ sd: 14844, lv: 'medium', lang: 'es', ask: ['times', 'events'], xm: 'exam', xd: 1 }));
+  await page.waitForSelector(`${FX_EX} > details.fx`);
+  await page.locator('#exAnother').click();
+  await page.waitForFunction(() => !PNL.app.state().xd);
+  await page.waitForSelector(`${FX_EX} > details.fx`);
+  assert.deepEqual((await fxSeg(page, FX_EX)).seg, ['En blanco*']);
+  await close(page);
+  // Detective: comprobar (sin «Ver los errores») y examen entregado.
+  const DH = '#exView .dt-head .fx-holder';
+  page = await open(dtUrl({ sd: 92846, lv: 'hard', dg: 'aoa', dk: 'all', lang: 'es' }));
+  await page.waitForSelector(`${DH} > details.fx`);
+  await page.locator('#dtCheck').click();
+  await page.waitForSelector(`${DH} > details.fx`);
+  assert.deepEqual((await fxSeg(page, DH)).seg, ['En blanco*', 'Resuelta']);
+  await close(page);
+  page = await open(dtUrl({ sd: 92846, lv: 'hard', dg: 'aoa', dk: 'all', lang: 'es', xm: 'exam', xd: 1 }));
+  await page.waitForSelector(`${DH} > details.fx`);
+  assert.deepEqual((await fxSeg(page, DH)).seg, ['En blanco*', 'Resuelta']);
+  await close(page);
+  // Construir la ROY: comprobar y examen entregado.
+  const BH = '#exView .xb-work .fx-holder';
+  page = await open(xbUrl({ sd: 14844, lv: 'medium', lang: 'es' }));
+  await page.waitForSelector(`${BH} > details.fx`);
+  await page.locator('#xbCheck').click();
+  await page.waitForSelector(`${BH} > details.fx`);
+  assert.deepEqual((await fxSeg(page, BH)).seg, ['En blanco*', 'Resuelta']);
+  await close(page);
+  page = await open(xbUrl({ sd: 14844, lv: 'medium', lang: 'es', xm: 'exam', xd: 1 }));
+  await page.waitForSelector(`${BH} > details.fx`);
+  assert.deepEqual((await fxSeg(page, BH)).seg, ['En blanco*', 'Resuelta']);
+  await close(page);
+  // Probabilidad: examen entregado.
+  page = await open(pbUrl({ sd: 50, lv: 'hard', lang: 'es', xm: 'exam', xd: 1 }));
+  await page.waitForSelector(`${FX_EX} > details.fx`);
+  assert.deepEqual((await fxSeg(page, FX_EX)).seg, ['En blanco*', 'Resuelta']);
+  await close(page);
 });
 
 // ---------- Ejecución ----------

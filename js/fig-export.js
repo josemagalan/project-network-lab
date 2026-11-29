@@ -73,7 +73,7 @@
   }
 
   // Lo que se escribe en cada elemento del archivo SVG (sin la hoja de estilos de la página, no se vería igual).
-  const PROPS = ['fill', 'fill-opacity', 'stroke', 'stroke-width', 'stroke-dasharray', 'stroke-opacity', 'opacity', 'font-family', 'font-size', 'font-weight', 'text-anchor'];
+  const PROPS = ['fill', 'fill-opacity', 'stroke', 'stroke-width', 'stroke-dasharray', 'stroke-opacity', 'opacity', 'font-family', 'font-size', 'font-style', 'font-weight', 'text-anchor'];
   let themeCache = null;
   /** El mapa de colores de las hojas de estilos de la página (vacío si no está en oscuro). */
   function pageTheme() {
@@ -219,12 +219,12 @@
       const name = (ext) => fileName(sp.kind, sp.project, st, ext);
       try {
         if (act === 'copy') {
-          const ok = await copy(root.PNL.figTikz.toTikz(treeOf(el), { title }));
+          const ok = await copy(root.PNL.figTikz.toTikz(treeOf(el), { title, scaleNote: t(sp, 'tikzScale') }));
           say(t(sp, ok ? 'copied' : 'noCopy'), ok ? 'ok' : 'warn');
           return;
         }
         if (act === 'svg') download(name('svg'), svgFile(el, { title }), 'image/svg+xml');
-        if (act === 'tex') download(name('tex'), root.PNL.figTikz.toTikz(treeOf(el), { title, standalone: true }), 'text/x-tex');
+        if (act === 'tex') download(name('tex'), root.PNL.figTikz.toTikz(treeOf(el), { title, standalone: true, scaleNote: t(sp, 'tikzScale') }), 'text/x-tex');
         if (act === 'png') {
           let b = null;
           try { b = await png(el, 2); } catch { b = null; }

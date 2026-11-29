@@ -21,6 +21,7 @@
     noCopy: 'El navegador no deja copiar. Usa «Descargar TikZ».',
     pngFail: 'No se ha podido hacer el PNG. Prueba con el SVG.',
     noFig: 'Ahora no hay figura que exportar.',
+    tikzScale: 'Escala del dibujo: cambia {s} en la línea siguiente (las letras no cambian de tamaño).',
   };
 
   const en = {
@@ -35,6 +36,7 @@
     noCopy: 'This browser does not allow copying. Use “Download TikZ”.',
     pngFail: 'The PNG could not be made. Try the SVG.',
     noFig: 'There is no figure to export right now.',
+    tikzScale: 'Drawing scale: change {s} on the next line (the lettering keeps its size).',
   };
 
   I.dict.es.fx = es;

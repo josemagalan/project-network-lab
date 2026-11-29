@@ -394,8 +394,8 @@
         h('div', { class: 'ex-btns' }, [button(tt('xb.exam.confirmYes'), deliver, { primary: true, attrs: { id: 'xbConfirmYes' } }),
           button(tt('xb.exam.confirmNo'), () => { confirmOpen = false; focusAfter = 'xbDeliver'; redraw(); }, { attrs: { id: 'xbConfirmNo' } })])]) : null;
       // F5d (T007, P4): «Exportar»: en blanco, el dibujo del alumno tal como está; resuelta, la red correcta (fuera de la
-      // vista), tras comprobar, «Ver la red correcta» o entregar.
-      G.figButton(fxHolder, { kind: 'roy', project: `s${s.sd}`, title: `${tt('view.graphAon')} · ${tt('ex.seed')} ${s.sd}`, lang: lang(), states: sideOn ? ['blank', 'solved'] : ['blank'],
+      // vista), tras comprobar, «Ver la red correcta» o entregar. En el reto ROY del taller, sin botón (T006; T012, I-F3).
+      G.figButton(fxHolder, reto ? null : { kind: 'roy', project: `s${s.sd}`, title: `${tt('view.graphAon')} · ${tt('ex.seed')} ${s.sd}`, lang: lang(), states: sideOn ? ['blank', 'solved'] : ['blank'],
         initial: 'blank', ctx: 'ex', blank: () => canvasHolder.querySelector('svg.xb-svg'),
         solved: () => { const c = G.figExport.offscreen(); G.royCanvas.renderStatic(c, { net: placeLevels(RC.fromTable(p)), lang: lang(), name: tt('xb.correctName'), prefix: 'fxok' }); return c.querySelector('svg'); } });
       const head = h('div', { class: 'ex-head' }, [h('h2', { id: 'xbCanvasHead' }, [delivered ? tt('xb.canvasLocked') : tt('xb.canvas')]),

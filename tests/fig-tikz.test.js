@@ -129,7 +129,8 @@ test('F5d T002 · AC6: la escala por defecto deja el dibujo en 16 cm como mucho 
   assert.deepEqual([F.defaultScale(100), F.defaultScale(457), F.defaultScale(1072), F.defaultScale(1540)], [1, 1, 0.42, 0.4]);   // 0,4 como mínimo desde T010
   const tz = tikzOf('ej6-roy7');
   assert.match(tz.split('\n')[1], /^% Escala del dibujo: cambia 0\.42 en la línea siguiente/);
-  assert.match(tz.split('\n')[2], /^\\begin\{tikzpicture\}\[scale=0\.42, x=0\.035cm, y=-0\.035cm/);
+  assert.equal(tz.split('\n')[2], '\\def\\pnlsc{0.42}%');   // la línea que se cambia (T012, C-F2), sin espacio de más (ronda 2)
+  assert.match(tz.split('\n')[3], /^\\begin\{tikzpicture\}\[scale=\\pnlsc, x=0\.035cm, y=-0\.035cm/);
   assert.ok(/font=\\sffamily\\bfseries\\footnotesize\] at \([^)]*\) \{A\}/.test(tz), 'el id, un tamaño menos a 0,42');
   const big = tikzOf('ej6-roy7', { scale: 0.8 });
   assert.ok(/font=\\sffamily\\bfseries\\small\] at \([^)]*\) \{A\}/.test(big), 'el id, a 0,8');
@@ -202,5 +203,69 @@ test('F5d T010: el contorno de un grupo crítico (la caja del detective, el suce
 test('F5d T010: la escala por defecto no baja de 0,4 (con redes grandes, el texto no cabría en las cajas); hasta ahí, el dibujo en 16 cm', () => {
   assert.deepEqual([F.defaultScale(100), F.defaultScale(1072), F.defaultScale(1142), F.defaultScale(1540), F.defaultScale(2286)], [1, 0.42, 0.4, 0.4, 0.4]);
   const tz = F.toTikz(F.parse('<svg viewBox="0 0 2286 400"><text x="1" y="2" font-weight="700" font-size="13">A1</text></svg>'), {});
-  assert.match(tz.split('\n')[2], /^\\begin\{tikzpicture\}\[scale=0\.4,/);
+  assert.equal(tz.split('\n')[2], '\\def\\pnlsc{0.4}%');
+});
+
+// ---------- F5d T012: lo que encontró la revisión de cierre ----------
+
+test('F5d T012 · C-F2 (AC6): el radio de las esquinas redondeadas va en función de la escala de la primera línea, así que al cambiarla las cajas no se deforman', () => {
+  const tz = F.toTikz(F.parse('<svg viewBox="0 0 400 100"><rect x="0" y="0" width="60" height="36" rx="18" stroke="#000"/><rect x="100" y="0" width="60" height="40" rx="4" stroke="#000"/></svg>'), { scale: 0.56 });
+  const rects = tz.split('\n').filter((l) => /rectangle/.test(l)).map((l) => l.trim());
+  // 18 px × 0,035 cm = 6,3 mm y 4 px = 1,4 mm, multiplicados por la escala al compilar (\pnlsc), no por la de ahora.
+  assert.deepEqual(rects, ['\\draw[pnl line, rounded corners=\\pnlsc*6.3mm] (0,0) rectangle (60,36);', '\\draw[pnl line, rounded corners=\\pnlsc*1.4mm] (100,0) rectangle (160,40);']);
+  assert.equal(tz.split('\n')[2], '\\def\\pnlsc{0.56}%');
+  assert.ok(!/rounded corners=[\d.]+mm/.test(tikzOf('ej6-royc')), 'ningún radio fijo en la ROY compacta');
+});
+
+test('F5d T012 · C-F3 (principio 11): la línea de la escala sale en el idioma de «Ajustes» (scaleNote, con {s}); sin ella, en español', () => {
+  const svg = F.parse('<svg viewBox="0 0 100 50"><text x="1" y="2">A</text></svg>');
+  const en = F.toTikz(svg, { title: 'AON network', scaleNote: 'Drawing scale: change {s} on the next line (the lettering keeps its size).' });
+  assert.equal(en.split('\n')[1], '% Drawing scale: change 1 on the next line (the lettering keeps its size).');
+  assert.equal(F.toTikz(svg, {}).split('\n')[1], '% Escala del dibujo: cambia 1 en la línea siguiente (las letras no cambian de tamaño).');
+  const I = require('../js/i18n.js');
+  require('../js/i18n-fx.js');
+  assert.equal(I.t('es', 'fx.tikzScale'), 'Escala del dibujo: cambia {s} en la línea siguiente (las letras no cambian de tamaño).');
+  assert.equal(I.t('en', 'fx.tikzScale'), 'Drawing scale: change {s} on the next line (the lettering keeps its size).');
+});
+
+test('F5d T012 · C-F8 (AC8): el suceso activo de la ruta guiada (g.ev.active, grueso en pantalla) sale en grueso; sus casillas, no', () => {
+  const tz = F.toTikz(F.parse('<svg viewBox="0 0 100 60"><g class="ev active" transform="translate(30,30)"><circle r="18" stroke="#000"/><rect x="-14" y="-40" width="28" height="14" stroke="#000"/></g></svg>'), {});
+  assert.deepEqual(tz.split('\n').filter((l) => /\\draw/.test(l)).map((l) => l.trim()), ['\\draw[pnl thick] (0,0) circle[radius=18];', '\\draw[pnl line] (-14,-40) rectangle (14,-26);']);
+});
+
+test('F5d T012 · C-F5 (AC2): la colocación de pantalla: el desplazamiento de cada caja y suceso, las coordenadas de los textos y las curvas del Ejercicio 6', () => {
+  // Cada bloque (también los anidados, como las casillas de tiempos de un suceso) con el translate de su grupo en pantalla
+  // (los de primer nivel, menos el origen del viewBox), y cada texto en sus coordenadas x e y (ronda 2: F2 y F3).
+  for (const name of ['ej6-roy7', 'ej6-roy4-en', 'ej6-royc', 'ej6-pert', 'ej6-gantt']) {
+    const tz = tikzOf(name);
+    const svg = F.parse(fixture(name));
+    const vb = String(svg.attrs.viewBox).split(/\s+/).map(Number);
+    const r1 = (v) => Math.round(v * 10) / 10;
+    const want = []; const texts = [];
+    const walk = (e, top) => {
+      for (const c of e.children) {
+        if (c.style.hidden || ['defs', 'title', 'desc', 'marker', 'style'].includes(c.tag)) continue;
+        if (c.tag === 'g' || c.tag === 'a') {
+          const m = /translate\(\s*([-\d.eE]+)(?:[\s,]+([-\d.eE]+))?/.exec(c.attrs.transform || '');
+          if (m && c.children.length) { want.push([r1(+m[1] - (top ? vb[0] : 0)), r1(+(m[2] || 0) - (top ? vb[1] : 0))]); walk(c, false); } else walk(c, top);
+        } else if (c.tag === 'text') {
+          const t = (c.text + c.children.filter((k) => k.tag === 'tspan').map((k) => k.text).join('')).replace(/\s+/g, ' ').trim();
+          if (t && !/^[·/\s]+$/.test(t)) texts.push([r1((parseFloat(c.attrs.x) || 0) - (top ? vb[0] : 0)), r1((parseFloat(c.attrs.y) || 0) - (top ? vb[1] : 0))]);
+        }
+      }
+    };
+    walk(svg, true);
+    const got = [...tz.matchAll(/\\begin\{scope\}\[shift=\{\(([-\d.]+),([-\d.]+)\)\}\]/g)].map((m) => [+m[1], +m[2]]);
+    assert.deepEqual(got, want, `${name}: bloques`);
+    const nodes = [...tz.matchAll(/\\node\[[^\]]*\] at \(([-\d.]+),([-\d.]+)\)/g)].map((m) => [+m[1], +m[2]]);
+    assert.deepEqual(nodes, texts, `${name}: textos`);
+    assert.ok(got.length > 0 || name === 'ej6-gantt');
+  }
+  // Las curvas (C) de la PERT: los dos puntos de control en el orden del SVG.
+  const pert = F.parse('<svg viewBox="0 0 100 100"><path d="M0 0 C10 0 20 30 30 30" stroke="#000" fill="none"/><path d="M0 0 Q30 0 30 30" stroke="#000" fill="none"/></svg>');
+  const curves = F.toTikz(pert, {}).split('\n').filter((l) => /controls/.test(l)).map((l) => l.trim());
+  assert.deepEqual(curves, ['\\draw[pnl line] (0,0) .. controls (10,0) and (20,30) .. (30,30);', '\\draw[pnl line] (0,0) .. controls (20,0) and (30,10) .. (30,30);']);
+  // El anclaje de los textos: middle → base, end → base east, start → base west.
+  const anch = F.toTikz(F.parse('<svg viewBox="0 0 100 40"><text x="50" y="10" text-anchor="middle">m</text><text x="50" y="20" text-anchor="end">e</text><text x="50" y="30">s</text></svg>'), {});
+  assert.deepEqual(anch.split('\n').filter((l) => /\\node/.test(l)).map((l) => /anchor=([^,]+),/.exec(l)[1]), ['base', 'base east', 'base west']);
 });

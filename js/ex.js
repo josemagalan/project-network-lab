@@ -585,7 +585,16 @@
     // La red (o la tabla de arcos) puede ser más ancha que su caja: la caja se alcanza con el teclado para desplazarla
     // (T018, axe scrollable-region-focusable). Sin role ni nombre propio: la tarjeta ya es la región con el título.
     const netHolder = h('div', { class: 'ex-net', id: 'exNet', tabindex: '0' });
+    // La red que toca (ROY o la PERT de sucesos), según lo que pide el ejercicio. Antes de dibujar la tarjeta de la red: su
+    // título y «Exportar» la leen antes que la tarjeta de respuestas (T012, I-F6).
+    function syncView() {
+      const cols = columns(m.ask, nota());
+      if (!(cols.act.length || cols.crit) && cols.events) view = 'events';
+      if (!cols.events) view = 'acts';
+      return cols;
+    }
     function netCard() {
+      syncView();
       const pert = view === 'events';
       const title = pert ? tt('ex.pert') : tt('ex.roy');
       const fold = button(folded ? tt('ex.unfold') : tt('ex.fold'), () => { folded = !folded; draw(); focus('exFold'); }, { attrs: { id: 'exFold', 'aria-expanded': String(!folded), 'aria-controls': 'exNet' } });
@@ -694,10 +703,8 @@
 
     function answersCard() {
       const v = vis();
-      const cols = columns(m.ask, nota());
+      const cols = syncView();
       const hasActs = cols.act.length || cols.crit;
-      if (!hasActs && cols.events) view = 'events';
-      if (!cols.events) view = 'acts';
       const g = marksOn() ? grading() : null;
       const labelOf = (k) => keyLabel(k, lang(), nota());
       const common = { ans: m.ans, grading: g, locked: v.locked, selKey, labelOf, t: tt, onInput, onFocus, onEnter, numFmt };

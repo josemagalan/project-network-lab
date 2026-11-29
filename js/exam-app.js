@@ -489,7 +489,7 @@
           root.PNL.figExport.offscreen().appendChild(sv);
           return sv;
         };
-        if (!root.PNL.figButton(holder, { kind, project: `s${d.meta.sdUsed}${d.meta.letter}`, title: `${t(kind === 'pert' ? 'view.graphAoa' : 'view.graphAon')} · ${footOf(d.meta, state.dv, t)}`,
+        if (!root.PNL.figButton(holder, { kind, project: `${d.meta.sdUsed == null ? d.meta.example : `s${d.meta.sdUsed}`}${d.meta.letter}`, title: `${t(kind === 'pert' ? 'view.graphAoa' : 'view.graphAon')} · ${footOf(d.meta, state.dv, t)}`,
           lang: state.lang, states: [blank ? 'blank' : 'solved'], note: 'exam', ctx: 'exam', blank: el, solved: el })) return;
         holder.fxFig = fig;
         box.appendChild(holder);

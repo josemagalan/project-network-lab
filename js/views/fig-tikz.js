@@ -132,7 +132,8 @@
     const out = (s, depth) => lines.push(`${'  '.repeat(depth)}${s}`);
     // El contorno de un grupo crítico (la caja del detective, .dt-box.crit .frame; el suceso de la PERT, .ev.crit circle) va
     // en grueso como en pantalla, aunque la clase esté en el grupo; sus separadores y sus casillas, no (T010).
-    const outlineOfCrit = (el, parent) => !!parent && has(parent, ['crit']) && (el.tag === 'circle' || has(el, ['frame']));
+    // El suceso activo de la ruta guiada (.ev.active circle), igual (T012, C-F8).
+    const outlineOfCrit = (el, parent) => !!parent && has(parent, ['crit', 'active']) && (el.tag === 'circle' || has(el, ['frame']));
     const styleOfEl = (el, arrow, parent) => {
       const s = [has(el, THICK) || outlineOfCrit(el, parent) ? 'pnl thick' : has(el, GRID) ? 'pnl grid' : has(el, THIN) ? 'pnl sep' : 'pnl line'];
       if (has(el, DASHED) || el.style.dashed) s.push('dashed');
@@ -171,7 +172,9 @@
           const x = num(c, 'x'); const y = num(c, 'y'); const w = num(c, 'width'); const h = num(c, 'height');
           if (!(w > 0 && h > 0)) continue;
           const rx = Math.min(num(c, 'rx') || num(c, 'ry'), h / 2, w / 2);
-          const round = rx > 0 ? `, rounded corners=${f1(rx * CM * sc * 10)}mm` : '';
+          // En función de la escala de la primera línea (\pnlsc): una medida fija no la cambia scale= y, al cambiar la
+          // escala, las esquinas se comerían las cajas (T012, C-F2).
+          const round = rx > 0 ? `, rounded corners=\\pnlsc*${f1(rx * CM * 10)}mm` : '';
           if (bar) out(`\\filldraw[${styleOfEl(c)}, fill=black!${has(c, ['bar-c']) ? 75 : 20}${round}] ${P(x, y)} rectangle ${P(x + w, y + h)};`, depth);
           else out(`\\draw[${styleOfEl(c, null, el)}${round}] ${P(x, y)} rectangle ${P(x + w, y + h)};`, depth);
         } else if (c.tag === 'line') {
@@ -204,8 +207,11 @@
 
     const title = String(o.title || '').replace(/\s+/g, ' ').trim();
     out(`% ${tex(title || 'Figura')} · Project Network Lab`, 0);
-    out(`% Escala del dibujo: cambia ${sc} en la línea siguiente (las letras no cambian de tamaño).`, 0);
-    out(`\\begin{tikzpicture}[scale=${sc}, x=${CM}cm, y=-${CM}cm, every node/.style={inner sep=0pt},`, 0);
+    // La línea de la escala, en el idioma de «Ajustes» (scaleNote, con {s}; T012, C-F3); la siguiente define \pnlsc.
+    const note = o.scaleNote || 'Escala del dibujo: cambia {s} en la línea siguiente (las letras no cambian de tamaño).';
+    out(`% ${note.replace('{s}', String(sc))}`, 0);
+    out(`\\def\\pnlsc{${sc}}%`, 0);   // con «%»: el fin de línea no deja un espacio delante del dibujo (ronda 2)
+    out(`\\begin{tikzpicture}[scale=\\pnlsc, x=${CM}cm, y=-${CM}cm, every node/.style={inner sep=0pt},`, 0);
     out('  pnl line/.style={line width=0.6pt}, pnl thick/.style={line width=1.8pt}, pnl sep/.style={line width=0.4pt},', 0);
     out('  pnl grid/.style={line width=0.3pt, black!25}]', 0);
     walk(svg, 1, -vb.x, -vb.y);
