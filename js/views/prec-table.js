@@ -6,8 +6,8 @@
  *   hasNames(project) → si alguna actividad tiene nombre.
  *   defaultRow(project) → la fila de entrada del paso 2: la primera con dos o más predecesoras; si no, la primera con
  *     alguna; si tampoco, null.
- *   succSample(rows, mode) → con una tabla dada por posteriores, sus dos primeras filas con posteriores («A < E, B < E,
- *     F, G»), para el aviso; si no, null.
+ *   succSample(rows, mode) → con una tabla dada por posteriores, sus dos primeras filas con posteriores, separadas por
+ *     punto y coma («A < E; B < E, F, G»), para el aviso; si no, null.
  *   render(container, o) → pinta la tabla (sin innerHTML). o: { project, lang, t, caption, names, sel, onRow, numFmt }; con onRow,
  *     cada fila recibe el foco y avisa con su id al pasar el ratón o el foco, y con null al salir de la tabla.
  */
@@ -34,7 +34,7 @@
     if (mode !== 'succ') return null;
     const links = (r) => String(r.links || '').split(/[\s,;]+/).filter(Boolean);
     const xs = (tableRows || []).filter((r) => links(r).length).slice(0, 2).map((r) => `${r.id} < ${links(r).join(', ')}`);
-    return xs.length ? xs.join(', ') : null;
+    return xs.length ? xs.join('; ') : null;
   }
 
   function render(container, o) {

@@ -45,9 +45,11 @@ test('D1 T001 · AC3: la fila de entrada del paso 2: la primera actividad con do
   assert.equal(T.defaultRow(loose), null);
 });
 
-test('D1 T001 · AC2: el aviso de los ejemplos dados por posteriores lleva sus dos primeras filas («A < E, B < E, F, G»); dados por predecesoras, sin aviso', () => {
+test('D1 T001 · AC2: el aviso de los ejemplos dados por posteriores lleva sus dos primeras filas, separadas por punto y coma («A < E; B < E, F, G»; T007); dados por predecesoras, sin aviso', () => {
   const ej6 = E.get('ej6');
-  assert.equal(T.succSample(ej6.rows, ej6.mode), 'A < E, B < E, F, G');
+  assert.equal(T.succSample(ej6.rows, ej6.mode), 'A < E; B < E, F, G');
+  const ej4 = E.get('ej4');
+  assert.equal(T.succSample(ej4.rows, ej4.mode), 'A < C, D, E; B < D, E');
   const h = E.get('hillier');
   assert.equal(T.succSample(h.rows, h.mode), null);
   assert.equal(T.succSample([{ id: 'K', duration: '1', links: '' }, { id: 'X', duration: '2', links: ' Y;Z ' }], 'succ'), 'X < Y, Z');

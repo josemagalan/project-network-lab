@@ -15545,7 +15545,7 @@ check('D1 T003 · AC1 y AC2: el paso 1 de la ruta ROY es la tabla de precedencia
     assert.deepEqual(await precRows(page), PT0.rows(pr, lang).map((r) => [r.id, String(r.d), r.preds.join(', ') || '—']));
     assert.deepEqual((await precRows(page)).find((r) => r[0] === 'E'), ['E', '4', 'A, B']);
     assert.equal(await page.locator('#netView table.prec caption').textContent(), I0.t(lang, 'prec.caption', { name: await page.evaluate(() => PNL.app.model().name) }));
-    assert.equal((await page.locator('#precNote').textContent()).trim(), I0.t(lang, 'prec.succNote', { sample: 'A < E, B < E, F, G' }));
+    assert.equal((await page.locator('#precNote').textContent()).trim(), I0.t(lang, 'prec.succNote', { sample: 'A < E; B < E, F, G' }));
     assert.equal(await visible(page, '#btnTable'), false, 'sin «Ver como tabla»');
     assert.equal(await page.locator('#panelMain .panel-head .fx-holder > details.fx').count(), 0, 'sin «Exportar»');
     assert.equal(await page.locator('#netView table.prec tr[tabindex]').count(), 0, 'en el paso 1 las filas no se enfocan');
