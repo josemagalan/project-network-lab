@@ -32,8 +32,10 @@
 
   function succSample(tableRows, mode) {
     if (mode !== 'succ') return null;
-    const links = (r) => String(r.links || '').split(/[\s,;]+/).filter(Boolean);
-    const xs = (tableRows || []).filter((r) => links(r).length).slice(0, 2).map((r) => `${r.id} < ${links(r).join(', ')}`);
+    // Los identificadores, como los escribe core/project (sin espacios y en mayúsculas).
+    const up = (v) => String(v || '').trim().toUpperCase();
+    const links = (r) => String(r.links || '').split(/[\s,;]+/).filter(Boolean).map(up);
+    const xs = (tableRows || []).filter((r) => links(r).length).slice(0, 2).map((r) => `${up(r.id)} < ${links(r).join(', ')}`);
     return xs.length ? xs.join('; ') : null;
   }
 
@@ -56,7 +58,11 @@
       h('thead', {}, [h('tr', {}, head.map((x) => h('th', { scope: 'col', class: x === 'd' ? 'num' : null }, [x])))]),
       h('tbody', {}, body)]);
     if (o.onRow) {
-      table.addEventListener('mouseleave', () => { if (!table.contains(root.document.activeElement)) o.onRow(null); });
+      // Al salir el ratón, manda la fila que tiene el foco, si la hay; si no, la de partida.
+      table.addEventListener('mouseleave', () => {
+        const f = root.document.activeElement;
+        o.onRow(table.contains(f) && f.dataset && f.dataset.act ? f.dataset.act : null);
+      });
       table.addEventListener('focusout', (e) => { if (!table.contains(e.relatedTarget)) o.onRow(null); });
     }
     container.appendChild(table);

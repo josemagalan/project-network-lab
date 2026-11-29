@@ -15589,9 +15589,16 @@ check('D1 T004 · AC3 y AC4: en el paso 2, la tabla a la izquierda de la red; E 
   assert.deepEqual(await precHl(page), { box: 'I', edges: 3, row: ['I'] });
   await page.locator('#btnNext').focus();
   assert.deepEqual(await precHl(page), { box: 'E', edges: 2, row: ['E'] });
-  // Una actividad sin predecesoras: su caja y ninguna flecha.
+  // Una actividad sin predecesoras: su caja y la flecha que le llega desde Inicio (T008, decisión del autor).
   await page.locator('#netView tr[data-act="A"]').hover();
-  assert.deepEqual(await precHl(page), { box: 'A', edges: 0, row: ['A'] });
+  assert.deepEqual(await precHl(page), { box: 'A', edges: 1, row: ['A'] });
+  // T008 (C-F6): con el foco en una fila, el ratón por otra y fuera de la tabla, vuelve la del foco.
+  await page.locator('#netView tr[data-act="F"]').focus();
+  await page.locator('#netView tr[data-act="K"]').hover();
+  assert.deepEqual((await precHl(page)).row, ['K']);
+  await page.mouse.move(1200, 700);
+  assert.deepEqual(await precHl(page), { box: 'F', edges: 1, row: ['F'] });
+  await page.locator('#btnNext').focus();
   // Pulsar una caja la selecciona (como siempre) y su fila queda resaltada, por encima del ratón.
   await page.mouse.move(1200, 700);
   await page.locator('#netView svg.net g.node', { has: page.locator('.nid', { hasText: /^G/ }) }).first().click();
@@ -15622,11 +15629,18 @@ check('D1 T005 · AC5: «Ver como tabla» lleva la columna de predecesoras junto
     assert.deepEqual(head.slice(0, 3), [I0.t(lang, 'results.act'), 'd', I0.t(lang, 'results.pred')]);
     const row = await page.evaluate(() => [...document.querySelectorAll('#altTable tbody tr')].map((tr) => [...tr.children].map((c) => c.textContent.trim())).find((r) => r[0].startsWith('E')));
     assert.equal(row[2], 'A, B');
-    // Al volver al paso 1, no hay «Ver como tabla» ni tabla de tiempos; al volver al 2, sigue abierta.
-    await page.goto(`${BASE}/cpm.html#v=route&ex=ej6&step=0&lang=${lang}&nota=${nota}`);
-    await page.waitForSelector('#netView table.prec');
+    // Al volver al paso 1, no hay «Ver como tabla» ni tabla de tiempos; al volver al 2, sigue abierta (T008).
+    await page.goto(`${BASE}/cpm.html#v=route&ex=ej6&step=1&lang=${lang}&nota=${nota}`);
+    await page.waitForSelector('#netView .prec-wrap svg.net');
+    assert.equal(await visible(page, '#altTable'), true, 'paso 2: la tabla sigue abierta');
+    assert.deepEqual((await page.locator('#altTable thead th').allTextContents()).slice(0, 3), [I0.t(lang, 'results.act'), 'd', I0.t(lang, 'results.pred')], 'paso 2: con «Pred.»');
+    await page.locator('#btnPrev').click();
+    await page.waitForSelector('#netView table.prec:not(.prec-live)');
     assert.equal(await visible(page, '#btnTable'), false);
     assert.equal(await visible(page, '#altTable'), false);
+    await page.locator('#btnNext').click();
+    await page.waitForSelector('#netView .prec-wrap svg.net');
+    assert.equal(await visible(page, '#altTable'), true, 'de vuelta en el paso 2, sigue abierta');
     await close(page);
   }
 });
@@ -15640,10 +15654,22 @@ check('D1 T004 · AC7: pasos 1 y 2 de la ruta ROY: axe sin violaciones en claro 
       const b = await page.evaluate(() => ({ y: window.scrollY, bottom: Math.max(...[...document.querySelectorAll('#netView table.prec, #netView svg.net')].map((e) => e.getBoundingClientRect().bottom)) }));
       assert.ok(b.bottom <= 720, `paso ${st + 1}: ${JSON.stringify(b)}`);
       await close(page);
-      const m = await lab(`v=route&ex=ej6&step=${st}&lang=${lang}`, { scheme, width: 360, height: 740 });
-      await m.waitForSelector('#netView table.prec');
-      assert.ok(await m.evaluate(() => document.documentElement.scrollWidth) <= 360, `360 px, paso ${st + 1}`);
-      await close(m);
+      for (const ex of ['ej6', 'hillier']) {
+        const m = await lab(`v=route&ex=${ex}&step=${st}&lang=${lang}`, { scheme, width: 360, height: 740 });
+        await m.waitForSelector('#netView table.prec');
+        assert.ok(await m.evaluate(() => document.documentElement.scrollWidth) <= 360, `360 px, ${ex}, paso ${st + 1}`);
+        // T008 (C-F1): axe también a 360 px (la red del paso 2 se desplaza en su caja, que recibe el foco).
+        await axe(m, `D1 · ${ex} · paso ${st + 1} · ${scheme} · ${lang} · 360`);
+        const g = await m.evaluate(() => {
+          const r = (s) => { const e = document.querySelector(s); return e ? e.getBoundingClientRect() : null; };
+          const nv = r('#netView'); const tb = r('#netView table.prec'); const sv = r('#netView svg.net'); const pn = r('#netView .prec-net');
+          return { tbRight: tb.right, nvRight: nv.right, tbBottom: tb.bottom, svTop: sv ? sv.top : null, pnW: pn ? pn.width : null, nvW: nv.width };
+        });
+        // T008 (C-F2): la tabla cabe en su caja; (C-F4): en el paso 2, encima de la red, que ocupa todo el ancho.
+        assert.ok(g.tbRight <= g.nvRight + 1, `360 px, ${ex}, paso ${st + 1}: la tabla se sale (${JSON.stringify(g)})`);
+        if (st === 1) assert.ok(g.tbBottom <= g.svTop && Math.abs(g.pnW - g.nvW) < 40, `360 px, ${ex}: la tabla encima de la red (${JSON.stringify(g)})`);
+        await close(m);
+      }
     }
   }
 });

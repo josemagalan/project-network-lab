@@ -754,11 +754,14 @@
   function precBuild(rc) {
     const acts = new Set(model.project.activities.map((a) => a.id));
     const tb = h('div', { class: 'prec-table' });
-    const net = h('div', { class: 'prec-net' });
+    // La red se desplaza en su caja cuando no cabe: con foco y nombre, como las demás cajas que se desplazan.
+    const net = h('div', { class: 'prec-net scroll-box', tabindex: '0', role: 'region', 'aria-label': t('view.graphAon') });
     clear($('netView')).appendChild(h('div', { class: 'prec-wrap' }, [tb, net]));
     const draw = () => {
       const hl = selected && acts.has(selected) ? selected : precHover || PT().defaultRow(model.project);
-      const preds = hl ? (model.project.preds[hl] || []).map((p) => [p, hl]) : [];
+      // Sin predecesoras, la flecha que llega desde Inicio.
+      const ps = hl ? model.project.preds[hl] || [] : [];
+      const preds = hl ? (ps.length ? ps : [G.topo.START]).map((p) => [p, hl]) : [];
       G.royView.render(net, Object.assign({}, rc, { selected: hl, selPrecs: preds }));
       tb.querySelectorAll('tr[data-act]').forEach((tr) => tr.classList.toggle('sel', tr.dataset.act === hl));
     };

@@ -54,4 +54,6 @@ test('D1 T001 · AC2: el aviso de los ejemplos dados por posteriores lleva sus d
   assert.equal(T.succSample(h.rows, h.mode), null);
   assert.equal(T.succSample([{ id: 'K', duration: '1', links: '' }, { id: 'X', duration: '2', links: ' Y;Z ' }], 'succ'), 'X < Y, Z');
   assert.equal(T.succSample([{ id: 'K', duration: '1', links: '' }], 'succ'), null);
+  // T008 (C-F5): con los identificadores como los escribe core/project (en mayúsculas), no como vienen en la tabla.
+  assert.equal(T.succSample([{ id: 'a', duration: '1', links: 'c' }, { id: 'b', duration: '1', links: 'c' }, { id: 'c', duration: '1', links: '' }], 'succ'), 'A < C; B < C');
 });
