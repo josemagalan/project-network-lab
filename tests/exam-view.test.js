@@ -156,14 +156,14 @@ test('F3f T010 · un bloque desconocido no se pinta y no rompe el resto', () => 
   assert.deepEqual(box.children.map((c) => c.textContent), ['Sigue']);
 });
 
-test('F3f T011 · la cabecera del enunciado (asignatura, convocatoria, fecha, duración, nombre y DNI, instrucciones) y el título de la solución y de la rúbrica, como texto', () => {
+test('F3f T011 · la cabecera del enunciado (asignatura, convocatoria, fecha, duración, nombre e identificación, instrucciones) y el título de la solución y de la rúbrica, como texto', () => {
   const head = { subject: '<b>OGP</b>', call: 'Ordinaria', date: '19/01/2027', duration: '2 h', instructions: '' };
   const box = draw([{ head, id: true, instructions: 'Responde aquí.' }, { title: 'Solución' }]);
   const [hd, title] = box.children;
   assert.equal(hd.className, 'xm-headbox');
   assert.equal(byTag(hd, 'strong')[0].textContent, '<b>OGP</b>');
   assert.ok(byTag(hd, 'span').some((s) => s.textContent === 'Ordinaria · 19/01/2027 · 2 h'));
-  assert.deepEqual(all(hd, (n) => n.className === 'xm-blankline').map((n) => n.textContent), ['Nombre y apellidos:', 'DNI:']);
+  assert.deepEqual(all(hd, (n) => n.className === 'xm-blankline').map((n) => n.textContent), ['Nombre y apellidos:', 'Identificación:']);
   assert.ok(byTag(hd, 'p').some((p) => p.textContent === 'Responde aquí.'));
   assert.equal(title.tag, 'h2'); assert.equal(title.className, 'xm-doctitle'); assert.equal(title.textContent, 'Solución');
   // Sin casillas de nombre ni datos de la asignatura: solo las instrucciones.

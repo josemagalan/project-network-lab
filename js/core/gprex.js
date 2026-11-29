@@ -25,7 +25,7 @@
   const list = [
     {
       id: 'fc',
-      title: { es: 'Demora fin–comienzo (Tema 6b)', en: 'Finish-to-start lag (Unit 6b)' },
+      title: { es: 'Demora fin–comienzo', en: 'Finish-to-start lag' },
       source: T6B,
       unit: { es: 'periodos', en: 'periods' },
       rows: [r('A', 8, ''), r('B', 7, 'A FS+3')],
@@ -33,7 +33,7 @@
     },
     {
       id: 'cc',
-      title: { es: 'Demora comienzo–comienzo (Tema 6b)', en: 'Start-to-start lag (Unit 6b)' },
+      title: { es: 'Demora comienzo–comienzo', en: 'Start-to-start lag' },
       source: T6B,
       unit: { es: 'periodos', en: 'periods' },
       rows: [r('A', 8, ''), r('B', 7, 'A SS+3')],

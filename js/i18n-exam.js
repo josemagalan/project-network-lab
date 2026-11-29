@@ -32,7 +32,7 @@
       more: 'Cabecera, extras y papel',
       header: 'Cabecera del enunciado', subject: 'Asignatura', call: 'Convocatoria', date: 'Fecha', duration: 'Duración', instructions: 'Instrucciones',
       headerCount: '{n} de {max} caracteres',
-      extras: 'Extras del enunciado', extraId: 'Casillas para el nombre y el DNI', extraNormal: 'Tabla de la normal (con probabilidad)',
+      extras: 'Extras del enunciado', extraId: 'Casillas para el nombre y la identificación', extraNormal: 'Tabla de la normal (con probabilidad)',
       extraGrid: 'Hojas para dibujar', extraQr: 'Enlace y código QR para repasarlo',
       paper: 'Papel', paperA4: 'A4', paperLetter: 'Carta',
       docs: { label: 'Documento', s: 'Enunciado', o: 'Solución', r: 'Rúbrica' }, modelsLabel: 'Modelo a la vista', model: 'Modelo {l}',
@@ -47,7 +47,7 @@
       noProject: 'Con esta semilla no sale ningún proyecto que valga para todas las partes en {n} intentos. Prueba con otra semilla o quita alguna parte.',
     },
     head: {
-      name: 'Nombre y apellidos', id: 'DNI', page: 'Página {p} de {n}', foot: 'Modelo {l} · semilla {s}', footEx: 'Modelo {l} · {name}',
+      name: 'Nombre y apellidos', id: 'Identificación', page: 'Página {p} de {n}', foot: 'Modelo {l} · semilla {s}', footEx: 'Modelo {l} · {name}',
       instructions: 'Responde en el propio examen y justifica los resultados. Puedes usar calculadora.',
       points: '({n} puntos)', point: '(1 punto)', partTitle: 'Parte {i} · {t}',
       link: 'Después del examen, repasa este mismo proyecto en el laboratorio, con la solución paso a paso:',

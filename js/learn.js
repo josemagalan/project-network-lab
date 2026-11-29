@@ -281,7 +281,7 @@
         en: 'A correct network, always. Not always the minimum one: on small random tables they reach the minimum in 85.5% of cases, because they work without implicit precedences.',
       },
       reading: { es: null, en: null },
-      refs: ['Galán, J. M. Redes de proyectos (Tema 6a), apuntes de clase. Universidad de Burgos.'],
+      refs: ['Galán, J. M., Díaz-de la Fuente, S., Ahedo, V., Pereda, M., & Santos, J. I. (2026). Proyectos a la vista. Redes PERT, CPM y ROY en un laboratorio interactivo (cap. 4). https://josemagalan.github.io/project-network-lab-book/'],
       open: 'tipo',
     },
     cs: {

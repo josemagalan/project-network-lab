@@ -21,7 +21,7 @@
         'Hay dos sorpresas. Una relación puede dar un comienzo antes de 0, y entonces manda el inicio del proyecto. Y el proyecto no tiene por qué acabar en una actividad final: con CC o CF una sucesora puede acabar antes que su predecesora, así que la duración es el mayor fin temprano de todas.',
       ] },
       { head: 'ROY frente a PERT', paras: [
-        'En la red ROY una relación generalizada es solo una etiqueta en la flecha («CC+2»): los nodos no cambian. El método de Roy (o de los potenciales) las admite desde el principio, y por eso el Tema 6b las estudia en ROY.',
+        'En la red ROY una relación generalizada es solo una etiqueta en la flecha («CC+2»): los nodos no cambian. El método de Roy (o de los potenciales) las admite desde el principio, y por eso se suelen estudiar en ROY: Nicholas y Steyn las presentan con el método de diagramas de precedencias (§6.5, p. 212), que es la red ROY (p. 198).',
         'En la red PERT las actividades son arcos entre sucesos, y un suceso solo puede ser el comienzo o el fin de una actividad. Para que otra actividad se enganche a mitad de una, hay que partirla en trozos (Y₁, Y₂…) por donde se engancha; un desfase que no cabe en la actividad se dibuja como una espera, y un fin que solo marca una relación FF o CF, como un trozo de duración 0.',
         'La PERT equivalente deja que los trozos de una actividad se separen en el tiempo: es como si la actividad se pudiera interrumpir. Por eso dura lo mismo que la ROY o menos (en el ejemplo de la crítica al revés, 10 frente a 14). Un adelanto que no cabe en ninguna de las dos actividades necesitaría un arco de duración negativa, y la PERT lo deja fuera.',
       ] },
@@ -31,7 +31,7 @@
         'al revés: alargarla acorta el proyecto y acortarla lo alarga. El camino crítico le llega por el fin (con una FF, por ejemplo) y sale por el comienzo (con una CC): si dura más, empieza antes, y su sucesora también.',
         'neutra: ni lo uno ni lo otro. El camino crítico le llega y sale por el mismo extremo (comienzo y comienzo, o fin y fin), y su duración no está en él.',
         'bicrítica: alargarla y acortarla alargan el proyecto, porque pasan por ella un camino crítico normal y otro al revés. normal creciente: alargarla alarga el proyecto y acortarla no lo cambia (un camino normal y uno neutro). al revés decreciente: alargarla no lo cambia y acortarla lo alarga (un camino al revés y uno neutro).',
-        'En los ejemplos de la pestaña, la normal está en todos; la neutra, en ROSEBUD (Y y W), en la demora CC del Tema 6b (A) y en la figura 6.16 (B); la al revés, en su ejemplo (B); y la bicrítica, la normal creciente y la al revés decreciente, en el de las seis clases (C, D y B).',
+        'En los ejemplos de la pestaña, la normal está en todos; la neutra, en ROSEBUD (Y y W), en el ejemplo «Demora comienzo–comienzo» (A) y en la figura 6.16 (B); la al revés, en su ejemplo (B); y la bicrítica, la normal creciente y la al revés decreciente, en el de las seis clases (C, D y B).',
       ] },
       { head: 'ROSEBUD y la actividad Y', paras: [
         'En el ejemplo 6.1 de Nicholas y Steyn, ROSEBUD dura 24 con las relaciones generalizadas, y no 26 como con FC. Y es crítica, y el libro comenta que acortarla alargaría el proyecto.',
@@ -58,7 +58,7 @@
         'There are two surprises. A relation may give a start before 0, and then the project start governs. And the project need not end with a final activity: with SS or SF a successor can finish before its predecessor, so the duration is the largest early finish of all.',
       ] },
       { head: 'AON versus AOA', paras: [
-        'In the AON network a generalized relation is just a label on the arrow (“SS+2”): the nodes do not change. Roy’s method (the potentials method) allows them from the start, and that is why Topic 6b studies them in AON.',
+        'In the AON network a generalized relation is just a label on the arrow (“SS+2”): the nodes do not change. Roy’s method (the potentials method) allows them from the start, and that is why they are usually studied in AON: Nicholas and Steyn present them with the precedence diagramming method (§6.5, p. 212), which is the AON network (p. 198).',
         'In the AOA network activities are arrows between events, and an event can only be the start or the finish of an activity. For another activity to hook onto the middle of one, it must be split into pieces (Y₁, Y₂…) where it hooks on; a lag that does not fit in the activity is drawn as a wait, and a finish marked only by an FF or SF relation, as a piece of duration 0.',
         'The equivalent AOA network lets the pieces of an activity drift apart in time: it is as if the activity could be interrupted. That is why it lasts the same as the AON network or less (in the reverse critical example, 10 against 14). A lead that fits in neither activity would need an arrow of negative duration, and the AOA network leaves it out.',
       ] },
@@ -68,7 +68,7 @@
         'reverse: lengthening it shortens the project and shortening it lengthens it. The critical path reaches it at its finish (through an FF, for example) and leaves at its start (through an SS): if it lasts longer, it starts earlier, and so does its successor.',
         'neutral: neither. The critical path reaches it and leaves it at the same end (start and start, or finish and finish), and its duration is not on it.',
         'bicritical: lengthening it and shortening it both lengthen the project, because a normal critical path and a reverse one go through it. increasing normal: lengthening it lengthens the project and shortening it does not change it (a normal path and a neutral one). decreasing reverse: lengthening it does not change the project and shortening it lengthens it (a reverse path and a neutral one).',
-        'In the examples of the tab, the normal class appears in all of them; the neutral one, in ROSEBUD (Y and W), in the SS delay of Topic 6b (A) and in figure 6.16 (B); the reverse one, in its example (B); and the bicritical, increasing normal and decreasing reverse ones, in the six classes example (C, D and B).',
+        'In the examples of the tab, the normal class appears in all of them; the neutral one, in ROSEBUD (Y and W), in the “Start-to-start lag” example (A) and in figure 6.16 (B); the reverse one, in its example (B); and the bicritical, increasing normal and decreasing reverse ones, in the six classes example (C, D and B).',
       ] },
       { head: 'ROSEBUD and activity Y', paras: [
         'In example 6.1 of Nicholas and Steyn, ROSEBUD lasts 24 with the generalized relations, not 26 as with FS. Y is critical, and the book remarks that shortening it would lengthen the project.',
@@ -87,7 +87,6 @@
     es: [
       'Roy, B. (Dir.) (1964). Les problèmes d’ordonnancement : applications et méthodes. Dunod.',
       'Domínguez Machuca, J. A. et al. (1995). Dirección de operaciones: aspectos tácticos y operativos en la producción y los servicios. McGraw-Hill.',
-      'Apuntes de la asignatura, Tema 6b: Secuenciación ROY (demoras FC y CC).',
       'Nicholas, J. M. y Steyn, H. (2012). Project Management for Engineering, Business and Technology (4.ª ed.), cap. 6. Routledge.',
       'Wiest, J. D. (1981). Precedence diagramming method: Some unusual characteristics and their implications for project managers. Journal of Operations Management, 1(3), 121–130.',
       'Elmaghraby, S. E. y Kamburowski, J. (1992). The analysis of activity networks under generalized precedence relations (GPRs). Management Science, 38(9), 1245–1263.',
@@ -96,7 +95,6 @@
     en: [
       'Roy, B. (Ed.) (1964). Les problèmes d’ordonnancement : applications et méthodes [Scheduling problems: applications and methods]. Dunod.',
       'Domínguez Machuca, J. A. et al. (1995). Dirección de operaciones: aspectos tácticos y operativos en la producción y los servicios [Operations management]. McGraw-Hill.',
-      'Course notes, Topic 6b: ROY sequencing (FS and SS delays).',
       'Nicholas, J. M. and Steyn, H. (2012). Project Management for Engineering, Business and Technology (4th ed.), ch. 6. Routledge.',
       'Wiest, J. D. (1981). Precedence diagramming method: Some unusual characteristics and their implications for project managers. Journal of Operations Management, 1(3), 121–130.',
       'Elmaghraby, S. E. and Kamburowski, J. (1992). The analysis of activity networks under generalized precedence relations (GPRs). Management Science, 38(9), 1245–1263.',

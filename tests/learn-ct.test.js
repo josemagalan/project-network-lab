@@ -1,7 +1,7 @@
 'use strict';
 // F5b T014: «Aprende más» de coste–tiempo (js/learn-ct.js, grupo cl): las mismas secciones en los dos idiomas, lo que pide la
 // spec (la recta y la pendiente, solo críticas y todos los caminos, por qué la regla puede fallar con el caso rf, el modelo
-// lineal, indirectos, penalizaciones y primas, el atajo, Ackoff y Sasieni y las reglas estocásticas) y sus referencias. Las
+// lineal, indirectos, penalizaciones y primas, el atajo, las revisiones de Zhou et al. y Hosseinpour et al. y las reglas estocásticas) y sus referencias. Las
 // cifras que cuenta son las del núcleo.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -24,9 +24,9 @@ test('F5b T014: «Aprende más» tiene las mismas secciones y párrafos en espa�
 test('F5b T014: cuenta lo que pide la spec y cita sus fuentes', () => {
   const es = all('es');
   for (const w of ['pendiente', 'punto normal', 'punto urgente', 'críticas', 'todos los caminos críticos', 'corte mínimo', 'vuelve a alargar', 'modelo lineal',
-    'indirecto', 'penalización', 'prima', 'atajo', 'Ackoff y Sasieni', 'índice de criticidad']) assert.ok(es.includes(w), w);
+    'indirecto', 'penalización', 'prima', 'atajo', 'Zhou et al. (2013)', 'Hosseinpour et al. (2023)', 'índice de criticidad']) assert.ok(es.includes(w), w);
   const refs = L.refs.es.join(' ');
-  for (const w of ['Klastorin', 'Nicholas', 'Tema 6c', 'Kelley', 'Fulkerson', 'Phillips', 'Ackoff', 'Domínguez Machuca', 'Dios Palomares', 'Johnson', 'Van Slyke']) assert.ok(refs.includes(w), w);
+  for (const w of ['Klastorin', 'Nicholas', 'Kelley', 'Fulkerson', 'Phillips', 'Johnson', 'Van Slyke', 'Zhou', 'Hosseinpour']) assert.ok(refs.includes(w), w);
 });
 
 test('F5b T014: las cifras de los ejemplos que cuenta son las del núcleo (Klastorin, Nicholas y la regla que falla)', () => {

@@ -3,7 +3,7 @@
  * bloque 4): la recta coste–tiempo y la pendiente; por qué solo se acortan críticas y hay que acortar todos los caminos
  * críticos; por qué la regla paso a paso puede fallar, con el caso del ejemplo `rf` (el «¿Por qué?» del tablero 125); el
  * modelo lineal; los costes indirectos, las penalizaciones y las primas; el atajo de Nicholas; y, solo citados, el algoritmo
- * de Ackoff y Sasieni, el coste no lineal y las reglas de compresión con duraciones inciertas. Va en su propio grupo bajo
+ * de las revisiones de Zhou et al. y Hosseinpour et al. (en lugar de Ackoff y Sasieni, como el libro), el coste no lineal y las reglas de compresión con duraciones inciertas. Va en su propio grupo bajo
  * demanda (cl): se carga al abrir el diálogo, no con la pestaña (principio 27). Las cifras son las del núcleo
  * (tests/learn-ct.test.js lo comprueba).
  */
@@ -30,11 +30,11 @@
         'Desde ese paso la regla ya no parte de un óptimo, así que sigue por encima. Los métodos exactos (Fulkerson, 1961; Phillips y Dessouky, 1977) permiten alargar en el mismo paso en que se acorta; la pestaña calcula el óptimo aparte, con el modelo lineal, y lo enseña en su columna.',
       ] },
       { head: 'El óptimo: el modelo lineal', paras: [
-        'Kelley (1961) planteó el problema como un programa lineal, y Klastorin lo resuelve con una hoja de cálculo (figura 5.11; Tema 6c, diapositiva 13). Las variables son el comienzo y el fin de cada actividad. Su duración, fin − comienzo, está entre la urgente y la normal; cada actividad empieza después de que acabe cada predecesora; y el proyecto acaba no más tarde de la duración T que se pide.',
+        'Kelley (1961) planteó el problema como un programa lineal, y Klastorin lo resuelve con una hoja de cálculo (figura 5.11). Las variables son el comienzo y el fin de cada actividad. Su duración, fin − comienzo, está entre la urgente y la normal; cada actividad empieza después de que acabe cada predecesora; y el proyecto acaba no más tarde de la duración T que se pide.',
         'Se minimiza el coste directo: la suma de los costes normales más, por cada actividad, su pendiente por las unidades que se le quitan. Como todas las restricciones son diferencias entre tiempos, el óptimo sale con duraciones enteras. La pestaña lo resuelve para cada duración, de la normal a la mínima: es la columna «Óptimo» y la curva del coste directo.',
       ] },
       { head: 'Costes indirectos, penalizaciones y primas', paras: [
-        'Acortar sube el coste directo, pero baja el indirecto (supervisión, alquileres, gastos generales), que va con la duración. El coste total es directo + indirecto fijo + indirecto por periodo × duración + penalización por cada periodo de retraso sobre el plazo − prima por cada periodo de adelanto. Su mínimo es la duración más barata (Tema 6c, diapositiva 16).',
+        'Acortar sube el coste directo, pero baja el indirecto (supervisión, alquileres, gastos generales), que va con la duración. El coste total es directo + indirecto fijo + indirecto por periodo × duración + penalización por cada periodo de retraso sobre el plazo − prima por cada periodo de adelanto. Su mínimo es la duración más barata (Klastorin, figura 5.12).',
         'En Klastorin (figura 5.13), con 7 por semana de indirecto y 5 de penalización por cada semana más allá de la 19, el mínimo es 481 a 19 semanas. En Nicholas (figura 7.7), con prima y penalización, las duraciones de 19 y 20 semanas empatan en 131: la prima no basta para que terminar en 18 sea lo mejor.',
       ] },
       { head: 'El atajo de Nicholas', paras: [
@@ -42,7 +42,7 @@
         'El atajo tampoco es exacto: alargar primero la de mayor pendiente puede impedir alargar otras que, juntas, ahorran más. La pestaña lo compara con el óptimo y avisa de la diferencia.',
       ] },
       { head: 'Otros métodos, solo citados', paras: [
-        'El Tema 6c presenta también el algoritmo de Ackoff y Sasieni (1968), recogido por Domínguez Machuca (1995) y por Dios Palomares y Cañas Madueño (1981). La pestaña no lo sigue paso a paso: enseña la regla y el óptimo.',
+        'Este coste–tiempo, con rectas y unidades enteras, es el punto de partida de una literatura muy amplia: opciones discretas para cada actividad, la calidad como tercer objetivo, duraciones y costes inciertos, y métodos exactos, heurísticos y metaheurísticos. Dos revisiones sirven de entrada: Zhou et al. (2013) y Hosseinpour et al. (2023). La pestaña no sigue esos métodos: enseña la regla y el óptimo.',
         'Cuando las duraciones son inciertas, Johnson y Schou (1990, en Klastorin, cap. 6) proponen tres reglas: acortar la actividad del camino crítico esperado con menor pendiente; la de mayor índice de criticidad (Van Slyke, 1963); o la de menor coste por unidad de duración esperada que se gana, que tiene en cuenta ese índice. Los índices de criticidad se calculan en «Duraciones inciertas» (Montecarlo).',
       ] },
     ],
@@ -68,11 +68,11 @@
         'From that step on the rule no longer starts from an optimum, so it stays above. The exact methods (Fulkerson, 1961; Phillips and Dessouky, 1977) allow lengthening in the same step as shortening; the tab computes the optimum separately, with the linear model, and shows it in its column.',
       ] },
       { head: 'The optimum: the linear model', paras: [
-        'Kelley (1961) stated the problem as a linear program, and Klastorin solves it with a spreadsheet (Fig. 5.11; Topic 6c, slide 13). The variables are the start and the finish of each activity. Its duration, finish − start, lies between the crash and the normal one; each activity starts after each predecessor finishes; and the project finishes no later than the duration T asked for.',
+        'Kelley (1961) stated the problem as a linear program, and Klastorin solves it with a spreadsheet (Fig. 5.11). The variables are the start and the finish of each activity. Its duration, finish − start, lies between the crash and the normal one; each activity starts after each predecessor finishes; and the project finishes no later than the duration T asked for.',
         'The direct cost is minimized: the sum of the normal costs plus, for each activity, its slope times the units taken off. Since every constraint is a difference between times, the optimum comes out with whole durations. The tab solves it for each duration, from the normal to the minimum: it is the “Optimum” column and the direct cost curve.',
       ] },
       { head: 'Indirect costs, penalties and bonuses', paras: [
-        'Shortening raises the direct cost but lowers the indirect cost (supervision, rentals, overheads), which goes with the duration. The total cost is direct + fixed indirect + indirect per period × duration + penalty per period late beyond the deadline − bonus per period early. Its minimum is the cheapest duration (Topic 6c, slide 16).',
+        'Shortening raises the direct cost but lowers the indirect cost (supervision, rentals, overheads), which goes with the duration. The total cost is direct + fixed indirect + indirect per period × duration + penalty per period late beyond the deadline − bonus per period early. Its minimum is the cheapest duration (Klastorin, Fig. 5.12).',
         'In Klastorin (Fig. 5.13), with 7 per week of indirect cost and a penalty of 5 for each week beyond week 19, the minimum is 481 at 19 weeks. In Nicholas (Fig. 7.7), with a bonus and a penalty, the durations of 19 and 20 weeks tie at 131: the bonus is not enough to make finishing at 18 the best choice.',
       ] },
       { head: 'Nicholas’s shortcut', paras: [
@@ -80,7 +80,7 @@
         'The shortcut is not exact either: lengthening the highest slope first can prevent lengthening others that, together, save more. The tab compares it with the optimum and shows the difference.',
       ] },
       { head: 'Other methods, only cited', paras: [
-        'Topic 6c also presents the Ackoff and Sasieni algorithm (1968), described by Domínguez Machuca (1995) and by Dios Palomares and Cañas Madueño (1981). The tab does not follow it step by step: it shows the rule and the optimum.',
+        'This time–cost problem, with straight lines and whole units, is the starting point of a very large literature: discrete options for each activity, quality as a third objective, uncertain durations and costs, and exact, heuristic and metaheuristic methods. Two reviews are a good way in: Zhou et al. (2013) and Hosseinpour et al. (2023). The tab does not follow those methods: it shows the rule and the optimum.',
         'When durations are uncertain, Johnson and Schou (1990, in Klastorin, ch. 6) propose three rules: shorten the activity on the expected critical path with the smallest slope; the one with the largest criticality index (Van Slyke, 1963); or the one with the lowest cost per unit of expected duration gained, which takes that index into account. Criticality indices are computed in “Uncertain durations” (Monte Carlo).',
       ] },
     ],
@@ -90,28 +90,24 @@
     es: [
       'Klastorin, T. (2010). Gestión de proyectos. Profit Editorial (caps. 5 y 6).',
       'Nicholas, J. M. y Steyn, H. (2012). Project Management for Engineering, Business and Technology (4.ª ed.), cap. 7, §7.1. Routledge.',
-      'Apuntes de la asignatura, Tema 6c: Relación tiempo/coste (diapositivas 10–16).',
       'Kelley, J. E. (1961). Critical-path planning and scheduling: Mathematical basis. Operations Research, 9(3), 296–320.',
       'Fulkerson, D. R. (1961). A network flow computation for project cost curves. Management Science, 7(2), 167–178.',
       'Phillips, S. y Dessouky, M. I. (1977). Solving the project time/cost tradeoff problem using the minimal cut concept. Management Science, 24(4), 393–400.',
-      'Ackoff, R. L. y Sasieni, M. W. (1968). Fundamentals of Operations Research, cap. 11. Wiley (trad.: Fundamentos de investigación de operaciones, Limusa, 1971).',
-      'Domínguez Machuca, J. A. et al. (1995). Dirección de operaciones: aspectos tácticos y operativos en la producción y los servicios. McGraw-Hill.',
-      'Dios Palomares, R. y Cañas Madueño, J. A. (1981). El algoritmo de Ackoff-Sasieni en el control de proyectos: uso de los microcomputadores. Revista Española de Financiación y Contabilidad, X(35), 383–418.',
       'Johnson, G. y Schou, C. D. (1990). Expediting projects in PERT with stochastic time estimates. Project Management Journal, 21(2), 29–33 (citado en Klastorin, cap. 6).',
       'Van Slyke, R. M. (1963). Monte Carlo methods and the PERT problem. Operations Research, 11(5), 839–860.',
+      'Zhou, J., Love, P. E. D., Wang, X., Teo, K. L. e Irani, Z. (2013). A review of methods and algorithms for optimizing construction scheduling. Journal of the Operational Research Society, 64(8), 1091–1105.',
+      'Hosseinpour, M., Roghanian, E. y Weber, G.-W. (2023). The time-cost trade-off problem and its extensions: A state-of-the-art survey and outlook. Journal of Project Management, 8(3), 141–164.',
     ],
     en: [
       'Klastorin, T. (2010). Gestión de proyectos [Project management]. Profit Editorial (chs. 5 and 6).',
       'Nicholas, J. M. and Steyn, H. (2012). Project Management for Engineering, Business and Technology (4th ed.), ch. 7, §7.1. Routledge.',
-      'Course notes, Topic 6c: Time/cost trade-off (slides 10–16).',
       'Kelley, J. E. (1961). Critical-path planning and scheduling: Mathematical basis. Operations Research, 9(3), 296–320.',
       'Fulkerson, D. R. (1961). A network flow computation for project cost curves. Management Science, 7(2), 167–178.',
       'Phillips, S. and Dessouky, M. I. (1977). Solving the project time/cost tradeoff problem using the minimal cut concept. Management Science, 24(4), 393–400.',
-      'Ackoff, R. L. and Sasieni, M. W. (1968). Fundamentals of Operations Research, ch. 11. Wiley.',
-      'Domínguez Machuca, J. A. et al. (1995). Dirección de operaciones: aspectos tácticos y operativos en la producción y los servicios [Operations management]. McGraw-Hill.',
-      'Dios Palomares, R. and Cañas Madueño, J. A. (1981). El algoritmo de Ackoff-Sasieni en el control de proyectos: uso de los microcomputadores [The Ackoff-Sasieni algorithm in project control: using microcomputers]. Revista Española de Financiación y Contabilidad, X(35), 383–418.',
       'Johnson, G. and Schou, C. D. (1990). Expediting projects in PERT with stochastic time estimates. Project Management Journal, 21(2), 29–33 (cited in Klastorin, ch. 6).',
       'Van Slyke, R. M. (1963). Monte Carlo methods and the PERT problem. Operations Research, 11(5), 839–860.',
+      'Zhou, J., Love, P. E. D., Wang, X., Teo, K. L. and Irani, Z. (2013). A review of methods and algorithms for optimizing construction scheduling. Journal of the Operational Research Society, 64(8), 1091–1105.',
+      'Hosseinpour, M., Roghanian, E. and Weber, G.-W. (2023). The time-cost trade-off problem and its extensions: A state-of-the-art survey and outlook. Journal of Project Management, 8(3), 141–164.',
     ],
   };
 

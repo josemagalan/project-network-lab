@@ -47,11 +47,11 @@ test('T012: las cifras del ejemplo discreto de Klastorin que cita el texto son l
   has(ex.crit[2], 3);                                 // C = 0,660
   const pc = ex.paths.list.reduce((s, p) => s + p.crit, 0);
   has(pc, 3);                                         // los caminos suman 1,048
-  // Sin los empates (la diapositiva, con 1/3 exacto): C = 0,660 − 0,048 = 0,612.
+  // Sin los empates (el convenio de Klastorin, con 1/3 exacto): C = 0,660 − 0,048 = 0,612.
   has(ex.crit[2] - 0.8 * 0.2 * 0.3, 3);
   has(0.8 * 0.2 * 0.3, 3);
   ex.sig.forEach((v) => has(v, 3));                   // 0,603 · 0,743 · 0,817 · 0,790
-  // Y el texto no da la cifra de la diapositiva como la del laboratorio: 0,611 no aparece.
+  // Y el texto no da la cifra de Klastorin como la del laboratorio: 0,611 no aparece.
   assert.doesNotMatch(all('es'), /0,611/);
 });
 
@@ -72,6 +72,15 @@ test('T012: las cuentas del error del Montecarlo y de Schonberger', () => {
   };
   has(emax([0.1, 0.8, 0.1]), 2);         // 14,55
   has(emax([0.3, 0.4, 0.3]), 2);         // 14,65
+});
+
+test('Referencias UBU: el error del Montecarlo con el proyecto de seis tareas de Klastorin (beta-PERT, semilla 2026), como en M7', () => {
+  const S = require('../js/core/sim.js');
+  const model = modelOf('kl');   // ya en orden topológico, como lo deja tcl.simModel en M7
+  const at = (n) => { const su = S.summary(S.run({ kind: 'project', model, n, us: 2026 }).durations); return [su.mean, 1.96 * su.sd / Math.sqrt(n)]; };
+  const [m2, e2] = at(100); const [m4, e4] = at(10000);
+  has(m2, 2); has(e2, 2); has(m4, 2); has(e4, 2);    // 24,76 ± 0,58 y 24,67 ± 0,06
+  assert.ok(e2 / e4 > 9 && e2 / e4 < 11, 'unas 10 veces más estrecho');
 });
 
 test('T012: learn-m7 va en su propio grupo bajo demanda (l7), no en cpm.html, ni con M7 ni con «Aprende más» de M5 y M6', () => {

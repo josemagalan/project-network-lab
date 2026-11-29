@@ -14225,7 +14225,7 @@ check('F5c T012 · AC5: esquema paralelo con predicción (Nicholas 7.23, EN, tab
   assert.equal(await page.locator('#rsPredEmpty').isVisible(), true);
   assert.match(await setCheck(['F', 'D']), /Not all of them fit: with F and D, period 5 would need 15 workers and there are 10\./);
   assert.match(await again(['F']), /One more fits: E also fits at 4\./);
-  assert.match(await again(['D']), /The rule goes first: F \(total slack: 0\) comes before D \(7\)\./);
+  assert.match(await again(['D']), /The rule goes first: F \(total float: 0\) comes before D \(7\)\./);
   assert.match(await again(['F', 'E']), /Right: F and E start\./);
   assert.match(await page.locator('#rsStepText').innerText(), /D waits: period 5 would need 20 workers and there are 10; it starts at 10\./);
   assert.equal(await page.locator('#rsGantt .rsg-bar[data-act="F"]').count(), 1);

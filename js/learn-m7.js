@@ -1,6 +1,6 @@
 /*
  * learn-m7 — «Aprende más» de M7, Montecarlo e índices (spec f4b-montecarlo-indices; plan P4 y P11, bloque 4; T012):
- * la criticidad como probabilidad y sus límites, los empates frente a la diapositiva del Tema 6c, la crucialidad, los dos
+ * la criticidad como probabilidad y sus límites, los empates (el convenio de Klastorin frente al del laboratorio), la crucialidad, los dos
  * índices a la vez, la significación, las distribuciones, el error del Montecarlo, la hipótesis de Schonberger y el
  * código en Python. Va en su propio grupo bajo demanda (l7): se carga al abrir el diálogo, no con M7 (principio 27).
  * Las cifras de los ejemplos (Klastorin discreto y Williams) se comprueban contra core/mc en tests/learn-m7.test.js.
@@ -14,12 +14,12 @@
       sections: [
         { head: 'La criticidad como probabilidad', paras: [
           'Con duraciones fijas, una actividad es crítica o no lo es. Con duraciones inciertas, cada réplica tiene su propio camino crítico, y la pregunta pasa a ser con qué probabilidad lo es. Van Slyke (1963) fue el primero en simular así una red PERT y en contar en cuántas réplicas era crítica cada actividad.',
-          'Dodin y Elmaghraby (1985) definen la criticidad de un camino como la probabilidad de que sea crítico, y la de una actividad como la suma de las de los caminos que pasan por ella, es decir, la probabilidad de que esté en un camino crítico. El laboratorio la estima contando las réplicas en que la actividad tiene holgura total 0, como las columnas t(j), 1 o 0, de la simulación de Klastorin en el Tema 6c.',
+          'Dodin y Elmaghraby (1985) definen la criticidad de un camino como la probabilidad de que sea crítico, y la de una actividad como la suma de las de los caminos que pasan por ella, es decir, la probabilidad de que esté en un camino crítico. El laboratorio la estima contando las réplicas en que la actividad tiene holgura total 0, como las columnas t(j), 1 o 0, de la simulación de Klastorin (figura 6.10).',
         ] },
-        { head: 'Empates: 0,660 frente al 61,1 % de la diapositiva', paras: [
-          'En el ejemplo discreto de Klastorin (Tema 6c) hay réplicas en que dos caminos empatan: con B = 12, C = 15 y D = 3, los caminos B–D y C duran 15. Pasa con probabilidad 0,8 · 0,2 · 0,3 = 0,048.',
-          'La diapositiva da cada empate a un solo camino, B–D, y por eso C sale con un 61,1 %. El laboratorio cuenta como críticas todas las actividades con holgura total 0, así que en esos empates C también es crítica: 0,612 + 0,048 = 0,660. Por eso la criticidad de los caminos suma 1,048 y no 1.',
-          'La diapositiva da 61,1 % y no 61,2 % porque usa 0,333 en lugar de 1/3. Su duración esperada, 23,22, sale de lo mismo: con 1/3 exacto es 23,248.',
+        { head: 'Empates: 0,660 o 61,1 %, según el convenio', paras: [
+          'En el ejemplo discreto de Klastorin (figuras 6.5 a 6.8) hay réplicas en que dos caminos empatan: con B = 12, C = 15 y D = 3, los caminos B–D y C duran 15. Pasa con probabilidad 0,8 · 0,2 · 0,3 = 0,048.',
+          'Klastorin da cada empate a un solo camino, B–D (figura 6.6), y por eso C sale con un 61,1 % (figura 6.8). El laboratorio cuenta como críticas todas las actividades con holgura total 0, así que en esos empates C también es crítica: 0,612 + 0,048 = 0,660. Por eso la criticidad de los caminos suma 1,048 y no 1. Las dos cuentas son correctas; lo que cambia es el convenio.',
+          'El 61,1 % y no 61,2 % viene de usar 0,333 en lugar de 1/3; la duración esperada que da Klastorin, 23,22, sale de lo mismo: con 1/3 exacto es 23,248.',
         ] },
         { head: 'Los límites de la criticidad', paras: [
           'La criticidad solo mira probabilidades, no cuánto alarga el proyecto una actividad. Williams (2002, §5) lo enseña con dos actividades en paralelo: B dura 0 casi siempre, pero con un 1 % de probabilidad dura 100; A dura 0,1 o 0,2. A es crítica el 99 % de las veces y B el 1 %, aunque el riesgo de tardar 100 está en B.',
@@ -45,12 +45,12 @@
           'Con los mismos a, m y b, la uniforme tiene más varianza que la triangular, y la triangular, más que la beta-PERT. La lognormal tiene la cola larga a la derecha: sirve para actividades que casi nunca se adelantan, pero a veces se retrasan mucho.',
         ] },
         { head: 'El error del Montecarlo', paras: [
-          'Una simulación da estimaciones, no valores exactos. El error de la media baja como s/√n: con 100 veces más réplicas, el intervalo al 95 % (± 1,96·s/√n) es 10 veces más estrecho. En el ejemplo de seis tareas del Tema 6c, 200 réplicas dan una duración media de 27,13 con un intervalo al 95 % de 26,56 a 27,72.',
+          'Una simulación da estimaciones, no valores exactos. El error de la media baja como s/√n: con 100 veces más réplicas, el intervalo al 95 % (± 1,96·s/√n) es 10 veces más estrecho. En el proyecto informático de seis tareas de Klastorin, con la beta-PERT y la semilla 2026 (las de partida), 100 réplicas dan una duración media de 24,76 ± 0,58 semanas, y 10 000 réplicas, 24,67 ± 0,06: el intervalo es unas 10 veces más estrecho.',
           'Una probabilidad o una criticidad es una proporción, con un intervalo de ± 1,96·√(p(1 − p)/n): con 10 000 réplicas, como mucho ± 0,0098. Por eso, en el ejemplo discreto, la simulación y la cuenta exacta difieren en la segunda o la tercera cifra decimal.',
           'La misma semilla da siempre los mismos números, en la web y en Python; «Otra simulación» elige otra semilla y enseña cuánto cambian. La vista «Convergencia» enseña cómo se estrechan los intervalos al añadir réplicas.',
         ] },
         { head: 'La hipótesis de Schonberger', paras: [
-          'Schonberger (1981) explicó por qué los proyectos «siempre» se retrasan: cuando varios caminos se juntan, más varianza implica más duración esperada. En el ejemplo del Tema 6c, A dura 12, 14 o 16 (0,1, 0,8 y 0,1) y B, en paralelo, 10 o 15 (0,5 cada uno): el proyecto dura 14,55 de media, más que la media de A (14). Si la varianza de A sube (0,3, 0,4 y 0,3), con la misma media, el proyecto pasa a 14,65.',
+          'Schonberger (1981) explicó por qué los proyectos «siempre» se retrasan: cuando varios caminos se juntan, más varianza implica más duración esperada. En un ejemplo de Klastorin (figuras 6.24 a 6.26), A dura 12, 14 o 16 (0,1, 0,8 y 0,1) y B, en paralelo, 10 o 15 (0,5 cada uno): el proyecto dura 14,55 de media, más que la media de A (14). Si la varianza de A sube (0,3, 0,4 y 0,3), con la misma media, el proyecto pasa a 14,65.',
           'En M7 se ve en la duración del proyecto: la media simulada queda por encima de la de PERT, que solo mira el camino crítico de las medias.',
         ] },
         { head: 'El código en Python', paras: [
@@ -68,12 +68,12 @@
       sections: [
         { head: 'Criticality as a probability', paras: [
           'With fixed durations, an activity is either critical or not. With uncertain durations, each run has its own critical path, and the question becomes how likely it is to be critical. Van Slyke (1963) was the first to simulate a PERT network this way and to count in how many runs each activity was critical.',
-          'Dodin and Elmaghraby (1985) define the criticality of a path as the probability that it is critical, and that of an activity as the sum over the paths that go through it, that is, the probability that it lies on a critical path. The lab estimates it by counting the runs in which the activity has zero total float, like the t(j) columns, 1 or 0, of Klastorin’s simulation in Unit 6c.',
+          'Dodin and Elmaghraby (1985) define the criticality of a path as the probability that it is critical, and that of an activity as the sum over the paths that go through it, that is, the probability that it lies on a critical path. The lab estimates it by counting the runs in which the activity has zero total float, like the t(j) columns, 1 or 0, of Klastorin’s simulation (Fig. 6.10).',
         ] },
-        { head: 'Ties: 0.660 against the slide’s 61.1%', paras: [
-          'In Klastorin’s discrete example (Unit 6c) some runs have two tied paths: with B = 12, C = 15 and D = 3, paths B–D and C both take 15. That happens with probability 0.8 · 0.2 · 0.3 = 0.048.',
-          'The slide gives each tie to a single path, B–D, so C gets 61.1%. The lab counts every activity with zero total float as critical, so in those ties C is critical too: 0.612 + 0.048 = 0.660. That is why the path criticalities add up to 1.048, not 1.',
-          'The slide shows 61.1% rather than 61.2% because it uses 0.333 instead of 1/3. Its expected duration, 23.22, comes from the same rounding: with exactly 1/3 it is 23.248.',
+        { head: 'Ties: 0.660 or 61.1%, depending on the convention', paras: [
+          'In Klastorin’s discrete example (Figs. 6.5 to 6.8) some runs have two tied paths: with B = 12, C = 15 and D = 3, paths B–D and C both take 15. That happens with probability 0.8 · 0.2 · 0.3 = 0.048.',
+          'Klastorin gives each tie to a single path, B–D (Fig. 6.6), so C gets 61.1% (Fig. 6.8). The lab counts every activity with zero total float as critical, so in those ties C is critical too: 0.612 + 0.048 = 0.660. That is why the path criticalities add up to 1.048, not 1. Both counts are right; what changes is the convention.',
+          'The 61.1% rather than 61.2% comes from using 0.333 instead of 1/3; the expected duration Klastorin gives, 23.22, comes from the same rounding: with exactly 1/3 it is 23.248.',
         ] },
         { head: 'The limits of criticality', paras: [
           'Criticality only looks at probabilities, not at how much an activity lengthens the project. Williams (2002, §5) shows it with two parallel activities: B almost always takes 0, but with a 1% probability it takes 100; A takes 0.1 or 0.2. A is critical 99% of the time and B 1%, even though the risk of taking 100 lies in B.',
@@ -99,12 +99,12 @@
           'With the same a, m and b, the uniform has more variance than the triangular, and the triangular more than the beta-PERT. The lognormal has its long tail to the right: it suits activities that are hardly ever early but sometimes very late.',
         ] },
         { head: 'The Monte Carlo error', paras: [
-          'A simulation gives estimates, not exact values. The error of the mean falls as s/√n: with 100 times more runs, the 95% interval (± 1.96·s/√n) is 10 times narrower. In the six-task example of Unit 6c, 200 runs give a mean duration of 27.13 with a 95% interval from 26.56 to 27.72.',
+          'A simulation gives estimates, not exact values. The error of the mean falls as s/√n: with 100 times more runs, the 95% interval (± 1.96·s/√n) is 10 times narrower. In Klastorin’s six-task IT project, with the beta-PERT and seed 2026 (the defaults), 100 runs give a mean duration of 24.76 ± 0.58 weeks, and 10,000 runs, 24.67 ± 0.06: the interval is about 10 times narrower.',
           'A probability or a criticality is a proportion, with an interval of ± 1.96·√(p(1 − p)/n): with 10,000 runs, ± 0.0098 at most. That is why, in the discrete example, the simulation and the exact count differ in the second or third decimal place.',
           'The same seed always gives the same numbers, on the web and in Python; “Simulate again” picks another seed and shows how much they change. The “Convergence” view shows how the intervals narrow as runs are added.',
         ] },
         { head: 'Schonberger’s hypothesis', paras: [
-          'Schonberger (1981) explained why projects are “always” late: when several paths merge, more variance means a longer expected duration. In the Unit 6c example, A takes 12, 14 or 16 (0.1, 0.8 and 0.1) and B, in parallel, 10 or 15 (0.5 each): the project takes 14.55 on average, more than the mean of A (14). If the variance of A rises (0.3, 0.4 and 0.3), with the same mean, the project goes up to 14.65.',
+          'Schonberger (1981) explained why projects are “always” late: when several paths merge, more variance means a longer expected duration. In an example by Klastorin (Figs. 6.24 to 6.26), A takes 12, 14 or 16 (0.1, 0.8 and 0.1) and B, in parallel, 10 or 15 (0.5 each): the project takes 14.55 on average, more than the mean of A (14). If the variance of A rises (0.3, 0.4 and 0.3), with the same mean, the project goes up to 14.65.',
           'In M7 it shows in the project duration: the simulated mean ends up above PERT’s, which only looks at the critical path of the means.',
         ] },
         { head: 'The Python code', paras: [
