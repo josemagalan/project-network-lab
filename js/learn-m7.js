@@ -34,7 +34,7 @@
         ] },
         { head: 'Los dos índices a la vez', paras: [
           'Tampoco la crucialidad basta. En el ejemplo Williams (d), A dura 100, fija, y B, en serie, 0,1 o 0,2: las dos son críticas siempre, pero la crucialidad de A es 0 porque no varía, y la de B es 1. Aun así, quien quiera acortar el proyecto tiene que mirar A.',
-          'Williams propone mirar los dos índices. Una criticidad alta dice dónde compensa acortar la duración: si una actividad con criticidad c se acorta un poco, la duración esperada del proyecto baja unas c veces ese poco. Una crucialidad alta dice dónde compensa reducir la incertidumbre. Es lo que enseña el tornado en espejo: la criticidad a un lado y la crucialidad al otro.',
+          'Williams propone mirar los dos índices. Una criticidad alta dice dónde compensa acortar la duración: si una actividad con criticidad c se acorta un poco, δ, la duración esperada del proyecto baja unas c·δ (Williams, 2002, p. 110), siempre que las duraciones sean continuas: con valores discretos, los empates cambian la cuenta. Una crucialidad alta dice dónde compensa reducir la incertidumbre. Es lo que enseña el tornado en espejo: la criticidad a un lado y la crucialidad al otro.',
         ] },
         { head: 'El índice de significación', paras: [
           'Williams (1992) propuso también el índice de significación, que pesa cada actividad por lo que dura frente a lo que podría durar sin retrasar el proyecto: SI = E[d/(d + HT) · T/E(T)], con d la duración de la actividad en la réplica, HT su holgura total y T la duración del proyecto. El laboratorio usa la fórmula tal como la recogen Acebes y sus colegas (2021).',
@@ -88,7 +88,7 @@
         ] },
         { head: 'Both indices at once', paras: [
           'Cruciality is not enough either. In the Williams (d) example, A takes a fixed 100 and B, in series, 0.1 or 0.2: both are always critical, but the cruciality of A is 0 because it does not vary, and that of B is 1. Even so, anyone who wants to shorten the project has to look at A.',
-          'Williams proposes looking at both indices. A high criticality tells you where shortening the duration pays off: if an activity with criticality c is shortened a little, the expected project duration falls by about c times that little. A high cruciality tells you where reducing the uncertainty pays off. That is what the mirror tornado shows: criticality on one side and cruciality on the other.',
+          'Williams proposes looking at both indices. A high criticality tells you where shortening the duration pays off: if an activity with criticality c is shortened by a small δ, the expected project duration falls by about c·δ (Williams, 2002, p. 110), as long as the durations are continuous: with discrete values, ties change the count. A high cruciality tells you where reducing the uncertainty pays off. That is what the mirror tornado shows: criticality on one side and cruciality on the other.',
         ] },
         { head: 'The significance index', paras: [
           'Williams (1992) also proposed the significance index, which weighs each activity by how long it takes against how long it could take without delaying the project: SI = E[d/(d + TF) · T/E(T)], where d is the duration of the activity in the run, TF its total float and T the project duration. The lab uses the formula as given by Acebes and his colleagues (2021).',

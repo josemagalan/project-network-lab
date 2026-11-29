@@ -87,6 +87,7 @@
     nets: { label: 'Redes', roy: 'ROY', pert: 'PERT', both: 'Las dos' },
     pert: {
       title: 'Red PERT equivalente', wait: 'espera',
+      note: 'Los trozos de una actividad pueden separarse en el tiempo: la PERT admite calendarios que la ROY no admite y puede durar menos (Aprende más).',
       legend: 'Trozos con subíndice (Y₁, Y₂…); en discontinuo, las ficticias y los trozos de duración 0; «espera», el desfase que no cabe en la actividad.',
       table: 'La PERT como tabla',
       inPert: 'En la PERT: {path}{dm}.',
@@ -277,6 +278,7 @@
     nets: { label: 'Networks', roy: 'AON', pert: 'AOA', both: 'Both' },
     pert: {
       title: 'Equivalent AOA network', wait: 'wait',
+      note: 'The pieces of an activity can drift apart in time: the AOA network allows schedules the AON network does not, and it can be shorter (Learn more).',
       legend: 'Pieces with a subscript (Y₁, Y₂…); dashed, the dummies and the pieces of duration 0; “wait”, the lag that does not fit in the activity.',
       table: 'The AOA network as a table',
       inPert: 'In the AOA network: {path}{dm}.',

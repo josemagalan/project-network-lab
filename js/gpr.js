@@ -848,7 +848,9 @@
         onSelect, arcName });
       const details = h('details', { class: 'gpr-results', id: 'gprPertTable', open: pertTableOpen, ontoggle: (e) => { pertTableOpen = e.target.open; } },
         [h('summary', {}, [tg('pert.table')]), tbl]);
-      return h('section', { class: 'card gpr-card', 'aria-labelledby': 'gprPertHead' }, [h('h2', { id: 'gprPertHead' }, [tg('pert.title')]), holder,
+      return h('section', { class: 'card gpr-card', 'aria-labelledby': 'gprPertHead' }, [h('h2', { id: 'gprPertHead' }, [tg('pert.title')]),
+        // Ecos del libro (cap. 11): no es del todo equivalente; los trozos se pueden separar.
+        h('p', { class: 'muted small', id: 'gprPertCaveat' }, [tg('pert.note')]), holder,
         h('p', { class: 'gpr-swipe muted small', 'aria-hidden': 'true' }, [tg('net.swipe')]), h('p', { class: 'gpr-legend' }, [tg('pert.legend')]), details]);
     }
     function relPanel() {

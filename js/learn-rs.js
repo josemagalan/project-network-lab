@@ -22,7 +22,7 @@
         'Las dos medidas no dicen lo mismo. En Klastorin 8.1, el calendario temprano tiene un pico de 21 y una suma de cuadrados de 1877; el tardío baja el pico a 16 (con 1839), y Burgess también lo deja en 16, pero con 1735. El «Mínimo del pico» de la vista busca el menor pico posible sin alargar el proyecto; Burgess busca la menor suma de cuadrados.',
       ] },
       { head: 'La heurística de Burgess', paras: [
-        'Burgess y Killebrew (1962) proponen mover las actividades de una en una para bajar la suma de cuadrados. Se toman de la última a la primera, de mayor a menor comienzo temprano. Cada una va al comienzo que da la menor suma de cuadrados dentro del hueco que le dejan sus predecesoras y sus sucesoras sin alargar el proyecto; con empate, al más tardío, para dejar sitio a las de antes. Después se repite, hasta una pasada en la que no se mueve ninguna.',
+        'Burgess y Killebrew (1962) proponen mover las actividades de una en una para bajar la suma de cuadrados; fue el primer método sistemático para nivelar (Lee, 1975, p. 7). Los pasos, como los reproduce Lee (1975, pp. 28–29): se toman de la última a la primera, de mayor a menor comienzo temprano. Cada una va al comienzo que da la menor suma de cuadrados dentro del hueco que le dejan sus predecesoras y sus sucesoras sin alargar el proyecto; con empate, al más tardío, para dejar sitio a las de antes. Después se repite, hasta una pasada en la que no se mueve ninguna.',
         'Es una heurística: cada movimiento baja la suma o la deja igual, pero no garantiza el mínimo, porque a veces habría que mover dos actividades a la vez. En Klastorin 8.1 acaba en dos pasadas con un pico de 16, el mínimo. En LOGON, nivelando los trabajadores, baja el pico de 23 a 15, que también es el mínimo sin pasar de las 47 semanas.',
       ] },
       { head: 'Por qué es difícil', paras: [
@@ -81,7 +81,7 @@
         'The two measures do not say the same thing. In Klastorin 8.1, the early schedule has a peak of 21 and a sum of squares of 1877; the late one lowers the peak to 16 (with 1839), and Burgess also leaves it at 16, but with 1735. The view’s “Minimum peak” looks for the lowest possible peak without lengthening the project; Burgess looks for the least sum of squares.',
       ] },
       { head: 'Burgess’s heuristic', paras: [
-        'Burgess and Killebrew (1962) propose moving the activities one at a time to lower the sum of squares. They are taken from the last to the first, from the latest to the earliest early start. Each one goes to the start with the least sum of squares within the gap its predecessors and successors leave without lengthening the project; with a tie, to the latest, to leave room for the earlier ones. Then it is repeated, until a pass in which none moves.',
+        'Burgess and Killebrew (1962) propose moving the activities one at a time to lower the sum of squares; it was the first systematic levelling method (Lee, 1975, p. 7). The steps, as Lee (1975, pp. 28–29) gives them: they are taken from the last to the first, from the latest to the earliest early start. Each one goes to the start with the least sum of squares within the gap its predecessors and successors leave without lengthening the project; with a tie, to the latest, to leave room for the earlier ones. Then it is repeated, until a pass in which none moves.',
         'It is a heuristic: each move lowers the sum or leaves it equal, but it does not guarantee the minimum, because sometimes two activities would have to move at once. In Klastorin 8.1 it ends after two passes with a peak of 16, the minimum. In LOGON, levelling the workers, it lowers the peak from 23 to 15, which is also the minimum without going beyond the 47 weeks.',
       ] },
       { head: 'Why it is hard', paras: [
@@ -132,6 +132,7 @@
       'Klastorin, T. (2010). Gestión de proyectos. Profit Editorial (cap. 8).',
       'Nicholas, J. M. y Steyn, H. (2012). Project Management for Engineering, Business and Technology (4.ª ed.), cap. 6, §6.6, y cap. 7, §7.4 y §7.5. Routledge.',
       'Burgess, A. R. y Killebrew, J. B. (1962). Variation in activity level on a cyclical arrow diagram. Journal of Industrial Engineering, 13(2), 76–83.',
+      'Lee, C. (1975). A multi-resource leveling algorithm for project networks [tesis de máster]. Naval Postgraduate School, Monterey, CA.',
       'Kelley, J. E. (1963). The critical-path method: Resources planning and scheduling. En J. F. Muth y G. L. Thompson (eds.), Industrial Scheduling (pp. 347–365). Prentice-Hall.',
       'Baker, K. R. (1974). Introduction to Sequencing and Scheduling. Wiley.',
       'Davis, E. W. y Patterson, J. H. (1975). A comparison of heuristic and optimum solutions in resource-constrained project scheduling. Management Science, 21(8), 944–955.',
@@ -144,6 +145,7 @@
       'Klastorin, T. (2010). Gestión de proyectos [Project management]. Profit Editorial (ch. 8).',
       'Nicholas, J. M. and Steyn, H. (2012). Project Management for Engineering, Business and Technology (4th ed.), ch. 6, §6.6, and ch. 7, §7.4 and §7.5. Routledge.',
       'Burgess, A. R. and Killebrew, J. B. (1962). Variation in activity level on a cyclical arrow diagram. Journal of Industrial Engineering, 13(2), 76–83.',
+      'Lee, C. (1975). A multi-resource leveling algorithm for project networks [Master’s thesis]. Naval Postgraduate School, Monterey, CA.',
       'Kelley, J. E. (1963). The critical-path method: Resources planning and scheduling. In J. F. Muth and G. L. Thompson (eds.), Industrial Scheduling (pp. 347–365). Prentice-Hall.',
       'Baker, K. R. (1974). Introduction to Sequencing and Scheduling. Wiley.',
       'Davis, E. W. and Patterson, J. H. (1975). A comparison of heuristic and optimum solutions in resource-constrained project scheduling. Management Science, 21(8), 944–955.',

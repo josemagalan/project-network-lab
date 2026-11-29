@@ -62,8 +62,8 @@
     exam: {
       title: 'Cálculo de examen',
       path: 'Camino crítico de las medias', pathText: '{path} (de {mu} {unit}).', pathTextNoUnit: '{path} (de {mu}).', near: 'Casi crítico: {path} ({mu}).',
-      ties: 'Hay otros caminos críticos de las medias: {list}. Se usa el de mayor varianza, que da la probabilidad más baja.', tie: '{path} (σ² = {var})',
-      tiesMany: 'Hay otros {n} caminos críticos de las medias, por ejemplo: {list}. Se usa el de mayor varianza, que da la probabilidad más baja.',
+      ties: 'Hay otros caminos críticos de las medias: {list}. Se usa el de mayor varianza, como en los libros; con el plazo por encima de la media, es el que da la probabilidad más baja.', tie: '{path} (σ² = {var})',
+      tiesMany: 'Hay otros {n} caminos críticos de las medias, por ejemplo: {list}. Se usa el de mayor varianza, como en los libros; con el plazo por encima de la media, es el que da la probabilidad más baja.',
       mu: 'μ = suma de las medias', var: 'σ² = suma de las varianzas',
       z: 'z = (plazo − μ)/σ', zText: '({T} − {mu})/√{var} = {z} → con la tabla, z = {z2}',
       p: 'P(duración ≤ {T})', pText: 'Con la tabla, Φ({z2}) = {p4}; sin redondear z, {exact}.',
@@ -172,8 +172,8 @@
     exam: {
       title: 'Exam calculation',
       path: 'Critical path of the means', pathText: '{path} ({mu} {unit}).', pathTextNoUnit: '{path} ({mu}).', near: 'Near-critical: {path} ({mu}).',
-      ties: 'There are other critical paths of the means: {list}. The one with the largest variance is used, as it gives the lowest probability.', tie: '{path} (σ² = {var})',
-      tiesMany: 'There are {n} other critical paths of the means, for example: {list}. The one with the largest variance is used, as it gives the lowest probability.',
+      ties: 'There are other critical paths of the means: {list}. The one with the largest variance is used, as in the textbooks; with the deadline above the mean, it is the one that gives the lowest probability.', tie: '{path} (σ² = {var})',
+      tiesMany: 'There are {n} other critical paths of the means, for example: {list}. The one with the largest variance is used, as in the textbooks; with the deadline above the mean, it is the one that gives the lowest probability.',
       mu: 'μ = sum of the means', var: 'σ² = sum of the variances',
       z: 'z = (deadline − μ)/σ', zText: '({T} − {mu})/√{var} = {z} → with the table, z = {z2}',
       p: 'P(duration ≤ {T})', pText: 'With the table, Φ({z2}) = {p4}; without rounding z, {exact}.',
