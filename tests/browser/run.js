@@ -449,6 +449,124 @@ check('D3 AC9 · inglés con la notación española, oscuro y a 360 px', async (
   await close(page);
 });
 
+check('D3 revisión F1 · el intento vuelve a empezar al cambiar de idioma o de ejemplo, con el mismo paso', async () => {
+  const page = await lab('v=route&ex=ej6&step=6&pred=1&lang=es');
+  await predFill(page, [2, 6]);
+  await predCheckBtn(page);
+  assert.match((await predView(page)).status, /Te queda un intento/);
+  await setCtl(page, '#selLang', 'en');
+  assert.equal((await state(page)).step, 6);
+  let v = await predView(page);
+  assert.deepEqual([v.values, v.marks, v.diags, v.status], [['', ''], [], [], ''], 'cambiar de idioma: casillas vacías, sin marcas');
+  await predFill(page, [2, 6]);
+  await predCheckBtn(page);
+  v = await predView(page);
+  assert.ok(v.next, 'otra vez el primer intento: no revela');
+  assert.match(v.status, /You have one more try/);
+  // Otro ejemplo (Hillier y Lieberman), con el mismo paso: también desde el primer intento.
+  await page.evaluate(() => { location.hash = location.hash.replace('ex=ej6', 'ex=hillier'); });
+  await page.waitForFunction(() => PNL.app.state().ex === 'hillier');
+  assert.equal((await state(page)).step, 6);
+  assert.equal((await step(page)).kind, 'forward');
+  v = await predView(page);
+  assert.deepEqual([v.marks, v.status], [[], '']);
+  await predFill(page, [99, 99]);
+  await predCheckBtn(page);
+  assert.ok((await predView(page)).next, 'Hillier: el primer «Comprobar» no revela');
+  await close(page);
+});
+
+check('D3 revisión F2, F4 y F6 · lo escrito se conserva; el foco va a la primera casilla mal o vacía; «dura {d}» en la suma y la resta', async () => {
+  const page = await lab('v=route&ex=ej6&step=6&pred=1&lang=es');
+  // E: ES 3 (bien) y EF 10 (mal): la suma, con su duración; el foco, en EF.
+  await predFill(page, [3, 10]);
+  await predCheckBtn(page);
+  let v = await predView(page);
+  assert.deepEqual(v.values, ['3', '10'], 'las casillas conservan lo escrito');
+  assert.deepEqual(v.marks, ['ok', 'wrong']);
+  assert.deepEqual(v.diags, ['El comienzo está bien; revisa la suma: dura 4.']);
+  assert.equal(v.focus, 'EF(E)', 'el foco va a la casilla mal, no a la primera');
+  await close(page);
+  // ES bien y EF vacía: el foco va a la vacía (revisión F4).
+  const p2 = await lab('v=route&ex=ej6&step=6&pred=1&lang=es');
+  await predFill(p2, [3]);
+  await predCheckBtn(p2);
+  v = await predView(p2);
+  assert.deepEqual(v.marks, ['ok']);
+  assert.equal(v.focus, 'EF(E)');
+  await close(p2);
+  // Hacia atrás, en inglés: F con LF 7 (bien) y LS 10 (mal): la resta, con su duración (3).
+  const p3 = await lab('v=route&ex=ej6&pred=1&lang=en');
+  const kF = (await trace(p3)).findIndex((x) => x.kind === 'backward' && x.act === 'F');
+  await go(p3, kF);
+  await predFill(p3, [7, 10]);
+  await predCheckBtn(p3);
+  v = await predView(p3);
+  assert.deepEqual(v.diags, ['The finish is right; check the subtraction: it lasts 3.']);
+  assert.equal(v.focus, 'LS(F)');
+  await close(p3);
+});
+
+check('D3 revisión F10 y F11 · el foco vuelve al botón al revelar; quitar la predicción revela el paso; «Comprobar» tras «Mostrar» corrige lo que se ve', async () => {
+  const page = await lab('v=route&ex=ej6&step=6&pred=1&lang=es');
+  await predFill(page, [2, 6]);
+  await predCheckBtn(page);
+  await predCheckBtn(page);
+  assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Comprobar', 'tras el segundo «Comprobar», el foco sigue en el botón');
+  await page.locator('#btnNext').click();
+  await page.locator('#predictBox button').nth(1).click();
+  assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Mostrar la solución');
+  // «Comprobar» tras «Mostrar»: corrige los valores que se ven (los correctos), no lo escrito antes.
+  await page.locator('#btnPrev').click();
+  await predFill(page, [0, 0]);
+  await page.locator('#predictBox button').nth(1).click();
+  assert.deepEqual((await predView(page)).values, ['3', '7']);
+  await predCheckBtn(page);
+  let v = await predView(page);
+  assert.deepEqual([v.values, v.marks, v.diags], [['3', '7'], ['ok', 'ok'], []]);
+  // Quitar la predicción a mitad del paso enseña la solución: al volver a activarla, el paso sigue revelado.
+  await page.locator('#btnNext').click();
+  await predFill(page, [0, 4]);
+  await predCheckBtn(page);
+  assert.ok((await predView(page)).next, 'primer fallo en F');
+  await page.locator('#chkPredict').uncheck();
+  assert.notEqual((await page.locator('#formula').innerText()).trim(), '', 'sin predicción, la fórmula se ve');
+  await page.locator('#chkPredict').check();
+  v = await predView(page);
+  assert.ok(!v.next, 'al volver, F sigue revelada: no hay segundo intento con la solución vista');
+  assert.notEqual(v.formula, '');
+  assert.doesNotMatch(v.status, /intento/);
+  // El paso siguiente sí se predice.
+  await page.locator('#btnNext').click();
+  assert.ok((await predView(page)).next, 'G se predice');
+  // Ronda 2, N1: lo escrito sin comprobar no vuelve al quitar y poner la predicción; «Comprobar» corrige lo que se ve.
+  await predFill(page, [0, 4]);
+  await page.locator('#chkPredict').uncheck();
+  await page.locator('#chkPredict').check();
+  assert.deepEqual((await predView(page)).values, ['3', '5']);
+  await predCheckBtn(page);
+  v = await predView(page);
+  assert.deepEqual([v.values, v.marks, v.diags], [['3', '5'], ['ok', 'ok'], []]);
+  await close(page);
+});
+
+check('D3 ronda 2 · N2: el intento vuelve a empezar al cambiar de red por un enlace con el mismo paso; N3: la región viva anuncia el resumen y el aviso', async () => {
+  const page = await lab('v=route&ex=ej6&graph=aoa&step=10&pred=1&lang=es');
+  await predFill(page, [6]);
+  await predCheckBtn(page);
+  assert.equal(await page.locator('#live').textContent(), '0 correctas · 1 por revisar · 0 sin rellenar. Te queda un intento. Corrige y vuelve a comprobar, o pulsa «Mostrar la solución».');
+  // Con el botón, la red ROY vuelve al paso 0; un enlace puede cambiar de red y conservar el paso.
+  await page.evaluate(() => { location.hash = location.hash.replace('graph=aoa', 'graph=aon'); });
+  await page.waitForFunction(() => PNL.app.state().graph === 'aon');
+  assert.equal((await state(page)).step, 10);
+  const v = await predView(page);
+  assert.deepEqual([v.marks, v.status], [[], ''], 'red ROY: sin las marcas de la PERT');
+  await predFill(page, [99, 99]);
+  await predCheckBtn(page);
+  assert.ok((await predView(page)).next, 'red ROY: el primer «Comprobar» no revela');
+  await close(page);
+});
+
 // ---------- F2a · AC8: predicción en un paso de regla de la red PERT ----------
 
 check('F2a AC8 · predicción de una regla: nada se ve ni se resalta hasta comprobar; cada casilla dice si falta o sobra', async () => {

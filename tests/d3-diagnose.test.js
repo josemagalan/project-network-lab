@@ -112,8 +112,12 @@ test('D3 T001 · una actividad final con su propio EF como LF', () => {
   const tr = C.solve(p).trace;
   assert.deepEqual(diag(tr, bwd(tr, 'C'), { 'C.LF': '1', 'C.LS': '0' }), { 'C.LF': 'finalOwn', 'C.LS': 'carriedSub' });
   assert.deepEqual(diag(tr, bwd(tr, 'C'), { 'C.LF': '4' }), { 'C.LF': 'offByOne' });
-  // A no es final (solo la sigue B): su propio EF (2) como LF (5)… no es ese diagnóstico.
-  assert.deepEqual(diag(tr, bwd(tr, 'A'), { 'A.LF': '2' }), {});
+  // Una final de 4 días (A 2, B 3 tras A, C 4): LF 5; escribir 4 es su propio EF y también el −1: manda la actividad final.
+  const p4 = P.parse([{ id: 'A', duration: '2', links: '' }, { id: 'B', duration: '3', links: 'A' }, { id: 'C', duration: '4', links: '' }], 'pred').project;
+  const t4 = C.solve(p4).trace;
+  assert.deepEqual(diag(t4, bwd(t4, 'C'), { 'C.LF': '4' }), { 'C.LF': 'finalOwn' });
+  // C de Mecánicas no es final (solo la sigue G): su propio EF (2) como LF (5) no es «actividad final» (revisión F9).
+  assert.deepEqual(diag(roy, bwd(roy, 'C'), { 'C.LF': '2' }), {});
   // B también es final, pero su EF ya es la duración: escribir 5 está bien.
   assert.deepEqual(diag(tr, bwd(tr, 'B'), { 'B.LF': '5' }), {});
 });
@@ -159,4 +163,105 @@ test('D3 T001 · stepDuration: la d del paso, de sus valores', () => {
   assert.equal(Pr.stepDuration(roy[fwd(roy, 'E')]), 4);
   assert.equal(Pr.stepDuration(roy[bwd(roy, 'F')]), 3);
   assert.equal(Pr.stepDuration(roy[fwd(roy, T.END)]), 0);
+});
+
+// ---------- Revisión de nivel 2, ronda 1 (F3, F5, F6, F7, F8, F9 y F11) ----------
+
+const I = require('../js/i18n.js');
+
+test('D3 revisión F3 y F5 · sin ES escrita no hay consecuente; NaN no casa con NaN; decimales binarios', () => {
+  const k = fwd(roy, 'E');
+  assert.deepEqual(diag(roy, k, { 'E.ES': '', 'E.EF': '4' }), {}, 'EF = d con ES vacía: no es «la suma está bien»');
+  assert.deepEqual(diag(roy, k, { 'E.ES': '', 'E.EF': 'abc' }), {});
+  assert.deepEqual(diag(roy, k, { 'E.ES': 'x', 'E.EF': 'y' }), {});
+  // A 0,1; B 0,2 tras A; C 0,7 tras B. B: ES 0,1, d 0,2. ES −2,9 y EF −2,7 (−2,9 + 0,2 = −2,6999… en binario).
+  const p = P.parse([{ id: 'A', duration: '0.1', links: '' }, { id: 'B', duration: '0.2', links: 'A' }, { id: 'C', duration: '0.7', links: 'B' }], 'pred').project;
+  const tr = C.solve(p).trace;
+  assert.deepEqual(diag(tr, fwd(tr, 'B'), { 'B.ES': '-2,9', 'B.EF': '-2.7' }), { 'B.EF': 'carriedSum' });
+  // C: ES 0,3 (= 0,1 + 0,2 en binario: 0,30000000000000004), EF 1. ES escrita 0,3 está bien; EF 1,1 → la suma.
+  assert.deepEqual(diag(tr, fwd(tr, 'C'), { 'C.ES': '0,3', 'C.EF': '1.1' }), { 'C.EF': 'sum' });
+});
+
+test('D3 revisión F7 · diagnose no diagnostica pasos sin reintento, aunque el número encaje con ± 1', () => {
+  const kf = roy.findIndex((s) => s.kind === 'float' && s.float === 'TF');
+  assert.equal(roy[kf].reveals.find((r) => r.act === 'A').value, 1);
+  assert.equal(Pr.diagnose(roy[kf], new Map([['A.TF', '2']]), prior(roy, kf)).size, 0);
+  const ks = pert.findIndex((s) => s.kind === 'eventSlack');
+  assert.equal(Pr.diagnose(pert[ks], new Map([['4.slack', '3']]), prior(pert, ks)).size, 0);
+});
+
+test('D3 revisión F8 y F9 · el orden: ES de las predecesoras antes que ± 1; el máximo antes que los LF de las sucesoras', () => {
+  // Fin de Mecánicas: ES 13; K empieza en 12, que es también el −1.
+  assert.deepEqual(diag(roy, fwd(roy, T.END), { [`${T.END}.ES`]: '12' }), { [`${T.END}.ES`]: 'esOfPreds' });
+  // Hillier y Lieberman, C: LF 16; sucesoras D (LS 20), E (16) e I (18). 20 es el máximo (y no el menor LF de las sucesoras).
+  const ex = E.get('hillier');
+  const tr = C.solve(P.parse(ex.rows, ex.mode).project).trace;
+  const k = bwd(tr, 'C');
+  assert.deepEqual(tr[k].formula.terms.map((t) => t.value), [20, 16, 18]);
+  assert.deepEqual(diag(tr, k, { 'C.LF': '20' }), { 'C.LF': 'max' });
+});
+
+test('D3 revisión F6 · los textos de los diagnósticos y del aviso son los aprobados (reviews/d3-textos-t002.md)', () => {
+  const APPROVED = {
+    es: {
+      min: 'Has tomado la que termina antes. ¿Puede empezar antes de que terminen todas?',
+      max: 'Has tomado la que empieza más tarde. ¿Llegaría a tiempo a todas?',
+      esOfPreds: 'Has comparado los comienzos (ES) de las predecesoras; hay que esperar a que terminen (EF).',
+      lfOfSuccs: 'Has comparado los finales (LF) de las sucesoras; hay que terminar antes de que empiecen (LS).',
+      finalOwn: 'Una actividad final puede terminar, como muy tarde, cuando termina el proyecto.',
+      offByOne: 'Los instantes se cuentan desde 0: el instante 0 es el comienzo del día 1, y el fin de una actividad es el comienzo de la siguiente. No hay que sumar ni restar 1.',
+      carriedSum: 'La suma está bien; revisa el comienzo.',
+      carriedSub: 'La resta está bien; revisa el final.',
+      sum: 'El comienzo está bien; revisa la suma: dura 4.',
+      sub: 'El final está bien; revisa la resta: dura 4.',
+      noDurTE: 'Falta sumar la duración de la actividad de la flecha.',
+      noDurTL: 'Falta restar la duración de la actividad de la flecha.',
+      retry: 'Te queda un intento. Corrige y vuelve a comprobar, o pulsa «Mostrar la solución».',
+    },
+    en: {
+      min: 'You took the one that finishes first. Can it start before all of them have finished?',
+      max: 'You took the one that starts last. Would it be in time for all of them?',
+      esOfPreds: 'You compared the predecessors\' starts (ES); it has to wait until they finish (EF).',
+      lfOfSuccs: 'You compared the successors\' finishes (LF); it has to finish before they start (LS).',
+      finalOwn: 'A final activity can finish, at the latest, when the project finishes.',
+      offByOne: 'Times are counted from 0: time 0 is the start of day 1, and the finish of one activity is the start of the next. There is no need to add or subtract 1.',
+      carriedSum: 'The sum is right; check the start.',
+      carriedSub: 'The subtraction is right; check the finish.',
+      sum: 'The start is right; check the sum: it lasts 4.',
+      sub: 'The finish is right; check the subtraction: it lasts 4.',
+      noDurTE: 'You still need to add the duration of the arrow\'s activity.',
+      noDurTL: 'You still need to subtract the duration of the arrow\'s activity.',
+      retry: 'You have one more try. Correct and check again, or press “Show the answers”.',
+    },
+  };
+  for (const lang of ['es', 'en']) {
+    for (const [k, txt] of Object.entries(APPROVED[lang])) {
+      const got = k === 'retry' ? I.t(lang, 'predict.retry') : I.t(lang, `predict.diag.${k}`, { d: 4 });
+      assert.equal(got, txt, `${lang} · ${k}`);
+    }
+    // El aviso nombra el botón por su nombre real.
+    assert.ok(APPROVED[lang].retry.includes(I.t(lang, 'predict.show')), `${lang}: el aviso nombra «${I.t(lang, 'predict.show')}»`);
+  }
+});
+
+test('D3 revisión F11 · answersOf: las respuestas correctas de cada paso, que check da por buenas', () => {
+  require('../js/core/aoamethods.js');   // registra el método «prog» en aoa.build, como en el navegador
+  const prog = A.build(p6, { method: 'prog' }).trace;
+  let n = 0;
+  for (const tr of [roy, pert, prog]) {
+    for (const s of tr) {
+      if (!Pr.hasPrediction(s)) continue;
+      const r = Pr.check(s, Pr.answersOf(s));
+      assert.ok([...r.values()].every((v) => v === 'ok'), `${s.kind} ${s.act || s.event || ''}: ${JSON.stringify([...r])}`);
+      n++;
+    }
+  }
+  assert.ok(n > 40, `${n} pasos`);
+  // Con el formato de la pantalla (coma decimal), también.
+  const p = P.parse([{ id: 'A', duration: '2.5', links: '' }, { id: 'B', duration: '1.25', links: 'A' }], 'pred').project;
+  const tr = C.solve(p).trace;
+  const s = tr[fwd(tr, 'B')];
+  const a = Pr.answersOf(s, (x) => String(x).replace('.', ','));
+  assert.deepEqual([...a], [['B.ES', '2,5'], ['B.EF', '3,75']]);
+  assert.ok([...Pr.check(s, a).values()].every((v) => v === 'ok'));
 });

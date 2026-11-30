@@ -219,6 +219,20 @@
     return out;
   }
 
+  // Las respuestas correctas de un paso, en la forma de answers (D3, revisión F11): «Mostrar la solución» las pone como
+  // respuestas, así que un «Comprobar» posterior corrige lo que se ve y no lo escrito antes. fmt da el texto de un número.
+  function answersOf(step, fmt) {
+    const f = fmt || String;
+    const out = new Map();
+    if (step.rule) { out.set(RULE_ACTS, new Set(step.rule.acts)); out.set(RULE_COUNT, f(step.rule.dummies.length)); }
+    if (step.kind === 'progAct') {
+      out.set(PROG_START, step.prog.start);
+      out.set(PROG_DUMMIES, new Set(step.prog.preds.filter((x) => x.how === 'dummy').map((x) => x.act)));
+    }
+    for (const rv of step.reveals || []) if (typeof rv.value === 'number') out.set(key(rv), f(rv.value));
+    return out;
+  }
+
   function summary(result) {
     const c = { ok: 0, wrong: 0, empty: 0 };
     for (const v of result.values()) c[v]++;
@@ -228,7 +242,7 @@
   const hasPrediction = (step) => !!step && (step.kind === 'progAct' || !!step.rule || (step.kind === 'm0Frag' && !!step.fields)
     || (!!step.reveals && step.reveals.length > 0));
 
-  const api = { check, summary, retries, diagnose, stepDuration, key, parseAnswer, hasPrediction, ruleDiff, progDiff, m0Diff, M0_GIVES, M7_PATH, GPR_CLS, CT_SET, RS_PICK, RS_START, RS_SET, GPR_CLASSES, RULE_ACTS, RULE_COUNT, PROG_START, PROG_DUMMIES, PROG_STARTS };
+  const api = { check, summary, retries, diagnose, stepDuration, answersOf, key, parseAnswer, hasPrediction, ruleDiff, progDiff, m0Diff, M0_GIVES, M7_PATH, GPR_CLS, CT_SET, RS_PICK, RS_START, RS_SET, GPR_CLASSES, RULE_ACTS, RULE_COUNT, PROG_START, PROG_DUMMIES, PROG_STARTS };
   root.PNL = root.PNL || {};
   root.PNL.predict = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

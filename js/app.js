@@ -34,7 +34,8 @@
 
   let state;
   let model;
-  // D3: tries (0 o 1) y diag (casilla → código de predict.diagnose) para el segundo intento de las pasadas.
+  // D3: tries (0 o 1) y diag (casilla → código de predict.diagnose) para el segundo intento de las pasadas; focus, a dónde
+  // va el foco al rehacer el panel ('field', 'check' o 'show').
   let pred = { step: -1, answers: new Map(), result: null, done: false, tries: 0, diag: null };
   let timer = null;
   let tableOpen = false;
@@ -699,7 +700,11 @@
     $('btnPlay').setAttribute('aria-label', t(timer ? 'player.pause' : 'player.play'));
     renderLegend(isPert, minOn && count.emph.length > 0);
 
-    const announce = `${n.title}. ${hide ? t('predict.hidden') : n.text}`;
+    // Ronda 2 de la revisión de D3 (N3): tras el primer fallo, la región viva (que no se rehace) anuncia el resumen y el
+    // aviso del intento; el role=status del panel se crea de nuevo en cada render y no todos los lectores lo leen.
+    const sum = hide && pred.result ? PR.summary(pred.result) : null;
+    const announce = sum ? `${t(sum.ok === 1 ? 'predict.summaryOne' : 'predict.summary', sum)}. ${t('predict.retry')}`
+      : `${n.title}. ${hide ? t('predict.hidden') : n.text}`;
     if (announce !== lastAnnounced) { $('live').textContent = announce; lastAnnounced = announce; }
   }
 
@@ -1062,7 +1067,14 @@
     const tr = trace();
     pred.step = state.step; pred.result = result;
     pred.diag = retry && wrong ? PR.diagnose(step, pred.answers, revealedMap(tr, Math.min(state.step, tr.length - 1), true)) : null;
-    if (retry && wrong && !pred.tries) { pred.tries = 1; pred.focus = true; } else pred.done = true;
+    if (retry && wrong && !pred.tries) { pred.tries = 1; pred.focus = 'field'; } else { pred.done = true; pred.focus = 'check'; }
+    render();
+  }
+
+  // «Mostrar la solución»: revela el paso y deja como respuestas las correctas (revisión de D3, F11: un «Comprobar»
+  // posterior corrige lo que se ve). El foco vuelve al botón (F10).
+  function predShow(step) {
+    Object.assign(pred, { step: state.step, done: true, result: null, diag: null, answers: PR.answersOf(step, numFmt), focus: 'show' });
     render();
   }
 
@@ -1093,17 +1105,20 @@
     if (step.reveals.length) box.appendChild(fields);
     box.appendChild(h('div', { class: 'row-wrap' }, [
       h('button', { type: 'button', class: 'ghost primary', onclick: () => predCheck(step) }, [t('predict.check')]),
-      h('button', { type: 'button', class: 'ghost', onclick: () => { pred.step = state.step; pred.done = true; pred.result = null; pred.diag = null; render(); } }, [t('predict.show')]),
+      h('button', { type: 'button', class: 'ghost', onclick: () => predShow(step) }, [t('predict.show')]),
     ]));
     const sum = pred.result && PR.summary(pred.result);
     const again = pred.tries && !pred.done;
     if (sum) box.appendChild(h('p', { class: 'small', role: 'status' }, [t(sum.ok === 1 ? 'predict.summaryOne' : 'predict.summary', sum),
       again ? ' ' : null, again ? h('span', { class: 'retry' }, [t('predict.retry')]) : null]));
     else if (hide) box.appendChild(h('p', { class: 'muted small' }, [t('predict.hidden')]));
+    // Al rehacer el panel, el foco no se pierde (revisión de D3, F4 y F10): tras el primer fallo, a la primera casilla que
+    // no está bien (mal o vacía); tras revelar, al botón que se pulsó.
     if (pred.focus) {
+      const target = pred.focus === 'field' ? box.querySelector('input:not(.ok)') || box.querySelector('input')
+        : box.querySelectorAll('.row-wrap button')[pred.focus === 'show' ? 1 : 0];
       pred.focus = false;
-      const first = box.querySelector('input.wrong') || box.querySelector('input');
-      if (first) first.focus();
+      if (target) target.focus();
     }
   }
 
@@ -1367,7 +1382,15 @@
     });
     $('selNota').addEventListener('change', (e) => dispatch({ type: 'set', key: 'nota', value: e.target.value }));
     $('selBox').addEventListener('change', (e) => dispatch({ type: 'set', key: 'box', value: e.target.value }));
-    $('chkPredict').addEventListener('change', (e) => dispatch({ type: 'set', key: 'pred', value: e.target.checked ? 1 : 0 }));
+    // Revisión de D3 (F11): quitar la predicción a mitad de un paso enseña su solución; ese paso queda revelado y, al volver
+    // a activarla, no se puede seguir prediciendo (ni gastar el segundo intento) con la solución ya vista.
+    $('chkPredict').addEventListener('change', (e) => {
+      const tr = trace();
+      // Como «Mostrar la solución»: las respuestas pasan a ser las correctas (ronda 2, N1).
+      const st = tr && tr[state.step];
+      if (!e.target.checked && st && predicting(st)) Object.assign(pred, { step: state.step, done: true, result: null, diag: null, answers: PR.answersOf(st, numFmt) });
+      dispatch({ type: 'set', key: 'pred', value: e.target.checked ? 1 : 0 });
+    });
     $('btnTable').addEventListener('click', () => { tableOpen = !tableOpen; render(); });
     $('btnWhatIf').addEventListener('click', () => { whatIfOpen = !whatIfOpen; render(); });
     $('btnLearn').addEventListener('click', () => (prog() ? openMethodLearn('prog') : openLearn()));
