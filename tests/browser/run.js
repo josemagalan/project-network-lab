@@ -221,6 +221,9 @@ check('AC7 · modo predicción: oculta el paso, marca cada valor y no deja avanz
   await page.locator('#predictBox button').first().click();
   assert.equal(await page.locator('#predictBox .mark.wrong').count(), 1);
   assert.equal(await page.locator('#predictBox .mark.ok').count(), s.reveals.length - 1);
+  // D3: en una pasada, el primer fallo no revela; el segundo «Comprobar», sí.
+  assert.ok(await page.locator('#btnNext').isDisabled(), 'tras el primer fallo sigue bloqueado (D3)');
+  await page.locator('#predictBox button').first().click();
   assert.ok(!(await page.locator('#btnNext').isDisabled()), 'tras comprobar se puede avanzar');
   await page.keyboard.press('ArrowRight');
   assert.equal((await state(page)).step, 3);
@@ -266,6 +269,183 @@ check('AC7 · mientras se predice, ni la red, ni la matriz, ni el texto delatan 
   assert.equal(await page.locator('#matrixView .cellchosen').count(), 0, 'hacia atrás: ninguna casilla marcada en la matriz');
   await page.locator('#predictBox button').nth(1).click();
   assert.ok((await page.locator('#matrixView .cellchosen').count()) >= 1, 'al mostrar, la matriz marca la casilla');
+  await close(page);
+});
+
+// ---------- D3 · pista y segundo intento en las pasadas ----------
+
+// Lo que la predicción deja ver: marcas, diagnósticos, el resumen y si se puede avanzar.
+const predView = (page) => page.evaluate(() => {
+  const box = document.getElementById('predictBox');
+  const ins = [...box.querySelectorAll('input')];
+  return {
+    values: ins.map((i) => i.value),
+    marks: [...box.querySelectorAll('.mark')].map((m) => (m.classList.contains('ok') ? 'ok' : 'wrong')),
+    diags: [...box.querySelectorAll('.diag')].map((d) => d.textContent),
+    // Cada casilla con aria-invalid y el texto de su aria-describedby.
+    aria: ins.map((i) => [i.getAttribute('aria-invalid'), i.getAttribute('aria-describedby') ? document.getElementById(i.getAttribute('aria-describedby')).textContent : null]),
+    status: (box.querySelector('[role="status"]') || { textContent: '' }).textContent,
+    focus: document.activeElement && document.activeElement.getAttribute('aria-label'),
+    next: document.getElementById('btnNext').disabled,
+    formula: document.getElementById('formula').textContent.trim(),
+  };
+});
+async function predFill(page, values) {
+  const ins = page.locator('#predictBox input');
+  for (let i = 0; i < values.length; i++) if (values[i] != null) await ins.nth(i).fill(String(values[i]));
+}
+const predCheckBtn = (page) => page.locator('#predictBox button').first().click();
+const INSTANT0 = /Los instantes se cuentan desde 0: el instante 0 es el comienzo del día 1/;
+
+check('D3 AC1–AC3 y AC6 · ruta ROY, paso 3 (A con ES 1 y EF 3): el primer fallo no revela, da los dos diagnósticos y lleva el foco; el segundo revela', async () => {
+  const page = await lab('v=route&ex=ej6&step=2&pred=1&lang=es');
+  const asked = await page.locator('#stepText').innerText();
+  await predFill(page, [1, 3]);
+  await predCheckBtn(page);
+  let v = await predView(page);
+  assert.deepEqual(v.marks, ['wrong', 'wrong']);
+  assert.equal(v.diags.length, 2);
+  assert.match(v.diags[0], INSTANT0);
+  assert.equal(v.diags[1], 'La suma está bien; revisa el comienzo.');
+  assert.deepEqual(v.aria, [['true', v.diags[0]], ['true', v.diags[1]]], 'aria-invalid y aria-describedby');
+  assert.match(v.status, /0 correctas · 2 por revisar · 0 sin rellenar Te queda un intento\. Corrige y vuelve a comprobar, o pulsa «Mostrar la solución»\./);
+  assert.equal(v.focus, 'ES(A)', 'el foco va a la primera casilla mal');
+  assert.ok(v.next, '→ sigue bloqueado');
+  assert.equal(v.formula, '', 'la fórmula sigue oculta');
+  assert.equal(await page.locator('#stepText').innerText(), asked, 'la narración sigue oculta');
+  assert.equal(await page.locator('#netView .chosen').count(), 0, 'nada resaltado');
+  await page.keyboard.press('ArrowRight');
+  assert.equal((await state(page)).step, 2, 'la flecha del teclado tampoco avanza');
+  await axe(page, 'D3 primer fallo (ruta ROY)');
+  // Segundo intento: ES bien, EF todavía mal (3 = 2 + 1).
+  await predFill(page, [0, null]);
+  await predCheckBtn(page);
+  v = await predView(page);
+  assert.deepEqual(v.marks, ['ok', 'wrong']);
+  assert.match(v.diags.join(), INSTANT0, 'el diagnóstico del segundo intento se queda junto a la solución');
+  assert.equal(v.diags.length, 1);
+  assert.doesNotMatch(v.status, /intento/);
+  assert.ok(!v.next, 'tras el segundo «Comprobar» se puede avanzar');
+  assert.match(v.formula, /EF\(A\) = ES\(A\) \+ d\(A\) = 0 \+ 2 = 2/);
+  assert.notEqual(await page.locator('#stepText').innerText(), asked);
+  await axe(page, 'D3 segundo fallo (ruta ROY)');
+  await close(page);
+});
+
+check('D3 AC4, AC5 y AC7 · «Mostrar la solución» tras el primer fallo; acertar a la primera revela; al volver al paso, otra vez dos intentos', async () => {
+  const page = await lab('v=route&ex=ej6&step=6&pred=1&lang=es');
+  assert.equal((await step(page)).act, 'E');
+  await predFill(page, [2, 6]);
+  await predCheckBtn(page);
+  let v = await predView(page);
+  assert.deepEqual(v.diags, ['Has tomado la que termina antes. ¿Puede empezar antes de que terminen todas?', 'La suma está bien; revisa el comienzo.']);
+  assert.ok(v.next);
+  await page.locator('#predictBox button').nth(1).click();   // Mostrar la solución
+  v = await predView(page);
+  assert.deepEqual(v.values, ['3', '7']);
+  assert.deepEqual(v.diags, [], 'sin diagnósticos con la solución a la vista');
+  assert.deepEqual(v.marks, []);
+  assert.ok(!v.next);
+  // F: todo bien a la primera.
+  await page.locator('#btnNext').click();
+  assert.equal((await step(page)).act, 'F');
+  await predFill(page, [3, 6]);
+  await predCheckBtn(page);
+  v = await predView(page);
+  assert.deepEqual(v.marks, ['ok', 'ok']);
+  assert.ok(!v.next, 'acierto a la primera: se revela');
+  assert.doesNotMatch(v.status, /intento/);
+  // De vuelta a E: el intento empieza de cero.
+  await page.locator('#btnPrev').click();
+  await predFill(page, [5, 10]);
+  await predCheckBtn(page);
+  v = await predView(page);
+  assert.ok(v.next, 'otra vez el primer intento');
+  assert.deepEqual(v.diags, [], '5 y 10 no encajan con ningún error típico: solo «revisar»');
+  assert.match(v.status, /Te queda un intento/);
+  // Vacías: gastan el intento (spec, punto 1).
+  await page.locator('#btnFirst').click();
+  await go(page, 7);
+  await predCheckBtn(page);
+  v = await predView(page);
+  assert.ok(v.next);
+  assert.match(v.status, /0 correctas · 0 por revisar · 2 sin rellenar Te queda un intento/);
+  await predCheckBtn(page);
+  assert.ok(!(await predView(page)).next, 'segundo «Comprobar» con las casillas vacías: se revela');
+  await close(page);
+});
+
+check('D3 AC1 y AC2 · red PERT (suceso 5), matriz y taller (actividad final)', async () => {
+  // PERT: al suceso 5 llegan E (7) y F (6); TE 6 es la que termina antes.
+  const pert = await lab('v=route&ex=ej6&graph=aoa&step=10&pred=1&lang=es');
+  assert.deepEqual([(await step(pert)).kind, (await step(pert)).event], ['eventForward', 5]);
+  await predFill(pert, [6]);
+  await predCheckBtn(pert);
+  let v = await predView(pert);
+  assert.deepEqual(v.diags, ['Has tomado la que termina antes. ¿Puede empezar antes de que terminen todas?']);
+  assert.ok(v.next);
+  assert.equal(await pert.locator('#netView .chosen').count(), 0);
+  await axe(pert, 'D3 primer fallo (ruta PERT)');
+  await predFill(pert, [3]);
+  await predCheckBtn(pert);
+  v = await predView(pert);
+  assert.deepEqual(v.diags, ['Falta sumar la duración de la actividad de la flecha.']);
+  assert.ok(!v.next);
+  await close(pert);
+  // Matriz: lo mismo, sin marcar la casilla que manda.
+  const mx = await lab('v=route&ex=ej6&step=6&view=matrix&pred=1&lang=es');
+  await predFill(mx, [0]);
+  await predCheckBtn(mx);
+  v = await predView(mx);
+  assert.match(v.diags[0], /Has comparado los comienzos \(ES\) de las predecesoras; hay que esperar a que terminen \(EF\)\./);
+  assert.equal(await mx.locator('#matrixView .cellchosen').count(), 0);
+  assert.ok(v.next);
+  await close(mx);
+  // Taller: C, final y sin predecesoras, con su EF (1) como LF (5).
+  const page = await workshop([R('A', 2), R('B', 3, 'A'), R('C', 1)]);
+  await page.locator('#chkPredict').check();
+  const kC = await page.evaluate(() => PNL.app.model().solution.trace.findIndex((s) => s.kind === 'backward' && s.act === 'C'));
+  await go(page, kC);
+  await predFill(page, [1, 0]);
+  await predCheckBtn(page);
+  v = await predView(page);
+  assert.deepEqual(v.diags, ['Una actividad final puede terminar, como muy tarde, cuando termina el proyecto.', 'La resta está bien; revisa el final.']);
+  assert.ok(v.next);
+  assert.equal(v.focus, 'LF(C)');
+  await close(page);
+});
+
+check('D3 AC8 · holguras y holgura de los sucesos siguen revelando al primer «Comprobar»', async () => {
+  const page = await lab('v=route&ex=ej6&pred=1&lang=es');
+  const kF = (await trace(page)).findIndex((s) => s.kind === 'float');
+  await go(page, kF);
+  await predFill(page, [9]);
+  await predCheckBtn(page);
+  let v = await predView(page);
+  assert.ok(!v.next, 'holguras: se revela a la primera');
+  assert.deepEqual(v.diags, []);
+  assert.doesNotMatch(v.status, /intento/);
+  await close(page);
+  const pert = await lab('v=route&ex=ej6&graph=aoa&pred=1&lang=es');
+  const kS = await pert.evaluate(() => PNL.app.model().net.trace.findIndex((s) => s.kind === 'eventSlack'));
+  await go(pert, kS);
+  await predFill(pert, [9]);
+  await predCheckBtn(pert);
+  v = await predView(pert);
+  assert.ok(!v.next, 'holgura de los sucesos: se revela a la primera');
+  await close(pert);
+});
+
+check('D3 AC9 · inglés con la notación española, oscuro y a 360 px', async () => {
+  const page = await lab('v=route&ex=ej6&step=6&pred=1&lang=en&nota=es', { width: 360, height: 780, scheme: 'dark' });
+  await predFill(page, [0, 4]);
+  await predCheckBtn(page);
+  const v = await predView(page);
+  assert.deepEqual(v.diags, ['You compared the predecessors\' starts (tᵢ); it has to wait until they finish (fᵢ).', 'The sum is right; check the start.']);
+  assert.match(v.status, /0 correct · 2 to review · 0 left You have one more try\. Correct and check again, or press “Show the answers”\./);
+  assert.equal(v.focus, 'tᵢ(E)');
+  assert.ok(await noHScroll(page), 'sin desplazamiento horizontal');
+  await axe(page, 'D3 primer fallo (EN, notación española, oscuro, 360 px)');
   await close(page);
 });
 

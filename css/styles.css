@@ -186,6 +186,11 @@ table.data.prec.prec-live tr:focus-visible { outline: 2px solid var(--focus); ou
 .predict .rule-acts label.wrong { color: var(--critical-text); }
 .predict input[type="checkbox"] { width: 22px; height: 22px; margin: 0; accent-color: var(--accent); }
 .predict .rule-acts .mark, .predict p.mark { margin: 0; }
+/* D3 (plan P4): con algún diagnóstico, una casilla por fila y el diagnóstico debajo de la suya. */
+.predict .fields.with-diag { grid-template-columns: 1fr; }
+.predict .field { display: flex; flex-direction: column; gap: 4px; }
+.predict .diag { margin: 0; padding: 6px 10px; border-left: 3px solid var(--warn-line); background: var(--warn-soft); border-radius: 0 6px 6px 0; font-size: 13px; line-height: 1.45; color: var(--ink); }
+.predict .retry { display: block; margin-top: 2px; font-weight: 600; }
 /* D2: al final de la ruta guiada, el paso a «Duraciones inciertas» (tablero 152, A). */
 .next-unc { margin: 12px 0 4px; padding: 12px 14px; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 8px; background: var(--accent-soft); }
 .next-unc p { margin: 0 0 6px; }

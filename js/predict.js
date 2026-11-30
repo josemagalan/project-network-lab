@@ -23,6 +23,9 @@
  * regla en el esquema serie (RS_PICK; vale una empatada, pickCheck), cuándo empieza (RS_START, un entero; en Burgess, uno
  * de los de menor suma de cuadrados, startCheck) y qué actividades empiezan en un instante del paralelo (RS_SET, un
  * conjunto; setCheck).
+ * En las pasadas de la red ROY (ES, EF, LF, LS) y de la PERT (TE, TL), D3 (T001): retries(step) dice si el paso admite un
+ * segundo intento, y diagnose(step, answers, prior) qué error típico explica cada número mal escrito (cap. 5 del libro,
+ * «Errores frecuentes»), con los datos del paso (step.formula.terms) y lo ya revelado en los anteriores (prior).
  */
 (function (root) {
   'use strict';
@@ -59,6 +62,7 @@
   const RS_SET = 'rs.set';
   const resource = () => root.PNL.resource || (typeof module !== 'undefined' && module.exports ? require('./core/resource.js') : null);
   const byId = (a, b) => a.localeCompare(b, 'en', { numeric: true });
+  const topo = () => root.PNL.topo || (typeof module !== 'undefined' && module.exports ? require('./core/topo.js') : null);
 
   // Qué precedentes marcadas sobran y cuáles faltan respecto a las que llevan ficticia de dependencia.
   function progDiff(step, answers) {
@@ -153,6 +157,68 @@
     return out;
   }
 
+  // D3 (T001): las pasadas admiten un segundo intento; el resto de pasos con predicción, no.
+  const RETRY_KINDS = ['forward', 'backward', 'eventForward', 'eventBackward'];
+  const retries = (step) => !!step && RETRY_KINDS.includes(step.kind);
+
+  // La d del paso: EF − ES hacia delante, LF − LS hacia atrás (0 en el Inicio y el Fin, y en los sucesos).
+  const stepDuration = (step) => (step.reveals.length === 2 ? Math.abs(step.reveals[1].value - step.reveals[0].value) : 0);
+
+  // Qué error típico explica cada casilla mal (plan, «Orden de los diagnósticos por casilla»): un Map casilla → código.
+  // Solo las casillas «wrong» de check; el primer código que encaja manda. Nada se recalcula: los términos del paso y lo ya
+  // revelado (prior: casilla → valor de los pasos anteriores, como revealedMap(tr, k, true) de app.js) bastan.
+  function diagnose(step, answers, prior) {
+    const out = new Map();
+    if (!retries(step)) return out;
+    const res = check(step, answers);
+    const eq = (a, b) => Number.isFinite(a) && Number.isFinite(b) && r2(a) === r2(b);
+    const num = (k) => { const v = parseAnswer(answers.get(k)); return v === null ? NaN : v; };
+    const terms = (step.formula && step.formula.terms) || [];
+    const vals = terms.map((t) => t.value);   // con un solo término (o iguales), mín = máx = el correcto: no encaja con un número mal
+    const before = (k) => (prior && prior.has(k) ? prior.get(k) : NaN);
+    const off1 = (x, ok) => eq(x, ok + 1) || eq(x, ok - 1);
+    const set = (k, fns) => {
+      if (res.get(k) !== 'wrong') return;
+      for (const [code, hit] of fns) if (hit()) { out.set(k, code); return; }
+    };
+    const T = topo();
+    if (step.kind === 'forward' || step.kind === 'backward') {
+      const fw = step.kind === 'forward';
+      const [first, second] = step.reveals;            // ES y EF, o LF y LS
+      const k1 = key(first); const k2 = key(second);
+      const x = num(k1); const y = num(k2); const d = stepDuration(step);
+      // ES de cada predecesora y LF de cada sucesora, ya revelados (el Inicio solo es predecesora de las iniciales, cuyo ES
+      // escrito no puede ser 0 si está mal; el Fin se revela antes que las actividades).
+      const other = terms.map((t) => before(`${t.from}.${fw ? 'ES' : 'LF'}`));
+      set(k1, fw ? [
+        ['min', () => eq(x, Math.min(...vals))],
+        ['esOfPreds', () => other.length > 0 && eq(x, Math.max(...other))],
+        ['offByOne', () => off1(x, first.value)],
+      ] : [
+        ['max', () => eq(x, Math.max(...vals))],
+        ['lfOfSuccs', () => other.length > 0 && eq(x, Math.min(...other))],
+        ['finalOwn', () => terms.length === 1 && terms[0].from === T.END && eq(x, before(`${step.act}.EF`))],
+        ['offByOne', () => off1(x, first.value)],
+      ]);
+      set(k2, [
+        [fw ? 'carriedSum' : 'carriedSub', () => eq(y, fw ? x + d : x - d)],
+        ['offByOne', () => off1(y, second.value)],
+        [fw ? 'sum' : 'sub', () => res.get(k1) === 'ok'],
+      ]);
+    } else {
+      const fw = step.kind === 'eventForward';
+      const rv = step.reveals[0];
+      const k = key(rv); const x = num(k);
+      const ends = terms.map((t) => before(`${t.from}.${rv.field}`));   // TE o TL del suceso del otro extremo
+      set(k, [
+        [fw ? 'min' : 'max', () => eq(x, fw ? Math.min(...vals) : Math.max(...vals))],
+        [fw ? 'noDurTE' : 'noDurTL', () => ends.length > 0 && eq(x, fw ? Math.max(...ends) : Math.min(...ends))],
+        ['offByOne', () => off1(x, rv.value)],
+      ]);
+    }
+    return out;
+  }
+
   function summary(result) {
     const c = { ok: 0, wrong: 0, empty: 0 };
     for (const v of result.values()) c[v]++;
@@ -162,7 +228,7 @@
   const hasPrediction = (step) => !!step && (step.kind === 'progAct' || !!step.rule || (step.kind === 'm0Frag' && !!step.fields)
     || (!!step.reveals && step.reveals.length > 0));
 
-  const api = { check, summary, key, parseAnswer, hasPrediction, ruleDiff, progDiff, m0Diff, M0_GIVES, M7_PATH, GPR_CLS, CT_SET, RS_PICK, RS_START, RS_SET, GPR_CLASSES, RULE_ACTS, RULE_COUNT, PROG_START, PROG_DUMMIES, PROG_STARTS };
+  const api = { check, summary, retries, diagnose, stepDuration, key, parseAnswer, hasPrediction, ruleDiff, progDiff, m0Diff, M0_GIVES, M7_PATH, GPR_CLS, CT_SET, RS_PICK, RS_START, RS_SET, GPR_CLASSES, RULE_ACTS, RULE_COUNT, PROG_START, PROG_DUMMIES, PROG_STARTS };
   root.PNL = root.PNL || {};
   root.PNL.predict = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

@@ -34,7 +34,8 @@
 
   let state;
   let model;
-  let pred = { step: -1, answers: new Map(), result: null, done: false };
+  // D3: tries (0 o 1) y diag (casilla → código de predict.diagnose) para el segundo intento de las pasadas.
+  let pred = { step: -1, answers: new Map(), result: null, done: false, tries: 0, diag: null };
   let timer = null;
   let tableOpen = false;
   let showComputed = true;
@@ -304,7 +305,7 @@
     if (push) history.pushState(null, '', hash); else history.replaceState(null, '', hash);
   }
 
-  function resetPred() { pred = { step: state.step, answers: new Map(), result: null, done: false }; }
+  function resetPred() { pred = { step: state.step, answers: new Map(), result: null, done: false, tries: 0, diag: null }; }
 
   // Entrada a M0 desde la barra o el taller (T020): practicar con el enunciado de antes, o Electrona, y la tabla vacía.
   const m0Entry = () => (state.v === 'm0' ? Object.assign({}, state, { mm: 'practice', step: 0 }) : S.reduce(state, { type: 'm0', st: state.st, mm: 'practice' }, 1));
@@ -1051,6 +1052,20 @@
     return `${rv.field === 'slack' ? t('pert.slackShort') : I.eventNotation(state.nota)[rv.field]}(${rv.event})`;
   }
 
+  // D3 (plan P2): «Comprobar» en la ruta y el taller. En una pasada (predict.retries), el primer fallo no revela: guarda la
+  // corrección y el diagnóstico y deja done en false, así que predicting() sigue ocultando caja, fórmula, resaltes y
+  // duración (F7, H5). El segundo «Comprobar» revela, con los diagnósticos del segundo intento junto a la solución.
+  function predCheck(step) {
+    const result = PR.check(step, pred.answers);
+    const retry = PR.retries(step);
+    const wrong = [...result.values()].some((v) => v !== 'ok');
+    const tr = trace();
+    pred.step = state.step; pred.result = result;
+    pred.diag = retry && wrong ? PR.diagnose(step, pred.answers, revealedMap(tr, Math.min(state.step, tr.length - 1), true)) : null;
+    if (retry && wrong && !pred.tries) { pred.tries = 1; pred.focus = true; } else pred.done = true;
+    render();
+  }
+
   function renderPredict(step, hide) {
     const box = clear($('predictBox'));
     const on = !!state.pred && PR.hasPrediction(step);
@@ -1058,25 +1073,38 @@
     if (!on) return;
     if (step.rule) box.appendChild(ruleFields(step));
     if (step.kind === 'progAct') box.appendChild(progFields(step));
-    const fields = h('div', { class: 'fields' });
-    for (const rv of step.reveals) {
+    const diag = pred.result && pred.diag;
+    const fields = h('div', { class: diag && diag.size ? 'fields with-diag' : 'fields' });
+    const diagText = (code) => NR.relabel(t(`predict.diag.${code}`, { d: numFmt(PR.stepDuration(step)) }), state.nota);
+    step.reveals.forEach((rv, i) => {
       const key = PR.key(rv);
       const res = pred.result ? pred.result.get(key) : null;
       const shown = pred.done && !pred.result;
+      const code = diag && diag.get(key);
+      const dId = `predDiag${i}`;
       const input = h('input', { inputmode: 'decimal', 'aria-label': predictLabel(rv),
         value: shown ? numFmt(rv.value) : (pred.answers.get(key) || ''),
+        'aria-invalid': res === 'wrong' ? 'true' : null, 'aria-describedby': code ? dId : null,
         class: res === 'ok' ? 'ok' : res === 'wrong' ? 'wrong' : '', oninput: (e) => { pred.answers.set(key, e.target.value); } });
-      fields.appendChild(h('label', {}, [predictLabel(rv), input,
-        res === 'ok' || res === 'wrong' ? h('span', { class: `mark ${res}` }, [res === 'ok' ? `✓ ${t('predict.ok')}` : `✗ ${t('predict.wrong')}`]) : null]));
-    }
+      fields.appendChild(h('div', { class: 'field' }, [h('label', {}, [predictLabel(rv), input,
+        res === 'ok' || res === 'wrong' ? h('span', { class: `mark ${res}` }, [res === 'ok' ? `✓ ${t('predict.ok')}` : `✗ ${t('predict.wrong')}`]) : null]),
+      code ? h('p', { class: 'diag', id: dId }, [diagText(code)]) : null]));
+    });
     if (step.reveals.length) box.appendChild(fields);
     box.appendChild(h('div', { class: 'row-wrap' }, [
-      h('button', { type: 'button', class: 'ghost primary', onclick: () => { pred.result = PR.check(step, pred.answers); pred.step = state.step; pred.done = true; render(); } }, [t('predict.check')]),
-      h('button', { type: 'button', class: 'ghost', onclick: () => { pred.step = state.step; pred.done = true; pred.result = null; render(); } }, [t('predict.show')]),
+      h('button', { type: 'button', class: 'ghost primary', onclick: () => predCheck(step) }, [t('predict.check')]),
+      h('button', { type: 'button', class: 'ghost', onclick: () => { pred.step = state.step; pred.done = true; pred.result = null; pred.diag = null; render(); } }, [t('predict.show')]),
     ]));
     const sum = pred.result && PR.summary(pred.result);
-    if (sum) box.appendChild(h('p', { class: 'small', role: 'status' }, [t(sum.ok === 1 ? 'predict.summaryOne' : 'predict.summary', sum)]));
+    const again = pred.tries && !pred.done;
+    if (sum) box.appendChild(h('p', { class: 'small', role: 'status' }, [t(sum.ok === 1 ? 'predict.summaryOne' : 'predict.summary', sum),
+      again ? ' ' : null, again ? h('span', { class: 'retry' }, [t('predict.retry')]) : null]));
     else if (hide) box.appendChild(h('p', { class: 'muted small' }, [t('predict.hidden')]));
+    if (pred.focus) {
+      pred.focus = false;
+      const first = box.querySelector('input.wrong') || box.querySelector('input');
+      if (first) first.focus();
+    }
   }
 
   // Paso de regla (AC8): una casilla por actividad y el número de ficticias que crea la regla.
