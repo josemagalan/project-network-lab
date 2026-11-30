@@ -312,16 +312,19 @@
   // nuevo con una semilla de la interfaz, elegida una vez para que el enlace de la pestaña no cambie en cada repintado.
   let tabSeed = null;
   const exEntry = () => (state.v === 'ex' ? state : S.reduce(state, { type: 'ex', sd: state.sd || (tabSeed = tabSeed || newSeed()) }, 1));
-  // Entrada a «Duraciones inciertas»: lo que hubiera (apartado, proyecto, tabla propia); por defecto, M5 con Klastorin.
+  // Entrada a «Duraciones inciertas»: lo que hubiera (apartado, proyecto, tabla propia); por defecto, M5 con Mecánicas (D2).
   const uncEntry = () => Object.assign({}, state, { v: 'unc', step: 0 });
   // D2 (plan d2-continuidad-mecanicas, P4; tablero 152, A): en el último paso de la ruta guiada del Ejercicio 6 (ROY y
   // PERT), un recuadro que lleva a M5 con Mecánicas (el ejemplo de partida), en el mismo idioma. Solo con el Ejercicio 6:
-  // «el mismo taller».
-  function renderNextUnc(last) {
+  // «el mismo taller». Solo al final de la ruta (Gantt en la ROY, camino crítico en la PERT), no al terminar el dibujo
+  // progresivo. El enlace abre M5 «limpio», como la portada (solo el idioma y los ajustes): no arrastra el plazo, las
+  // distribuciones ni el caso de una visita anterior con otro proyecto (revisión de D2, C-F1). Desde la ruta PERT, la red de
+  // M5 sale en PERT (ronda 2, N1).
+  function renderNextUnc(last, kind) {
     const old = $('nextUnc');
     if (old) old.remove();
-    if (!(last && state.v === 'route' && state.ex === 'ej6' && !state.t)) return;
-    const href = U.encode(Object.assign({}, state, { v: 'unc', step: 0, um: 'm5', ue: 'mec', ut: null, ua: null, uw: 0, pred: 0, wi: null }));
+    if (!(last && (kind === 'gantt' || kind === 'critical') && state.v === 'route' && state.ex === 'ej6' && !state.t)) return;
+    const href = U.encode(Object.assign(U.defaults(), { v: 'unc', lang: state.lang, nota: state.nota, box: state.box, graph: state.graph }));
     const box = h('div', { class: 'next-unc', id: 'nextUnc' }, [
       h('p', { class: 'next-unc-title' }, [t('next.title')]),
       h('p', { class: 'small' }, [t('next.text')]),
@@ -675,7 +678,7 @@
     if (f.scrollWidth > f.clientWidth + 1) {
       f.setAttribute('tabindex', '0'); f.setAttribute('role', 'region'); f.setAttribute('aria-label', t('view.formula'));
     } else { f.removeAttribute('tabindex'); f.removeAttribute('role'); f.removeAttribute('aria-label'); }
-    renderNextUnc(k === tr.length - 1 && !hide);
+    renderNextUnc(k === tr.length - 1 && !hide, step.kind);
     renderPredict(step, hide);
     $('btnWhatIf').hidden = !sol;
     renderWhatIf();

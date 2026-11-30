@@ -15682,12 +15682,16 @@ check('D2 T003 · AC1 y AC6: sin ue, M5, M6 y M7 abren Mecánicas con tres tiemp
   for (const um of ['m5', 'm6', 'm7']) {
     const page = await lab(`v=unc&um=${um}&lang=es`);
     await page.waitForFunction(() => /Mecánicas con tres tiempos/.test(document.querySelector('main').innerText), null, { timeout: 15000 });
-    const opts = await page.locator('select option, [role="radio"], .unc-examples button').allInnerTexts().catch(() => []);
-    if (opts.length) assert.match(opts.join(' | '), /Mecánicas con tres tiempos/, um);
+    // T008 (T-F3): el selector «Proyecto» tiene Mecánicas elegida y la primera de la lista.
+    assert.deepEqual(await page.evaluate(() => { const s = document.getElementById('uncProj'); return [s.value, s.options[0].value]; }), ['mec', 'mec'], um);
     await close(page);
     const kl = await lab(`v=unc&um=${um}&ue=kl&lang=es`);
     await kl.waitForFunction(() => /Klastorin/.test(document.querySelector('main').innerText), null, { timeout: 15000 });
-    assert.doesNotMatch(await kl.locator('main').innerText(), /Mecánicas con tres tiempos \(Ejercicio 6\) ·/, um);
+    assert.equal(await kl.locator('#uncProj').inputValue(), 'kl', um);
+    // T008 (T-F2): desde Klastorin, elegir Mecánicas en el selector vuelve a Mecánicas.
+    await kl.locator('#uncProj').selectOption('mec');
+    await kl.waitForFunction(() => PNL.app.state().ue === 'mec');
+    assert.equal(await kl.locator('#uncProj').inputValue(), 'mec', um);
     await close(kl);
   }
 });
@@ -15698,6 +15702,9 @@ check('D2 T004 · AC4: en el último paso de las rutas ROY y PERT del Ejercicio 
       const page = await lab(`v=route&ex=ej6&graph=${graph}&step=${last}&lang=${lang}`);
       await page.waitForSelector('#nextUnc');
       const txt = await page.locator('#nextUnc').innerText();
+      // T008, ronda 2 (N1): desde la ruta PERT, M5 abre su red también en PERT.
+      const nh = await page.locator('#nextUnc a').getAttribute('href');
+      assert.equal(/(^#|&)graph=aoa(&|$)/.test(nh), graph === 'aoa', nh);
       assert.match(txt, new RegExp(I0.t(lang, 'next.title').replace(/[?¿]/g, '.')), `${graph} ${lang}`);
       await axe(page, `D2 · final de la ruta ${graph} · ${lang}`);
       await page.locator('#nextUnc a').click();
@@ -15716,6 +15723,25 @@ check('D2 T004 · AC4: en el último paso de las rutas ROY y PERT del Ejercicio 
     assert.equal(await other.locator('#nextUnc').count(), 0, `${graph}: no con otro ejemplo`);
     await close(other);
   }
+  // T008 (C-F5): al terminar el dibujo progresivo de la PERT (no es el final de la ruta), no.
+  const prog = await lab('v=route&ex=ej6&graph=aoa&m=prog&step=999&lang=es');
+  await prog.waitForSelector('#stepText');
+  assert.equal(await prog.locator('#nextUnc').count(), 0, 'no al terminar el dibujo progresivo');
+  await close(prog);
+  // T008 (C-F1): después de mirar M6 con Klastorin (plazo 30, A uniforme, triangular), el enlace abre M5 con Mecánicas
+  // sin arrastrar nada de aquella visita.
+  const back = await lab('v=unc&um=m6&ue=kl&ud=30&uf=A-u&ug=tri&ux=merge&lang=es');
+  await back.waitForFunction(() => PNL.unc && PNL.unc.state && !document.getElementById('uncView').hidden);
+  await back.locator('#navRoute').click();
+  await back.waitForFunction(() => PNL.app.state().v === 'route');
+  await back.evaluate(() => PNL.app.go(999));
+  await back.waitForSelector('#nextUnc a');
+  const href = await back.locator('#nextUnc a').getAttribute('href');
+  assert.doesNotMatch(href, /(^#|&)u[a-z]=/, href);
+  await back.locator('#nextUnc a').click();
+  await back.waitForFunction(() => PNL.app.state().v === 'unc' && PNL.app.state().ue === 'mec');
+  assert.deepEqual(await back.evaluate(() => { const s = PNL.app.state(); return [s.um, s.ud, s.uf, s.ux, s.ug]; }), ['m5', null, null, 'exam', 'pert']);
+  await close(back);
   // A 360 px, sin desplazamiento horizontal.
   const m = await lab('v=route&ex=ej6&step=31&lang=es', { width: 360, height: 740 });
   await m.waitForSelector('#nextUnc');

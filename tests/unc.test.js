@@ -95,6 +95,7 @@ test('withValue cambia solo la actividad pedida y no muta las filas', () => {
 test('M5 no ofrece los ejemplos solo de M6 (dos rutas y paralelización); M6 los ofrece todos; Mecánicas, el primero (D2)', () => {
   assert.deepEqual(U.SECTION_EXAMPLES.m5, ['mec', 'kl', 'hl']);
   assert.deepEqual(U.SECTION_EXAMPLES.m6, ['mec', 'kl', 'hl', 'tr', 'pa']);
+  assert.equal(U.SECTION_EXAMPLES.m7[0], 'mec');   // D2 T008 (T-F3)
 });
 
 test('curvas: la triangular son sus tres vértices (a, 0), (m, 2/(b − a)) y (b, 0), y las marcas del eje caen en [lo, hi]', () => {

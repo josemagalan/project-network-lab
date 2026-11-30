@@ -312,6 +312,9 @@ test('F4a: acción unc: abre la pestaña y solo acepta valores válidos; el camb
   assert.equal(s.ue, 'tr');
   s = S.reduce(s, { type: 'unc', um: 'm5' }, 10);
   assert.equal(s.ue, 'mec');
+  // D2 T008 (T-F2): desde Klastorin con su plazo y una distribución propia, elegir Mecánicas vuelve a Mecánicas y los borra.
+  s = S.reduce(Object.assign({}, s, { ue: 'kl', ud: 30, uf: { A: 'u' } }), { type: 'unc', ue: 'mec' }, 10);
+  assert.deepEqual([s.ue, s.ud, s.uf], ['mec', null, null]);
 });
 
 test('F4a: partir del taller copia ids, nombres y precedencias con a = m = b = duración; el taller no cambia (AC12)', () => {
