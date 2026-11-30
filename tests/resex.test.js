@@ -7,8 +7,8 @@ const X = require('../js/core/resex.js');
 
 const INT = /^\d+$/;
 
-test('F5c T002: seis ejemplos, en este orden', () => {
-  assert.deepEqual(X.list().map((e) => e.id), ['k81', 'k85', 'lg', 'lgi', 'gb', 'n723']);
+test('F5c T002: seis ejemplos, en este orden (y, desde la F5e, los dos de los colchones al final)', () => {
+  assert.deepEqual(X.list().map((e) => e.id), ['k81', 'k85', 'lg', 'lgi', 'gb', 'n723', 'ns74', 'mec6']);
   assert.equal(X.get('gb').id, 'gb');
   assert.equal(X.get('nada'), null);
 });

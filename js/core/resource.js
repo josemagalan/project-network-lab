@@ -62,6 +62,11 @@
       });
       if (bad.length) err('badUse', { res: bad });
       if (over.length) err('overCap', { res: over });
+      // F5e (plan P4): la duración con protección; vacía, no va en la actividad (core/buffers usa el doble); si no, un
+      // entero de d a 999.
+      const pp = str(r.p).trim();
+      f.p = null;
+      if (pp) { if (intIn(pp, 0, MAX) && (f.d === null || Number(pp) >= f.d)) f.p = Number(pp); else err('badProtected'); }
       fields.set(i, f);
     });
     // Estructura con core/project (identificadores, predecesoras, ciclo, 30 actividades); la duración, ya comprobada.
@@ -78,7 +83,7 @@
     const s = Cpm.solve({ activities: st.project.activities.map((a) => ({ id: a.id, name: a.name, d: byIdF[a.id].d })), preds: st.project.preds, succs: st.project.succs });
     const activities = s.order.map((id) => {
       const a = st.project.activities.find((x) => x.id === id);
-      return { id, name: a.name || '', d: byIdF[id].d, r: byIdF[id].r };
+      return Object.assign({ id, name: a.name || '', d: byIdF[id].d, r: byIdF[id].r }, byIdF[id].p != null ? { p: byIdF[id].p } : {});
     });
     const times = Object.fromEntries(activities.map((a) => {
       const t = s.times[a.id];

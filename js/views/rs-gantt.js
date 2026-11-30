@@ -7,7 +7,8 @@
  * Como views/ct-chart: sin innerHTML (constitución, 22), elementos con createElementNS y colores en clases (css/rs.css),
  * así que valen en claro y oscuro. La alternativa en texto son las tablas de comienzos y del perfil (js/rs.js).
  * spec = { T, Tcpm, unit, emptyText, rows: [{ id, s, d, r: [..], es, lf, crit, chain, moved, label }], res: [{ label, cap, u: [..], stats, statsText: [..] }],
- *          window, caps, sel, label, capText(v), onMove(id, s), onSelect(id), now, nowText }
+ *          window, caps, sel, label, capText(v), onMove(id, s), onSelect(id), now, nowText, commit: { t, text } }
+ * F5e: una fila con buffer: true es un colchón (a trazos, sin recursos); commit, la línea de la fecha comprometida.
  * now (T012): el instante del esquema paralelo en el paso a paso, una línea vertical con nowText encima.
  */
 (function (root) {
@@ -48,6 +49,11 @@
       grid.appendChild(el('line', { class: 'rsg-end', x1: X(spec.Tcpm), y1: TOP - 6, x2: X(spec.Tcpm), y2: ganttH }));
       grid.appendChild(el('text', { class: 'rsg-tick', x: X(spec.Tcpm) + 4, y: TOP + 4 }, `T = ${spec.Tcpm}`));
     }
+    // F5e (P6): la fecha comprometida.
+    if (spec.commit) {
+      grid.appendChild(el('line', { class: 'rsg-commit', x1: X(spec.commit.t), y1: TOP - 6, x2: X(spec.commit.t), y2: ganttH }));
+      grid.appendChild(el('text', { class: 'rsg-committext', x: X(spec.commit.t) - 4, y: TOP + 4, 'text-anchor': 'end' }, spec.commit.text));
+    }
     if (spec.now != null) {
       grid.appendChild(el('line', { class: 'rsg-now', x1: X(spec.now), y1: TOP - 6, x2: X(spec.now), y2: h - 8 }));
       grid.appendChild(el('text', { class: 'rsg-nowtext', x: X(spec.now) + 4, y: ganttH + 12 }, spec.nowText || ''));
@@ -57,6 +63,15 @@
     const bars = el('g', {});
     spec.rows.forEach((r, i) => {
       const y = TOP + i * RH + RH / 2;
+      // F5e (P6): un colchón, a trazos, con su nombre a la derecha (no ocupa recursos ni se mueve).
+      if (r.buffer) {
+        const g = el('g', { class: 'rsg-bufbar', 'data-buf': r.id });
+        g.appendChild(el('rect', { class: 'rsg-buf', x: X(r.s), y: y - 7, width: Math.max(2, r.d * U), height: 14, rx: 3 }));
+        g.appendChild(el('text', { class: 'rsg-buftext', x: X(r.s) + Math.max(2, r.d * U) + 4, y: y + 4, 'aria-hidden': 'true' }, r.id));
+        g.appendChild(el('title', {}, r.label));
+        bars.appendChild(g);
+        return;
+      }
       bars.appendChild(el('text', { class: 'rsg-id', x: LEFT - 8, y: y + 4, 'text-anchor': 'end', 'aria-hidden': 'true' }, r.id));
       if (spec.window) bars.appendChild(el('rect', { class: 'rsg-window', x: X(r.es), y: y - 10, width: Math.max(1, (r.lf - r.es) * U), height: 20, rx: 3, 'aria-hidden': 'true' }));
       if (r.moved) bars.appendChild(el('rect', { class: 'rsg-ghost', x: X(r.es), y: y - 7, width: Math.max(2, r.d * U), height: 14, rx: 3, 'aria-hidden': 'true' }));

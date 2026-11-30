@@ -142,3 +142,12 @@ table.data.rs-elig { width: auto; }
 table.data.rs-elig th, table.data.rs-elig td { padding: 3px 6px; }
 .rsg-now { stroke: var(--select); stroke-width: 2; stroke-dasharray: 3 3; }
 .rsg-nowtext { fill: var(--ink); font-size: 10.5px; font-weight: 700; }
+/* F5e (P6; tableros 160–163): colchones a trazos, la fecha comprometida y la cuenta. */
+.rsg-buf { fill: var(--warn-soft); stroke: var(--warn-line); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.rsg-buftext { fill: var(--ink); font-size: 10.5px; font-weight: 600; }
+.rsg-commit { stroke: var(--warn); stroke-width: 2; }
+.rsg-committext { fill: var(--warn); font-size: 10.5px; font-weight: 700; }
+.rs-l-buf::before { background: var(--warn-soft); border: 1.5px dashed var(--warn-line); }
+.rs-buf-list { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 4px; }
+.rs-buf-warn { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.rs-buf-row th, .rs-buf-row td { font-style: italic; }

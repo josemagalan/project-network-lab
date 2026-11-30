@@ -301,17 +301,21 @@
       case 'rs': {
         const E = U.RS;
         const rule = (x) => !['man', 'opt'].includes(x.wc);
-        const sig = (x) => [x.we, x.wm, x.wk, x.wc, rule(x) ? x.ws : '', rule(x) ? x.wp : ''].join('|');
+        const sig = (x) => [x.we, x.wm, x.wk, x.wc, rule(x) ? x.ws : '', rule(x) ? x.wp : '', x.wb, x.wf, x.wn].join('|');
         const before = sig(s);
         s.v = 'rs';
-        if (['k81', 'k85', 'lg', 'lgi', 'gb', 'n723'].includes(action.we) || (action.we === 'own' && s.wt)) {
-          if (action.we !== s.we) Object.assign(s, E.DEFAULTS, { we: action.we, wt: s.wt, ws: s.ws, wp: s.wp });
+        if (['k81', 'k85', 'lg', 'lgi', 'gb', 'n723', 'ns74', 'mec6'].includes(action.we) || (action.we === 'own' && s.wt)) {
+          // F5e (plan P3): los ejemplos de los colchones abren con su estado (E.OPENS).
+          if (action.we !== s.we) Object.assign(s, E.DEFAULTS, { we: action.we, wt: s.wt, ws: s.ws, wp: s.wp }, E.OPENS[action.we] || {});
         }
         if (['lev', 'lim'].includes(action.wm) && action.wm !== s.wm) Object.assign(s, { wm: action.wm, wc: 'es', wq: null });
         if ([0, 1, 2].includes(action.wk)) s.wk = action.wk;
         if (['es', 'ls', 'man', 'bur', 'min', 'sgs', 'opt'].includes(action.wc)) s.wc = action.wc;
         if (['sf', 'sb', 'pf', 'pb'].includes(action.ws)) s.ws = action.ws;
         if (['slk', 'lft', 'spt', 'res', 'act', 'esf', 'lsf'].includes(action.wp)) s.wp = action.wp;
+        if (action.wb === 0 || action.wb === 1) s.wb = action.wb;
+        if (['half', 'rss'].includes(action.wf)) s.wf = action.wf;
+        if (Number.isInteger(action.wn) && action.wn >= 0 && action.wn <= 9) s.wn = action.wn;
         if (sig(s) !== before) s.step = 0;
         break;
       }

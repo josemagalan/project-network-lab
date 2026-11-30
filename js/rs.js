@@ -21,11 +21,13 @@
   const U = req('./core/urlstate.js', 'urlstate');
   const NR = req('./narrate.js', 'narrate');
   const PRD = () => req('./predict.js', 'predict');
+  const BUF = () => req('./core/buffers.js', 'buffers');
 
   const USE = ['r1', 'r2', 'r3'];
-  const FIELDS = ['id', 'name', 'links', 'd', 'r1', 'r2', 'r3'];
+  // F5e: p, la duración con protección (al final, para que los usos sigan en su sitio).
+  const FIELDS = ['id', 'name', 'links', 'd', 'r1', 'r2', 'r3', 'p'];
   // Campos de la fila que señala cada código de core/resource (los de uso, según el recurso: is.res).
-  const FIELD = { badId: ['id'], reservedId: ['id'], duplicateId: ['id'], unknownRef: ['links'], badDuration: ['d'] };
+  const FIELD = { badId: ['id'], reservedId: ['id'], duplicateId: ['id'], unknownRef: ['links'], badDuration: ['d'], badProtected: ['p'] };
   const str = (v) => (v == null ? '' : String(v));
   const blank = () => ({ id: '', name: '', links: '', d: '', r1: '', r2: '', r3: '' });
 
@@ -199,6 +201,26 @@
     const r = R.sgs(m.p, Object.assign({ rule }, sc));
     return { wc, S: r.S, T: r.T, chains: R.chains(m.p, r.S, sc.dir), scheme: sc, rule };
   }
+  // ---------- Los colchones (F5e; plan P1 y P5) ----------
+
+  /** ¿Se ofrecen los colchones? Con recursos limitados y el calendario de la regla hacia atrás (spec f5e, Behaviour). */
+  const bufAvail = (m, state) => !!(m.p && m.mode === 'lim' && (LIM.includes(state.wc) ? state.wc : 'sgs') === 'sgs'
+    && SCHEME[state.ws] && SCHEME[state.ws].dir === 'b');
+  /**
+   * Los colchones del calendario cal (el de la regla): null si no se ofrecen, no están activos o no hay cadena. Si no, las
+   * cadenas, la elegida (wn), las duraciones con protección (w), la colocación con las dos reglas y la de wf (on).
+   */
+  function bufferData(m, state, cal) {
+    if (!bufAvail(m, state) || state.wb !== 1 || !cal || !cal.chains || !cal.chains.length) return null;
+    const n = Number.isInteger(state.wn) && state.wn < Math.min(10, cal.chains.length) ? state.wn : 0;
+    const chain = cal.chains[n];
+    const w = BUF().protectedOf(m.p);
+    const half = BUF().place(m.p, cal.S, chain, { rule: 'half', w });
+    const rss = BUF().place(m.p, cal.S, chain, { rule: 'rss', w });
+    const rule = state.wf === 'rss' ? 'rss' : 'half';
+    return { chains: cal.chains.slice(0, 10), n, chain, w, half, rss, rule, on: rule === 'rss' ? rss : half, T0: cal.T };
+  }
+
   /** Las marcas de la cadena crítica en la ROY: sus actividades, los arcos que siguen una precedencia y las esperas por un recurso. */
   function chainMarks(m, chains) {
     const nodes = new Set(); const edges = new Set(); const waits = []; const seen = new Set();
@@ -224,7 +246,9 @@
     if (m.mode === 'lev') return (LEV.includes(state.wc) ? state.wc : 'es') === 'bur' ? { kind: 'bur', k: levelK(m, state) } : null;
     if (m.mode !== 'lim' || (LIM.includes(state.wc) ? state.wc : 'sgs') !== 'sgs') return null;
     const sc = SCHEME[state.ws] || SCHEME.sf;
-    return { kind: 'sgs', scheme: sc.scheme, dir: sc.dir, rule: R.RULES.includes(state.wp) ? state.wp : 'slk' };
+    // F5e (plan P7): con colchones, tras el calendario, sus pasos (core/buffers.trace).
+    const bf = bufAvail(m, state) && state.wb === 1 ? { n: Number.isInteger(state.wn) ? state.wn : 0, rule: state.wf === 'rss' ? 'rss' : 'half' } : null;
+    return Object.assign({ kind: 'sgs', scheme: sc.scheme, dir: sc.dir, rule: R.RULES.includes(state.wp) ? state.wp : 'slk' }, bf ? { bf } : {});
   }
 
   let trCache = { key: null, val: null };
@@ -237,6 +261,11 @@
     const key = JSON.stringify([pkey(m.p), m.walk]);
     if (trCache.key !== key) {
       const val = R.trace(m.p, m.walk);
+      const end = val[val.length - 1];
+      if (m.walk.bf && end.chains && end.chains.length) {
+        const chains = end.chains.slice(0, 10);
+        val.push(...BUF().trace(m.p, end.S, chains, { n: m.walk.bf.n < chains.length ? m.walk.bf.n : 0, rule: m.walk.bf.rule, w: BUF().protectedOf(m.p) }));
+      }
       val.cfg = m.walk;
       val.q = m.walk.dir === 'b' ? Object.assign({}, m.p, { preds: m.p.succs, succs: m.p.preds }) : m.p;
       trCache = { key, val };
@@ -268,8 +297,11 @@
       return { S: (hide ? prev : step).S, sel: step.kind === 'rsMove' ? step.id : null, T: m.p.T, now: null, back: false };
     }
     const end = tr[tr.length - 1];
+    const lastT = end.kind === 'bfEnd' ? end.commit : end.T;
+    // F5e: los pasos de los colchones enseñan el calendario antes (mientras se predice) o después de su colchón.
+    if (step.kind.startsWith('bf')) return { S: hide ? step.before : step.S, sel: null, T: Math.max(m.p.T, lastT), now: null, back: false };
     const S = hide ? (prev.kind === 'rsTable' ? {} : prev.S) : step.S;
-    return { S, sel: step.kind === 'rsPick' && !hide ? step.id : null, T: Math.max(m.p.T, end.T), now: step.kind === 'rsTime' ? step.t : null,
+    return { S, sel: step.kind === 'rsPick' && !hide ? step.id : null, T: Math.max(m.p.T, lastT), now: step.kind === 'rsTime' ? step.t : null,
       back: tr.cfg.dir === 'b' && step.kind !== 'rsEnd' };
   }
 
@@ -287,6 +319,13 @@
     const ok = (text) => out.push({ kind: 'ok', text });
     const bad = (text) => out.push({ kind: 'wrong', text });
     const startOf = (key) => { const v = PRD().parseAnswer(answers.get(key)); return v; };
+    // F5e: los colchones, casilla a casilla, con los nombres de los campos (bf.fields) y «correcto»/«revisar».
+    if (step.kind.startsWith('bf')) {
+      const res = PRD().check(step, answers);
+      const name = { 'bf.chain': 'chain', 'bf.project': 'project', 'bf.at': 'at', 'bf.size': 'size', 'bf.commit': 'commit' };
+      for (const [k0, v] of res) (v === 'ok' ? ok : bad)(`${I.t(lang, `rs.bf.fields.${name[k0]}`)}: ${I.t(lang, v === 'ok' ? 'predict.ok' : 'predict.wrong')}`);
+      return out;
+    }
     if (step.kind === 'rsMove') {
       const c = step.reveals[0].check; const v = startOf('rs.start');
       if (v === null) bad(t('burEmpty', { id: step.id, to: num(step.to) }));
@@ -479,12 +518,34 @@
           m.mode === 'lim' && limCal() === 'sgs' ? h('label', { class: 'rs-field' }, [tr('bar.rule'), ' ', h('select', { id: 'rsRule', disabled: !m.p,
             onchange: (e) => { stay({ wp: e.target.value }); focus('rsRule'); } },
             R.RULES.map((k) => h('option', { value: k, selected: k === ruleOf(), title: tr(`rules.${k}`) }, [tr(`rulesShort.${k}`)])))]) : null,
+          ...bufControls(),
           walking() ? h('span', { class: 'rs-push' }) : null,
           walking() ? h('label', { class: 'rs-check' }, [h('input', { type: 'checkbox', id: 'rsPred', checked: !!state().pred,
             onchange: (e) => { hooks.dispatch({ type: 'set', key: 'pred', value: e.target.checked ? 1 : 0 }); focus('rsPred'); } }), ' ', I.t(lang(), 'predict.toggle')]) : null,
         ]),
         walking() ? player() : null,
       ]);
+    }
+    // F5e (plan P5; tablero 160): «Colchones» con recursos limitados; activo solo con el calendario de la regla hacia atrás.
+    // Con los colchones, el tamaño (regla) y, si hay varias cadenas, cuál.
+    let bfCur = null;
+    const bufNow = () => (m && m.p && m.mode === 'lim' ? bufferData(m, state(), limCalendar(m, state())) : null);
+    function bufControls() {
+      if (!m.p || m.mode !== 'lim') return [];
+      const avail = bufAvail(m, state()); const bf = bfCur;
+      const out = [h('div', { class: 'seg' }, [h('button', { type: 'button', class: 'ghost', id: 'rsBuf', 'aria-pressed': String(!!bf), disabled: !avail,
+        title: avail ? null : tr('bf.toggleHint'), 'aria-describedby': avail ? null : 'rsBufHint',
+        onclick: () => { stay({ wb: state().wb === 1 ? 0 : 1 }); focus('rsBuf'); } }, [tr('bf.toggle')])])];
+      if (!avail) out.push(h('span', { class: 'sr-only', id: 'rsBufHint' }, [tr('bf.toggleHint')]));
+      if (bf) {
+        out.push(h('label', { class: 'rs-field' }, [tr('bf.ruleLabel'), ' ', h('select', { id: 'rsBufRule', onchange: (e) => { stay({ wf: e.target.value }); focus('rsBufRule'); } },
+          ['half', 'rss'].map((k) => h('option', { value: k, selected: k === bf.rule }, [tr(`bf.rule.${k}`)])))]));
+        if (bf.chains.length > 1) {
+          out.push(h('label', { class: 'rs-field' }, [tr('bf.chainLabel'), ' ', h('select', { id: 'rsBufChain', onchange: (e) => { stay({ wn: Number(e.target.value) }); focus('rsBufChain'); } },
+            bf.chains.map((c, i) => h('option', { value: String(i), selected: i === bf.n }, [tr('bf.chainOption', { n: num(i + 1), m: num(bf.chains.length), acts: c.join('–') })])))]));
+        }
+      }
+      return out;
     }
     // Un cambio en la barra durante el paso a paso sigue en el paso a paso (paso 1) si lo nuevo también lo tiene.
     function stay(action) {
@@ -517,33 +578,36 @@
 
     // ---------- La tabla de un ejemplo, de solo lectura (tablero 131) ----------
     function exampleCard() {
-      const head = h('tr', {}, [tr('col.id'), tr('col.links'), tr('col.d')].concat(m.res.map((r) => r.label)).map((c) => h('th', { scope: 'col' }, [c])));
+      const bf = bfCur;
+      const head = h('tr', {}, [tr('col.id'), tr('col.links'), tr('col.d')].concat(m.res.map((r) => r.label)).map((c) => h('th', { scope: 'col' }, [c]))
+        .concat(bf ? [h('th', { scope: 'col', title: tr('bf.pHint') }, [tr('bf.colP')])] : []));
       const body = m.p.table.map((id) => {
         const a = m.p.byId[id];
         return h('tr', { 'data-act': id }, [h('th', { scope: 'row' }, [id]), h('td', { class: 'rs-mono' }, [m.p.preds[id].join(', ') || '—']),
-          h('td', {}, [num(a.d)])].concat(a.r.map((v) => h('td', {}, [num(v)]))));
+          h('td', {}, [num(a.d)])].concat(a.r.map((v) => h('td', {}, [num(v)]))).concat(bf ? [h('td', {}, [num(bf.w[id])])] : []));
       });
       return h('section', { class: 'card rs-card', 'aria-labelledby': 'rsTableHead' }, [
         h('h2', { id: 'rsTableHead' }, [m.src.unit ? tr('tableTitleUnit', { unit: m.src.unit }) : tr('tableTitle')]),
         h('div', { class: 'rs-scroll', tabindex: '0', role: 'region', 'aria-label': tr('tableLabel', { name: m.src.title }) }, [
           h('table', { class: 'data rs-proj', id: 'rsProjTable' }, [h('thead', {}, [head]), h('tbody', {}, body)])]),
         capsLine(),
+        bf ? h('p', { class: 'muted small', id: 'rsPHint' }, [tr('bf.pHint')]) : null,
         h('p', { class: 'muted small', id: 'rsSource' }, [tr('source', { source: m.src.source, unit: m.src.unit })]),
       ]);
     }
 
     // ---------- La tabla propia (tablero 139) ----------
     let ownTable = null; let issuesSlot = null; let pasteNote = false; let ownK = 0;
-    const SIZE = { id: 4, name: 12, links: 9, d: 4, r1: 4, r2: 4, r3: 4 };
-    const FIELD_MAX = { id: U.LIMITS.id, name: U.LIMITS.name, links: U.LIMITS.links, d: U.LIMITS.duration, r1: U.LIMITS.duration, r2: U.LIMITS.duration, r3: U.LIMITS.duration };
-    const colName = (f) => (USE.includes(f) ? m.res[USE.indexOf(f)].label : tr(`col.${f}`));
+    const SIZE = { id: 4, name: 12, links: 9, d: 4, r1: 4, r2: 4, r3: 4, p: 4 };
+    const FIELD_MAX = { id: U.LIMITS.id, name: U.LIMITS.name, links: U.LIMITS.links, d: U.LIMITS.duration, r1: U.LIMITS.duration, r2: U.LIMITS.duration, r3: U.LIMITS.duration, p: U.LIMITS.duration };
+    const colName = (f) => (USE.includes(f) ? m.res[USE.indexOf(f)].label : f === 'p' ? tr('bf.colP') : tr(`col.${f}`));
     function readOwn() {
       return [...container.querySelectorAll('#rsOwn tbody tr')].map((row) => {
         const r = blank();
         const i = Number(row.getAttribute('data-row'));
-        // Los usos de los recursos que no se ven (sin nombre) se conservan.
+        // Los usos de los recursos que no se ven (sin nombre) y la duración con protección (sin colchones) se conservan.
         const old = m.src.rows[i];
-        if (old) for (const f of USE) r[f] = str(old[f]);
+        if (old) for (const f of USE.concat(['p'])) if (str(old[f])) r[f] = str(old[f]);
         for (const inp of row.querySelectorAll('input[data-f]')) r[inp.getAttribute('data-f')] = inp.value;
         return r;
       });
@@ -551,12 +615,12 @@
     const commit = (next) => hooks.dispatch({ type: 'rsTable', rows: next.length ? next : [blank()] });
     function ownCard() {
       ownK = m.res.length;
-      const fields = FIELDS.slice(0, 4 + ownK);
+      const fields = FIELDS.slice(0, 4 + ownK).concat(bfCur ? ['p'] : []);
       const typed = () => hooks.dispatch({ type: 'rsTable', rows: readOwn() }, { fromEditor: true });
       const body = m.src.rows.map((r, i) => h('tr', { 'data-row': String(i) }, fields.map((f) => h('td', {}, [h('input', {
         id: `rsT-${i}-${f}`, value: str(r[f]), size: String(SIZE[f]), class: f === 'links' ? 'rs-mono' : null, 'aria-label': tr('cell', { col: colName(f), n: i + 1 }),
         'aria-invalid': 'false', 'data-f': f, maxlength: String(FIELD_MAX[f]), oninput: typed, spellcheck: 'false', autocomplete: 'off',
-        inputmode: f === 'd' || USE.includes(f) ? 'numeric' : null,
+        inputmode: f === 'd' || f === 'p' || USE.includes(f) ? 'numeric' : null,
       })])).concat([h('td', { class: 'rs-msg', 'data-msg': '' }, []), h('td', {}, [button('×', () => { commit(readOwn().filter((_, j) => j !== i)); focus(i > 0 ? `rsDel-${i - 1}` : 'rsAdd'); },
         { class: 'ghost small-btn', id: `rsDel-${i}`, 'aria-label': tr('removeRow', { n: i + 1 }) })])])));
       const head = h('tr', {}, fields.map((f) => h('th', { scope: 'col', 'data-col': f }, [colName(f)]))
@@ -794,15 +858,23 @@
     const schemeOf = () => (SCHEME[state().ws] ? state().ws : 'sf');
     const ruleOf = () => (R.RULES.includes(state().wp) ? state().wp : 'slk');
     const tU = (T) => (m.src.unit ? `${num(T)} ${m.src.unit}` : num(T));
+    // F5e (P6): las filas de los colchones (de alimentación, por el orden de la cadena; el del proyecto, al final).
+    const bufUnit = () => m.src.unit || tr('bf.periodsUnit');
+    function bufRows(bf) {
+      const x = bf.on;
+      const row = (name, bar, s0, d) => ({ id: bar, buffer: true, s: s0, d, r: [], label: tr('bf.barTitle', { name, from: num(s0), to: num(s0 + d), n: num(d), unit: bufUnit() }) });
+      return x.feeding.map((f) => row(tr('bf.nameFeeding', { from: f.from }), tr('bf.barFeeding', { from: f.from }), f.start, f.size))
+        .concat([row(tr('bf.nameProject'), tr('bf.barProject'), x.project.start, x.project.size)]);
+    }
     function limGanttCard(cal) {
-      const p = m.p; const S = cal.S;
-      const T = Math.max(p.T, cal.T || 0, ...p.activities.filter((a) => S[a.id] != null).map((a) => S[a.id] + a.d)) + (cal.wc === 'man' ? 3 : 0);
-      const U = unitOf(T); const chainIds = new Set(cal.chains.flat());
+      const p = m.p; const bf = bfCur; const S = bf ? bf.on.S : cal.S;
+      const T = Math.max(p.T, cal.T || 0, bf ? bf.on.commit : 0, ...p.activities.filter((a) => S[a.id] != null).map((a) => S[a.id] + a.d)) + (cal.wc === 'man' ? 3 : 0);
+      const U = unitOf(T); const chainIds = new Set(bf ? bf.chain : cal.chains.flat());
       const rows = p.table.map((id) => {
         const a = p.byId[id]; const t = p.times[id];
         return { id, s: S[id] == null ? null : S[id], d: a.d, r: a.r.map(num), es: t.ES, lf: t.LF, crit: false, chain: chainIds.has(id), moved: false,
           label: S[id] == null ? `${id}: ${tr('place.empty')}` : tr('gantt.bar', { id, s: num(S[id]), f: num(S[id] + a.d), uses: resUses(a) }) };
-      });
+      }).concat(bf ? bufRows(bf) : []);
       const res = m.res.map((r, k) => {
         const u = R.profile(p, S, k, T); const x = R.stats(u);
         return { label: r.label, cap: r.cap, u, aria: tr('gantt.profile', { res: r.label, peak: num(x.peak), ssq: num(x.ssq), work: num(x.work) }),
@@ -813,14 +885,52 @@
         : cal.wc === 'opt' ? tr(cal.info.proved ? 'lim.titleOpt' : 'lim.titleOptNot', { T: tU(cal.T) })
           : cal.complete ? tr('lim.titleMan', { T: tU(cal.T) }) : tr('lim.titleManPart', { n: num(cal.moves.length), all: num(p.activities.length) });
       root.PNL.rsGantt.render(holder, { T, Tcpm: p.T, unit: U, rows, res, window: false, caps: true, sel: cal.wc === 'man' ? sel : null, emptyText: tr('place.empty'),
+        commit: bf ? { t: bf.on.commit, text: tr('bf.commitLine', { t: num(bf.on.commit) }) } : null,
         label: tr('gantt.label', { cal: tr(`cals.${cal.wc}`), name: m.src.title }), capText: (v) => tr('gantt.cap', { v: num(v) }),
         onMove: cal.wc === 'man' ? (id, s) => place(cal, id, s) : null, onSelect: cal.wc === 'man' ? (id) => { sel = id; bad = null; keepFocus(drawLower); } : null });
       const leg = h('p', { class: 'rs-legend', id: 'rsGanttLegend' }, [cal.chains.length ? h('span', { class: 'rs-l-chain' }, [tr('lim.chain')]) : null,
-        h('span', { class: 'rs-l-cap' }, [tr('lim.cap')]), h('span', { class: 'rs-l-over' }, [tr('lim.over')]), h('span', {}, [tr('gantt.use')])]);
+        h('span', { class: 'rs-l-cap' }, [tr('lim.cap')]), h('span', { class: 'rs-l-over' }, [tr('lim.over')]), h('span', {}, [tr('gantt.use')]),
+        bf ? h('span', { class: 'rs-l-buf' }, [tr('bf.legend')]) : null]);
       const chainNote = cal.chains.length ? h('p', { class: 'rs-note', id: 'rsChainNote' }, [tr('lim.chainNote', { list: cal.chains.map((c) => c.join(' → ')).join('; ') })]) : null;
       return h('section', { class: 'card rs-card', 'aria-labelledby': 'rsGanttHead' }, [h('h2', { id: 'rsGanttHead' }, [title]),
         h('div', { class: 'rs-scroll rs-gantt-wrap', tabindex: cal.wc === 'man' ? null : '0', role: 'region', 'aria-label': tr('gantt.label', { cal: tr(`cals.${cal.wc}`), name: m.src.title }) }, [holder]),
         h('p', { class: 'rs-swipe muted small', 'aria-hidden': 'true' }, [tr('gantt.swipe')]), leg, chainNote]);
+    }
+    // F5e (P5; tablero 161): la cuenta de cada colchón con las dos reglas, la fecha comprometida y los avisos.
+    function bufCard(bf) {
+      const list = (xs) => xs.map(num).join(', ');
+      const calc = (cuts, a, b) => {
+        const sum = cuts.reduce((x, y) => x + y, 0); const sq = cuts.map((c) => `${num(c)}²`).join(' + ');
+        return [h('span', {}, [tr('bf.halfCalc', { sum: num(sum), half: num(Math.round(a.exact * 100) / 100) })]), h('strong', {}, [num(a.size)]), '. ',
+          h('span', {}, [tr('bf.rssCalc', { squares: sq || '0', rss: num(Math.round(b.exact * 100) / 100) })]), h('strong', {}, [num(b.size)]), '.'];
+      };
+      const items = [h('li', { id: 'rsBufProject' }, [tr('bf.project', { chain: bf.chain.join('–'), cuts: list(bf.half.project.cuts) }), ' ', ...calc(bf.half.project.cuts, bf.half.project, bf.rss.project)])];
+      bf.half.feeding.forEach((f, i) => {
+        const g = bf.rss.feeding[i];
+        items.push(h('li', { 'data-from': f.from }, [tr('bf.feeding', { from: f.from, to: f.to, path: f.path.join('–'), cuts: list(f.cuts) }), ' ', ...calc(f.cuts, f, g)]));
+      });
+      const x = bf.on;
+      const warn = [];
+      for (const f of x.feeding) {
+        const acts = Object.keys(f.moved);
+        if (acts.length) warn.push({ kind: 'info', text: tr(acts.length === 1 ? 'bf.movedOne' : 'bf.moved', { from: f.from, acts: I.list(lang(), acts) }) });
+      }
+      for (const w of x.warnings) {
+        if (w.kind === 'delay') warn.push({ kind: 'warn', text: tr('bf.delay', { from: w.from, to: w.to, by: num(w.by), unit: bufUnit() }) });
+        else {
+          const f = x.feeding.find((y) => y.from === w.from);
+          warn.push({ kind: 'warn', text: tr('bf.resource', { acts: I.list(lang(), Object.keys(f.moved)), from: w.from, res: resLow(m, w.res), periods: I.list(lang(), w.periods.map(num)) }) });
+        }
+      }
+      return h('section', { class: 'card rs-card rs-buf', 'aria-labelledby': 'rsBufHead' }, [h('h2', { id: 'rsBufHead' }, [tr('bf.title')]),
+        h('p', { class: 'small' }, [tr('bf.cuts')]),
+        h('ul', { class: 'rs-buf-list small', id: 'rsBufList' }, items),
+        bf.half.feeding.length ? null : h('p', { class: 'small' }, [tr('bf.none')]),
+        h('p', { class: 'muted small' }, [m.src.unit ? tr('bf.round', { unit: m.src.unit }) : tr('bf.roundNoUnit')]),
+        h('p', { class: 'rs-note rs-note-ok', id: 'rsBufCommit' }, [tr('bf.commit', { T: num(x.T), B: num(x.project.size) }),
+          h('strong', {}, [`${num(x.commit)} ${bufUnit()}`]), tr('bf.commitTail', { T0: num(bf.T0) })]),
+        warn.length ? h('ul', { class: 'rs-buf-warn small', id: 'rsBufWarn' }, warn.map((w) => h('li', { class: `rs-m rs-m-${w.kind}` }, [w.text]))) : null,
+      ]);
     }
     function durCard() {
       const p = m.p; const ld = limData(m); const o = ld.opt; const man = manualLim(m, state().wq);
@@ -891,8 +1001,10 @@
       const proj = { activities: p.activities.map((a) => ({ id: a.id, name: a.name, d: a.d })), preds: p.preds, succs: p.succs };
       const sol = root.PNL.cpm.solve(proj);
       const revealed = new Map();
-      for (const a of p.activities) if (cal.S[a.id] != null) { revealed.set(`${a.id}.ES`, cal.S[a.id]); revealed.set(`${a.id}.EF`, cal.S[a.id] + a.d); }
-      const mk = chainMarks(m, cal.chains);
+      // F5e: con colchones, el calendario con la alimentación adelantada (y la cadena retrasada) y solo la cadena elegida.
+      const S0 = bfCur ? bfCur.on.S : cal.S;
+      for (const a of p.activities) if (S0[a.id] != null) { revealed.set(`${a.id}.ES`, S0[a.id]); revealed.set(`${a.id}.EF`, S0[a.id] + a.d); }
+      const mk = chainMarks(m, bfCur ? [bfCur.chain] : cal.chains);
       const holder = h('div', { class: 'rs-net', id: 'rsRoy', tabindex: '0' });
       root.PNL.royView.render(holder, { project: proj, solution: sol, lay: root.PNL.layout.layout(sol, proj), step: null, revealed, box: '7', lang: lang(), nota: state().nota,
         criticalOn: true, numFmt: num, name: m.src.title, fit: true, minWidth: 560, marked: mk.nodes, edgeMarks: new Map([...mk.edges].map((k) => [k, 'sel'])), waits: mk.waits });
@@ -902,11 +1014,14 @@
     }
     function limAltTables(cal) {
       // Hasta el final de lo colocado, aunque el calendario a mano esté a medias (T018, I-F14).
-      const p = m.p; const calName = tr(`cals.${cal.wc}`); const T = Math.max(p.T, cal.T || 0, ...p.activities.filter((a) => cal.S[a.id] != null).map((a) => cal.S[a.id] + a.d));
+      const bf = bfCur; const S0 = bf ? bf.on.S : cal.S;
+      const p = m.p; const calName = tr(`cals.${cal.wc}`); const T = Math.max(p.T, cal.T || 0, bf ? bf.on.commit : 0, ...p.activities.filter((a) => S0[a.id] != null).map((a) => S0[a.id] + a.d));
       const tHead = h('tr', {}, [tr('alt.act'), tr('alt.d'), tr('alt.start'), tr('alt.end')].concat(m.res.map((r) => r.label)).map((c) => h('th', { scope: 'col' }, [c])));
-      const tBody = p.table.map((id) => { const a = p.byId[id]; const s0 = cal.S[id];
-        return h('tr', {}, [h('th', { scope: 'row' }, [id])].concat([num(a.d), s0 == null ? '—' : num(s0), s0 == null ? '—' : num(s0 + a.d), ...a.r.map(num)].map((v) => h('td', { class: 'num' }, [v])))); });
-      const us = m.res.map((_, k) => R.profile(p, cal.S, k, T));
+      const tBody = p.table.map((id) => { const a = p.byId[id]; const s0 = S0[id];
+        return h('tr', {}, [h('th', { scope: 'row' }, [id])].concat([num(a.d), s0 == null ? '—' : num(s0), s0 == null ? '—' : num(s0 + a.d), ...a.r.map(num)].map((v) => h('td', { class: 'num' }, [v])))); })
+        .concat(bf ? bufRows(bf).map((r, i, all) => h('tr', { class: 'rs-buf-row' }, [h('th', { scope: 'row' }, [i === all.length - 1 ? tr('bf.nameProject') : tr('bf.nameFeeding', { from: bf.on.feeding[i].from })])]
+          .concat([num(r.d), num(r.s), num(r.s + r.d), ...m.res.map(() => '—')].map((v) => h('td', { class: 'num' }, [v]))))) : []);
+      const us = m.res.map((_, k) => R.profile(p, S0, k, T));
       const pHead = h('tr', {}, [tr('alt.period')].concat(m.res.map((r) => (r.cap == null ? r.label : `${r.label} (${num(r.cap)})`))).map((c) => h('th', { scope: 'col' }, [c])));
       const pBody = profRows(T, us).map(([q, b]) => h('tr', {}, [h('th', { scope: 'row' }, [periods(q, b)])].concat(us.map((u, k) => h('td', { class: `num${m.res[k].cap != null && u[q] > m.res[k].cap ? ' rs-over' : ''}` }, [num(u[q])])))));
       const box = (id, open, setOpen, title, caption, tid, head, body) => h('details', { class: 'card rs-card rs-alt', id, open, ontoggle: (e) => setOpen(e.target.open) }, [h('summary', {}, [title]),
@@ -924,11 +1039,13 @@
     function phaseOf(step) {
       if (!hooks.predicting(step)) return null;
       if (step.kind === 'rsPick') return hooks.pred().answers.get('rs.pickDone') ? 'start' : 'pick';
+      if (step.kind.startsWith('bf')) return 'bf';
       return step.kind === 'rsMove' ? 'bur' : 'set';
     }
     function counterLabel(t0, step) {
       const cfg = t0.cfg;
       if (step.kind === 'rsEnd') return tw('counterEnd');
+      if (step.kind.startsWith('bf')) return tr('bf.title');
       if (cfg.kind === 'bur') return tw('counterBur', { pass: num(step.pass), id: step.id });
       const q = { scheme: tr(`schemes.${schemeKey(cfg)}`), rule: tr(`rules.${cfg.rule}`), t: num(step.t) };
       return tw(step.kind === 'rsTime' ? 'counterTime' : 'counterSgs', q);
@@ -957,6 +1074,7 @@
       const ph = phaseOf(step);
       if (ph === 'pick') return `rsPick-${step.reveals[0].check.all[0]}`;
       if (ph === 'set') return `rsSet-${tableOrder(step.reveals[0].check.elig)[0].id}`;
+      if (ph === 'bf') return { bfChain: `rsBfAct-${m.p.table[0]}`, bfProject: 'rsBfProject', bfFeed: 'rsBfAt', bfEnd: 'rsBfCommit' }[step.kind];
       return 'rsPredStart';
     }
     // Mientras se pregunta, las elegibles van en el orden de la tabla, no en el de la prioridad: si no, la primera fila
@@ -979,6 +1097,7 @@
       const step = t0[k]; const cfg = t0.cfg; const text = [];
       let title;
       const res = (x) => resLow(m, x);
+      if (step.kind.startsWith('bf')) return bfNarration(step, phase);
       if (step.kind === 'rsMove') {
         const kk = cfg.k;
         title = phase ? tw('burAsk', { id: step.id }) : tw(step.to !== step.from ? 'burMoveTitle' : 'burStayTitle', { pass: num(step.pass), id: step.id, from: num(step.from), to: num(step.to) });
@@ -1017,11 +1136,55 @@
       }
       return { title, text: text.join(' ') };
     }
+    // F5e (plan P7; T003, bloque 6): la narración de los pasos de los colchones.
+    const tb = (k, q) => tr(`bf.walk.${k}`, q);
+    function bfFormula(rule, cuts, exact) {
+      const r2 = num(Math.round(exact * 100) / 100);
+      return rule === 'rss' ? `√(${cuts.map((c) => `${num(c)}²`).join(' + ') || '0'}) = ${r2}` : `(${cuts.map(num).join(' + ') || '0'}) / 2 = ${r2}`;
+    }
+    function bfNarration(step, phase) {
+      const unit = bufUnit();
+      if (step.kind === 'bfChain') return { title: phase ? tb('chainAsk') : tr('bf.fields.chain'), text: phase ? '' : tb('chainText', { chain: step.chain.join('–'), T: num(step.T) }) };
+      if (step.kind === 'bfProject') {
+        return { title: phase ? tb('projectAsk', { rule: tr(`bf.rule.${step.bfRule}`) }) : tr('bf.nameProject'),
+          text: phase ? '' : tb('result', { formula: bfFormula(step.bfRule, step.cuts, step.exact), n: num(step.size), unit }) };
+      }
+      if (step.kind === 'bfFeed') {
+        const acts = Object.keys(step.moved);
+        const fits = [acts.length ? tr(acts.length === 1 ? 'bf.movedOne' : 'bf.moved', { from: step.from, acts: I.list(lang(), acts) }) : '',
+          step.delay ? tr('bf.delay', { from: step.from, to: step.to, by: num(step.delay), unit }) : ''].filter(Boolean).join(' ');
+        return { title: phase ? tb('feedAsk', { from: step.from }) : tr('bf.nameFeeding', { from: step.from }),
+          text: phase ? '' : `${tb('feedText', { to: step.to, path: step.path.join('–'), formula: bfFormula(step.bfRule, step.cuts, step.exact), n: num(step.size), unit })}${fits ? ` ${fits}` : ''}` };
+      }
+      return { title: phase ? tb('endAsk') : tr('bf.fields.commit'), text: phase ? '' : tb('endText', { T: num(step.T), B: num(step.size), commit: num(step.commit), unit }) };
+    }
+    // F5e: la pregunta de un paso de los colchones: casillas (la cadena), una lista (delante de qué) y números.
+    function bfAsk(step, show) {
+      const pred = hooks.pred();
+      const check = () => { hooks.predCheck(step); focus('rsPredFb'); };
+      const numIn = (id, key, label) => h('label', { class: 'rs-field' }, [label, ' ', h('input', { id, value: pred.answers.get(key) || '', size: '5', inputmode: 'numeric', autocomplete: 'off',
+        oninput: (e) => { pred.answers.set(key, e.target.value); }, onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); check(); } } })]);
+      const parts = [];
+      if (step.kind === 'bfChain') {
+        if (!pred.answers.has('bf.chain')) pred.answers.set('bf.chain', new Set());
+        const set = pred.answers.get('bf.chain');
+        parts.push(h('div', { class: 'rs-row', role: 'group', 'aria-label': tr('bf.fields.chain') }, m.p.table.map((id) => h('label', { class: 'rs-check' }, [
+          h('input', { type: 'checkbox', id: `rsBfAct-${id}`, checked: set.has(id), onchange: (e) => { if (e.target.checked) set.add(id); else set.delete(id); } }), ' ', id]))));
+      } else if (step.kind === 'bfProject') parts.push(h('div', { class: 'rs-row' }, [numIn('rsBfProject', 'bf.project', tr('bf.fields.project'))]));
+      else if (step.kind === 'bfFeed') {
+        parts.push(h('div', { class: 'rs-row' }, [h('label', { class: 'rs-field' }, [tr('bf.fields.at'), ' ', h('select', { id: 'rsBfAt', onchange: (e) => { pred.answers.set('bf.at', e.target.value); } },
+          [h('option', { value: '', selected: !pred.answers.get('bf.at') }, ['—'])].concat(step.options.map((id) => h('option', { value: id, selected: pred.answers.get('bf.at') === id }, [id]))))]),
+        numIn('rsBfSize', 'bf.size', tr('bf.fields.size'))]));
+      } else parts.push(h('div', { class: 'rs-row' }, [numIn('rsBfCommit', 'bf.commit', tr('bf.fields.commit'))]));
+      parts.push(h('div', { class: 'rs-row' }, [h('button', { type: 'button', class: 'primary', id: 'rsPredCheck', onclick: check }, [I.t(lang(), 'predict.check')]), show]));
+      return h('div', { class: 'rs-predict' }, parts);
+    }
     // La pregunta: un comienzo (Burgess y el esquema serie), una actividad (serie) o un conjunto (paralelo).
     function askBox(step, phase) {
       if (!phase) return null;
       const pred = hooks.pred();
       const show = button(I.t(lang(), 'predict.show'), () => { hooks.predShow(); focus('rsNext'); }, { id: 'rsPredShow' });
+      if (phase === 'bf') return bfAsk(step, show);
       if (phase === 'pick') {
         const c = step.reveals[0].check; const cur = pred.answers.get('rs.pick');
         const msg = h('p', { class: 'rs-m rs-m-err', id: 'rsPredEmpty', hidden: true }, [tw('emptyPick')]);
@@ -1077,16 +1240,32 @@
           h('table', { class: 'data rs-cmp', id: 'rsOpts' }, [h('thead', {}, [h('tr', {}, head)]), h('tbody', {}, body)])])]);
     }
     // El Gantt con perfiles del paso: lo colocado hasta ahora (o el calendario de Burgess antes o después del movimiento).
+    // F5e: los colchones que se ven en el paso k: los de alimentación ya colocados (el del paso, al revelarlo) y el del
+    // proyecto, al final del calendario de ese momento, desde que se ha dicho su tamaño.
+    function bfWalkRows(t0, k, hide, S) {
+      const unit = bufUnit();
+      const row = (name, bar, s0, d) => ({ id: bar, buffer: true, s: s0, d, r: [], label: tr('bf.barTitle', { name, from: num(s0), to: num(s0 + d), n: num(d), unit }) });
+      const out = [];
+      t0.forEach((x, j) => { if (x.kind === 'bfFeed' && (j < k || (j === k && !hide))) out.push(row(tr('bf.nameFeeding', { from: x.from }), tr('bf.barFeeding', { from: x.from }), S[x.to] - x.size, x.size)); });
+      const pj = t0.findIndex((x) => x.kind === 'bfProject');
+      if (k > pj || (k === pj && !hide)) {
+        const T = Math.max(0, ...m.p.activities.map((a) => S[a.id] + a.d));
+        out.push(row(tr('bf.nameProject'), tr('bf.barProject'), T, t0[pj].size));
+      }
+      return out;
+    }
     function walkGantt(t0, k, hide) {
       const step = t0[k]; const v = walkView(m, t0, k, hide); const cfg = t0.cfg; const S = v.S;
-      const p = m.p; const bur = cfg.kind === 'bur';
-      const chainIds = step.kind === 'rsEnd' && step.chains ? new Set(step.chains.flat()) : new Set();
+      const p = m.p; const bur = cfg.kind === 'bur'; const bfs = step.kind.startsWith('bf');
+      // F5e: en los pasos de los colchones, la cadena marcada en cuanto se ha dicho; los colchones ya colocados.
+      const chainIds = step.kind === 'rsEnd' && step.chains ? new Set(step.chains.flat())
+        : bfs && !(step.kind === 'bfChain' && hide) ? new Set(t0.find((x) => x.kind === 'bfChain').chain) : new Set();
       const U = unitOf(v.T);
       const rows = p.table.map((id) => {
         const a = p.byId[id]; const t = p.times[id]; const s0 = S[id] == null ? null : S[id];
         return { id, s: s0, d: a.d, r: a.r.map(num), es: t.ES, lf: t.LF, crit: bur && t.TF === 0, chain: chainIds.has(id), moved: bur && s0 !== t.ES,
           label: s0 == null ? `${id}: ${tr('place.empty')}` : tr('gantt.bar', { id, s: num(s0), f: num(s0 + a.d), uses: resUses(a) }) };
-      });
+      }).concat(bfs ? bfWalkRows(t0, k, hide, S) : []);
       const res = m.res.map((r, j) => {
         const u = R.profile(p, Object.fromEntries(Object.entries(S).filter(([, x]) => x != null)), j, v.T); const x = R.stats(u);
         return { label: r.label, cap: r.cap, u, aria: tr('gantt.profile', { res: r.label, peak: num(x.peak), ssq: num(x.ssq), work: num(x.work) }),
@@ -1096,9 +1275,11 @@
       if (bur) {
         const ssq = stats(m, S, cfg.k).ssq;
         title = step.kind === 'rsEnd' ? tw('ganttEnd', { v: num(ssq) }) : tw(hide ? 'ganttBefore' : 'ganttAfter', { id: step.id, v: num(ssq) });
-      } else title = step.kind === 'rsEnd' ? tw('ganttEndSgs') : tw(v.back ? 'ganttPlacedBack' : 'ganttPlaced');
+      } else title = step.kind === 'rsEnd' || bfs ? tw('ganttEndSgs') : tw(v.back ? 'ganttPlacedBack' : 'ganttPlaced');
       const holder = h('div', { class: 'rs-gantt', id: 'rsGantt' });
+      const fin = t0[t0.length - 1];
       root.PNL.rsGantt.render(holder, { T: v.T, Tcpm: p.T, unit: U, rows, res, window: bur, caps: !bur, sel: v.sel, emptyText: tr('place.empty'), now: v.now,
+        commit: step.kind === 'bfEnd' && !hide ? { t: fin.commit, text: tr('bf.commitLine', { t: num(fin.commit) }) } : null,
         nowText: v.now == null ? null : tw('now', { t: num(v.now) }), label: `${title} · ${m.src.title}`, capText: (x) => tr('gantt.cap', { v: num(x) }) });
       return { card: h('section', { class: 'card rs-card', 'aria-labelledby': 'rsGanttHead' }, [h('h2', { id: 'rsGanttHead' }, [title]),
         h('div', { class: 'rs-scroll rs-gantt-wrap', tabindex: '0', role: 'region', 'aria-label': `${title} · ${m.src.title}` }, [holder]),
@@ -1136,12 +1317,12 @@
     let shownCal = null;
     function drawLower() {
       if (!lower) return;
-      clear(lower); shownCal = null;
+      clear(lower); shownCal = null; bfCur = bufNow();
       if (!m.p) return;
       if (m.mode === 'lim') {
         const cal = limCalendar(m, state());
         shownCal = cal;
-        lower.appendChild(h('div', { class: 'rs-lev' }, [limGanttCard(cal), h('div', { class: 'rs-side' }, [durCard(), cal.wc === 'man' ? placeCard(cal) : null, rulesCard(cal)])]));
+        lower.appendChild(h('div', { class: 'rs-lev' }, [limGanttCard(cal), h('div', { class: 'rs-side' }, [bfCur ? bufCard(bfCur) : null, durCard(), cal.wc === 'man' ? placeCard(cal) : null, rulesCard(cal)])]));
         lower.appendChild(limRoyCard(cal));
         for (const el of limAltTables(cal)) lower.appendChild(el);
         return;
@@ -1156,7 +1337,7 @@
 
     function draw() {
       clear(container);
-      ownTable = null; issuesSlot = null;
+      ownTable = null; issuesSlot = null; bfCur = bufNow();
       container.appendChild(bar());
       if (walking()) { lower = null; walkDraw(); return; }
       container.appendChild(h('div', { class: 'rs-top' }, m.src.kind === 'own' ? [ownCard(), resCard()] : [exampleCard()]));
@@ -1188,13 +1369,15 @@
         errors: m.report.errors.map((e) => e.code), warnings: m.report.warnings.map((e) => e.code).filter((c) => c === 'noUse'), ok: !!m.p,
         cal: shown ? shown.wc : null, k: m.p ? levelK(m, state()) : null, moves: shown && shown.moves ? shown.moves : [], unit: m.p ? unitOf(m.p.T) : null,
         T: shown && shown.T != null ? shown.T : null, chains: shown && shown.chains ? shown.chains : [],
+        buffers: !walking() && bfCur ? { chain: bfCur.chain, n: bfCur.n, rule: bfCur.rule, project: bfCur.on.project.size, feeding: bfCur.on.feeding.map((f) => [f.from, f.to, f.size]),
+          commit: bfCur.on.commit, T: bfCur.on.T, warnings: bfCur.on.warnings } : null,
         walk: walking() ? (() => { const t0 = trace(m); const k = Math.min(state().step, t0.length - 1); return { k, n: t0.length - 1, kind: t0[k].kind, phase: phaseOf(t0[k]) }; })() : null };
     }
     function leave() { /* T009: nada que parar */ }
     return { render, debug, leave };
   }
 
-  const api = { FIELDS, LEV, source, resources, model, levelK, stats, levData, moveCheck, moveText, manual, withMove, calendar, compareRows, LIM, limData, placeCheck, placeText, manualLim, withPlace, limCalendar, chainMarks, walkCfg, trace, keyCols, keyLabel, walkView, feedback, resRows, resFromRows, issueText, rowMarks, workRows, pasteRows, create };
+  const api = { FIELDS, LEV, bufAvail, bufferData, source, resources, model, levelK, stats, levData, moveCheck, moveText, manual, withMove, calendar, compareRows, LIM, limData, placeCheck, placeText, manualLim, withPlace, limCalendar, chainMarks, walkCfg, trace, keyCols, keyLabel, walkView, feedback, resRows, resFromRows, issueText, rowMarks, workRows, pasteRows, create };
   root.PNL = root.PNL || {};
   root.PNL.rsTab = api;
   if (isNode) module.exports = api;

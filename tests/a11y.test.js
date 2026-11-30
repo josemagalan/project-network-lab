@@ -338,7 +338,9 @@ test('css/rs.css: sin colores propios; el foco de las barras con el trazo de --f
   const used = [...css.matchAll(/(?:stroke|outline|border(?:-[a-z]+)?|(?:^|[\s;{])color|fill):[^;]*var\(--([a-z-]+)\)/g)].map((m) => m[1]);
   assert.ok(used.length >= 20, `${used.length} usos`);
   // Rellenos (barras y columnas del perfil, con su texto encima) y fondos suaves de las notas, aparte: se miden abajo.
-  const fills = new Set(['accent', 'critical', 'select', 'card', 'muted', 'ink', 'accent-ink', 'critical-text']);
+  // F5e: --warn-soft rellena los colchones, sin texto encima (su nombre va a la derecha, en --ink sobre --card); su borde es
+  // --warn-line (3:1, medido abajo).
+  const fills = new Set(['accent', 'critical', 'select', 'card', 'muted', 'ink', 'accent-ink', 'critical-text', 'warn-soft']);
   assert.deepEqual([...new Set(used)].filter((tok) => !ok.has(tok) && !fills.has(tok)), []);
   const fails = [];
   for (const theme of ['light', 'dark']) {

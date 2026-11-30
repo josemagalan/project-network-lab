@@ -62,6 +62,9 @@
   const RS_SET = 'rs.set';
   const resource = () => root.PNL.resource || (typeof module !== 'undefined' && module.exports ? require('./core/resource.js') : null);
   const byId = (a, b) => a.localeCompare(b, 'en', { numeric: true });
+  // F5e (plan P7): la cadena de los colchones y la actividad de la cadena delante de la que va un colchón de alimentación.
+  const BF_CHAIN = 'bf.chain';
+  const BF_AT = 'bf.at';
   const topo = () => root.PNL.topo || (typeof module !== 'undefined' && module.exports ? require('./core/topo.js') : null);
 
   // Qué precedentes marcadas sobran y cuáles faltan respecto a las que llevan ficticia de dependencia.
@@ -142,6 +145,18 @@
       if (rv.field === RS_START) {
         const a = parseAnswer(answers.get(key(rv)));
         out.set(key(rv), a === null ? 'empty' : (Number.isInteger(a) && resource().startCheck(rv.check, a).ok ? 'ok' : 'wrong'));
+        continue;
+      }
+      // F5e (plan P7): la cadena crítica (un conjunto: vale cualquiera de rv.ok) y delante de qué actividad va un colchón.
+      if (rv.field === BF_CHAIN) {
+        const given = answers.get(key(rv));
+        const same = (c) => given.size === c.length && c.every((x) => given.has(x));
+        out.set(key(rv), !given || !given.size ? 'empty' : (rv.ok.some(same) ? 'ok' : 'wrong'));
+        continue;
+      }
+      if (rv.field === BF_AT) {
+        const given = answers.get(key(rv));
+        out.set(key(rv), given == null || given === '' ? 'empty' : (given === rv.value ? 'ok' : 'wrong'));
         continue;
       }
       if (rv.field === M7_PATH) {
@@ -242,7 +257,7 @@
   const hasPrediction = (step) => !!step && (step.kind === 'progAct' || !!step.rule || (step.kind === 'm0Frag' && !!step.fields)
     || (!!step.reveals && step.reveals.length > 0));
 
-  const api = { check, summary, retries, diagnose, stepDuration, answersOf, key, parseAnswer, hasPrediction, ruleDiff, progDiff, m0Diff, M0_GIVES, M7_PATH, GPR_CLS, CT_SET, RS_PICK, RS_START, RS_SET, GPR_CLASSES, RULE_ACTS, RULE_COUNT, PROG_START, PROG_DUMMIES, PROG_STARTS };
+  const api = { BF_CHAIN, BF_AT, check, summary, retries, diagnose, stepDuration, answersOf, key, parseAnswer, hasPrediction, ruleDiff, progDiff, m0Diff, M0_GIVES, M7_PATH, GPR_CLS, CT_SET, RS_PICK, RS_START, RS_SET, GPR_CLASSES, RULE_ACTS, RULE_COUNT, PROG_START, PROG_DUMMIES, PROG_STARTS };
   root.PNL = root.PNL || {};
   root.PNL.predict = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

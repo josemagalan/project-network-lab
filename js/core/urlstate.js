@@ -38,14 +38,16 @@
     // F5b (plan f5b-coste-tiempo, §3, P7): ejemplo o tabla propia, redes que se ven, Gantt y atajo.
     ke: ['kl', 'ni', 'nip', 'rf', 'own'], kn: ['roy', 'pert', 'both'], kg: ['0', '1'], ka: ['0', '1'],
     // F5c (plan f5c-recursos, §3, P12): ejemplo o tabla propia, modo, recurso que se nivela, calendario, esquema y regla.
-    we: ['k81', 'k85', 'lg', 'lgi', 'gb', 'n723', 'own'], wm: ['lev', 'lim'], wk: ['0', '1', '2'],
+    we: ['k81', 'k85', 'lg', 'lgi', 'gb', 'n723', 'ns74', 'mec6', 'own'], wm: ['lev', 'lim'], wk: ['0', '1', '2'],
     wc: ['es', 'ls', 'man', 'bur', 'min', 'sgs', 'opt'], ws: ['sf', 'sb', 'pf', 'pb'], wp: ['slk', 'lft', 'spt', 'res', 'act', 'esf', 'lsf'],
+    // F5e (plan P3): colchones (0/1), regla de dimensionado y cadena elegida (de las que lista la vista).
+    wb: ['0', '1'], wf: ['half', 'rss'], wn: ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'],
   };
-  const NUMERIC = ['pred', 'min', 'sol', 'xd', 'xt', 'uc', 'uw', 'ur', 'xo', 'qg', 'kg', 'ka', 'wk'];
+  const NUMERIC = ['pred', 'min', 'sol', 'xd', 'xt', 'uc', 'uw', 'ur', 'xo', 'qg', 'kg', 'ka', 'wk', 'wb', 'wn'];
   const KEYS = ['v', 'ex', 't', 'step', 'view', 'lang', 'nota', 'box', 'mode', 'pred', 'wi', 'graph', 'min', 'm', 'ms', 'pair', 'sn', 'sp', 'st', 'own', 'mk', 'tv', 'mm', 'sol', 'sd', 'lv', 'gp', 'ask', 'xm', 'ans', 'xd', 'gv', 'cx', 'sv', 'xt',
     'um', 'ue', 'ut', 'ua', 'uc', 'ux', 'ud', 'up', 'uk', 'us', 'uw', 'ug', 'uf', 'uq', 'ur', 'uv', 'uo', 'uy', 'ui', 'uz', 'uh',
     'xk', 'rn', 'dg', 'dk', 'dm', 'mv', 'pa', 'xo', 'qe', 'qt', 'qn', 'qg', 'qr', 'qw', 'ke', 'kt', 'kc', 'kd', 'kn', 'kg', 'ka',
-    'we', 'wt', 'wr', 'wm', 'wk', 'wc', 'ws', 'wp', 'wq'];
+    'we', 'wt', 'wr', 'wm', 'wk', 'wc', 'ws', 'wp', 'wq', 'wb', 'wf', 'wn'];
   // F2c: enunciados de M0 (core/statements) y límites de los subrayados y del enunciado propio.
   const STATEMENTS = ['ej1', 'ej2', 'ej3', 'ej4', 'ej5', 'ej6', 'ej7', 'cocina', 'congreso', 'mudanza', 'lanzamiento'];
   const DEFAULT_ST = 'ej5';
@@ -78,7 +80,7 @@
       xk: 'calc', rn: null, dg: 'aon', dk: 'all', dm: null, mv: 'read', pa: null, xo: 0,
       qe: 'fc', qt: null, qn: 'both', qg: 0, qr: null, qw: null,
       ke: 'kl', kt: null, kc: null, kd: null, kn: 'both', kg: 0, ka: 0,
-      we: 'k81', wt: null, wr: null, wm: null, wk: 0, wc: 'es', ws: 'sf', wp: 'slk', wq: null };
+      we: 'k81', wt: null, wr: null, wm: null, wk: 0, wc: 'es', ws: 'sf', wp: 'slk', wq: null, wb: 0, wf: 'half', wn: 0 };
   }
 
   // F3d: red ROY del alumno (rn) y marcas del detective (dm) (plan §3; análisis H12). Nodos: actividad, Inicio (_S) o
@@ -686,26 +688,40 @@
   // ---------- F5c: la vista de recursos (v=rs; plan §3, P12) ----------
   // wm = null es el modo del ejemplo («cada uno abre en su modo»); con tabla propia, nivelación. wr = null son los recursos
   // del ejemplo (con tabla propia, uno sin límite); en wr, un nombre vacío es el del ejemplo o «Recurso n».
-  const RS_DEFAULTS = { we: 'k81', wt: null, wr: null, wm: null, wk: 0, wc: 'es', ws: 'sf', wp: 'slk', wq: null };
+  const RS_DEFAULTS = { we: 'k81', wt: null, wr: null, wm: null, wk: 0, wc: 'es', ws: 'sf', wp: 'slk', wq: null, wb: 0, wf: 'half', wn: 0 };
+  // F5e (plan P3): el estado con que abren los ejemplos de los colchones. Una clave que no trae el enlace toma este valor
+  // (y encodeRs solo escribe lo que difiere de él), así los enlaces del libro son cortos (we=ns74).
+  const RS_OPENS = { ns74: { wc: 'sgs', ws: 'sb', wp: 'slk', wb: 1 }, mec6: { wc: 'sgs', ws: 'pb', wp: 'slk', wb: 1 } };
+  const rsBase = (we) => Object.assign({}, RS_DEFAULTS, RS_OPENS[we] || {});
+  // Los colchones solo cuentan con el calendario de la regla hacia atrás (spec f5e, Behaviour): con recursos limitados, la
+  // regla es lo que se ve con cualquier wc salvo el óptimo y el de a mano. El modo (que en un ejemplo puede ser el suyo, wm
+  // null) lo mira la vista.
+  const buffersOn = (s) => !['man', 'opt'].includes(s.wc) && (s.ws === 'sb' || s.ws === 'pb');
   const RS = { res: 3, name: 20, cap: 9999, start: 99999 };
-  // Tabla propia: filas como texto (id, predecesoras, d, r1, r2, r3, nombre), con los límites del taller.
+  // Tabla propia: filas como texto (id, predecesoras, d, r1, r2, r3, nombre y, desde la F5e, la duración con protección p),
+  // con los límites del taller. Sin ninguna p, se empaqueta como antes (versión 1, sin p); con alguna, versión 2.
   const WT_ROW = (r) => [cut(r.id, LIMITS.id), cut(r.links, LIMITS.links), cut(r.d, LIMITS.duration), cut(r.r1, LIMITS.duration),
-    cut(r.r2, LIMITS.duration), cut(r.r3, LIMITS.duration), cut(r.name, LIMITS.name)];
-  const WT_MAX = [LIMITS.id, LIMITS.links, LIMITS.duration, LIMITS.duration, LIMITS.duration, LIMITS.duration, LIMITS.name];
-  const wtRowOk = (a) => Array.isArray(a) && a.length === 7 && a.every((x, i) => typeof x === 'string' && x.length <= WT_MAX[i]);
-  const wtRow = (a) => ({ id: a[0], name: a[6], links: a[1], d: a[2], r1: a[3], r2: a[4], r3: a[5] });
+    cut(r.r2, LIMITS.duration), cut(r.r3, LIMITS.duration), cut(r.name, LIMITS.name), cut(r.p, LIMITS.duration)];
+  const WT_MAX = [LIMITS.id, LIMITS.links, LIMITS.duration, LIMITS.duration, LIMITS.duration, LIMITS.duration, LIMITS.name, LIMITS.duration];
+  const wtRowOk = (n) => (a) => Array.isArray(a) && a.length === n && a.every((x, i) => typeof x === 'string' && x.length <= WT_MAX[i]);
+  // p solo si la hay: las filas sin ella son las de siempre.
+  const wtRow = (a) => Object.assign({ id: a[0], name: a[6], links: a[1], d: a[2], r1: a[3], r2: a[4], r3: a[5] }, a[7] ? { p: a[7] } : {});
   function cleanWt(rows) {
     if (!Array.isArray(rows) || !rows.length) return null;
     return rows.slice(0, LIMITS.rows).map((r) => wtRow(WT_ROW(r || {})));
   }
-  const packWt = (rows) => textpack().compress(JSON.stringify([1, rows.slice(0, LIMITS.rows).map(WT_ROW)]));
+  const packWt = (rows) => {
+    const a = rows.slice(0, LIMITS.rows).map(WT_ROW);
+    return textpack().compress(JSON.stringify(a.some((x) => x[7]) ? [2, a] : [1, a.map((x) => x.slice(0, 7))]));
+  };
   function unpackWt(packed) {
     const tp = textpack();
     const json = tp ? tp.decompress(packed, { max: EX.packed }) : null;
     if (json === null) return null;
     let a;
     try { a = JSON.parse(json); } catch { return null; }
-    if (!Array.isArray(a) || a.length !== 2 || a[0] !== 1 || !Array.isArray(a[1]) || !a[1].length || a[1].length > LIMITS.rows || !a[1].every(wtRowOk)) return null;
+    if (!Array.isArray(a) || a.length !== 2 || (a[0] !== 1 && a[0] !== 2) || !Array.isArray(a[1]) || !a[1].length || a[1].length > LIMITS.rows
+      || !a[1].every(wtRowOk(a[0] === 1 ? 7 : 8))) return null;
     return a[1].map(wtRow);
   }
   // Recursos: de 1 a 3, { name, cap }, con cap entero de 1 a 9999 o null (sin límite). El nombre se recorta a 20 (plan §0) y sin
@@ -765,14 +781,20 @@
   function encodeRs(s, q) {
     const own = s.we === 'own' && cleanWt(s.wt);
     if (s.we !== 'k81' && ENUMS.we.includes(s.we) && (s.we !== 'own' || own)) q.set('we', s.we);
+    const base = rsBase(ENUMS.we.includes(s.we) ? s.we : 'k81');
     if (own) q.set('wt', packWt(own));
     const wr = cleanWr(s.wr);
     if (wr) q.set('wr', encodeWr(wr));
     if (ENUMS.wm.includes(s.wm)) q.set('wm', s.wm);
     if (s.wk === 1 || s.wk === 2) q.set('wk', String(s.wk));
-    if (s.wc !== 'es' && ENUMS.wc.includes(s.wc)) q.set('wc', s.wc);
-    if (s.ws !== 'sf' && ENUMS.ws.includes(s.ws)) q.set('ws', s.ws);
-    if (s.wp !== 'slk' && ENUMS.wp.includes(s.wp)) q.set('wp', s.wp);
+    if (s.wc !== base.wc && ENUMS.wc.includes(s.wc)) q.set('wc', s.wc);
+    if (s.ws !== base.ws && ENUMS.ws.includes(s.ws)) q.set('ws', s.ws);
+    if (s.wp !== base.wp && ENUMS.wp.includes(s.wp)) q.set('wp', s.wp);
+    if (buffersOn(s)) {
+      if ((s.wb === 1 ? 1 : 0) !== base.wb) q.set('wb', s.wb === 1 ? '1' : '0');
+      if (s.wf === 'rss') q.set('wf', 'rss');
+      if (Number.isInteger(s.wn) && s.wn > 0 && s.wn <= 9) q.set('wn', String(s.wn));
+    }
     const wq = s.wq ? cleanWq(s.wq) : null;
     if (wq) q.set('wq', encodeWq(wq));
   }
@@ -784,6 +806,7 @@
     if (state.we !== 'own') state.wt = null;
     if (q.has('wr')) { const wr = decodeWr(q.get('wr')); if (wr) state.wr = wr; else bad = true; }
     if (q.has('wq')) { const wq = decodeWq(q.get('wq')); if (wq === undefined) bad = true; else state.wq = wq; }
+    for (const [k, v] of Object.entries(RS_OPENS[state.we] || {})) if (!q.has(k)) state[k] = v;
     return bad;
   }
 
@@ -1072,7 +1095,7 @@
     ASK, DEFAULT_ASK, EX, STMT_VERSION, cleanGp, cleanAsk, cleanAns, DET_TYPES, cleanRn, cleanDm, PA, paKind, cleanPa,
     UNC: { M6_ONLY: UNC_M6_ONLY, M7_ONLY: UNC_M7_ONLY, cleanUf, cleanUq, pctOk, cleanUk, cleanUt, deadlineOk, probOk, actOk, seedOk },
     GPR: { DEFAULTS: GPR_DEFAULTS, cleanQt, qrOk, qwOk }, CT: { DEFAULTS: CT_DEFAULTS, cleanKt, cleanKc, kdOk },
-    RS: { DEFAULTS: RS_DEFAULTS, LIMITS: RS, cleanWt, cleanWr, cleanWq } };
+    RS: { DEFAULTS: RS_DEFAULTS, OPENS: RS_OPENS, LIMITS: RS, cleanWt, cleanWr, cleanWq, buffersOn } };
   root.PNL = root.PNL || {};
   root.PNL.urlstate = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

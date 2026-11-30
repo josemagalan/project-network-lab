@@ -111,7 +111,7 @@
     // F5b (plan §4): v=ct, coste–tiempo, con su núcleo (símplex, compresión y ejemplos), textos, controlador y hoja.
     ct: ['css/ct.css', 'js/core/lp.js', 'js/core/crash.js', 'js/core/crashex.js', 'js/i18n-ct.js', 'js/views/ct-chart.js', 'js/ct.js'],
     // F5c (plan §4): v=rs, recursos, con su núcleo (nivelación, esquemas y búsquedas exactas) y ejemplos, textos, controlador y hoja.
-    rs: ['css/rs.css', 'js/core/resource.js', 'js/core/resex.js', 'js/i18n-rs.js', 'js/views/rs-gantt.js', 'js/rs.js'],
+    rs: ['css/rs.css', 'js/core/resource.js', 'js/core/buffers.js', 'js/core/resex.js', 'js/i18n-rs.js', 'js/views/rs-gantt.js', 'js/rs.js'],
     // F5c (T013): «Aprende más» de recursos, al abrirlo.
     rl: ['js/learn-rs.js'],
     // F5d (P8, T005): exportar una figura, al abrir el menú «Exportar».
@@ -411,7 +411,7 @@
     // duración o un nombre) conserva la red del alumno; con otra estructura se borra, como antes. Mientras la tabla no es
     // válida (una celda a medio escribir), la red se guarda con la estructura de la última tabla válida (ronda 2, R2-F1).
     const keepRn = action.type === 'table' && before.rn ? (model && model.project ? structKey(model.project) : rnKey) : null;
-    const dataChanged = ['t', 'ex', 'mode', 'wi', 'lang', 'v', 'st', 'own', 'mk', 'sd', 'lv', 'gp', 'ask', 'xm', 'ans', 'xd', 'gv', 'cx', 'sv', 'xt', 'xk', 'dg', 'dk', 'um', 'ue', 'ut', 'ua', 'uc', 'ux', 'ud', 'up', 'uw', 'us', 'ug', 'uf', 'uq', 'ur', 'uv', 'uo', 'uy', 'ui', 'uz', 'uh', 'qe', 'qt', 'qw', 'ke', 'kt', 'kc', 'we', 'wt', 'wr', 'wm', 'wk', 'wc', 'ws', 'wp', 'wq'].some((k) => JSON.stringify(before[k]) !== JSON.stringify(state[k]));
+    const dataChanged = ['t', 'ex', 'mode', 'wi', 'lang', 'v', 'st', 'own', 'mk', 'sd', 'lv', 'gp', 'ask', 'xm', 'ans', 'xd', 'gv', 'cx', 'sv', 'xt', 'xk', 'dg', 'dk', 'um', 'ue', 'ut', 'ua', 'uc', 'ux', 'ud', 'up', 'uw', 'us', 'ug', 'uf', 'uq', 'ur', 'uv', 'uo', 'uy', 'ui', 'uz', 'uh', 'qe', 'qt', 'qw', 'ke', 'kt', 'kc', 'we', 'wt', 'wr', 'wm', 'wk', 'wc', 'ws', 'wp', 'wq', 'wb', 'wf', 'wn'].some((k) => JSON.stringify(before[k]) !== JSON.stringify(state[k]));
     if (dataChanged) { compute(); fitGraph(); if (['t', 'ex', 'mode'].some((k) => JSON.stringify(before[k]) !== JSON.stringify(state[k]))) selected = null; }
     if (keepRn && !(model && model.project)) { rnKey = keepRn; state = Object.assign({}, state, { rn: before.rn }); }
     else if (keepRn && structKey(model.project) === keepRn) state = Object.assign({}, state, { rn: before.rn });

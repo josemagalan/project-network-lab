@@ -92,6 +92,39 @@
     },
   ];
 
+  // F5e (plan P2): los ejemplos de los colchones. p es la duración con protección (vacía: el doble). Abren con recursos
+  // limitados, la regla hacia atrás y los colchones (urlstate.RS.OPENS).
+  const DAYS = { es: 'días', en: 'days' };
+  const withP = (row, pp) => Object.assign(row, { p: pp == null ? '' : String(pp) });
+  list.push(
+    {
+      id: 'ns74',
+      title: { es: 'Cadena crítica con un técnico (Nicholas y Steyn)', en: 'Critical chain with one technician (Nicholas & Steyn)' },
+      source: NICH({ es: 'cap. 7, §7.4, tabla 7.4 y figuras 7.16–7.20', en: 'ch. 7, §7.4, Table 7.4 and Figs. 7.16–7.20' }),
+      unit: DAYS,
+      mode: 'lim',
+      res: [{ name: { es: 'Técnico', en: 'Technician' }, cap: 1 }],
+      // Duraciones ajustadas (la mitad de las de la tabla 7.4) y, en p, las de la tabla (con protección).
+      rows: [withP(r('P', '', 4, 0), 8), withP(r('Q', 'P', 6, 1), 12), withP(r('R', 'Q', 4, 0), 8), withP(r('S', '', 2, 0), 4),
+        withP(r('T', 'S', 10, 1), 20), withP(r('Z', 'R, T', 2, 1), 4)],
+      expected: { T: 24, chain: ['S', 'T', 'Q', 'R', 'Z'], half: { project: 12, feeding: 2, commit: 36 }, rss: { project: 13, feeding: 4, commit: 37 } },
+    },
+    {
+      id: 'mec6',
+      title: { es: 'Mecánicas con 6 operarios (Ejercicio 6)', en: 'Mecánicas with 6 workers (Exercise 6)' },
+      source: {
+        es: 'Ejercicio 6 de J. M. Galán, Gestión de Proyectos (UBU); los operarios por día los propone el libro Proyectos a la vista (cap. 13)',
+        en: 'Exercise 6 by J. M. Galán, Project Management (University of Burgos); the workers per day are proposed in the book Proyectos a la vista (ch. 13)',
+      },
+      unit: DAYS,
+      mode: 'lim',
+      res: [{ name: { es: 'Operarios', en: 'Workers' }, cap: 6 }],
+      rows: [r('A', '', 2, 1), r('B', '', 3, 2), r('C', '', 2, 3), r('D', '', 8, 3), r('E', 'A, B', 4, 2), r('F', 'B', 3, 1), r('G', 'B, C', 2, 1),
+        r('H', 'E, F', 1, 1), r('I', 'E, F, G', 2, 1), r('J', 'I', 3, 1), r('K', 'D, H, J', 1, 3)].map((x) => withP(x, null)),
+      expected: { T: 14, chains: [['B', 'G', 'D', 'K'], ['B', 'G', 'F', 'I', 'J', 'K']], half: { project: 7, commit: 26 }, rss: { project: 9, commit: 28 } },
+    },
+  );
+
   const byId = new Map(list.map((e) => [e.id, e]));
   const api = { list: () => list, get: (id) => byId.get(id) || null };
   root.PNL = root.PNL || {};

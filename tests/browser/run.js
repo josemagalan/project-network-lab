@@ -14864,6 +14864,186 @@ check('F5c T015 · AC13 (principio 27): rs y rl no se cargan en las demás vista
   await close(page);
 });
 
+// ---------- F5e: colchones de la cadena crítica (spec f5e-colchones; plan P5–P8; tableros 160–163) ----------
+
+const bufTexts = (page, sel) => page.evaluate((x) => [...document.querySelectorAll(x)].map((e) => e.textContent.trim()), sel);
+
+check('F5e T005 · AC1, AC5: Nicholas y Steyn abre con colchones: la columna, el Gantt (CA tras P, CP y la fecha), la cuenta y el aviso; con la raíz, 37', async () => {
+  for (const scheme of ['light', 'dark']) {
+    const page = await rsLab('v=rs&we=ns74&lang=es', { scheme });
+    await page.waitForSelector('#rsBufHead');
+    const st = await rsSt(page);
+    assert.deepEqual(st.buffers && [st.buffers.chain, st.buffers.project, st.buffers.feeding, st.buffers.commit], [['S', 'T', 'Q', 'R', 'Z'], 12, [['P', 'Q', 2]], 36]);
+    assert.equal(await page.locator('#rsBuf').getAttribute('aria-pressed'), 'true');
+    const cells = await rsCells(page);
+    assert.deepEqual(cells.map((r) => [r[0], r[r.length - 1]]), [['P', '8'], ['Q', '12'], ['R', '8'], ['S', '4'], ['T', '20'], ['Z', '4']], 'la columna «Con protección»');
+    assert.deepEqual(await bufTexts(page, '#rsGantt [data-buf] text'), ['CA tras P', 'CP']);
+    assert.equal(await page.locator('#rsGantt .rsg-commit').count(), 1);
+    assert.match(await page.locator('#rsBufCommit').innerText(), /Fecha comprometida: fin del calendario 24 \+ colchón del proyecto 12 = 36 días \(sin colchones, 24\)\./);
+    assert.match(await page.locator('#rsBufProject').innerText(), /50 %: 24 \/ 2 = 12 → 12\. Raíz: √\(2² \+ 10² \+ 6² \+ 4² \+ 2²\) = 12,65 → 13\./);
+    assert.match(await page.locator('#rsBufWarn').innerText(), /Para que quepa el colchón tras P, se adelanta P\./);
+    await axe(page, `F5e · ns74 con colchones (${scheme})`);
+    if (scheme === 'light') {
+      await page.selectOption('#rsBufRule', 'rss');
+      await page.waitForFunction(() => PNL.rsTab.state().buffers && PNL.rsTab.state().buffers.rule === 'rss');
+      assert.equal((await rsSt(page)).buffers.commit, 37);
+      assert.match(await page.evaluate(() => location.hash), /wf=rss/);
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'rsBufRule');
+      // La red ROY y la tabla de comienzos, con P adelantada (4 con la raíz) y una fila por colchón.
+      await page.locator('#rsTimes summary').click();
+      assert.deepEqual((await bufTexts(page, '#rsTimesTable tbody tr')).length, 8);
+      assert.match((await bufTexts(page, '#rsTimesTable tbody tr'))[0], /^P/);
+      assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#rsTimesTable tbody tr')][0].children[2].textContent), '4');
+    }
+    await close(page);
+  }
+});
+
+check('F5e T005 · AC2, AC4: sin el límite del técnico, P–Q–R–Z; S–T no cabe y Z se retrasa: fecha comprometida 28 (fig. 7.18), con el aviso', async () => {
+  // rsHash parte de los valores de todos (ws=sf…): con el estado con que abre ns74 (RS.OPENS).
+  const page = await rsLab(rsHash(Object.assign({}, U5.RS.OPENS.ns74, { we: 'ns74', lang: 'es', wr: [{ name: 'Técnico', cap: null }] })));
+  await page.waitForSelector('#rsBufHead');
+  const st = await rsSt(page);
+  assert.deepEqual([st.buffers.chain, st.buffers.project, st.buffers.feeding, st.buffers.commit, st.buffers.T], [['P', 'Q', 'R', 'Z'], 8, [['T', 'Z', 6]], 28, 20]);
+  const warn = await page.locator('#rsBufWarn').innerText();
+  assert.match(warn, /se adelantan S y T\./);
+  assert.match(warn, /El colchón tras T no cabe antes de Z ni adelantando su camino: Z y lo que va detrás se retrasan 4 días\./);
+  await close(page);
+});
+
+check('F5e T005 · el botón: desactivado (con su explicación) fuera de la regla hacia atrás; activarlo y quitarlo va a la dirección; sin colchones, la vista de la F5c', async () => {
+  const page = await rsLab('v=rs&we=k85&lang=es');
+  await page.waitForSelector('#rsBuf');
+  assert.ok(await page.locator('#rsBuf').isDisabled());
+  assert.equal(await page.locator('#rsBufHint').innerText(), 'Los colchones se calculan con recursos limitados y un calendario de la regla hacia atrás («lo más tarde posible»).');
+  assert.equal(await page.locator('#rsBuf').getAttribute('aria-describedby'), 'rsBufHint');
+  await page.selectOption('#rsScheme', 'sb');
+  await page.waitForFunction(() => !document.getElementById('rsBuf').disabled);
+  assert.equal(await page.locator('#rsBuf').getAttribute('aria-pressed'), 'false');
+  assert.equal(await page.locator('#rsBufHead').count(), 0);
+  await page.locator('#rsBuf').click();
+  await page.waitForSelector('#rsBufHead');
+  assert.match(await page.evaluate(() => location.hash), /wb=1/);
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'rsBuf');
+  assert.ok((await rsSt(page)).buffers.commit > 0);
+  await page.locator('#rsBuf').click();
+  await page.waitForFunction(() => !document.getElementById('rsBufHead'));
+  assert.doesNotMatch(await page.evaluate(() => location.hash), /wb=/);
+  assert.equal((await rsSt(page)).buffers, null);
+  assert.equal(await page.locator('#rsGantt [data-buf]').count(), 0);
+  await close(page);
+  // Al nivelar no hay botón.
+  const lev = await rsLab('v=rs&we=k81&lang=es');
+  assert.equal(await lev.locator('#rsBuf').count(), 0);
+  await close(lev);
+});
+
+check('F5e T005 · AC7: Mecánicas con 6 operarios: dos cadenas y su selector; adelantar en cascada y retrasar K (26); la otra cadena', async () => {
+  const page = await rsLab('v=rs&we=mec6&lang=es');
+  await page.waitForSelector('#rsBufChain');
+  assert.deepEqual(await bufTexts(page, '#rsBufChain option'), ['1 de 2: B–G–D–K', '2 de 2: B–G–F–I–J–K']);
+  let st = await rsSt(page);
+  assert.deepEqual([st.buffers.project, st.buffers.feeding, st.buffers.commit], [7, [['C', 'G', 1], ['H', 'K', 4], ['J', 'K', 6]], 26]);
+  assert.deepEqual(st.buffers.warnings, [{ kind: 'delay', from: 'J', to: 'K', by: 5 }]);
+  await page.selectOption('#rsBufChain', '1');
+  await page.waitForFunction(() => PNL.rsTab.state().buffers.n === 1);
+  st = await rsSt(page);
+  assert.deepEqual([st.buffers.chain, st.buffers.project], [['B', 'G', 'F', 'I', 'J', 'K'], 7]);
+  assert.match(await page.evaluate(() => location.hash), /wn=1/);
+  await close(page);
+});
+
+check('F5e T005 · AC3: tabla propia: la columna «Con protección» con colchones; menor que la duración, error de su fila; vacía, el doble', async () => {
+  const rows = [{ id: 'A', name: '', links: '', d: '2', r1: '1', r2: '', r3: '' }, { id: 'B', name: '', links: 'A', d: '3', r1: '1', r2: '', r3: '' }, { id: 'C', name: '', links: '', d: '2', r1: '1', r2: '', r3: '' }];
+  const page = await rsLab(rsHash({ we: 'own', wt: rows, wr: [{ name: 'R', cap: 1 }], wm: 'lim', wc: 'sgs', ws: 'sb', wb: 1, lang: 'es' }));
+  await page.waitForSelector('#rsT-0-p');
+  assert.equal(await page.locator('#rsOwn thead th[data-col="p"]').innerText(), 'Con protección');
+  let st = await rsSt(page);
+  assert.ok(st.buffers, 'con colchones');
+  const before = st.buffers.project;
+  await page.locator('#rsT-0-p').fill('1');
+  await page.waitForFunction(() => PNL.rsTab.state().errors.includes('badProtected'));
+  assert.equal(await page.locator('#rsT-0-p').getAttribute('aria-invalid'), 'true');
+  assert.match(await page.locator('#rsOwn tbody tr[data-row="0"] [data-msg]').innerText(), /La duración con protección tiene que ser un número entero, igual o mayor que la duración, hasta 999\./);
+  await page.locator('#rsT-0-p').fill('10');
+  await page.waitForFunction(() => PNL.rsTab.state().ok && PNL.rsTab.state().buffers);
+  st = await rsSt(page);
+  assert.notEqual(st.buffers.project, before, 'el recorte de A pasa de 2 a 8');
+  assert.match(await page.evaluate(() => location.hash), /wt=/);
+  // La p va y vuelve en la dirección (versión 2 de wt).
+  const back = await page.evaluate(() => PNL.urlstate.decode(location.hash).state.wt.map((r) => r.p || ''));
+  assert.deepEqual(back, ['10', '', '']);
+  await close(page);
+});
+
+check('F5e T006 · AC6: paso a paso con predicción (Nicholas y Steyn): la cadena, el colchón del proyecto, el colchón tras P y la fecha comprometida', async () => {
+  const page = await rsLab('v=rs&we=ns74&lang=es&pred=1&step=1');
+  const kinds = await page.evaluate(() => PNL.app.model().trace.map((x) => x.kind));
+  const k0 = kinds.indexOf('bfChain');
+  assert.deepEqual(kinds.slice(k0), ['bfChain', 'bfProject', 'bfFeed', 'bfEnd']);
+  await page.evaluate((k) => PNL.app.go(k), k0);
+  await page.waitForSelector('#rsBfAct-S');
+  assert.equal(await page.locator('#rsStepHead').innerText(), '¿Qué actividades forman la cadena crítica de este calendario?');
+  assert.ok(await page.locator('#rsNext').isDisabled(), '«Siguiente» espera');
+  assert.equal(await page.locator('#rsGantt .rsg-bar.chain').count(), 0, 'la cadena no se marca antes de tiempo');
+  await axe(page, 'F5e · paso de la cadena, preguntando');
+  for (const id of ['S', 'T', 'Q', 'R']) await page.locator(`#rsBfAct-${id}`).check();
+  await page.locator('#rsPredCheck').click();
+  await page.waitForSelector('#rsPredFb');
+  assert.match(await page.locator('#rsPredFb').innerText(), /Cadena: revisar/);
+  assert.equal(await page.locator('#rsStepHead').innerText(), 'Cadena');
+  assert.match(await page.locator('#rsStepText').innerText(), /La cadena crítica es S–T–Q–R–Z/);
+  assert.ok(!(await page.locator('#rsNext').isDisabled()));
+  await page.locator('#rsNext').click();
+  await page.waitForSelector('#rsBfProject');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'rsBfProject');
+  await page.locator('#rsBfProject').fill('12');
+  await page.locator('#rsPredCheck').click();
+  await page.waitForSelector('#rsPredFb');
+  assert.match(await page.locator('#rsPredFb').innerText(), /Colchón del proyecto: correcto/);
+  assert.match(await page.locator('#rsStepText').innerText(), /\(2 \+ 10 \+ 6 \+ 4 \+ 2\) \/ 2 = 12 → 12 días\./);
+  assert.deepEqual(await bufTexts(page, '#rsGantt [data-buf] text'), ['CP']);
+  await page.locator('#rsNext').click();
+  await page.waitForSelector('#rsBfAt');
+  assert.equal(await page.locator('#rsStepHead').innerText(), 'P no es de la cadena y va a parar a ella. ¿Delante de qué actividad de la cadena va su colchón, y cuánto mide?');
+  assert.deepEqual(await bufTexts(page, '#rsBfAt option'), ['—', 'S', 'T', 'Q', 'R', 'Z']);
+  await page.selectOption('#rsBfAt', 'Q');
+  await page.locator('#rsBfSize').fill('3');
+  await page.locator('#rsPredCheck').click();
+  await page.waitForSelector('#rsPredFb');
+  const fb = await page.locator('#rsPredFb').innerText();
+  assert.match(fb, /Delante de: correcto/); assert.match(fb, /Tamaño: revisar/);
+  assert.match(await page.locator('#rsStepText').innerText(), /Va delante de Q; sobre P: \(4\) \/ 2 = 2 → 2 días\. Para que quepa el colchón tras P, se adelanta P\./);
+  assert.deepEqual(await bufTexts(page, '#rsGantt [data-buf] text'), ['CA tras P', 'CP']);
+  await page.locator('#rsNext').click();
+  await page.waitForSelector('#rsBfCommit');
+  await page.locator('#rsPredShow').click();
+  await page.waitForFunction(() => document.getElementById('rsStepHead').textContent === 'Fecha comprometida');
+  assert.match(await page.locator('#rsStepText').innerText(), /Fin del calendario 24 \+ colchón del proyecto 12 = 36 días\./);
+  assert.equal(await page.locator('#rsGantt .rsg-commit').count(), 1);
+  await axe(page, 'F5e · fecha comprometida, revelada');
+  await close(page);
+});
+
+check('F5e T005 y T007 · 360 px (EN, oscuro) sin desbordar, y «Aprende más» con las dos reglas y sus referencias', async () => {
+  const page = await rsLab('v=rs&we=mec6&lang=en', { width: 360, height: 780, scheme: 'dark' });
+  await page.waitForSelector('#rsBufHead');
+  assert.ok(await noHScroll(page));
+  assert.equal(await page.locator('#rsBufHead').innerText(), 'Buffers');
+  await axe(page, 'F5e · mec6 a 360 px (EN, oscuro)');
+  await close(page);
+  const p2 = await rsLab('v=rs&we=ns74&lang=es');
+  await p2.locator('#rsLearn').click();
+  await p2.locator('#learnDialog[open]').waitFor();
+  const body = await p2.locator('#learnBody').innerText();
+  assert.match(body, /Con «Colchones», la vista los calcula\./);
+  assert.match(body, /Dos reglas para el tamaño\./);
+  assert.match(body, /Newbold, R\. C\. \(1998\)/);
+  assert.match(body, /Herroelen, W\., Leus, R\. y Demeulemeester, E\. \(2002\)/);
+  assert.doesNotMatch(body, /La vista no calcula colchones/);
+  await close(p2);
+});
+
 // ---------- F5d T003: el exportador (fig-export) ----------
 // Hasta T005 el grupo «fx» no está en app: las pruebas cargan sus dos guiones en la página.
 const FIGT = require(path.join(ROOT, 'js', 'views', 'fig-tikz.js'));
