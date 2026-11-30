@@ -15006,7 +15006,7 @@ check('F5e T006 · AC6: paso a paso con predicción (Nicholas y Steyn): la caden
   await page.locator('#rsNext').click();
   await page.waitForSelector('#rsBfAt');
   assert.equal(await page.locator('#rsStepHead').innerText(), 'P no es de la cadena y va a parar a ella. ¿Delante de qué actividad de la cadena va su colchón, y cuánto mide?');
-  assert.deepEqual(await bufTexts(page, '#rsBfAt option'), ['—', 'S', 'T', 'Q', 'R', 'Z']);
+  assert.deepEqual(await bufTexts(page, '#rsBfAt option'), ['—', 'Q', 'R', 'S', 'T', 'Z'], 'en el orden de la tabla (revisión F20)');
   await page.selectOption('#rsBfAt', 'Q');
   await page.locator('#rsBfSize').fill('3');
   await page.locator('#rsPredCheck').click();
@@ -15042,6 +15042,105 @@ check('F5e T005 y T007 · 360 px (EN, oscuro) sin desbordar, y «Aprende más» 
   assert.match(body, /Herroelen, W\., Leus, R\. y Demeulemeester, E\. \(2002\)/);
   assert.doesNotMatch(body, /La vista no calcula colchones/);
   await close(p2);
+});
+
+// ---------- F5e, revisión (ronda 1) ----------
+
+// Dónde está cada cosa del Gantt, en periodos: la escala sale de dos marcas del eje.
+const rsGanttAt = (page) => page.evaluate(() => {
+  const ticks = [...document.querySelectorAll('#rsGantt .rsg-tick')].filter((t) => /^\d+$/.test(t.textContent)).map((t) => [Number(t.textContent), Number(t.getAttribute('x'))]);
+  const [[t0, x0], [t1, x1]] = ticks; const U = (x1 - x0) / (t1 - t0); const at = (x) => Math.round(((Number(x) - x0) / U + t0) * 100) / 100;
+  const box = (r) => [at(r.getAttribute('x')), Math.round((Number(r.getAttribute('width')) / U) * 100) / 100];
+  const commit = document.querySelector('#rsGantt .rsg-commit');
+  return { acts: Object.fromEntries([...document.querySelectorAll('#rsGantt .rsg-bar')].map((g) => [g.dataset.act, box(g.querySelector('rect'))])),
+    bufs: [...document.querySelectorAll('#rsGantt [data-buf]')].map((g) => [g.querySelector('text').textContent, ...box(g.querySelector('rect'))]),
+    commit: commit ? at(commit.getAttribute('x1')) : null, maxTick: Math.max(...ticks.map((t) => t[0])),
+    chain: [...document.querySelectorAll('#rsGantt .rsg-bar.chain')].map((g) => g.dataset.act).sort() };
+});
+
+check('F5e revisión F11, F18, F22 · el Gantt con colchones: barras, colchones y fecha en su sitio; solo la cadena elegida; sin selector con una cadena', async () => {
+  const page = await rsLab('v=rs&we=ns74&lang=es');
+  await page.waitForSelector('#rsBufHead');
+  let g = await rsGanttAt(page);
+  assert.deepEqual(g.acts, { P: [6, 4], Q: [12, 6], R: [18, 4], S: [0, 2], T: [2, 10], Z: [22, 2] }, 'P adelantada de 8 a 6');
+  assert.deepEqual(g.bufs, [['CA tras P', 10, 2], ['CP', 24, 12]]);
+  assert.equal(g.commit, 36);
+  assert.ok(g.maxTick >= 36, `escala hasta ${g.maxTick}`);
+  assert.equal(await page.locator('#rsBufChain').count(), 0, 'una sola cadena: sin selector (revisión F22)');
+  await close(page);
+  const mec = await rsLab('v=rs&we=mec6&lang=es');
+  await mec.waitForSelector('#rsBufChain');
+  g = await rsGanttAt(mec);
+  assert.deepEqual(g.chain, ['B', 'D', 'G', 'K'], 'solo la cadena elegida (revisión F18)');
+  const royMarked = () => mec.evaluate(() => [...document.querySelectorAll('#rsRoy g.node')].filter((n) => n.querySelector('rect.box.sel'))
+    .map((n) => n.querySelector('text.nid').firstChild.nodeValue).sort());
+  assert.deepEqual(await royMarked(), ['B', 'D', 'G', 'K'], 'y en la ROY (revisión F18, ronda 2)');
+  assert.deepEqual(g.bufs, [['CA tras C', 2, 1], ['CA tras H', 14, 4], ['CA tras J', 12, 6], ['CP', 19, 7]], 'el de H, pegado a K en 18 (revisión F3)');
+  assert.deepEqual([g.acts.K, g.commit], [[18, 1], 26]);
+  const kRow = await mec.evaluate(() => [...document.querySelectorAll('#rsTimesTable tbody tr')].find((r) => r.children[0].textContent === 'K').children[2].textContent);
+  assert.equal(kRow, '18', 'la tabla de comienzos, con los colchones');
+  await mec.selectOption('#rsBufChain', '1');
+  await mec.waitForFunction(() => PNL.rsTab.state().buffers.n === 1);
+  assert.deepEqual((await rsGanttAt(mec)).chain, ['B', 'F', 'G', 'I', 'J', 'K']);
+  assert.deepEqual(await royMarked(), ['B', 'F', 'G', 'I', 'J', 'K']);
+  await close(mec);
+});
+
+check('F5e revisión F7, F19 · sin colchones con el óptimo o a mano; el aviso de un conflicto de recursos', async () => {
+  for (const wc of ['opt', 'man']) {
+    const page = await rsLab(`v=rs&we=ns74&wc=${wc}&lang=es`);
+    await page.waitForSelector('#rsBuf');
+    assert.ok(await page.locator('#rsBuf').isDisabled(), wc);
+    assert.equal(await page.locator('#rsBufHead').count(), 0, wc);
+    assert.equal((await rsSt(page)).buffers, null, wc);
+    await close(page);
+  }
+  const rows = [['C', '', 5, 0], ['A', '', 3, 2], ['B', '', 2, 1], ['Z', 'C, B', 1, 0]].map(([id, links, d, u]) => ({ id, name: '', links, d: String(d), r1: String(u), r2: '', r3: '' }));
+  const page = await rsLab(rsHash({ we: 'own', wt: rows, wr: [{ name: 'Grúa', cap: 2 }], wm: 'lim', wc: 'sgs', ws: 'sb', wp: 'spt', wb: 1, lang: 'es' }));
+  await page.waitForSelector('#rsBufWarn');
+  assert.deepEqual((await rsSt(page)).buffers.warnings, [{ kind: 'resource', from: 'B', to: 'Z', res: 0, periods: [3] }]);
+  assert.match(await page.locator('#rsBufWarn').innerText(), /Al adelantar B para el colchón tras B, grúa pasa de lo disponible en 3\. La vista no lo corrige/);
+  await close(page);
+});
+
+check('F5e revisión F10, F12, F21 · el paso a paso no delata respuestas (eje, tablas, selector) y «Mostrar la solución» deja las correctas', async () => {
+  const page = await rsLab('v=rs&we=ns74&lang=es&pred=1&step=1');
+  await page.waitForSelector('#rsStepHead');
+  const kinds = await page.evaluate(() => PNL.app.model().trace.map((x) => x.kind));
+  for (const k of [1, kinds.indexOf('bfChain'), kinds.indexOf('bfProject'), kinds.indexOf('bfEnd')]) {
+    await page.evaluate((n) => PNL.app.go(n), k);
+    await page.waitForFunction((n) => PNL.app.state().step === n && document.getElementById('rsTimesTable'), k);
+    // Hasta que se revela el colchón del proyecto, el eje no llega a la fecha comprometida; en la pregunta de la fecha, el
+    // colchón del proyecto ya está dibujado (se respondió en su paso) y solo falta la línea.
+    const g = await rsGanttAt(page);
+    assert.equal(g.commit, null, `paso ${k} (${kinds[k]}): sin la línea de la fecha`);
+    if (kinds[k] !== 'bfEnd') assert.ok(g.maxTick < 36, `paso ${k} (${kinds[k]}): eje hasta ${g.maxTick}`);
+    assert.equal(await page.locator('#rsTimesTable .rs-buf-row').count(), 0, `paso ${k}: sin filas de colchones`);
+    assert.doesNotMatch(await page.evaluate(() => document.getElementById('rsTimesTable').textContent), /36/, `paso ${k}`);
+  }
+  // Revisión N2 (ronda 2): el final del calendario no dice ni marca la cadena que pregunta el paso siguiente; sin predicción, sí.
+  await page.evaluate((n) => PNL.app.go(n), kinds.indexOf('rsEnd'));
+  await page.waitForFunction(() => document.getElementById('rsStepText') && /24/.test(document.getElementById('rsStepText').textContent));
+  assert.doesNotMatch(await page.locator('#rsStepText').innerText(), /Cadena crítica/);
+  assert.equal(await page.locator('#rsGantt .rsg-bar.chain').count(), 0);
+  await page.locator('#rsPred').uncheck();
+  await page.waitForFunction(() => /Cadena crítica: S → T → Q → R → Z/.test(document.getElementById('rsStepText').textContent));
+  assert.equal(await page.locator('#rsGantt .rsg-bar.chain').count(), 5);
+  await page.locator('#rsPred').check();
+  await page.waitForFunction(() => !/Cadena crítica/.test(document.getElementById('rsStepText').textContent));
+  // Mostrar la solución en la cadena: las respuestas quedan como las correctas.
+  await page.evaluate((n) => PNL.app.go(n), kinds.indexOf('bfChain'));
+  await page.waitForSelector('#rsBfAct-S');
+  await page.locator('#rsPredShow').click();
+  await page.waitForFunction(() => document.getElementById('rsStepHead').textContent === 'Cadena');
+  assert.deepEqual((await page.evaluate(() => PNL.app.answers()))['bf.chain'], ['S', 'T', 'Q', 'R', 'Z']);
+  await close(page);
+  // Con dos cadenas, en el paso a paso no hay selector (sus opciones dicen las cadenas).
+  const mec = await rsLab('v=rs&we=mec6&lang=es&pred=1&step=1');
+  await mec.waitForSelector('#rsStepHead');
+  assert.equal(await mec.locator('#rsBufChain').count(), 0);
+  assert.equal(await mec.locator('#rsBufRule').count(), 1);
+  await close(mec);
 });
 
 // ---------- F5d T003: el exportador (fig-export) ----------

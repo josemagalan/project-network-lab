@@ -165,6 +165,64 @@ test('F5e T001 · bordes de feeding y place: empates, varias sucesoras de la cad
   assert.deepEqual([h4.S.B, h4.warnings], [3, []]);
 });
 
+test('F5e revisión F1 · el camino de alimentación más largo es por duración, y el desempate y el orden, por la tabla', () => {
+  // X (5 días) frente a Y1–Y2 (2 actividades, 2 días): gana X–W aunque tenga menos actividades.
+  const p = R.parse([row('C', '', 9, 0), row('X', '', 5, 0), row('Y1', '', 1, 0), row('Y2', 'Y1', 1, 0), row('W', 'X, Y2', 1, 0), row('Z', 'C, W', 1, 0)], [{ name: 'R', cap: '' }], 'lim').project;
+  assert.deepEqual(B.feeding(p, ['C', 'Z']), [{ from: 'W', to: ['Z'], path: ['X', 'W'] }]);
+  assert.deepEqual(B.place(p, { C: 0, X: 0, Y1: 0, Y2: 1, W: 8, Z: 9 }, ['C', 'Z'], { rule: 'half' }).feeding.map((f) => [f.cuts, f.size]), [[[5, 1], 3]]);
+  // Tabla Z, J, H, C: J va antes que H en la tabla y después en la red; las dos alimentan Z: primero J.
+  const q = R.parse([row('Z', 'C, J, H', 1, 0), row('J', 'H', 1, 0), row('H', '', 1, 0), row('C', '', 5, 0)], [{ name: 'R', cap: '' }], 'lim').project;
+  assert.deepEqual(B.feeding(q, ['C', 'Z']).map((f) => f.from), ['J', 'H']);
+});
+
+test('F5e revisión F2 · el retraso en bloque no mueve un hito de la cadena que precede a la actividad retrasada', () => {
+  const rr = [['A', '', 3, 1, 4], ['B', 'A', 2, 2, 6], ['C', '', 1, 0, 6], ['D', 'C', 3, 1], ['E', 'D', 0, 0], ['F', 'A, D, E', 0, 0, 1], ['G', 'D, E, F', 2, 2],
+    ['H', 'B, C', 3, 2], ['I', 'B, E, F, H', 1, 2, 3]].map(([id, l, d, u, pr]) => Object.assign(row(id, l, d, u), { p: pr == null ? '' : String(pr) }));
+  const p = R.parse(rr, [{ name: 'R', cap: '3' }], 'lim').project;
+  const h = B.place(p, { A: 1, B: 6, C: 0, D: 1, E: 4, F: 4, G: 4, H: 8, I: 11 }, ['C', 'D', 'E', 'G', 'B', 'H', 'I'], { rule: 'half' });
+  assert.deepEqual([h.S.E, h.S.F, h.S.G], [4, 4, 5], 'E (hito en 4, antes de G) se queda; G se retrasa 1');
+  for (const a of p.activities) for (const y of p.preds[a.id]) assert.ok(h.S[y] + p.byId[y].d <= h.S[a.id], `${y} → ${a.id}`);
+  assert.deepEqual(h.warnings, [{ kind: 'delay', from: 'F', to: 'G', by: 1 }]);
+});
+
+test('F5e revisión F3 · un colchón acaba donde empieza su actividad en el calendario final, aunque otro la retrase después', () => {
+  const s = late(mec, 'p', 'slk');
+  for (const rule of ['half', 'rss']) {
+    const h = B.place(mec, s.S, ['B', 'G', 'D', 'K'], { rule });
+    for (const f of h.feeding) assert.deepEqual([f.end, f.start], [h.S[f.to], h.S[f.to] - f.size], `${rule} ${f.from}`);
+  }
+  assert.deepEqual(B.place(mec, s.S, ['B', 'G', 'D', 'K'], { rule: 'half' }).feeding.map((f) => [f.from, f.start, f.end]), [['C', 2, 3], ['H', 14, 18], ['J', 12, 18]]);
+  // Dos colchones ante G; el segundo la retrasa: el primero acaba en el nuevo comienzo de G (8), no en el de antes (7).
+  const rr = [['A', '', 2, 1], ['B', 'A', 1, 2], ['C', 'A', 3, 0], ['D', '', 3, 1, 4], ['E', 'C, D', 3, 2], ['F', 'D', 4, 2], ['G', 'B, C, D, F', 1, 2, 1], ['H', 'F', 2, 0],
+    ['I', 'C, G', 4, 0, 10]].map(([id, l, d, u, pr]) => Object.assign(row(id, l, d, u), { p: pr == null ? '' : String(pr) }));
+  const p = R.parse(rr, [{ name: 'R', cap: '3' }], 'lim').project;
+  const g = B.place(p, { A: 0, B: 2, C: 4, D: 0, E: 8, F: 3, G: 7, H: 11, I: 9 }, ['D', 'F', 'G', 'E', 'H'], { rule: 'half' });
+  assert.deepEqual([g.S.G, g.feeding.map((f) => [f.from, f.start, f.end])], [8, [['B', 6, 8], ['C', 5, 8]]]);
+});
+
+test('F5e revisión F14 · los conflictos de recursos se avisan con el calendario final, no con uno intermedio', () => {
+  const rr = [['A', '', 3, 0], ['B', '', 3, 0, 7], ['C', 'A', 3, 1, 7], ['D', 'B', 1, 1, 3], ['E', '', 2, 2, 6], ['F', 'A, C', 1, 1, 2], ['G', 'A, B, C, F', 4, 1],
+    ['H', 'C, E', 1, 2, 4], ['I', 'D, G, H', 1, 1]].map(([id, l, d, u, pr]) => Object.assign(row(id, l, d, u), { p: pr == null ? '' : String(pr) }));
+  const p = R.parse(rr, [{ name: 'R', cap: '3' }], 'lim').project;
+  const h = B.place(p, { A: 0, B: 4, C: 3, D: 9, E: 7, F: 6, G: 7, H: 10, I: 11 }, ['A', 'C', 'F', 'G', 'I'], { rule: 'half' });
+  assert.deepEqual(h.feeding.map((f) => f.from), ['B', 'D', 'H']);
+  assert.deepEqual(h.warnings, [], 'la sobrecarga del periodo 8 tras el colchón de D la deshace el de H');
+});
+
+test('F5e revisión N1 (ronda 2) · el aviso de recursos no culpa a un colchón cuya actividad ya ocupaba ese periodo', () => {
+  // A (en 2–5 en S0) ya ocupa el periodo 3; el colchón de A la adelanta a 1 sin sobrecarga. El de F adelanta A a 0 y E a 2:
+  // en el periodo 3, B (2) + A (1) + E (1) = 4 > 3 en R2. Solo avisa el de F.
+  const rr = [['E', 'D', 1, 2, 1], ['H', 'B, C, D, E, G', 4, 3, 2, 8], ['I', 'D, G, H', 5, 0, 1, 10], ['F', 'A, D, E', 0, 2, 0, 4], ['G', 'C, F', 3, 2, 2], ['B', '', 5, 0, 2],
+    ['A', '', 3, 1, 1, 5], ['D', '', 0, 0, 3, 7], ['C', 'A, B', 1, 0, 1]]
+    .map(([id, links, d, r1, r2, pr]) => ({ id, name: '', links, d: String(d), r1: String(r1), r2: String(r2), r3: '', p: pr == null ? '' : String(pr) }));
+  const p = R.parse(rr, [{ name: 'R1', cap: '3' }, { name: 'R2', cap: '3' }], 'lim').project;
+  const S0 = { A: 2, B: 0, C: 5, D: 5, E: 5, F: 6, G: 6, H: 9, I: 13 };
+  assert.deepEqual(late(p, 's', 'slk').S, S0);
+  const h = B.place(p, S0, ['B', 'C', 'G', 'H', 'I'], { rule: 'half' });
+  assert.deepEqual(h.feeding.slice(0, 2).map((f) => [f.from, f.moved]), [['A', { A: 1 }], ['F', { A: 1, D: 3, E: 3, F: 3 }]]);
+  assert.deepEqual(h.warnings, [{ kind: 'resource', from: 'F', to: 'G', res: 1, periods: [3] }]);
+});
+
 // ---------- T006 · paso a paso con predicción ----------
 
 const Pr = require('../js/predict.js');
@@ -184,6 +242,10 @@ test('F5e T006 · trace: la cadena, el colchón del proyecto, cada colchón de a
   // Antes y después de cada colchón: C se adelanta en el primero; K se retrasa en el último.
   assert.deepEqual([tr[2].before.C, tr[2].S.C, tr[4].before.K, tr[4].S.K], [1, 0, 13, 18]);
   assert.deepEqual(tr[5].S, B.place(mec, s.S, chains[0], { rule: 'half' }).S);
+  // Revisión F20: «delante de» lista la cadena en el orden de la tabla, no en el suyo (que es la respuesta de bfChain).
+  assert.deepEqual(tr[2].options, ['B', 'D', 'G', 'K']);
+  const tn = B.trace(ns(1), late(ns(1), 's', 'slk').S, [['S', 'T', 'Q', 'R', 'Z']], { n: 0, rule: 'half' });
+  assert.deepEqual(tn.find((x) => x.kind === 'bfFeed').options, ['Q', 'R', 'S', 'T', 'Z']);
   // Con la raíz y la otra cadena.
   const t2 = B.trace(mec, s.S, chains, { n: 1, rule: 'rss' });
   assert.deepEqual([t2[0].reveals[0].value, t2[1].reveals[0].value], [['B', 'G', 'F', 'I', 'J', 'K'], 6]);
@@ -198,6 +260,7 @@ test('F5e T006 · predict: la cadena (cualquiera de las que hay), delante de qu�
   assert.deepEqual(chk(tr[0], { 'bf.chain': new Set(['B', 'G', 'F', 'I', 'J', 'K']) }), { 'bf.chain': 'ok' }, 'la otra cadena también vale');
   assert.deepEqual(chk(tr[0], { 'bf.chain': new Set(['B', 'G', 'D']) }), { 'bf.chain': 'wrong' });
   assert.deepEqual(chk(tr[0], { 'bf.chain': new Set(['B', 'G', 'D', 'K', 'A']) }), { 'bf.chain': 'wrong' });
+  assert.deepEqual(chk(tr[0], { 'bf.chain': new Set(['B', 'G', 'D', 'A']) }), { 'bf.chain': 'wrong' }, 'revisión F17: del tamaño, con una que no');
   assert.deepEqual(chk(tr[0], { 'bf.chain': new Set() }), { 'bf.chain': 'empty' });
   assert.deepEqual(chk(tr[0], {}), { 'bf.chain': 'empty' });
   assert.deepEqual(chk(tr[1], { 'bf.project': '7' }), { 'bf.project': 'ok' });
@@ -207,5 +270,55 @@ test('F5e T006 · predict: la cadena (cualquiera de las que hay), delante de qu�
   assert.deepEqual(chk(tr[3], { 'bf.at': '' }), { 'bf.at': 'empty', 'bf.size': 'empty' });
   assert.deepEqual(chk(tr[5], { 'bf.commit': '26' }), { 'bf.commit': 'ok' });
   // Las respuestas correctas (Mostrar la solución en la ruta y el taller) también valen aquí.
-  for (const st of tr) assert.ok([...Pr.check(st, Pr.answersOf(st)).values()].every((v) => v !== 'wrong'), st.kind);
+  // Revisión F21: todas, también la cadena (un conjunto) y delante de qué (un texto).
+  for (const st of tr) assert.ok([...Pr.check(st, Pr.answersOf(st)).values()].every((v) => v === 'ok'), st.kind);
+  assert.deepEqual(Pr.answersOf(tr[0]).get('bf.chain'), new Set(['B', 'G', 'D', 'K']));
+  assert.equal(Pr.answersOf(tr[3]).get('bf.at'), 'K');
+});
+
+// ---------- Revisión (ronda 1): el cableado de la vista (js/rs.js) ----------
+
+const V = require('../js/rs.js');
+const Ust = require('../js/core/urlstate.js');
+const vst = (x) => Object.assign(Ust.defaults(), { v: 'rs' }, x);
+const vex = (we, x) => V.model(vst(Object.assign({}, Ust.RS.OPENS[we], { we, step: 1 }, x)), 'es');
+const bfVals = (tr) => tr.filter((s) => s.kind.startsWith('bf')).map((s) => [s.kind, s.reveals.map((r) => r.value)]);
+
+test('F5e revisión F7 · los colchones solo con el calendario de la regla: no con el óptimo ni con el de a mano', () => {
+  for (const wc of ['man', 'opt']) {
+    const st = vst(Object.assign({}, Ust.RS.OPENS.ns74, { we: 'ns74', wc }));
+    const m = V.model(st, 'es');
+    assert.equal(V.bufAvail(m, st), false, wc);
+    assert.equal(V.bufferData(m, st, V.limCalendar(m, st)), null, wc);
+  }
+  const st = vst(Object.assign({}, Ust.RS.OPENS.ns74, { we: 'ns74' }));
+  assert.equal(V.bufAvail(V.model(st, 'es'), st), true);
+});
+
+test('F5e revisión F8 · el paso a paso sigue la regla (wf) y la cadena (wn) elegidas', () => {
+  assert.deepEqual(bfVals(V.trace(vex('ns74'))), [['bfChain', [['S', 'T', 'Q', 'R', 'Z']]], ['bfProject', [12]], ['bfFeed', ['Q', 2]], ['bfEnd', [36]]]);
+  assert.deepEqual(bfVals(V.trace(vex('ns74', { wf: 'rss' }))).slice(1, 2), [['bfProject', [13]]]);
+  assert.deepEqual(bfVals(V.trace(vex('mec6', { wn: 1 })))[0], ['bfChain', [['B', 'G', 'F', 'I', 'J', 'K']]]);
+});
+
+test('F5e revisión F6/F9 · cambiar solo la duración con protección rehace la traza del paso a paso', () => {
+  const r = (id, links, d, r1, p) => ({ id, name: '', links, d: String(d), r1: String(r1), r2: '', r3: '', p: p == null ? '' : String(p) });
+  const wt = (pT) => [r('P', '', 4, 0), r('Q', 'P', 6, 1), r('R', 'Q', 4, 0), r('S', '', 2, 0), r('T', 'S', 10, 1, pT), r('Z', 'R, T', 2, 1)];
+  const mk = (pT) => V.model(vst({ we: 'own', wt: wt(pT), wr: [{ name: 'Técnico', cap: 1 }], wm: 'lim', wc: 'sgs', ws: 'sb', wb: 1, step: 1 }), 'es');
+  assert.deepEqual(bfVals(V.trace(mk(20))).slice(1, 2), [['bfProject', [12]]]);
+  assert.deepEqual(bfVals(V.trace(mk(40))).slice(1, 2), [['bfProject', [22]]], 'recorte de T: 30, no 10');
+  assert.deepEqual(bfVals(V.trace(mk(40))).slice(3), [['bfEnd', [46]]]);
+});
+
+test('F5e revisión F10 · en el paso a paso, el eje no llega a la fecha comprometida antes de responderla', () => {
+  for (const [we, x, T0] of [['ns74', {}, 24], ['ns74', { wf: 'rss' }, 24], ['mec6', {}, 14]]) {
+    const m = vex(we, x); const tr = V.trace(m);
+    tr.forEach((s, k) => {
+      if (!s.kind.startsWith('bf')) return;
+      const v = V.walkView(m, tr, k, true);
+      const ends = Object.keys(s.before).map((id) => s.before[id] + m.p.byId[id].d);
+      assert.equal(v.T, Math.max(T0, ...ends), `${we} ${s.kind}`);
+      assert.ok(v.T < tr[tr.length - 1].commit, `${we} ${s.kind}: ${v.T}`);
+    });
+  }
 });

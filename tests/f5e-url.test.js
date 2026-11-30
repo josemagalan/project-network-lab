@@ -29,13 +29,22 @@ test('F5e T002 · ns74 y mec6 abren con recursos limitados, el calendario de la 
   }
 });
 
-test('F5e T002 · wb, wf y wn: solo cuentan con recursos limitados, la regla y un calendario hacia atrás', () => {
+test('F5e T002 · wb, wf y wn: se escriben si no son los de partida, también con un cálculo sin colchones', () => {
   assert.equal(enc({ we: 'k85', wc: 'sgs', ws: 'sb', wb: 1, wf: 'rss', wn: 2 }), '#v=rs&step=0&nota=en&we=k85&wc=sgs&ws=sb&wb=1&wf=rss&wn=2');
-  const k = dec('#v=rs&we=k85&wc=sgs&ws=sb&wb=1&wf=rss&wn=2').state;
-  assert.deepEqual([k.wb, k.wf, k.wn], [1, 'rss', 2]);
-  // Con otro cálculo (o hacia delante), no se escriben.
-  assert.equal(enc({ we: 'k85', wc: 'sgs', ws: 'sf', wb: 1, wf: 'rss', wn: 2 }), '#v=rs&step=0&nota=en&we=k85&wc=sgs');
-  assert.equal(enc({ we: 'k81', wb: 1 }), '#v=rs&step=0&nota=en');
+  const kd = dec('#v=rs&we=k85&wc=sgs&ws=sb&wb=1&wf=rss&wn=2');
+  assert.deepEqual([kd.state.wb, kd.state.wf, kd.state.wn], [1, 'rss', 2]);
+  assert.equal(kd.warning, undefined, 'un enlace bueno con wf y wn se lee sin aviso (revisión F4)');
+  // Revisión F16: con otro cálculo (hacia delante, óptimo o a mano) se escriben igual, para volver a ellos como estaban.
+  assert.equal(enc({ we: 'k85', wc: 'sgs', ws: 'sf', wb: 1, wf: 'rss', wn: 2 }), '#v=rs&step=0&nota=en&we=k85&wc=sgs&wb=1&wf=rss&wn=2');
+  assert.equal(enc({ we: 'k81', wb: 1 }), '#v=rs&step=0&nota=en&wb=1');
+  const off = enc({ we: 'ns74', wc: 'opt', ws: 'sb', wp: 'slk', wb: 0 });
+  assert.equal(off, '#v=rs&step=0&nota=en&we=ns74&wc=opt&wb=0');
+  assert.deepEqual([dec(off).state.wc, dec(off).state.wb], ['opt', 0], 'ns74 abre con colchones: el 0 no se pierde');
+  for (const wc of ['man', 'opt']) assert.equal(dec(enc({ we: 'k85', wc, ws: 'sb', wb: 1, wf: 'rss' })).state.wf, 'rss', wc);
+  // Revisión F15: el borde de arriba de wn (9, la décima cadena) se escribe y se lee.
+  assert.equal(enc({ we: 'k85', wn: 9 }), '#v=rs&step=0&nota=en&we=k85&wn=9');
+  const n9 = dec('#v=rs&we=k85&wn=9');
+  assert.deepEqual([n9.state.wn, n9.warning], [9, undefined]);
   // Valores que no valen: el enlace se marca.
   for (const h of ['#v=rs&wb=2', '#v=rs&wf=otra', '#v=rs&wn=x', '#v=rs&wn=10']) assert.equal(dec(h).warning, 'malformed', h);
   // Fuera de la vista de recursos, las claves vuelven a su valor de partida.
@@ -48,6 +57,13 @@ test('F5e T002 · tabla propia: la duración con protección (p) en wt versión 
   const v1 = enc({ we: 'own', wt: rows });
   const back1 = dec(v1).state.wt;
   assert.deepEqual(back1.map((r) => [r.id, r.d, 'p' in r]), [['A', '4', false], ['B', '3', false]]);
+  // Revisión F5: un enlace literal de antes de la F5e (versión 1, hecho con el código de 3d3a1a4^) se lee igual y la
+  // tabla sin p se sigue escribiendo así.
+  const LIT = '#v=rs&step=0&nota=en&we=own&wt=LYxFhbLYiIIiFgihAiGkLGMLiEJERdgYiIULg8JGcRhUShJiiZdLsA';
+  assert.equal(v1, LIT);
+  const lit = dec(LIT);
+  assert.equal(lit.warning, undefined);
+  assert.deepEqual(lit.state.wt.map((r) => [r.id, r.name, r.links, r.d, r.r1, 'p' in r]), [['A', '', '', '4', '1', false], ['B', 'b', 'A', '3', '', false]]);
   // Sin ninguna p, el enlace es el mismo de antes (versión 1).
   const old = U.RS.cleanWt(rows);
   assert.equal(enc({ we: 'own', wt: old }), v1);
@@ -110,8 +126,14 @@ test('F5e T002 · store: elegir ns74 o mec6 aplica su estado de partida; wb, wf 
   assert.deepEqual([s.wf, s.step], ['rss', 0]);
   s = S.reduce(Object.assign(s, { step: 2 }), { type: 'rs', wn: 1 });
   assert.deepEqual([s.wn, s.step], [1, 0]);
-  s = S.reduce(s, { type: 'rs', wb: 0 });
-  assert.equal(s.wb, 0);
+  // Revisión F13: volver a la primera cadena (wn = 0) y apagar los colchones también vuelven al paso 0.
+  s = S.reduce(Object.assign(s, { step: 2 }), { type: 'rs', wn: 0 });
+  assert.deepEqual([s.wn, s.step], [0, 0]);
+  s = S.reduce(Object.assign(s, { step: 2 }), { type: 'rs', wn: 9 });
+  assert.deepEqual([s.wn, s.step], [9, 0], 'revisión F15: 9 vale');
+  s = S.reduce(Object.assign(s, { step: 2 }), { type: 'rs', wn: 1 });
+  s = S.reduce(Object.assign(s, { step: 3 }), { type: 'rs', wb: 0 });
+  assert.deepEqual([s.wb, s.step], [0, 0]);
   for (const bad of [{ wb: 2 }, { wf: 'x' }, { wn: -1 }, { wn: 10 }, { wn: 1.5 }]) {
     const t = S.reduce(s, Object.assign({ type: 'rs' }, bad));
     assert.deepEqual([t.wb, t.wf, t.wn], [s.wb, s.wf, s.wn], JSON.stringify(bad));

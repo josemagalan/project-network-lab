@@ -244,7 +244,12 @@
       out.set(PROG_START, step.prog.start);
       out.set(PROG_DUMMIES, new Set(step.prog.preds.filter((x) => x.how === 'dummy').map((x) => x.act)));
     }
-    for (const rv of step.reveals || []) if (typeof rv.value === 'number') out.set(key(rv), f(rv.value));
+    // Revisión F21 (F5e): también las respuestas que no son números: un texto tal cual y una lista como conjunto.
+    for (const rv of step.reveals || []) {
+      if (typeof rv.value === 'number') out.set(key(rv), f(rv.value));
+      else if (Array.isArray(rv.value)) out.set(key(rv), new Set(rv.value));
+      else if (typeof rv.value === 'string') out.set(key(rv), rv.value);
+    }
     return out;
   }
 

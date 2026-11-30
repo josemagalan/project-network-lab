@@ -70,7 +70,8 @@
   const LEV = ['es', 'ls', 'man', 'bur', 'min'];
   const ESof = (p) => Object.fromEntries(p.activities.map((a) => [a.id, p.times[a.id].ES]));
   const LSof = (p) => Object.fromEntries(p.activities.map((a) => [a.id, p.times[a.id].LS]));
-  const pkey = (p) => JSON.stringify([p.table, p.activities.map((a) => [a.id, a.d, a.r, p.preds[a.id]]), p.res]);
+  // Con la duración con protección (revisión F6/F9): los pasos de los colchones dependen de ella.
+  const pkey = (p) => JSON.stringify([p.table, p.activities.map((a) => [a.id, a.d, a.r, p.preds[a.id], a.p == null ? null : a.p]), p.res]);
 
   /** El recurso que se nivela: wk, si el proyecto lo tiene; si no, el primero. */
   const levelK = (m, state) => (Number.isInteger(state.wk) && state.wk < m.res.length ? state.wk : 0);
@@ -296,10 +297,15 @@
     if (tr.cfg.kind === 'bur') {
       return { S: (hide ? prev : step).S, sel: step.kind === 'rsMove' ? step.id : null, T: m.p.T, now: null, back: false };
     }
-    const end = tr[tr.length - 1];
-    const lastT = end.kind === 'bfEnd' ? end.commit : end.T;
-    // F5e: los pasos de los colchones enseñan el calendario antes (mientras se predice) o después de su colchón.
-    if (step.kind.startsWith('bf')) return { S: hide ? step.before : step.S, sel: null, T: Math.max(m.p.T, lastT), now: null, back: false };
+    // El horizonte del calendario de la regla, no la fecha comprometida (revisión F10: el eje la delataba antes de responder).
+    const rsEnd = tr.find((x) => x.kind === 'rsEnd') || tr[tr.length - 1];
+    const lastT = rsEnd.T;
+    // F5e: los pasos de los colchones enseñan el calendario antes (mientras se predice) o después de su colchón; el eje,
+    // hasta lo que se ve (walkGantt lo alarga hasta los colchones ya colocados).
+    if (step.kind.startsWith('bf')) {
+      const S = hide ? step.before : step.S;
+      return { S, sel: null, T: Math.max(m.p.T, lastT, ...Object.keys(S).map((id) => S[id] + m.p.byId[id].d)), now: null, back: false };
+    }
     const S = hide ? (prev.kind === 'rsTable' ? {} : prev.S) : step.S;
     return { S, sel: step.kind === 'rsPick' && !hide ? step.id : null, T: Math.max(m.p.T, lastT), now: step.kind === 'rsTime' ? step.t : null,
       back: tr.cfg.dir === 'b' && step.kind !== 'rsEnd' };
@@ -540,7 +546,8 @@
       if (bf) {
         out.push(h('label', { class: 'rs-field' }, [tr('bf.ruleLabel'), ' ', h('select', { id: 'rsBufRule', onchange: (e) => { stay({ wf: e.target.value }); focus('rsBufRule'); } },
           ['half', 'rss'].map((k) => h('option', { value: k, selected: k === bf.rule }, [tr(`bf.rule.${k}`)])))]));
-        if (bf.chains.length > 1) {
+        // Con una sola cadena, sin selector; en el paso a paso, tampoco (revisión F12: sus opciones dicen las cadenas).
+        if (bf.chains.length > 1 && !walking()) {
           out.push(h('label', { class: 'rs-field' }, [tr('bf.chainLabel'), ' ', h('select', { id: 'rsBufChain', onchange: (e) => { stay({ wn: Number(e.target.value) }); focus('rsBufChain'); } },
             bf.chains.map((c, i) => h('option', { value: String(i), selected: i === bf.n }, [tr('bf.chainOption', { n: num(i + 1), m: num(bf.chains.length), acts: c.join('–') })])))]));
         }
@@ -1013,8 +1020,9 @@
         h('p', { class: 'rs-legend', id: 'rsRoyLegend' }, [tr('lim.royLegend')])]);
     }
     function limAltTables(cal) {
-      // Hasta el final de lo colocado, aunque el calendario a mano esté a medias (T018, I-F14).
-      const bf = bfCur; const S0 = bf ? bf.on.S : cal.S;
+      // Hasta el final de lo colocado, aunque el calendario a mano esté a medias (T018, I-F14). En el paso a paso, el
+      // calendario del paso y sin colchones (revisión F12: el final con colchones delataba las respuestas).
+      const bf = walking() ? null : bfCur; const S0 = bf ? bf.on.S : cal.S;
       const p = m.p; const calName = tr(`cals.${cal.wc}`); const T = Math.max(p.T, cal.T || 0, bf ? bf.on.commit : 0, ...p.activities.filter((a) => S0[a.id] != null).map((a) => S0[a.id] + a.d));
       const tHead = h('tr', {}, [tr('alt.act'), tr('alt.d'), tr('alt.start'), tr('alt.end')].concat(m.res.map((r) => r.label)).map((c) => h('th', { scope: 'col' }, [c])));
       const tBody = p.table.map((id) => { const a = p.byId[id]; const s0 = S0[id];
@@ -1093,6 +1101,9 @@
         h('table', { class: 'data rs-cmp rs-elig', id: 'rsElig' }, [h('thead', {}, [h('tr', {}, head.map((x) => h('th', { scope: 'col' }, [x])))]), h('tbody', {}, body)])]);
     }
     // El título y la narración del paso (con la pregunta, mientras se predice).
+    // Revisión N2 (ronda 2; autor: «Ocultarla»): con colchones y predicción, el final del calendario no dice ni marca la
+    // cadena, porque el paso siguiente la pregunta.
+    const chainAsked = (cfg) => !!(cfg.bf && state().pred);
     function narration(t0, k, phase) {
       const step = t0[k]; const cfg = t0.cfg; const text = [];
       let title;
@@ -1131,7 +1142,7 @@
       } else {
         title = tw('sgsEndTitle', { T: tU(step.T) });
         text.push(tw('sgsEnd', { T: tU(step.T), Tcpm: tU(m.p.T), bound: num(step.bound) }));
-        if (step.chains.length) text.push(tw('sgsEndChains', { list: step.chains.map((c) => c.join(' → ')).join('; ') }));
+        if (step.chains.length && !chainAsked(cfg)) text.push(tw('sgsEndChains', { list: step.chains.map((c) => c.join(' → ')).join('; ') }));
         if (step.reversed) text.push(tw('sgsEndBack', { T: num(step.T) }));
       }
       return { title, text: text.join(' ') };
@@ -1183,7 +1194,7 @@
     function askBox(step, phase) {
       if (!phase) return null;
       const pred = hooks.pred();
-      const show = button(I.t(lang(), 'predict.show'), () => { hooks.predShow(); focus('rsNext'); }, { id: 'rsPredShow' });
+      const show = button(I.t(lang(), 'predict.show'), () => { hooks.predShow(step); focus('rsNext'); }, { id: 'rsPredShow' });
       if (phase === 'bf') return bfAsk(step, show);
       if (phase === 'pick') {
         const c = step.reveals[0].check; const cur = pred.answers.get('rs.pick');
@@ -1258,16 +1269,19 @@
       const step = t0[k]; const v = walkView(m, t0, k, hide); const cfg = t0.cfg; const S = v.S;
       const p = m.p; const bur = cfg.kind === 'bur'; const bfs = step.kind.startsWith('bf');
       // F5e: en los pasos de los colchones, la cadena marcada en cuanto se ha dicho; los colchones ya colocados.
-      const chainIds = step.kind === 'rsEnd' && step.chains ? new Set(step.chains.flat())
+      const chainIds = step.kind === 'rsEnd' && step.chains && !chainAsked(cfg) ? new Set(step.chains.flat())
         : bfs && !(step.kind === 'bfChain' && hide) ? new Set(t0.find((x) => x.kind === 'bfChain').chain) : new Set();
-      const U = unitOf(v.T);
       const rows = p.table.map((id) => {
         const a = p.byId[id]; const t = p.times[id]; const s0 = S[id] == null ? null : S[id];
         return { id, s: s0, d: a.d, r: a.r.map(num), es: t.ES, lf: t.LF, crit: bur && t.TF === 0, chain: chainIds.has(id), moved: bur && s0 !== t.ES,
           label: s0 == null ? `${id}: ${tr('place.empty')}` : tr('gantt.bar', { id, s: num(s0), f: num(s0 + a.d), uses: resUses(a) }) };
       }).concat(bfs ? bfWalkRows(t0, k, hide, S) : []);
+      const fin = t0[t0.length - 1];
+      const commit = step.kind === 'bfEnd' && !hide ? { t: fin.commit, text: tr('bf.commitLine', { t: num(fin.commit) }) } : null;
+      const T = Math.max(v.T, commit ? commit.t : 0, ...rows.filter((r) => r.s != null).map((r) => r.s + r.d));
+      const U = unitOf(T);
       const res = m.res.map((r, j) => {
-        const u = R.profile(p, Object.fromEntries(Object.entries(S).filter(([, x]) => x != null)), j, v.T); const x = R.stats(u);
+        const u = R.profile(p, Object.fromEntries(Object.entries(S).filter(([, x]) => x != null)), j, T); const x = R.stats(u);
         return { label: r.label, cap: r.cap, u, aria: tr('gantt.profile', { res: r.label, peak: num(x.peak), ssq: num(x.ssq), work: num(x.work) }),
           statsText: [tr('gantt.peak', { v: num(x.peak) }), tr('gantt.ssq', { v: num(x.ssq) }), tr('gantt.work', { v: num(x.work) })] };
       });
@@ -1277,13 +1291,11 @@
         title = step.kind === 'rsEnd' ? tw('ganttEnd', { v: num(ssq) }) : tw(hide ? 'ganttBefore' : 'ganttAfter', { id: step.id, v: num(ssq) });
       } else title = step.kind === 'rsEnd' || bfs ? tw('ganttEndSgs') : tw(v.back ? 'ganttPlacedBack' : 'ganttPlaced');
       const holder = h('div', { class: 'rs-gantt', id: 'rsGantt' });
-      const fin = t0[t0.length - 1];
-      root.PNL.rsGantt.render(holder, { T: v.T, Tcpm: p.T, unit: U, rows, res, window: bur, caps: !bur, sel: v.sel, emptyText: tr('place.empty'), now: v.now,
-        commit: step.kind === 'bfEnd' && !hide ? { t: fin.commit, text: tr('bf.commitLine', { t: num(fin.commit) }) } : null,
+      root.PNL.rsGantt.render(holder, { T, Tcpm: p.T, unit: U, rows, res, window: bur, caps: !bur, sel: v.sel, emptyText: tr('place.empty'), now: v.now, commit,
         nowText: v.now == null ? null : tw('now', { t: num(v.now) }), label: `${title} · ${m.src.title}`, capText: (x) => tr('gantt.cap', { v: num(x) }) });
       return { card: h('section', { class: 'card rs-card', 'aria-labelledby': 'rsGanttHead' }, [h('h2', { id: 'rsGanttHead' }, [title]),
         h('div', { class: 'rs-scroll rs-gantt-wrap', tabindex: '0', role: 'region', 'aria-label': `${title} · ${m.src.title}` }, [holder]),
-        h('p', { class: 'rs-swipe muted small', 'aria-hidden': 'true' }, [tr('gantt.swipe')])]), S, T: v.T };
+        h('p', { class: 'rs-swipe muted small', 'aria-hidden': 'true' }, [tr('gantt.swipe')])]), S, T };
     }
     function walkDraw() {
       const t0 = trace(m); const n = t0.length - 1; const k = Math.min(state().step, n); const step = t0[k];

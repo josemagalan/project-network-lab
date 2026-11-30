@@ -92,6 +92,15 @@
     const warnings = [];
     const feeds = [];
     const snaps = [];   // el calendario tras colocar cada colchón de alimentación (para el paso a paso)
+    const base = overloads(p, S0);
+    // Las predecesoras (en cadena) de una actividad: no se retrasan con ella (revisión F2: un hito de la cadena en el
+    // instante del retraso que precede a la alimentación).
+    const ancestors = (id) => {
+      const out = new Set();
+      const stack = [...p.preds[id]];
+      while (stack.length) { const x = stack.pop(); if (!out.has(x)) { out.add(x); stack.push(...p.preds[x]); } }
+      return out;
+    };
     for (const f of feeding(p, chain)) {
       const j = f.to[0];
       const cuts = f.path.map(cut);
@@ -115,23 +124,35 @@
         const lim = x === f.from ? want : Math.min(...p.succs[x].filter((y) => anc.has(y)).map((y) => ls.get(y)));
         ls.set(x, Math.min(S[x], lim - d(x)));
       }
-      const before = overloads(p, S);
       const moved = {};
       for (const x of order) { if (ls.get(x) < S[x]) moved[x] = S[x] - ls.get(x); S[x] = ls.get(x); }
       const delay = want - target;   // want ≥ target
       if (delay) {
-        const pivot = S[j];
-        for (const a of p.activities) if (S[a.id] >= pivot && !anc.has(a.id)) S[a.id] += delay;
+        const pivot = S[j]; const keep = ancestors(j);
+        for (const a of p.activities) if (S[a.id] >= pivot && !anc.has(a.id) && !keep.has(a.id)) S[a.id] += delay;
         warnings.push({ kind: 'delay', from: f.from, to: j, by: delay });
-      }
-      const after = overloads(p, S);
-      for (const [k, set] of after) {
-        const fresh = [...set].filter((t) => !before.get(k).has(t)).sort((a, b) => a - b);
-        if (fresh.length) warnings.push({ kind: 'resource', from: f.from, to: j, res: k, periods: fresh });
       }
       feeds.push({ from: f.from, to: j, path: f.path, cuts, exact: sz.exact, size: sz.size, start: S[j] - sz.size, end: S[j], moved, delay });
       snaps.push(Object.assign({}, S));
     }
+    // Revisión F3: un colchón acaba donde empieza su actividad de la cadena en el calendario final (un retraso posterior
+    // puede haberla movido).
+    for (const f of feeds) { f.start = S[f.to] - f.size; f.end = S[f.to]; }
+    // Revisión F14: los conflictos de recursos, con el calendario final (uno que un colchón posterior arregla no se avisa),
+    // para cada colchón cuyas actividades adelantadas están en ese periodo usando el recurso.
+    // Revisión N1 (ronda 2): una actividad adelantada cuenta en el periodo t si lo ocupa al final y no lo ocupaba antes de
+    // ese colchón (la que ya estaba en t no lo causa).
+    const fin = overloads(p, S);
+    const runsIn = (Sx, id, t) => Sx[id] < t && t <= Sx[id] + d(id);   // t: periodo desde 1
+    feeds.forEach((f, i) => {
+      const prev = i ? snaps[i - 1] : S0;
+      for (const [k, set] of fin) {
+        const acts = Object.keys(f.moved).filter((id) => p.byId[id].r[k] > 0);
+        const runs = (t) => acts.some((id) => runsIn(S, id, t) && !runsIn(prev, id, t));
+        const fresh = [...set].filter((t) => !base.get(k).has(t) && runs(t)).sort((a, b) => a - b);
+        if (fresh.length) warnings.push({ kind: 'resource', from: f.from, to: f.to, res: k, periods: fresh });
+      }
+    });
     const T = Math.max(0, ...p.activities.map((a) => S[a.id] + a.d));
     const pc = chain.map(cut);
     const ps = size(rule, pc);
@@ -153,7 +174,11 @@
     const T0 = Math.max(0, ...p.activities.map((a) => S0[a.id] + a.d));
     const out = [{ kind: 'bfChain', chain, chains, T: T0, before: S0, S: S0, reveals: [{ field: 'bf.chain', value: chain, ok: chains }] },
       { kind: 'bfProject', chain, bfRule: rule, cuts: x.project.cuts, exact: x.project.exact, size: x.project.size, before: S0, S: S0, reveals: [{ field: 'bf.project', value: x.project.size }] }];
-    x.feeding.forEach((f, i) => out.push(Object.assign({ kind: 'bfFeed', i, bfRule: rule, options: chain.slice(), before: i ? x.snapshots[i - 1] : S0, S: x.snapshots[i] }, f,
+    // «Delante de»: las actividades de la cadena en el orden de la tabla (revisión F20: en el de la cadena, la lista era la
+    // respuesta del paso de la cadena).
+    const pos = new Map(p.table.map((id, i) => [id, i]));
+    const options = chain.slice().sort((a, b) => pos.get(a) - pos.get(b));
+    x.feeding.forEach((f, i) => out.push(Object.assign({ kind: 'bfFeed', i, bfRule: rule, options, before: i ? x.snapshots[i - 1] : S0, S: x.snapshots[i] }, f,
       { reveals: [{ field: 'bf.at', value: f.to }, { field: 'bf.size', value: f.size }] })));
     out.push({ kind: 'bfEnd', bfRule: rule, T: x.T, size: x.project.size, commit: x.commit, T0, before: x.S, S: x.S, place: x, reveals: [{ field: 'bf.commit', value: x.commit }] });
     return out;

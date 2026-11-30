@@ -693,10 +693,6 @@
   // (y encodeRs solo escribe lo que difiere de él), así los enlaces del libro son cortos (we=ns74).
   const RS_OPENS = { ns74: { wc: 'sgs', ws: 'sb', wp: 'slk', wb: 1 }, mec6: { wc: 'sgs', ws: 'pb', wp: 'slk', wb: 1 } };
   const rsBase = (we) => Object.assign({}, RS_DEFAULTS, RS_OPENS[we] || {});
-  // Los colchones solo cuentan con el calendario de la regla hacia atrás (spec f5e, Behaviour): con recursos limitados, la
-  // regla es lo que se ve con cualquier wc salvo el óptimo y el de a mano. El modo (que en un ejemplo puede ser el suyo, wm
-  // null) lo mira la vista.
-  const buffersOn = (s) => !['man', 'opt'].includes(s.wc) && (s.ws === 'sb' || s.ws === 'pb');
   const RS = { res: 3, name: 20, cap: 9999, start: 99999 };
   // Tabla propia: filas como texto (id, predecesoras, d, r1, r2, r3, nombre y, desde la F5e, la duración con protección p),
   // con los límites del taller. Sin ninguna p, se empaqueta como antes (versión 1, sin p); con alguna, versión 2.
@@ -790,11 +786,11 @@
     if (s.wc !== base.wc && ENUMS.wc.includes(s.wc)) q.set('wc', s.wc);
     if (s.ws !== base.ws && ENUMS.ws.includes(s.ws)) q.set('ws', s.ws);
     if (s.wp !== base.wp && ENUMS.wp.includes(s.wp)) q.set('wp', s.wp);
-    if (buffersOn(s)) {
-      if ((s.wb === 1 ? 1 : 0) !== base.wb) q.set('wb', s.wb === 1 ? '1' : '0');
-      if (s.wf === 'rss') q.set('wf', 'rss');
-      if (Number.isInteger(s.wn) && s.wn > 0 && s.wn <= 9) q.set('wn', String(s.wn));
-    }
+    // Revisión F16 (F5e): aunque el cálculo de ahora no tenga colchones (a mano, óptimo, hacia delante), para que al
+    // volver a la regla hacia atrás estén como se dejaron (wb=0 en un ejemplo que abre con ellos, sobre todo).
+    if ((s.wb === 1 ? 1 : 0) !== base.wb) q.set('wb', s.wb === 1 ? '1' : '0');
+    if (s.wf === 'rss') q.set('wf', 'rss');
+    if (Number.isInteger(s.wn) && s.wn > 0 && s.wn <= 9) q.set('wn', String(s.wn));
     const wq = s.wq ? cleanWq(s.wq) : null;
     if (wq) q.set('wq', encodeWq(wq));
   }
@@ -1095,7 +1091,7 @@
     ASK, DEFAULT_ASK, EX, STMT_VERSION, cleanGp, cleanAsk, cleanAns, DET_TYPES, cleanRn, cleanDm, PA, paKind, cleanPa,
     UNC: { M6_ONLY: UNC_M6_ONLY, M7_ONLY: UNC_M7_ONLY, cleanUf, cleanUq, pctOk, cleanUk, cleanUt, deadlineOk, probOk, actOk, seedOk },
     GPR: { DEFAULTS: GPR_DEFAULTS, cleanQt, qrOk, qwOk }, CT: { DEFAULTS: CT_DEFAULTS, cleanKt, cleanKc, kdOk },
-    RS: { DEFAULTS: RS_DEFAULTS, OPENS: RS_OPENS, LIMITS: RS, cleanWt, cleanWr, cleanWq, buffersOn } };
+    RS: { DEFAULTS: RS_DEFAULTS, OPENS: RS_OPENS, LIMITS: RS, cleanWt, cleanWr, cleanWq } };
   root.PNL = root.PNL || {};
   root.PNL.urlstate = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

@@ -1549,7 +1549,8 @@
         // Paso a paso (T012): la predicción de la página, como en coste–tiempo.
         pred: () => pred, predicting,
         predCheck: (step) => { pred.result = PR.check(step, pred.answers); pred.step = state.step; pred.done = true; render(); },
-        predShow: () => { pred.step = state.step; pred.done = true; pred.result = null; render(); },
+        // Revisión F21 (F5e): «Mostrar la solución» deja las respuestas correctas, como en la ruta y el taller.
+        predShow: (step) => { pred.step = state.step; pred.done = true; pred.result = null; if (step) pred.answers = PR.answersOf(step, numFmt); render(); },
         announce: (text) => { if (text !== lastAnnounced) { $('live').textContent = text; lastAnnounced = text; } },
       });
       G.rsTab.state = () => rsc.debug();
@@ -1613,6 +1614,8 @@
   function start() {
     init();
     G.app = { state: () => Object.assign({ sel: selected }, state), step: () => { const tr = trace(); return tr ? tr[state.step] : null; }, go: (n) => dispatch({ type: 'go', n }), model: () => model,
+      // Las respuestas de la predicción de la página (revisión F21 de la F5e: «Mostrar la solución» deja las correctas).
+      answers: () => Object.fromEntries([...pred.answers].map(([k, v]) => [k, v instanceof Set ? [...v] : v])),
       reto: () => (reto ? { net: reto.st.net, result: reto.st.result, solution: retoSol } : null),
       royReto: () => (royW ? royW.debug($('royRetoView')) : null) };
   }
