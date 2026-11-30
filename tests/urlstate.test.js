@@ -572,7 +572,7 @@ const UNC_ROWS = [
   { id: 'C', name: 'Sin m', a: '1', m: '', b: '3', links: 'A, Z' },   // con errores: se guarda tal cual
 ];
 
-test('F4a: v=unc por defecto: M5, ejemplo de Klastorin y nada más en el enlace', () => {
+test('F4a: v=unc por defecto: M5, ejemplo de partida (Mecánicas desde D2) y nada más en el enlace', () => {
   const s = Object.assign(U.defaults(), { v: 'unc', ex: 'ej6', t: [{ id: 'A', duration: '1', links: '' }], step: 0 });
   const h = U.encode(s);
   const q = new URLSearchParams(h.slice(1));
@@ -581,7 +581,7 @@ test('F4a: v=unc por defecto: M5, ejemplo de Klastorin y nada más en el enlace'
   const back = U.decode(h);
   assert.equal(back.warning, undefined);
   assert.equal(back.state.v, 'unc');
-  assert.deepEqual([back.state.um, back.state.ue, back.state.ux, back.state.uc], ['m5', 'kl', 'exam', 0]);
+  assert.deepEqual([back.state.um, back.state.ue, back.state.ux, back.state.uc], ['m5', 'mec', 'exam', 0]);
   assert.deepEqual([back.state.ex, back.state.t, back.state.ut, back.state.uk, back.state.us], [null, null, null, null, null]);
 });
 
@@ -603,21 +603,21 @@ test('F4a: la tabla propia admite 40 filas (P9) y se recorta a los límites de l
   const back = U.decode(U.encode(s)).state.ut;
   assert.equal(back.rows.length, U.LIMITS.rows);
   assert.equal(back.rows[0].name.length, U.LIMITS.name);
-  // Sin tabla propia, ue=own es malformado y vuelve a Klastorin.
+  // Sin tabla propia, ue=own es malformado y vuelve al ejemplo de partida (Mecánicas desde D2).
   const bad = U.decode('#v=unc&ue=own');
-  assert.equal(bad.warning, 'malformed'); assert.equal(bad.state.ue, 'kl'); assert.equal(bad.state.ut, null);
+  assert.equal(bad.warning, 'malformed'); assert.equal(bad.state.ue, 'mec'); assert.equal(bad.state.ut, null);
 });
 
 test('F4a: valores fuera de rango son malformados y vuelven al valor por defecto', () => {
   const cases = [
-    ['#v=unc&um=m8', 'um', 'm5'], ['#v=unc&ue=zz', 'ue', 'kl'],   // F4b: m7 ya es válido (M7)
+    ['#v=unc&um=m8', 'um', 'm5'], ['#v=unc&ue=zz', 'ue', 'mec'],   // F4b: m7 ya es válido (M7)
     ['#v=unc&ux=foo', 'ux', 'exam'], ['#v=unc&uc=2', 'uc', 0],
     ['#v=unc&ua=A-1', 'ua', null], ['#v=unc&ud=-3', 'ud', null], ['#v=unc&ud=abc', 'ud', null], ['#v=unc&up=1', 'up', null],
     ['#v=unc&up=0', 'up', null], ['#v=unc&up=1.5', 'up', null], ['#v=unc&us=0', 'us', null], ['#v=unc&us=1000000', 'us', null],
     ['#v=unc&uk=n9', 'uk', null], ['#v=unc&uk=n2.n3', 'uk', null], ['#v=unc&uk=k0', 'uk', null], ['#v=unc&uk=r101', 'uk', null],
     ['#v=unc&uk=s201', 'uk', null], ['#v=unc&uk=q1', 'uk', null], ['#v=unc&ue=own&ut=zzzz', 'ut', null],
     // Los casos del Tema 6c (dos rutas, paralelización) solo existen en M6.
-    ['#v=unc&um=m5&ue=tr', 'ue', 'kl'],
+    ['#v=unc&um=m5&ue=tr', 'ue', 'mec'],
   ];
   for (const [h, k, v] of cases) {
     const r = U.decode(h);
@@ -720,7 +720,7 @@ test('F4b T008: valores de M7 fuera de rango son malformados y vuelven al valor 
   for (const h of ['#v=unc&ue=kd', '#v=unc&um=m6&ue=wa', '#v=unc&um=m7&ue=tr', '#v=unc&um=m7&ue=pa']) {
     const r = U.decode(h);
     assert.equal(r.warning, 'malformed', h);
-    assert.equal(r.state.ue, 'kl', h);
+    assert.equal(r.state.ue, 'mec', h);
   }
 });
 

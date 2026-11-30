@@ -6,7 +6,8 @@ const assert = require('node:assert/strict');
 const U = require('../js/unc.js');
 const URL = require('../js/core/urlstate.js');
 
-const base = () => URL.decode('#v=unc').state;
+// Klastorin, explícito: desde D2 el ejemplo de partida es Mecánicas (tests/d2-mec.test.js).
+const base = () => URL.decode('#v=unc&ue=kl').state;
 const own = (rows, mode) => Object.assign(base(), { ue: 'own', ut: { mode: mode || 'pred', rows } });
 const row = (id, a, m, b, links, name) => ({ id, name: name || '', a: String(a), m: String(m), b: String(b), links: links || '' });
 const near = (x, y, msg) => assert.ok(Math.abs(x - y) < 0.005, `${msg}: ${x} ≠ ${y}`);
@@ -91,9 +92,9 @@ test('withValue cambia solo la actividad pedida y no muta las filas', () => {
   assert.equal(out[1].m, '2.5'); assert.equal(out[0].m, '2'); assert.equal(rows[1].m, '2');
 });
 
-test('M5 no ofrece los ejemplos solo de M6 (dos rutas y paralelización); M6 los ofrece todos', () => {
-  assert.deepEqual(U.SECTION_EXAMPLES.m5, ['kl', 'hl']);
-  assert.deepEqual(U.SECTION_EXAMPLES.m6, ['kl', 'hl', 'tr', 'pa']);
+test('M5 no ofrece los ejemplos solo de M6 (dos rutas y paralelización); M6 los ofrece todos; Mecánicas, el primero (D2)', () => {
+  assert.deepEqual(U.SECTION_EXAMPLES.m5, ['mec', 'kl', 'hl']);
+  assert.deepEqual(U.SECTION_EXAMPLES.m6, ['mec', 'kl', 'hl', 'tr', 'pa']);
 });
 
 test('curvas: la triangular son sus tres vértices (a, 0), (m, 2/(b − a)) y (b, 0), y las marcas del eje caen en [lo, hi]', () => {

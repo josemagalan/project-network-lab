@@ -307,11 +307,11 @@ test('F4a: acción unc: abre la pestaña y solo acepta valores válidos; el camb
   assert.equal(s.step, 0);
   s = S.reduce(Object.assign({}, s, { step: 3 }), { type: 'unc', up: 0.95, ud: null }, 10);
   assert.deepEqual([s.up, s.ud, s.step], [0.95, null, 0]);
-  // Los casos del Tema 6c solo en M6: al volver a M5, el proyecto pasa a Klastorin.
+  // Los casos del Tema 6c solo en M6: al volver a M5, el proyecto pasa al de partida (Mecánicas desde D2).
   s = S.reduce(Object.assign({}, s, { um: 'm6' }), { type: 'unc', ue: 'tr' }, 10);
   assert.equal(s.ue, 'tr');
   s = S.reduce(s, { type: 'unc', um: 'm5' }, 10);
-  assert.equal(s.ue, 'kl');
+  assert.equal(s.ue, 'mec');
 });
 
 test('F4a: partir del taller copia ids, nombres y precedencias con a = m = b = duración; el taller no cambia (AC12)', () => {
@@ -385,9 +385,9 @@ test('F4b T008: acción unc con M7: valores válidos, ejemplos discretos solo en
   s = S.reduce(s, { type: 'unc', ue: 'wa' }, 10);
   assert.deepEqual([s.ue, s.uf, s.uq], ['wa', null, null]);
   s = S.reduce(s, { type: 'unc', um: 'm6' }, 10);
-  assert.equal(s.ue, 'kl', 'un ejemplo discreto fuera de M7 vuelve a Klastorin');
+  assert.equal(s.ue, 'mec', 'un ejemplo discreto fuera de M7 vuelve al de partida');
   s = S.reduce(Object.assign({}, s, { um: 'm6', ue: 'tr' }), { type: 'unc', um: 'm7' }, 10);
-  assert.equal(s.ue, 'kl', 'los casos del Tema 6c no existen en M7');
+  assert.equal(s.ue, 'mec', 'los casos del Tema 6c no existen en M7');
   s = S.reduce(s, { type: 'unc', uf: null, uq: null }, 10);
   assert.deepEqual([s.uf, s.uq], [null, null]);
 });

@@ -23,7 +23,7 @@
     lv: ['easy', 'medium', 'hard', 'custom'], xm: ['practice', 'exam'], xd: ['0', '1'],   // F3a: «Ejercicios»
     cx: ['home', 'product', 'congress', 'lab'], xt: ['0', '1'],   // F3c: contexto del enunciado al azar y enunciado en «Ejercicios»
     // F4a: pestaña de tres tiempos y el TCL (plan f4a-tres-tiempos-tcl, §3): apartado, proyecto, curva clásica y caso de M6.
-    um: ['m5', 'm6', 'm7'], ue: ['kl', 'hl', 'tr', 'pa', 'own', 'kd', 'wa', 'wb', 'wc', 'wd'], uc: ['0', '1'], ux: ['exam', 'merge', 'few', 'skew', 'corr', 'proj'], uw: ['0', '1'],
+    um: ['m5', 'm6', 'm7'], ue: ['mec', 'kl', 'hl', 'tr', 'pa', 'own', 'kd', 'wa', 'wb', 'wc', 'wd'], uc: ['0', '1'], ux: ['exam', 'merge', 'few', 'skew', 'corr', 'proj'], uw: ['0', '1'],
     // F4b: M7 (plan f4b-montecarlo-indices, §3): distribución para todas, réplicas (10^ur), Pearson o Spearman, vista e índice de la red.
     ug: ['pert', 'classic', 'tri', 'unif', 'norm', 'logn'], ur: ['2', '3', '4', '5'], uo: ['p', 's'], uy: ['dist', 'idx', 'rep', 'conv'], ui: ['cr', 'cu', 'si'],
     // F4b (T010; bocetos aprobados, T009): orden del tornado en espejo, por criticidad (c) o por crucialidad (u).
@@ -73,7 +73,7 @@
       st: null, own: null, mk: null, tv: 'list', mm: 'practice', sol: 0,
       sd: null, lv: 'medium', gp: null, ask: DEFAULT_ASK.slice(), xm: 'practice', ans: null, xd: 0, gv: null,
       cx: null, sv: null, xt: 0,
-      um: 'm5', ue: 'kl', ut: null, ua: null, uc: 0, ux: 'exam', ud: null, up: null, uk: null, us: null, uw: 0,
+      um: 'm5', ue: 'mec', ut: null, ua: null, uc: 0, ux: 'exam', ud: null, up: null, uk: null, us: null, uw: 0,
       ug: 'pert', uf: null, uq: null, ur: 4, uv: 95, uo: 'p', uy: 'dist', ui: 'cr', uz: 'c', uh: 't',
       xk: 'calc', rn: null, dg: 'aon', dk: 'all', dm: null, mv: 'read', pa: null, xo: 0,
       qe: 'fc', qt: null, qn: 'both', qg: 0, qr: null, qw: null,
@@ -398,7 +398,7 @@
   // ---------- F4a: la pestaña de tres tiempos y el TCL (v=unc) ----------
   // Los casos del Tema 6c con media y varianza solo existen en M6 (core/stochex, m6only).
   const UNC_M6_ONLY = ['tr', 'pa'];
-  const UNC_DEFAULTS = { um: 'm5', ue: 'kl', ut: null, ua: null, uc: 0, ux: 'exam', ud: null, up: null, uk: null, us: null, uw: 0,
+  const UNC_DEFAULTS = { um: 'm5', ue: 'mec', ut: null, ua: null, uc: 0, ux: 'exam', ud: null, up: null, uk: null, us: null, uw: 0,
     ug: 'pert', uf: null, uq: null, ur: 4, uv: 95, uo: 'p', uy: 'dist', ui: 'cr', uz: 'c', uh: 't' };
   // F4b: los ejemplos con tiempos discretos solo existen en M7 (core/stochex, m7only).
   const UNC_M7_ONLY = ['kd', 'wa', 'wb', 'wc', 'wd'];
@@ -493,7 +493,7 @@
   function encodeUnc(s, q) {
     if (s.um !== 'm5') q.set('um', s.um);
     const own = s.ue === 'own' && cleanUt(s.ut);
-    if (s.ue !== 'kl' && (s.ue !== 'own' || own)) q.set('ue', s.ue);
+    if (s.ue !== 'mec' && (s.ue !== 'own' || own)) q.set('ue', s.ue);
     if (own) q.set('ut', packUt(own));
     if (actOk(s.ua)) q.set('ua', s.ua);
     if (s.uc) q.set('uc', '1');
@@ -518,11 +518,11 @@
     let bad = false;
     state.ex = null; state.t = null;
     if (q.has('ut')) { const ut = unpackUt(q.get('ut')); if (ut) state.ut = ut; else bad = true; }
-    if (state.ue === 'own' && !state.ut) { state.ue = 'kl'; bad = true; }
+    if (state.ue === 'own' && !state.ut) { state.ue = 'mec'; bad = true; }
     if (state.ue !== 'own') state.ut = null;
-    if (state.um === 'm5' && UNC_M6_ONLY.includes(state.ue)) { state.ue = 'kl'; bad = true; }
-    if (state.um !== 'm7' && UNC_M7_ONLY.includes(state.ue)) { state.ue = 'kl'; bad = true; }
-    if (state.um === 'm7' && UNC_M6_ONLY.includes(state.ue)) { state.ue = 'kl'; bad = true; }
+    if (state.um === 'm5' && UNC_M6_ONLY.includes(state.ue)) { state.ue = 'mec'; bad = true; }
+    if (state.um !== 'm7' && UNC_M7_ONLY.includes(state.ue)) { state.ue = 'mec'; bad = true; }
+    if (state.um === 'm7' && UNC_M6_ONLY.includes(state.ue)) { state.ue = 'mec'; bad = true; }
     if (q.has('uf')) { const uf = decodeUf(q.get('uf')); if (uf) state.uf = uf; else bad = true; }
     if (q.has('uq')) { const uq = unpackUq(q.get('uq')); if (uq) state.uq = uq; else bad = true; }
     if (q.has('uv')) { const v = q.get('uv'); const n = /^\d{1,2}$/.test(v) ? Number(v) : NaN; if (pctOk(n)) state.uv = n; else bad = true; }

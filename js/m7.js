@@ -22,7 +22,7 @@
   const MC = req('./core/mc.js', 'mc');
   const T = req('./core/threept.js', 'threept');
 
-  const EXAMPLES = ['kl', 'hl', 'kd', 'wa', 'wb', 'wc', 'wd'];
+  const EXAMPLES = ['mec', 'kl', 'hl', 'kd', 'wa', 'wb', 'wc', 'wd'];
   const KINDS = ['pert', 'classic', 'tri', 'unif', 'norm', 'logn', 'disc'];
   const FIXED_P = [0.5, 0.8, 0.9];
   const BINS = 40;
@@ -80,7 +80,7 @@
         rows: ex.rows.map((r) => ({ id: r.id, name: r.name[lang], links: r.links })) };
       base = { issues: [], acts: ex.rows.map((r) => ({ id: r.id, name: r.name[lang], preds: splitIds(r.links), abc: null, disc: r.disc })) };
     } else {
-      src = UNC.source(state.ue === 'own' && !state.ut ? Object.assign({}, state, { ue: 'kl' }) : state, lang);
+      src = UNC.source(state.ue === 'own' && !state.ut ? Object.assign({}, state, { ue: 'mec' }) : state, lang);
       const v = UNC.validate(src);
       base = { issues: v.issues, acts: v.model ? v.model.acts.map((a) => ({ id: a.id, name: a.name || '', preds: a.preds, abc: { a: a.dist.a, m: a.dist.m, b: a.dist.b } })) : [] };
     }

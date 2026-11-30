@@ -186,6 +186,11 @@ table.data.prec.prec-live tr:focus-visible { outline: 2px solid var(--focus); ou
 .predict .rule-acts label.wrong { color: var(--critical-text); }
 .predict input[type="checkbox"] { width: 22px; height: 22px; margin: 0; accent-color: var(--accent); }
 .predict .rule-acts .mark, .predict p.mark { margin: 0; }
+/* D2: al final de la ruta guiada, el paso a «Duraciones inciertas» (tablero 152, A). */
+.next-unc { margin: 12px 0 4px; padding: 12px 14px; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 8px; background: var(--accent-soft); }
+.next-unc p { margin: 0 0 6px; }
+.next-unc .next-unc-title { font-weight: 700; }
+.next-unc a { font-weight: 600; }
 .whatif { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; border-top: 1px solid var(--line); padding-top: 10px; font-size: 14px; }
 .whatif label { display: flex; flex-direction: column; gap: 2px; }
 .whatif input, .whatif select { height: 34px; border: 1px solid var(--edge); border-radius: 6px; background: var(--card); padding: 0 6px; }

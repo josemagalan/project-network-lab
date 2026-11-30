@@ -10,17 +10,18 @@ const P = require('../js/core/project.js');
 const exam = (r) => ({ mean: (r.a + 4 * r.m + r.b) / 6, var: ((r.b - r.a) / 6) ** 2 });
 const round2 = (x) => Math.round(x * 100) / 100;
 
-test('T002 y F4b T003: nueve ejemplos, en este orden; dos rutas y paralelización solo en M6; los discretos solo en M7', () => {
-  assert.deepEqual(X.list().map((e) => e.id), ['kl', 'hl', 'tr', 'pa', 'kd', 'wa', 'wb', 'wc', 'wd']);
+test('T002, F4b T003 y D2: diez ejemplos, en este orden (Mecánicas, el primero); dos rutas y paralelización solo en M6; los discretos solo en M7', () => {
+  assert.deepEqual(X.list().map((e) => e.id), ['mec', 'kl', 'hl', 'tr', 'pa', 'kd', 'wa', 'wb', 'wc', 'wd']);
   assert.deepEqual(X.list().filter((e) => e.m6only).map((e) => e.id), ['tr', 'pa']);
   assert.deepEqual(X.list().filter((e) => e.m7only).map((e) => e.id), ['kd', 'wa', 'wb', 'wc', 'wd']);
   assert.equal(X.get('kl').id, 'kl');
   assert.equal(X.get('nada'), null);
 });
 
-test('T002: cada ejemplo tiene título, fuente y unidad en ES y EN, y nombres en los dos idiomas', () => {
+test('T002: cada ejemplo tiene título, fuente y unidad en ES y EN, y nombres en los dos idiomas (Mecánicas, sin nombres, como en M1–M4)', () => {
   for (const ex of X.list()) {
     for (const k of ['title', 'source', 'unit']) assert.ok(ex[k].es && ex[k].en, `${ex.id}.${k}`);
+    if (ex.id === 'mec') { for (const r of ex.rows) assert.deepEqual(r.name, { es: '', en: '' }, `${ex.id}.${r.id}`); continue; }
     for (const r of ex.rows) assert.ok(r.name.es && r.name.en, `${ex.id}.${r.id}`);
   }
 });

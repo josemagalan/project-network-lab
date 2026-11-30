@@ -314,6 +314,20 @@
   const exEntry = () => (state.v === 'ex' ? state : S.reduce(state, { type: 'ex', sd: state.sd || (tabSeed = tabSeed || newSeed()) }, 1));
   // Entrada a «Duraciones inciertas»: lo que hubiera (apartado, proyecto, tabla propia); por defecto, M5 con Klastorin.
   const uncEntry = () => Object.assign({}, state, { v: 'unc', step: 0 });
+  // D2 (plan d2-continuidad-mecanicas, P4; tablero 152, A): en el último paso de la ruta guiada del Ejercicio 6 (ROY y
+  // PERT), un recuadro que lleva a M5 con Mecánicas (el ejemplo de partida), en el mismo idioma. Solo con el Ejercicio 6:
+  // «el mismo taller».
+  function renderNextUnc(last) {
+    const old = $('nextUnc');
+    if (old) old.remove();
+    if (!(last && state.v === 'route' && state.ex === 'ej6' && !state.t)) return;
+    const href = U.encode(Object.assign({}, state, { v: 'unc', step: 0, um: 'm5', ue: 'mec', ut: null, ua: null, uw: 0, pred: 0, wi: null }));
+    const box = h('div', { class: 'next-unc', id: 'nextUnc' }, [
+      h('p', { class: 'next-unc-title' }, [t('next.title')]),
+      h('p', { class: 'small' }, [t('next.text')]),
+      h('a', { href }, [t('next.link')])]);
+    $('formula').after(box);
+  }
   function toUnc() {
     stopPlay();
     if (state.v === 'unc') return;
@@ -661,6 +675,7 @@
     if (f.scrollWidth > f.clientWidth + 1) {
       f.setAttribute('tabindex', '0'); f.setAttribute('role', 'region'); f.setAttribute('aria-label', t('view.formula'));
     } else { f.removeAttribute('tabindex'); f.removeAttribute('role'); f.removeAttribute('aria-label'); }
+    renderNextUnc(k === tr.length - 1 && !hide);
     renderPredict(step, hide);
     $('btnWhatIf').hidden = !sol;
     renderWhatIf();

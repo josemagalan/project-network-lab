@@ -267,6 +267,12 @@
         title: 'Tiempos y holguras', act: 'Act.', pred: 'Pred.', paths: 'Los {n} caminos de la red', pathsMany: 'La red tiene {n} caminos: demasiados para listarlos.',
         criticalPath: 'Camino crítico · {d} {unit}', criticalPaths: 'Caminos críticos · {d} {unit}', criticalMore: '… y {n} caminos críticos más', ganttTitle: 'Gantt', early: 'Fechas tempranas', late: 'Fechas tardías',
       },
+      // D2 (T002): al final de la ruta guiada del Ejercicio 6, el paso a «Duraciones inciertas» con Mecánicas.
+      next: {
+        title: '¿Y si las duraciones no fueran seguras?',
+        text: 'Sigue con el mismo taller en «Duraciones inciertas»: cada actividad con tres tiempos (optimista, más probable y pesimista).',
+        link: 'Abrir con Mecánicas →',
+      },
       // D1 (T002): la tabla de precedencias de la ruta guiada ROY.
       prec: {
         caption: 'Tabla de precedencias de {name}', colAct: 'Actividad', colName: 'Nombre', colPred: 'Predecesoras',
@@ -595,6 +601,12 @@
       results: {
         title: 'Times and floats', act: 'Act.', pred: 'Pred.', paths: 'The {n} paths of the network', pathsMany: 'The network has {n} paths: too many to list.',
         criticalPath: 'Critical path · {d} {unit}', criticalPaths: 'Critical paths · {d} {unit}', criticalMore: '… and {n} more critical paths', ganttTitle: 'Gantt', early: 'Early dates', late: 'Late dates',
+      },
+      // D2 (T002): at the end of the Exercise 6 guided tour, on to “Uncertain durations” with Mecánicas.
+      next: {
+        title: 'What if the durations were not certain?',
+        text: 'Carry on with the same workshop in “Uncertain durations”: each activity with three time estimates (optimistic, most likely and pessimistic).',
+        link: 'Open with Mecánicas →',
       },
       // D1 (T002): the precedence table of the activity-on-node guided tour.
       prec: {

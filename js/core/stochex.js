@@ -33,7 +33,24 @@
   const hillierRows = () => examples.get('hillier').rows.map((r) => ({ id: r.id, a: HL[r.id][0], m: HL[r.id][1], b: HL[r.id][2],
     links: r.links, name: r.name }));
 
+  // D2 (plan d2-continuidad-mecanicas, P1): Mecánicas del Sureste (Ejercicio 6, de M1–M4) con los tres tiempos que propone el
+  // libro (cap. 7, D024). La tabla es la misma, y en el mismo orden, que la tabla propia con la que el libro la abre (ut), así
+  // que con la misma semilla da sus cifras. Sin nombres, como en M1–M4. De partida en M5, M6 y M7.
+  const mecRow = (id, a, m, b, links) => ({ id, a, m, b, links, name: { es: '', en: '' } });
   const list = [
+    {
+      id: 'mec',
+      title: { es: 'Mecánicas con tres tiempos (Ejercicio 6)', en: 'Mecánicas with three-point estimates (Exercise 6)' },
+      source: { es: 'Ejercicio 6 de J. M. Galán, Gestión de Proyectos (UBU); los tres tiempos los propone el libro Proyectos a la vista (cap. 7)',
+                en: 'Exercise 6 by J. M. Galán, Project Management (University of Burgos); the three-point estimates are proposed in the book Proyectos a la vista (ch. 7)' },
+      unit: { es: 'días', en: 'days' },
+      rows: [
+        mecRow('A', 1, 2, 3, ''), mecRow('B', 2, 3, 8, ''), mecRow('C', 1, 2, 9, ''), mecRow('D', 6, 8, 16, ''),
+        mecRow('E', 3, 4, 5, 'A, B'), mecRow('F', 2, 3, 9, 'B'), mecRow('G', 1, 2, 3, 'B, C'), mecRow('H', 1, 1, 1, 'E, F'),
+        mecRow('I', 1, 2, 6, 'E, F, G'), mecRow('J', 2, 3, 4, 'I'), mecRow('K', 1, 1, 1, 'D, H, J'),
+      ],
+      expected: { path: ['B', 'E', 'I', 'J', 'K'], deadline: 16 },
+    },
     {
       id: 'kl',
       title: { es: 'Proyecto informático de 6 tareas (Klastorin)', en: '6-task IT project (Klastorin)' },

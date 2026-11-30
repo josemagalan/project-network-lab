@@ -4705,7 +4705,10 @@ check('F3c revisión r2 F2 · «Ejercicios» con enunciado: el enlace guarda sv 
 
 // ---------- F4a, T009: «Duraciones inciertas», M5 (tres tiempos) ----------
 
-const uncLab = (hash, opts) => open(`cpm.html#v=unc${hash ? `&${hash}` : ''}`, opts).then(async (p) => {
+// D2: el ejemplo de partida es ahora Mecánicas; estas pruebas se escribieron con Klastorin de partida, así que, si la
+// dirección no dice el ejemplo, lo dicen ellas (ue=kl). Lo de partida se prueba en «D2 T003».
+const withKl = (hash) => (/(^|&)ue=/.test(hash || '') ? hash : [hash, 'ue=kl'].filter(Boolean).join('&'));
+const uncLab = (hash, opts) => open(`cpm.html#v=unc&${withKl(hash)}`, opts).then(async (p) => {
   await p.waitForFunction(() => PNL.unc && PNL.unc.state && PNL.unc.state() && !document.getElementById('uncView').hidden);
   return p;
 });
@@ -5316,7 +5319,7 @@ async function uncShow(page, hash) {
   // Primero el estado de la vista pedida (apartado, ejemplo y caso); después, la simulación de esa vista terminada.
   await page.waitForFunction((h) => {
     const q = new URLSearchParams(h); const a = PNL.app.state();
-    return !document.getElementById('uncView').hidden && (q.get('um') || 'm5') === a.um && (q.get('ue') || 'kl') === a.ue && (q.get('ux') || 'exam') === a.ux;
+    return !document.getElementById('uncView').hidden && (q.get('um') || 'm5') === a.um && (q.get('ue') || 'mec') === a.ue && (q.get('ux') || 'exam') === a.ux;
   }, hash, { timeout: 20000 }).catch(async (e) => { throw new Error(`${hash.slice(0, 80)}: ${JSON.stringify(await page.evaluate(() => { const a = PNL.app.state(); return [a.um, a.ue, a.ux, location.hash.slice(0, 80)]; }))} ${e.message}`); });
   await page.waitForTimeout(250);
   await page.waitForFunction(() => { const s = PNL.unc.state(); return s && (!s.sim || s.sim.done); }, null, { timeout: 20000 });
@@ -15671,6 +15674,61 @@ check('D1 T004 · AC7: pasos 1 y 2 de la ruta ROY: axe sin violaciones en claro 
         await close(m);
       }
     }
+  }
+});
+
+// ---------- D2: continuidad con Mecánicas (de la ruta a las duraciones inciertas) ----------
+check('D2 T003 · AC1 y AC6: sin ue, M5, M6 y M7 abren Mecánicas con tres tiempos (la primera de la lista); con ue=kl, Klastorin', async () => {
+  for (const um of ['m5', 'm6', 'm7']) {
+    const page = await lab(`v=unc&um=${um}&lang=es`);
+    await page.waitForFunction(() => /Mecánicas con tres tiempos/.test(document.querySelector('main').innerText), null, { timeout: 15000 });
+    const opts = await page.locator('select option, [role="radio"], .unc-examples button').allInnerTexts().catch(() => []);
+    if (opts.length) assert.match(opts.join(' | '), /Mecánicas con tres tiempos/, um);
+    await close(page);
+    const kl = await lab(`v=unc&um=${um}&ue=kl&lang=es`);
+    await kl.waitForFunction(() => /Klastorin/.test(document.querySelector('main').innerText), null, { timeout: 15000 });
+    assert.doesNotMatch(await kl.locator('main').innerText(), /Mecánicas con tres tiempos \(Ejercicio 6\) ·/, um);
+    await close(kl);
+  }
+});
+
+check('D2 T004 · AC4: en el último paso de las rutas ROY y PERT del Ejercicio 6, el recuadro «¿Y si las duraciones no fueran seguras?» abre M5 con Mecánicas; en el penúltimo y con otro ejemplo, no', async () => {
+  for (const [graph, last] of [['aon', 31], ['aoa', 26]]) {
+    for (const lang of ['es', 'en']) {
+      const page = await lab(`v=route&ex=ej6&graph=${graph}&step=${last}&lang=${lang}`);
+      await page.waitForSelector('#nextUnc');
+      const txt = await page.locator('#nextUnc').innerText();
+      assert.match(txt, new RegExp(I0.t(lang, 'next.title').replace(/[?¿]/g, '.')), `${graph} ${lang}`);
+      await axe(page, `D2 · final de la ruta ${graph} · ${lang}`);
+      await page.locator('#nextUnc a').click();
+      await page.waitForFunction(() => /v=unc/.test(location.hash));
+      const h = await page.evaluate(() => location.hash);
+      assert.doesNotMatch(h, /ue=|um=m[67]/, h); assert.match(h, new RegExp(`lang=${lang}`), h);
+      await page.waitForFunction(() => /Mecánicas (con tres tiempos|with three-point estimates)/.test(document.querySelector('main').innerText), null, { timeout: 15000 });
+      await close(page);
+      const before = await lab(`v=route&ex=ej6&graph=${graph}&step=${last - 1}&lang=${lang}`);
+      await before.waitForSelector('#stepText');
+      assert.equal(await before.locator('#nextUnc').count(), 0, `${graph}: no en el penúltimo`);
+      await close(before);
+    }
+    const other = await lab(`v=route&ex=hillier&graph=${graph}&step=99&lang=es`);
+    await other.waitForSelector('#stepText');
+    assert.equal(await other.locator('#nextUnc').count(), 0, `${graph}: no con otro ejemplo`);
+    await close(other);
+  }
+  // A 360 px, sin desplazamiento horizontal.
+  const m = await lab('v=route&ex=ej6&step=31&lang=es', { width: 360, height: 740 });
+  await m.waitForSelector('#nextUnc');
+  assert.ok(await m.evaluate(() => document.documentElement.scrollWidth) <= 360);
+  await close(m);
+});
+
+check('D2 T005 · AC5: la portada dice «Ocho módulos. Del enunciado a la incertidumbre.» (y en inglés)', async () => {
+  for (const [lang, re] of [['es', /Ocho módulos\. Del enunciado a la incertidumbre\./], ['en', /Eight modules\. From the statement to uncertainty\./]]) {
+    const page = await open(`index.html?lang=${lang}`);
+    await page.waitForTimeout(300);
+    assert.match(await page.locator('body').innerText(), re, lang);
+    await close(page);
   }
 });
 

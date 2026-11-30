@@ -25,7 +25,7 @@
   const M6_READY = true;
   // F4b (T013): M7 publicado (oculto en T010–T012; con um=m7 en el enlace sí se veía su botón).
   const M7_READY = true;
-  const SECTION_EXAMPLES = { m5: ['kl', 'hl'], m6: ['kl', 'hl', 'tr', 'pa'], m7: ['kl', 'hl', 'kd', 'wa', 'wb', 'wc', 'wd'] };
+  const SECTION_EXAMPLES = { m5: ['mec', 'kl', 'hl'], m6: ['mec', 'kl', 'hl', 'tr', 'pa'], m7: ['mec', 'kl', 'hl', 'kd', 'wa', 'wb', 'wc', 'wd'] };
   const FIELDS = ['a', 'm', 'b'];
   // Notación (decisión del autor en clarify): a, m, b con μ y σ² / to, tm, tp con te y σ², como en los apuntes.
   const LABELS = { en: { a: 'a', m: 'm', b: 'b', mean: 'μ', var: 'σ²' }, es: { a: 'tₒ', m: 'tₘ', b: 'tₚ', mean: 'tₑ', var: 'σ²' } };
@@ -41,7 +41,7 @@
     if (state.ue === 'own' && state.ut) {
       return { kind: 'own', id: 'own', unit: '', mode: state.ut.mode, rows: state.ut.rows.map((r) => Object.assign({}, r)), title: I.t(lang, 'unc.own') };
     }
-    const ex = X.get(state.ue) || X.get('kl');
+    const ex = X.get(state.ue) || X.get('mec');
     const rows = ex.rows.map((r) => (ex.m6only ? { id: r.id, name: r.name[lang], mu: r.mu, var: r.var, links: r.links }
       : { id: r.id, name: r.name[lang], a: str(r.a), m: str(r.m), b: str(r.b), links: r.links }));
     return { kind: 'example', id: ex.id, unit: ex.unit[lang], mode: 'pred', rows, title: ex.title[lang], m6only: !!ex.m6only, expected: ex.expected };

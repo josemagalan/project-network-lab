@@ -8,7 +8,8 @@ const S = require('../js/core/sim.js');
 const MC = require('../js/core/mc.js');
 const M7 = require('../js/m7.js');
 
-const st = (extra) => Object.assign(U.defaults(), { v: 'unc', ex: null, um: 'm7', lang: 'es' }, extra || {});
+// Klastorin, explícito: desde D2 el ejemplo de partida es Mecánicas (tests/d2-mec.test.js).
+const st = (extra) => Object.assign(U.defaults(), { v: 'unc', ex: null, um: 'm7', ue: 'kl', lang: 'es' }, extra || {});
 const close = (a, b, tol = 1e-9, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg || ''}: ${a} frente a ${b}`);
 
 test('parseProb: decimales con coma o punto y fracciones; fmtProb las escribe como se leen', () => {
