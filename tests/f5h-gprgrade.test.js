@@ -59,7 +59,8 @@ test('F5h gprgrade · un ES mal arrastrado: lo que depende de él cuenta con err
   assert.equal(st['r3.crit'], 'ok');
   assert.equal(st['r0.crit'], 'ok');
   // La explicación lleva los términos: ES(C) con el inicio y la relación A→C (FF+2).
-  assert.deepEqual(g.cells['C.ES'].terms, [{ rel: null, value: 0 }, { rel: 1, value: 1 }]);
+  assert.deepEqual(g.cells['C.ES'].terms.map(({ rel, value }) => ({ rel, value })), [{ rel: null, value: 0 }, { rel: 1, value: 1 }]);
+  assert.deepEqual(g.cells['C.ES'].uses, ['A.EF']);
   assert.deepEqual(g.cells['A.LS'].terms.map((x) => x.rel), [null, 0, 1]);
 });
 
@@ -86,4 +87,50 @@ test('F5h gprgrade · las clases solo con la solución y solo en las críticas d
   assert.equal(GR.grade(S, Object.assign(solved(S), { rels: [1, 3, 99, '2', -1] })).score.pct, 100);
   assert.equal(GR.weight({ from: 'A', to: 'B', type: 'SF', lag: 2 }, { A: 3, B: 5 }), -3);
   assert.equal(G.TYPES.length, 4);
+});
+
+test('F5h gprgrade · los términos usan el fin del alumno cuando la relación sale del fin o actúa sobre él (T004, opción A)', () => {
+  // A(3) → B FC+2 (d 4); A → C CC+1 (d 2); B → D FF+1 (d 2); C → D CF+6. Solución: T = 10.
+  const S = GR.solve([{ id: 'A', duration: '3', links: '' }, { id: 'B', duration: '4', links: 'A FS+2' }, { id: 'C', duration: '2', links: 'A SS+1' },
+    { id: 'D', duration: '2', links: 'B FF+1, C SF+6' }]);
+  const t = S.sol.times;
+  assert.deepEqual([t.A.ES, t.B.ES, t.C.ES, t.D.ES, S.sol.duration], [0, 5, 1, 8, 10]);
+  // fᵢ(A) mal (4) y sigue con él: tᵢ(B) = 4 + 2 = 6, error consecuente; con tᵢ(A) + d sería 5 (la B del núcleo de antes).
+  const ans = solved(S);
+  Object.assign(ans.act.A, { EF: '4' });
+  Object.assign(ans.act.B, { ES: '6', EF: '10' });
+  let st = states(GR.grade(S, ans));
+  assert.equal(st['A.EF'], 'wrong');
+  assert.equal(st['B.ES'], 'carried');
+  assert.equal(st['B.EF'], 'carried');
+  const g = GR.grade(S, ans);
+  assert.deepEqual(g.cells['B.ES'].uses, ['A.EF']);
+  assert.deepEqual(g.cells['B.ES'].terms.map((x) => x.value), [0, 6]);
+  // Hacia atrás, FF y CF actúan sobre el fin de D: los términos usan su fᵢ*. fᵢ*(D) mal (11): tᵢ*(B) = 11 − 1 − 4 = 6, consecuente.
+  const b = solved(S);
+  Object.assign(b.act.D, { LF: '11' });
+  Object.assign(b.act.B, { LS: '6', LF: '10', TF: '1' });
+  const gb = GR.grade(S, b);
+  assert.equal(gb.cells['D.LF'].state, 'wrong');
+  assert.equal(gb.cells['B.LS'].state, 'carried');
+  assert.deepEqual(gb.cells['B.LS'].uses, ['dur', 'D.LF']);
+  assert.equal(gb.cells['B.TF'].state, 'carried');
+  // tᵢ*(C): CF+6 → fᵢ*(D) − 6 = 5, frente a T − d = 8: manda la relación; consecuente con su fᵢ*(D).
+  b.act.C.LS = '5';
+  assert.equal(GR.grade(S, b).cells['C.LS'].state, 'carried');
+  // La HT también vale como fᵢ* − fᵢ (como en «Cálculo»), y entonces la casilla dice esa vía.
+  const c = solved(S);
+  Object.assign(c.act.C, { LF: '4', TF: '1' });
+  const gc = GR.grade(S, c).cells['C.TF'];
+  assert.equal(gc.state, 'carried');
+  assert.deepEqual(gc.uses, ['C.LF', 'C.EF']);
+  // Lo que le sobra a cada relación: B → D FF+1 → fᵢ(D) − fᵢ(B) − 1; C → D CF+6 → fᵢ(D) − tᵢ(C) − 6.
+  const f = GR.grade(S, solved(S));
+  assert.deepEqual(f.cells['B.FF'].terms.map((x) => [x.rel, x.value]), [[null, 1], [2, 0]]);
+  assert.deepEqual(f.cells['C.FF'].terms.map((x) => [x.rel, x.value]), [[null, 7], [3, 3]]);
+  assert.deepEqual(f.cells['C.FF'].terms[1].uses, ['D.EF', 'C.ES']);
+  // Una relación crítica se juzga con el término del alumno: B → D FF+1 manda con fᵢ(B).
+  st = states(f);
+  assert.deepEqual(S.sol.critRels.map((k) => st[`r${k}.crit`]), S.sol.critRels.map(() => 'ok'));
+  assert.deepEqual([GR.fromEnd({ type: 'SF' }), GR.toEnd({ type: 'SF' }), GR.fromEnd({ type: 'FS' }), GR.toEnd({ type: 'FS' })], ['ES', 'F', 'EF', 'S']);
 });

@@ -107,7 +107,7 @@
     u56: ['js/unc-m56.js'],
     // F5a (plan §4, T010): «Precedencias generalizadas», con su núcleo, sus ejemplos, sus textos, su vista y su hoja; solo con
     // v=gpr (core/aoa ya está en la carga común).
-    gr: ['css/gpr.css', 'js/core/gpr.js', 'js/core/gprpert.js', 'js/core/gprex.js', 'js/i18n-gpr.js', 'js/views/gpr-gantt.js', 'js/gpr.js'],
+    gr: ['css/gpr.css', 'js/core/gpr.js', 'js/core/gprpert.js', 'js/core/gprex.js', 'js/i18n-gpr.js', 'js/views/gpr-gantt.js', 'js/views/gpr-net.js', 'js/gpr.js'],
     // F5b (plan §4): v=ct, coste–tiempo, con su núcleo (símplex, compresión y ejemplos), textos, controlador y hoja.
     ct: ['css/ct.css', 'js/core/lp.js', 'js/core/crash.js', 'js/core/crashex.js', 'js/i18n-ct.js', 'js/views/ct-chart.js', 'js/ct.js'],
     // F5c (plan §4): v=rs, recursos, con su núcleo (nivelación, esquemas y búsquedas exactas) y ejemplos, textos, controlador y hoja.
