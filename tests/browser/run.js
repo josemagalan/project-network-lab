@@ -16771,6 +16771,8 @@ check('F5g T007 · AC4 AC5 AC9 · los errores por fila (casilla y lista; la vist
   await page.locator('#exOwnPasteApply').click();
   await page.waitForFunction(() => document.querySelectorAll('#exOwn tbody tr').length === 16);
   assert.equal(await xoNotice(page), 'Solo caben 16 actividades: se han quedado fuera 2 filas.');
+  // Con 16 filas, «+ Añadir actividad» se apaga (revisión F3).
+  assert.equal(await page.locator('#exOwnAdd').isDisabled(), true);
   // Al editar, la caja se va.
   await page.locator('#exOwn-0-duration').fill('2');
   assert.equal(await xoNotice(page), '');
@@ -16884,6 +16886,10 @@ check('F5g T007 · AC14 AC19 · el detective sobre la tabla; el enlace del alumn
   // Con a, m y b: «Duraciones inciertas» con la tabla propia.
   page = await xoOpen(`lang=es&ee=own&et=${F5G_T2}`);
   st = await exDoc(page);
+  // Su enlace (259 bytes) pasa de la versión 10 del QR: sale con QR y sin aviso (revisión F10).
+  assert.ok(st.doc.link.length > 213 && st.doc.link.length <= 666, `${st.doc.link.length} bytes`);
+  assert.equal(await page.locator('#exPreview .xm-qr').count(), 1);
+  assert.equal(await page.locator('#exQrLong').count(), 0);
   await close(page);
   const lab2 = await open(`cpm.html${new URL(st.doc.link).hash}`);
   await lab2.waitForFunction(() => PNL.unc && PNL.unc.state && PNL.unc.state() && PNL.unc.state().acts, null, { timeout: 60000 });
@@ -16969,7 +16975,8 @@ check('F5g T007 · AC18 · axe en claro y oscuro; el editor entero con el teclad
     files: performance.getEntriesByType('resource').map((e) => new URL(e.name).pathname.replace(/^.*?\/js\//, 'js/')),
   }));
   const FAMS = require('../../js/family-load.js').FAMILIES;
-  for (const f of ['sg', 'lab', 'st', 'pr', 'dt', 'xo', 'xl', 'xm'].flatMap((k) => FAMS[k])) assert.ok(r.files.includes(f), `cargado ${f}`);
+  for (const f of ['sg', 'lab', 'so', 'pr', 'dt', 'xo', 'xl', 'xm'].flatMap((k) => FAMS[k])) assert.ok(r.files.includes(f), `cargado ${f}`);
+  assert.equal(r.files.includes('js/views/chart-svg.js'), false, 'sin los gráficos de «Leer una simulación»');
   console.log(`    examen.html con la tabla propia, un enlace y un .xml: ${(r.bytes / 1024).toFixed(0)} KB`);
   assert.ok(r.bytes <= BUDGET, `${r.bytes} bytes`);
   await close(all);
@@ -16996,6 +17003,73 @@ check('F5g T008 · AC15 · una tabla propia de 16 actividades con a, m y b (dif�
     }
   }
   await close(page);
+});
+
+check('F5g T011 · revisión: con el enunciado, el enlace va en la solución (F2); las redes que no caben en papel, sin marcar y el detective aparte (F11, F16); la caja cambia de idioma (F17); la tabla en blanco no avisa (F15)', async () => {
+  const chainEt = (n) => Array.from({ length: n }, (_, i) => `${String.fromCharCode(65 + i)},3${i ? `,${String.fromCharCode(64 + i)}` : ''}`).join(';');
+  // F2: con «Del enunciado a la tabla», sin enlace ni QR en el enunciado; en la solución, sí.
+  let page = await xoOpen('lang=es&ee=own&ep=stmt-times&et=A,2;B,3;C,4,A%2C%20B');
+  await xoStatus(page, /tabla del profesor/);
+  assert.equal(await page.locator('#exOwnNoLink').textContent(), 'Con «Del enunciado a la tabla», el enunciado no lleva el enlace ni el código QR (llevarían la tabla): van en la solución.');
+  assert.equal(await page.locator('#exPreview .xm-qr').count(), 0);
+  assert.doesNotMatch(await page.locator('#exPreview').textContent(), /cpm\.html#v=route/);
+  await page.locator('#exDoc-o').click();
+  await page.waitForFunction(() => document.querySelectorAll('#exPreview .xm-qr').length === 1, null, { timeout: 60000 });
+  await close(page);
+  // F11: una cadena de 16 no cabe: «Construir» la ROY y la PERT, sin marcar y con su razón; el detective, aparte.
+  page = await xoOpen(`lang=es&ee=own&ep=roy-pert-times&et=${chainEt(16)}`);
+  await xoStatus(page, /tabla del profesor/);
+  assert.equal(await page.locator('#urlWarning').isVisible(), true);
+  assert.deepEqual((await exState(page)).state.ep, ['times']);
+  const why = await xoWhy(page);
+  assert.equal(why.roy, 'La red ROY de tu tabla no cabe en una hoja a 8 pt: es demasiado larga o demasiado alta.');
+  assert.equal(why.pert, 'La red PERT de tu tabla no cabe en una hoja a 8 pt: es demasiado larga o demasiado alta.');
+  await page.locator('#exPart-det').check();
+  await page.waitForSelector('.xm-warn:has-text("no cabe en una hoja a 8 pt")');
+  await close(page);
+  // F16: la red de una actividad no admite los errores del detective: aviso en la página.
+  page = await xoOpen('lang=es&ee=own&ep=det-times&et=A,3');
+  await xoStatus(page, /tabla del profesor/);
+  assert.equal(await page.locator('.xm-warn', { hasText: 'no admite los errores del detective' }).count(), 1);
+  await close(page);
+  // F17: lo cargado se escribe en el idioma de la página.
+  page = await xoOpen('lang=es&ee=own');
+  await page.locator('#exOwn-linkBtn').click();
+  await page.locator('#exOwnLinkText').fill('cpm.html#v=route&ex=ej6');
+  await page.locator('#exOwnLinkLoad').click();
+  await page.waitForFunction(() => /Cargada la tabla del enlace/.test(document.getElementById('exOwnNotice').textContent));
+  await page.selectOption('#selLang', 'en');
+  await page.waitForFunction(() => /Loaded the table from the link: 11 activities\./.test(document.getElementById('exOwnNotice').textContent));
+  // F15: con la tabla en blanco, el «#» no lleva et y al recargar no hay aviso.
+  await page.locator('#selLang').selectOption('es');
+  for (let i = 10; i > 0; i--) await page.locator(`#exOwnDel-${i}`).click();
+  for (const f of ['id', 'duration']) await page.locator(`#exOwn-0-${f}`).fill('');
+  await page.waitForFunction(() => !/et=/.test(location.hash));
+  await page.reload();
+  await page.waitForSelector('#exOwn');
+  assert.equal(await page.locator('#urlWarning').isVisible(), false);
+  await close(page);
+});
+
+check('F5g T011 · AC15 (revisión F11): una cadena de 12 y 13 actividades sueltas, con las redes que caben, en A4 y carta a 8 pt o más', async () => {
+  const chainEt = (n) => Array.from({ length: n }, (_, i) => `${String.fromCharCode(65 + i)},3${i ? `,${String.fromCharCode(64 + i)}` : ''}`).join(';');
+  const freeEt = (n) => Array.from({ length: n }, (_, i) => `${String.fromCharCode(65 + i)},${2 + (i % 5)}`).join(';');
+  const DOC = { s: 'Enunciado', o: 'Solución', r: 'Rúbrica' };
+  for (const [name, et] of [['cadena 12', chainEt(12)], ['13 sueltas', freeEt(13)]]) {
+    const parts = 'roy-pert-det-times-floats-succ';
+    const page = await xoOpen(`lang=es&ee=own&lv=hard&ep=${parts}&et=${et}`);
+    await xoStatus(page, /tabla del profesor/);
+    assert.equal((await exState(page)).state.ep.join('-'), parts, `${name}: las redes caben`);
+    for (const pp of ['a4', 'letter']) {
+      for (const dv of ['s', 'o']) {
+        await exGo(page, `lang=es&nota=en&ep=${parts}&lv=hard&ee=own&et=${et}&pp=${pp}&dv=${dv}`, { pp, dv });
+        await page.emulateMedia({ media: 'print' });
+        exPaperOk(await exSheets(page), `${name} ${pp} ${dv}`, new RegExp(`^Modelo A · tabla del profesor · ${DOC[dv]}$`));
+        await page.emulateMedia({ media: 'screen' });
+      }
+    }
+    await close(page);
+  }
 });
 
 // ---------- Ejecución ----------

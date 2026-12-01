@@ -152,7 +152,8 @@
     const pt = E.PARTS.filter((p) => p in s.pt);
     if (pt.length) out.push(`pt=${pt.map((p) => `${p}:${s.pt[p]}`).join('-')}`);
     if (s.ee) out.push(`ee=${s.ee}`);
-    if (s.ee === E.OWN && s.et && s.et.length) out.push(`et=${EO.encode(s.et)}`);
+    // Sin nada escrito, sin et (un et vacío se leería como dañado; revisión F15).
+    if (s.ee === E.OWN && s.et && s.et.some((r) => ['id', 'duration', 'links', 'a', 'm', 'b'].some((f) => String(r[f] == null ? '' : r[f]).trim()))) out.push(`et=${EO.encode(s.et)}`);
     if (s.ed !== DEFAULTS.ed) out.push(`ed=${s.ed}`);
     if (s.ea !== DEFAULTS.ea) out.push(`ea=${s.ea}`);
     if (headerLength(s.eh)) out.push(`eh=${HEAD_FIELDS.map((k) => encodeURIComponent(wellFormed(s.eh[k] || ''))).join('|')}`);
@@ -194,8 +195,11 @@
    *  enunciado, los de los apuntes (xs). */
   const familiesOf = (parts, example) => {
     const set = new Set((parts || []).flatMap((p) => FAMILY_OF[p] || []));
-    // F5g: con la tabla propia, el editor (xo) y, para saber qué partes permite, el enunciado (sg) y lo estocástico (st).
-    if (example === E.OWN) ['sg', 'st', 'xo'].forEach((f) => set.add(f));
+    // Con la tabla propia, so en vez de st (sin los gráficos de «Leer una simulación», que no se puede marcar).
+    if (example === E.OWN && set.delete('st')) set.add('so');
+    // F5g: con la tabla propia, el editor (xo) y, para saber qué partes permite, el enunciado (sg), lo estocástico (st) y el
+    // dibujo de las redes (lab: si caben en papel; revisión F11).
+    if (example === E.OWN) ['sg', 'lab', 'so', 'xo'].forEach((f) => set.add(f));
     else if (example) {
       set.add('xe');
       if (['kl', 'hl', 'kd'].includes(example)) set.add('st');
@@ -237,7 +241,7 @@
     return keepParts(s, out, E.PARTS.filter((p) => reasons[p] == null || reasons[p] === true));
   }
   /** La clave del texto de la razón de una parte que no se puede marcar. */
-  const whyKey = (p, code) => `exam.page.own.why.${code === 'own' ? (p === 'read' ? 'ownRead' : 'ownDisc') : code}`;
+  const whyKey = (p, code) => `exam.page.own.why.${code === 'own' ? (p === 'read' ? 'ownRead' : 'ownDisc') : code === 'paper' ? (p === 'roy' ? 'paperRoy' : 'paperPert') : code}`;
   /** «Volver al laboratorio»: cpm.html con el mismo idioma y la misma notación. */
   const backHref = (s) => `cpm.html#lang=${s.lang}&nota=${s.nota}`;
 
@@ -257,7 +261,7 @@
   function searchKey(o) {
     const c = E.check(o);
     return JSON.stringify({ parts: c.parts, stages: c.ok ? E.stagesOf(c) : null, level: o.level, seed: o.seed, example: o.example || null, det: o.det,
-      own: c.own && c.own.ok ? c.own.acts : null });
+      own: c.own && c.own.ok ? c.own.acts : null, fit: o.ownFit || null });
   }
   /** Los bloques del documento a la vista: el enunciado con su cabecera delante; la solución y la rúbrica con su título. */
   function viewBlocks(d, dv, st, t) {
@@ -303,7 +307,22 @@
     /** Las familias de la tabla propia y de las partes marcadas están: ya se puede preguntar a core/exam. */
     const ownReady = () => loader.ready(familiesOf(state.ep, state.ee));
     /** ¿Valen las opciones? (con la tabla propia, solo con sus familias). */
-    const okNow = () => (!isOwn() || ownReady()) && E.check(optsOf(state)).ok;
+    /** Si las redes de la tabla caben en papel a 8 pt (core/exam.paperFit, con el dibujo de net-svg), por tabla e idioma. */
+    const fitMemo = new Map();
+    function fitOf(rows) {
+      const tt = EO.parse(ownRows(rows));
+      if (!tt.ok) return null;
+      const k = JSON.stringify([state.lang, tt.acts]);
+      if (!fitMemo.has(k)) { if (fitMemo.size >= 16) fitMemo.delete(fitMemo.keys().next().value); fitMemo.set(k, E.paperFit(tt, docCtx(state.lang, state.nota, root.PNL))); }
+      return fitMemo.get(k);
+    }
+    /** Las opciones de core/exam de la página: con la tabla propia y sus familias, también ownFit. */
+    const optsNow = () => {
+      const o = optsOf(state);
+      if (o.example === E.OWN && ownReady()) { const f = fitOf(state.et); if (f) o.ownFit = f; }
+      return o;
+    };
+    const okNow = () => (!isOwn() || ownReady()) && E.check(optsNow()).ok;
     let ownLoading = null;
     let fromLink = true;      // al abrir un enlace: si sus partes no valen con la tabla, se quitan con el aviso
     let editor = null;
@@ -313,7 +332,7 @@
       const r = ownStatic(state.et);
       if (!ownReady()) return r;
       const tt = EO.parse(ownRows(state.et));
-      return tt.ok ? Object.assign(r, EO.allowed(tt, { level: state.lv, seed: state.sd, tcl: state.ep.includes('tcl') }).parts) : r;
+      return tt.ok ? Object.assign(r, EO.allowed(tt, { level: state.lv, seed: state.sd, tcl: state.ep.includes('tcl'), fit: fitOf(state.et) }).parts) : r;
     }
     /** Las filas que llegan del editor: al teclear, solo el «#» y, al dejar de teclear, la página; si no, la página ya. */
     function onRows(rows, o) {
@@ -399,7 +418,7 @@
       const own = isOwn();
       const ready = !own || ownReady();
       // Con la tabla propia y sin sus familias todavía, las partes y los puntos de siempre (sin el proyecto).
-      const opts = ready ? optsOf(state) : Object.assign(optsOf(state), { example: null, own: undefined });
+      const opts = ready ? optsNow() : Object.assign(optsOf(state), { example: null, own: undefined });
       const c = E.check(opts);
       const prop = c.ok || c.errors.every((e) => e.key !== 'empty') ? E.points(opts) : {};
       const why = own ? ownReasons() : null;
@@ -432,8 +451,11 @@
       if (own) out.push(ready ? ownEditor().el : h('section', { class: 'xo', id: 'exOwnBox', 'aria-busy': 'true' }, [h('h2', {}, [t('exam.page.own.title')])]));
       else if (state.ee) out.push(h('p', { id: 'exExampleNote', class: 'xm-hint', role: 'status' }, [t('exam.page.exampleNote')]));
       out.push(parts);
-      for (const k of ['detOwn', 'detOwnEx', 'detOwnTable']) if (c.warnings.some((x) => x.key === k)) out.push(h('p', { class: 'xm-warn', role: 'status' }, [t(`exam.page.${k}`)]));
+      for (const k of ['detOwn', 'detOwnEx', 'detOwnTable', 'detOwnPaper']) if (c.warnings.some((x) => x.key === k)) out.push(h('p', { class: 'xm-warn', role: 'status' }, [t(`exam.page.${k}`)]));
       // F5g (AC19): el enlace de la tabla que no cabe en un QR de la versión 20 va solo escrito, y se avisa.
+      // Con «Del enunciado a la tabla», el enlace de la tabla va en la solución, no en el enunciado (revisión F2).
+      if (own && ready && c.ok && state.ea.includes('q') && state.ep.includes('stmt')) out.push(h('p', { class: 'xm-hint', id: 'exOwnNoLink', role: 'status' }, [t('exam.page.own.noLink')]));
+      // Con el enunciado o sin él, si el enlace no cabe en un QR, se avisa (ronda 2, N3).
       if (own && ready && c.ok && state.ea.includes('q')) {
         try { root.PNL.qr.encode(EO.studentLink(c.own, state.lang, state.nota), { ecc: 'M' }); } catch { out.push(h('p', { class: 'xm-warn', id: 'exQrLong', role: 'status' }, [t('exam.page.qrLong')])); }
       }
@@ -625,7 +647,7 @@
       if (!model) { pending(); return; }
       pendingSince = 0;
       if (!model.ok) { idle(); message(t('exam.page.noProject', { n: E.TRIES_EXAM }), 'xm-warn'); return; }
-      const d = docOf(k, optsOf(state));
+      const d = docOf(k, optsNow());
       if (!d.ok) { idle(); clear($('exPreview')); return; }
       current = { k, d };
       sheets = EV.pages($('exPreview'), viewBlocks(d, state.dv, state, t), Object.assign(viewCtx(), { paper: state.pp, foot: footOf(d.meta, state.dv, t) }));
@@ -651,7 +673,7 @@
       if (search.models.length < state.em) return;
       const out = $('exPrintOut');
       clear(out);
-      const o = optsOf(state);
+      const o = optsNow();
       for (let k = 0; k < state.em; k++) {
         const d = docOf(k, o);
         const tmp = h('div', {}, []);
@@ -707,7 +729,7 @@
       root.setTimeout(tick, 0);
     }
     function preview() {
-      const o = optsOf(state);
+      const o = optsNow();
       if (isOwn() && !ownReady()) { stop(); pending(); return; }
       const c0 = E.check(o);
       if (!c0.ok) {
@@ -747,7 +769,7 @@
       render();
     });
     api.state = () => ({
-      state: clone(state), hash: root.location.hash, opts: optsOf(state), families: familiesOf(state.ep, state.ee), ready: loader.ready(familiesOf(state.ep, state.ee)),
+      state: clone(state), hash: root.location.hash, opts: optsNow(), families: familiesOf(state.ep, state.ee), ready: loader.ready(familiesOf(state.ep, state.ee)),
       models: search.models.map((m) => ({ letter: m.letter, ok: m.ok, sdUsed: m.sdUsed, tries: m.tries })), searches: search.searches,
       pending: !current, ownReady: isOwn() && ownReady(), reasons: isOwn() ? ownReasons() : null, doc: current && { k: current.k, meta: current.d.meta, values: current.d.values, points: current.d.points, link: current.d.link }, sheets: current ? sheets : 0,
     });

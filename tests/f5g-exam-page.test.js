@@ -78,8 +78,10 @@ test('F5g T007 · withOwn: un enlace con «Leer», «Discretas» o, sin a, m y b
 });
 
 test('F5g T007 · las familias de la tabla propia: el editor (xo), el enunciado (sg) y lo estocástico (st), además de las de las partes', () => {
-  assert.deepEqual(EA.familiesOf(['times', 'floats'], 'own'), ['sg', 'st', 'xo']);
-  assert.deepEqual(EA.familiesOf(['pert', 'det'], 'own'), ['sg', 'lab', 'st', 'dt', 'xo']);
+  assert.deepEqual(EA.familiesOf(['times', 'floats'], 'own'), ['sg', 'lab', 'so', 'xo']);
+  assert.deepEqual(EA.familiesOf(['pert', 'det'], 'own'), ['sg', 'lab', 'so', 'dt', 'xo']);
+  // Con el TCL, so en vez de st (sin chart-svg, que solo usa «Leer una simulación»).
+  assert.deepEqual(EA.familiesOf(['tcl', 'rep'], 'own'), ['sg', 'lab', 'so', 'pr', 'xo']);
   // Los ejemplos y la tabla generada, como antes.
   assert.deepEqual(EA.familiesOf(['times'], 'ej6'), ['xe']);
   assert.deepEqual(EA.familiesOf(['times'], ''), []);

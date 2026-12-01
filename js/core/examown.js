@@ -153,6 +153,14 @@
     return memo.get(k);
   };
   const keyOf = (t) => JSON.stringify(t.acts);
+  /** Solo la estructura (identificadores y predecesoras): el mínimo de ficticias no depende de las duraciones (revisión, F5). */
+  /** El mínimo de ficticias de un proyecto, guardado por su estructura: lo comparten allowed y core/exam (ronda 2, N1). */
+  const mdMemo = new Map();
+  function mdOf(project) {
+    const k = JSON.stringify(project.activities.map((a) => [a.id, project.preds[a.id]]));
+    if (!mdMemo.has(k)) { if (mdMemo.size >= 16) mdMemo.delete(mdMemo.keys().next().value); mdMemo.set(k, MD().solve(project)); }
+    return mdMemo.get(k);
+  }
   const seedNext = (s, k) => 1 + ((s - 1 + k) % 999999);
   /** ¿Se puede escribir el enunciado? La primera semilla desde seed con la que sale (null si ninguna en STMT_TRIES). */
   function stmtSeed(t, level, seed, tcl) {
@@ -164,9 +172,11 @@
     }
     return null;
   }
+  /** o.fit (revisión, F11; lo mide la página con el dibujo de las redes): { aon, aoa }, si caben en papel a 8 pt. */
   function allowed(t, o) {
     const level = o.level; const seed = o.seed; const tcl = !!o.tcl;
-    return remember(`${keyOf(t)}|${level}|${seed}|${tcl}`, () => {
+    const fit = o.fit || null;
+    return remember(`${keyOf(t)}|${level}|${seed}|${tcl}|${JSON.stringify(fit)}`, () => {
       const parts = Object.fromEntries(PARTS.map((p) => [p, true]));
       parts.read = 'own'; parts.disc = 'own';
       let plan = null;
@@ -178,8 +188,10 @@
         else parts.rep = 'flat';
         if (!plan && parts.tcl === true) parts.tcl = 'flat';
       }
-      const exact = remember(`md|${keyOf(t)}`, () => MD().solve(t.project).exact);
+      const exact = mdOf(t.project).exact;
       if (!exact) parts.minDummy = 'notExact';
+      if (fit && !fit.aon) parts.roy = 'paper';
+      if (fit && !fit.aoa) parts.pert = 'paper';
       let sSeed = null;
       if (!t.amb && t.acts.some((a) => a.d < 1)) parts.stmt = 'zero';
       else if (t.amb && t.acts.some((a) => !(Number.isInteger(a.m) && a.m >= 1))) parts.stmt = 'mDec';
@@ -256,8 +268,17 @@
     }
     if (s.v === 'unc') {
       let rows;
-      if (s.ue === 'own' && s.ut) rows = s.ut.rows;
-      else {
+      if (s.ue === 'own' && s.ut) {
+        rows = s.ut.rows;
+        // Con posteriores (revisión, F8), se pasa a predecesoras, como en el taller (si la estructura vale).
+        if (s.ut.mode === 'succ') {
+          // Las filas en blanco se saltan, como en el laboratorio (ronda 2, N2).
+          rows = rows.filter((r) => [r.id, r.links, r.a, r.m, r.b].some((v) => str(v).trim()));
+          const p = PR.parse(rows.map((r) => ({ id: str(r.id), name: '', duration: '1', links: str(r.links) })), 'succ').project;
+          if (p) { const back = Object.fromEntries(PR.toRows(p, 'pred').map((r) => [r.id, r.links])); rows = rows.map((r) => Object.assign({}, r, { links: back[normId(r.id)] != null ? back[normId(r.id)] : '' })); }
+          else return { ok: false, error: 'badTable' };
+        }
+      } else {
         const e = SX().get(s.ue) || SX().get('mec');
         if (e.m6only || e.rows[0].disc) return { ok: false, error: 'uncKind' };
         rows = e.rows.map((r) => ({ id: r.id, name: 'x', a: r.a, m: r.m, b: r.b, links: r.links }));
@@ -281,6 +302,8 @@
     if (!m) return { ok: false, error: 'notLab' };
     const d = U().decode(m[1]);
     if (!d || !d.state) return { ok: false, error: 'notLab' };
+    // Un enlace cortado o dañado: decode da los valores por defecto (revisión, F9); no se carga.
+    if (d.warning === 'malformed') return { ok: false, error: 'badTable' };
     return fromState(d.state);
   }
   /** Un .xml de MS Project o ProjectLibre (con core/mspdi de la F5f; P-C: los recursos se quedan fuera con aviso). */
@@ -311,7 +334,7 @@
     return `${APP}${h}`;
   }
 
-  const api = { FIELDS, MAX_ROWS, DUR_MAX, ET_MAX, STMT_TRIES, FIELD_MAX, parse, encode, decode, allowed, base, pasteRows,
+  const api = { FIELDS, MAX_ROWS, DUR_MAX, ET_MAX, STMT_TRIES, FIELD_MAX, parse, encode, decode, allowed, base, pasteRows, mdOf,
     fromState, fromLink, fromXml, studentLink, _: { roundCrit, stmtSeed, seriesRows, tclRows } };
   root.PNL = root.PNL || {};
   root.PNL.examown = api;

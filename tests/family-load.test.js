@@ -27,7 +27,8 @@ test('F3f T010 · las familias de moodle.html no cambian (sg, lab, st) y examen.
   assert.deepEqual(FL.FAMILIES.xo, ['js/exam-own.js']);
   assert.deepEqual(FL.FAMILIES.xl, ['js/core/examples.js', 'js/core/stochex.js', 'js/core/gpr.js', 'js/core/gprex.js']);
   assert.deepEqual(FL.FAMILIES.xm, ['js/core/xml.js', 'js/core/gpr.js', 'js/core/mspdi.js', 'js/i18n-xch.js']);
-  assert.deepEqual(Object.keys(FL.FAMILIES), ['sg', 'lab', 'st', 'pr', 'dt', 'xe', 'xs', 'xo', 'xl', 'xm', 'fx']);
+  assert.deepEqual(FL.FAMILIES.so, FL.FAMILIES.st.filter((f) => f !== 'js/views/chart-svg.js'));
+  assert.deepEqual(Object.keys(FL.FAMILIES), ['sg', 'lab', 'st', 'so', 'pr', 'dt', 'xe', 'xs', 'xo', 'xl', 'xm', 'fx']);
   assert.equal(FL.READY.xo({ examOwnPage: {} }), true); assert.equal(FL.READY.xo({}), false);
   assert.equal(FL.READY.xl({ examples: {}, stochex: {}, gpr: {}, gprex: {} }), true); assert.equal(FL.READY.xl({ examples: {}, stochex: {} }), false);
   assert.equal(FL.READY.xm({ xml: {}, gpr: {}, mspdi: {}, i18nXch: {} }), true); assert.equal(FL.READY.xm({ xml: {} }), false);

@@ -84,7 +84,10 @@ test('F5g exam · AC7: «Del enunciado a la tabla» con texto generado; el enunc
   // El texto es el de stmtgen con la semilla del enunciado; valida sin avisos y su tabla es la propia.
   const st = SR.stmtOf(ms[0].base);
   assert.ok(st);
-  assert.deepEqual(ST.validate(st.made.def, { strict: true }).warnings || [], []);
+  // validate da la lista de avisos (revisión F12: antes se comparaba .warnings, que no existe).
+  const vw = ST.validate(st.made.def, { strict: true });
+  assert.ok(Array.isArray(vw));
+  assert.deepEqual(vw, []);
   const ref = st.made.def.ref.rows.map((r) => [r.id, String(r.duration), PR.parse(st.made.def.ref.rows.map((x) => ({ id: x.id, duration: String(x.duration), links: x.links })), 'pred').project.preds[r.id].join(',')]);
   const t = O.parse(EJ6);
   assert.deepEqual(ref, t.acts.map((a) => [a.id, String(a.d), a.preds.join(',')]));

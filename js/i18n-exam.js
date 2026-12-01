@@ -29,6 +29,7 @@
       detOwn: 'Con «Del enunciado a la tabla» o con las dos redes que construir, el detective lleva un proyecto aparte.',
       detOwnEx: 'En la red PERT de este ejemplo no caben los errores del detective de este nivel: el detective lleva un proyecto aparte.',
       detOwnTable: 'La red de tu tabla no admite los errores del detective de este nivel: el detective lleva un proyecto aparte.',
+      detOwnPaper: 'La red de tu tabla no cabe en una hoja a 8 pt: el detective lleva un proyecto aparte.',
       detGraph: 'Red del detective', graphAon: 'ROY (actividad en el nodo)', graphAoa: 'PERT (actividad en el arco)',
       more: 'Cabecera, extras y papel',
       header: 'Cabecera del enunciado', subject: 'Asignatura', call: 'Convocatoria', date: 'Fecha', duration: 'Duración', instructions: 'Instrucciones',
@@ -97,7 +98,12 @@
           zero: 'Para el enunciado, ninguna duración puede ser 0.',
           mDec: 'Para el enunciado, cada m tiene que ser un número entero de 1 en adelante.',
           stmt: 'No se ha podido escribir un enunciado para esta tabla.',
+          // Revisión de nivel 2 (F11).
+          paperRoy: 'La red ROY de tu tabla no cabe en una hoja a 8 pt: es demasiado larga o demasiado alta.',
+          paperPert: 'La red PERT de tu tabla no cabe en una hoja a 8 pt: es demasiado larga o demasiado alta.',
         },
+        // Revisión de nivel 2 (F2).
+        noLink: 'Con «Del enunciado a la tabla», el enunciado no lleva el enlace ni el código QR (llevarían la tabla): van en la solución.',
       },
     },
     head: {
@@ -227,6 +233,7 @@
       detOwn: 'With “From statement to table” or with both networks to build, the detective uses a separate project.',
       detOwnEx: 'This example’s AOA network has no room for the detective’s mistakes at this level: the detective uses a separate project.',
       detOwnTable: 'Your table’s network has no room for the detective’s mistakes at this level: the detective uses a separate project.',
+      detOwnPaper: 'Your table’s network does not fit on a sheet at 8 pt: the detective uses a separate project.',
       detGraph: 'Detective network', graphAon: 'AON (activity on node)', graphAoa: 'AOA (activity on arrow)',
       more: 'Header, extras and paper',
       header: 'Statement header', subject: 'Course', call: 'Session', date: 'Date', duration: 'Duration', instructions: 'Instructions',
@@ -295,7 +302,12 @@
           zero: 'For the statement, no duration can be 0.',
           mDec: 'For the statement, each m must be a whole number from 1 up.',
           stmt: 'A statement could not be written for this table.',
+          // Level-2 review (F11).
+          paperRoy: 'Your table’s AON network does not fit on a sheet at 8 pt: it is too long or too tall.',
+          paperPert: 'Your table’s AOA network does not fit on a sheet at 8 pt: it is too long or too tall.',
         },
+        // Level-2 review (F2).
+        noLink: 'With “From statement to table”, the statement has no link or QR code (they would carry the table): they go in the solution.',
       },
     },
     head: {

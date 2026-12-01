@@ -20,7 +20,10 @@
     lab: ['js/core/aoacheck.js', 'js/core/roycheck.js', 'js/core/detective.js', 'js/views/layout.js', 'js/views/aoa-layout.js', 'js/views/net-svg.js'],
     // F3e (T016, H10): los tres tiempos, el TCL, la simulación, probgen y los gráficos de «Leer una simulación».
     st: ['js/core/threept.js', 'js/core/tcl.js', 'js/core/sim.js', 'js/core/mc.js', 'js/core/probgen.js', 'js/views/chart-svg.js'],
-    // F3f (P6): la rúbrica de probabilidad y Montecarlo (probgrade), la tabla de la normal y sus textos. Después de st.
+    // Con la tabla propia, lo estocástico sin los gráficos de «Leer una simulación», que nunca se marca (so; revisión F5g:
+    // el presupuesto de 1 MB).
+    so: ['js/core/threept.js', 'js/core/tcl.js', 'js/core/sim.js', 'js/core/mc.js', 'js/core/probgen.js'],
+    // F3f (P6): la rúbrica de probabilidad y Montecarlo (probgrade), la tabla de la normal y sus textos. Después de st (o de so).
     pr: ['js/core/probgrade.js', 'js/views/normal-table.js', 'js/i18n-prob.js', 'js/i18n-mc.js'],
     // F3f (T010): las explicaciones de los errores del detective, las de «Ejercicios».
     dt: ['js/i18n-det.js'],
@@ -42,6 +45,7 @@
     sg: (P) => !!P.stmtgen,
     lab: (P) => !!P.detective && !!P.netSvg,
     st: (P) => !!P.probgen && !!P.chartSvg,
+    so: (P) => !!P.probgen,
     pr: (P) => !!P.probgrade && !!P.normalTable && !!P.i18nProb && !!P.i18nMc,
     dt: (P) => !!P.i18nDet,
     xe: (P) => !!P.examples && !!P.stochex,

@@ -87,12 +87,13 @@
     // Sin nombre (no es una región aparte): la región con nombre es la de la tabla, «Tu tabla» (axe: landmark-unique).
     const el = h('section', { class: 'xo', id: 'exOwnBox' }, []);
     let panel = null;           // 'paste' | 'link' | null
-    let notice = null;          // { kind: 'ok' | 'err', title, lines }
-    let confirm = null;         // { what, run }
+    // La caja y la confirmación guardan cómo se escriben, no el texto: cambian con el idioma y la notación (revisión F17).
+    let notice = null;          // () => { kind: 'ok' | 'err', title, lines }
+    let confirm = null;         // { what: () => texto, run, back }
     let linkText = '';
     let built = null;           // lo que se dibujó: idioma, notación, filas y modo
     const rows = () => { const r = hooks.rows(); return r && r.length ? r : [emptyRow('A')]; };
-    const sig = () => JSON.stringify([hooks.lang(), hooks.nota(), rows().length, hasAmb(rows()), panel, notice, !!confirm]);
+    const sig = () => JSON.stringify([hooks.lang(), hooks.nota(), rows().length, hasAmb(rows()), panel, !!notice, notice && notice().title, !!confirm]);
     const focus = (id) => root.setTimeout(() => { const x = root.document.getElementById(id); if (x) x.focus(); }, 0);
 
     /** Las filas tal como están escritas en la tabla. */
@@ -142,11 +143,14 @@
       const tb = (id, key, k, onclick) => h('button', { type: 'button', class: 'ghost', id, 'aria-expanded': k ? String(panel === k) : null, 'aria-controls': k && panel === k ? 'exOwnPanel' : null, onclick }, [t(`exam.page.own.${key}`)]);
       const file = h('input', { type: 'file', id: 'exOwnFile', accept: '.xml,application/xml,text/xml', class: 'sr-only', tabindex: '-1', 'aria-hidden': 'true',
         onchange: (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) openFile(f); } });
-      return h('div', { class: 'xo-tools' }, [
-        tb('exOwnAdd', 'add', null, () => { const now = readRows(); commit(now.concat([emptyRow()])); focus(`exOwn-${now.length}-id`); }),
+      const tools = h('div', { class: 'xo-tools' }, [
+        tb('exOwnAdd', 'add', null, () => { const now = readRows(); if (now.length >= EO().MAX_ROWS) return; commit(now.concat([emptyRow()])); focus(`exOwn-${now.length}-id`); }),
         tb('exOwn-pasteBtn', 'paste', 'paste', () => toggle('paste')),
         tb('exOwn-linkBtn', 'link', 'link', () => toggle('link')),
         tb('exOwnXml', 'xml', null, () => file.click()), file]);
+      // Como mucho 16 filas (revisión F3): con 16, «+ Añadir actividad» se apaga.
+      if (rows().length >= EO().MAX_ROWS) tools.querySelector('#exOwnAdd').disabled = true;
+      return tools;
     }
     function panelEl() {
       if (panel === 'paste') {
@@ -156,7 +160,7 @@
             const c = clip(EO().pasteRows(area.value));
             if (!c.rows.length) return;
             panel = null;
-            notice = c.cut ? { kind: 'ok', title: null, lines: [t('exam.page.own.clipped', { n: c.cut })] } : null;
+            notice = c.cut ? () => ({ kind: 'ok', title: null, lines: [t('exam.page.own.clipped', { n: c.cut })] }) : null;
             commit(c.rows, true);
             focus('exOwn-0-id');
           } }, [t('exam.page.own.pasteApply')])])]);
@@ -172,6 +176,7 @@
     // ---------- traer de fuera ----------
     /** Con la tabla con datos, la confirmación en línea; si no, se carga ya. */
     function ask(what, run, back) {
+      // what: () => el texto de lo que se carga, en el idioma de ahora.
       if (untouched(rows())) { run(); return; }
       confirm = { what, run, back };
       build();
@@ -180,16 +185,16 @@
     function loaded(r, from, file) {
       const c = clip(r.rows);
       const n = c.rows.length;
-      const fromText = t(`exam.page.own.from.${from}`, { file });
-      const lines = warnLines(r.warnings, t);
-      if (c.cut) lines.push(t('exam.page.own.clipped', { n: c.cut }));
-      notice = { kind: 'ok', title: t(n === 1 ? 'exam.page.own.loadedOne' : 'exam.page.own.loaded', { from: fromText, n }), lines };
+      notice = () => {
+        const lines = warnLines(r.warnings, t);
+        if (c.cut) lines.push(t('exam.page.own.clipped', { n: c.cut }));
+        return { kind: 'ok', title: t(n === 1 ? 'exam.page.own.loadedOne' : 'exam.page.own.loaded', { from: t(`exam.page.own.from.${from}`, { file }), n }), lines };
+      };
       panel = null; confirm = null;
       commit(c.rows, true);
     }
     function failed(r, file) {
-      const [title, why] = loadError(r, file, t, hooks.nota(), hooks.num);
-      notice = { kind: 'err', title, lines: [why] };
+      notice = () => { const [title, why] = loadError(r, file, t, hooks.nota(), hooks.num); return { kind: 'err', title, lines: [why] }; };
       confirm = null;
       build();
     }
@@ -199,7 +204,7 @@
       const go = () => {
         const r = EO().fromLink(text);
         if (!r.ok) { failed(r, null); focus('exOwnLinkText'); return; }
-        ask(t('exam.page.own.what.link'), () => { loaded(r, 'link'); focus('exOwn-0-id'); }, 'exOwnLinkLoad');
+        ask(() => t('exam.page.own.what.link'), () => { loaded(r, 'link'); focus('exOwn-0-id'); }, 'exOwnLinkLoad');
       };
       const p = hooks.need(['xl']);
       if (p) p.then(go, () => {}); else go();
@@ -210,7 +215,7 @@
         f.text().then((text) => {
           const r = EO().fromXml(text, { lang: hooks.lang() });
           if (!r.ok) { failed(r, f.name); focus('exOwnXml'); return; }
-          ask(t('exam.page.own.what.file', { file: f.name }), () => { loaded(r, 'file', f.name); focus('exOwn-0-id'); }, 'exOwnXml');
+          ask(() => t('exam.page.own.what.file', { file: f.name }), () => { loaded(r, 'file', f.name); focus('exOwn-0-id'); }, 'exOwnXml');
         }, () => { failed({ error: 'xml', xml: 'readFail' }, f.name); focus('exOwnXml'); });
       };
       const p = hooks.need(['xm']);
@@ -220,7 +225,7 @@
       if (!confirm) return null;
       const c = confirm;
       return h('div', { class: 'banner xo-confirm', id: 'exOwnConfirm', role: 'alertdialog', 'aria-labelledby': 'exOwnConfirmText' }, [
-        h('span', { id: 'exOwnConfirmText' }, [t('exam.page.own.confirm', { what: c.what })]),
+        h('span', { id: 'exOwnConfirmText' }, [t('exam.page.own.confirm', { what: c.what() })]),
         h('button', { type: 'button', class: 'ghost', id: 'exOwnYes', onclick: () => { confirm = null; c.run(); } }, [t('exam.page.own.confirmYes')]),
         h('button', { type: 'button', class: 'ghost', id: 'exOwnNo', onclick: () => { confirm = null; build(); focus(c.back); } }, [t('exam.page.own.confirmNo')])]);
     }
@@ -228,7 +233,7 @@
     function paintNotice() {
       clear(noticeBox);
       if (!notice) return;
-      const n = notice;
+      const n = notice();
       if (n.kind === 'err') {
         noticeBox.appendChild(h('div', { class: 'xo-err', role: 'alert' }, [n.title ? h('strong', {}, [n.title]) : null, ...n.lines.map((x) => h('p', {}, [x]))]));
         return;

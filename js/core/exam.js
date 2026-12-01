@@ -108,7 +108,7 @@
       ownT = EO().parse(o.own || []);
       if (!ownT.ok) errors.push({ key: 'own', params: { errors: ownT.errors, empty: ownT.empty } });
       else {
-        ownAl = EO().allowed(ownT, { level: o.level, seed: o.seed, tcl: parts.includes('tcl') });
+        ownAl = EO().allowed(ownT, { level: o.level, seed: o.seed, tcl: parts.includes('tcl'), fit: o.ownFit || null });
         const bad = parts.filter((p) => ownAl.parts[p] !== true);
         if (bad.length) errors.push({ key: 'ownParts', params: { parts: bad, reasons: Object.fromEntries(bad.map((p) => [p, ownAl.parts[p]])) } });
         if (items.tcl && items.tcl.includes('route')) errors.push({ key: 'exampleRoute' });
@@ -142,6 +142,7 @@
       if (own) warnings.push({ key: 'detOwn' });
       else if (example != null && example !== OWN && detOwnEx(example, graph, det.kind, o.level)) { det.own = true; warnings.push({ key: 'detOwnEx' }); }
       // Con la tabla propia, la red que no admite los errores lo dice la propia siembra (con su familia ya cargada; A F5g).
+      else if (example === OWN && ownT && ownT.ok && o.ownFit && !o.ownFit[graph]) { det.own = true; warnings.push({ key: 'detOwnPaper' }); }
       else if (example === OWN && ownT && ownT.ok && D() && !D().seed(ownT.project, { graph, kind: det.kind, level: o.level, sd: o.seed })) { det.own = true; warnings.push({ key: 'detOwnTable' }); }
     }
     return { ok: !errors.length, parts, items, det, warnings, errors, example, own: ownT, ownAl };
@@ -218,9 +219,10 @@
       }
       if (!det) return { ok: false, reason: 'det' };
     }
-    // Las etapas de los caminos críticos y de los sucesores piden lo que pide Moodle (distractores; 8 opciones correctas como
-    // mucho), que en papel no hace falta: con la tabla propia no se exige (T007; una tabla de 3 actividades no tenía examen).
-    const st = stagesOf(c).filter((x) => x !== 'critPath' && x !== 'succ');
+    // Las etapas de los caminos críticos, de los sucesores y del camino del TCL piden lo que pide Moodle (distractores; 8
+    // opciones correctas como mucho; de 3 a 50 caminos), que en papel no hace falta: con la tabla propia no se exige (T007;
+    // una tabla de 3 actividades no tenía examen; revisión F4, el TCL con 2 caminos).
+    const st = stagesOf(c).filter((x) => x !== 'critPath' && x !== 'succ' && x !== 'tclPath');
     if (st.length && !SR().question(st, base, ctx, ctx.tr)) return { ok: false, reason: 'own' };
     return { ok: true, seed: null, sdUsed: null, tries: 0, example: OWN, base, tcl: base.tcl, read: null, disc: null, rep, det, own: t, exact: al.exact };
   }
@@ -350,8 +352,10 @@
   const GRD = () => req('./grade.js', 'grade');
   const C = () => req('./cpm.js', 'cpm');
   const A = () => req('./aoa.js', 'aoa');
-  const MD = () => req('./mindummy.js', 'mindummy');
   const RC = () => req('./roycheck.js', 'roycheck');
+  // El mínimo de ficticias de un proyecto (hasta ~2 s con 16 actividades), guardado por su estructura en core/examown, una
+  // sola memoria para las dos (revisión F5g, F5; ronda 2, N1).
+  const mdSolve = (project) => EO().mdOf(project);
   const TL = () => req('./tcl.js', 'tcl');
   const PGR = () => req('./probgrade.js', 'probgrade');
   const STS = () => req('./statements.js', 'statements');
@@ -483,7 +487,7 @@
     // reglas (como Moodle, AC2): si no es la PERT mínima dibujada (o no hay ninguna), se dibuja ella también, una vez,
     // junto a la frase que la nombra (exam.sol.refNet; revisión de nivel 2, N-F3, decisión del autor).
     const netKey = (n) => JSON.stringify([n.events.length, [...n.arcs.map((a) => `${a.from}>${a.to}:${a.act}`), ...n.dummies.map((x) => `${x.from}>${x.to}:f`)].sort()]);
-    let refDrawn = has('pert') && netKey(MD().solve(project).net) === netKey(net);
+    let refDrawn = has('pert') && netKey(mdSolve(project).net) === netKey(net);
     const refNet = () => {
       const out = [{ p: tr('exam.sol.refNet') }];
       if (refDrawn) return out;
@@ -491,8 +495,9 @@
       const alt = tr('exam.alt.refNet', { n: net.events.length, m: net.arcs.length, k: net.dummies.length });
       const rows = [...net.arcs.map((x) => ({ label: x.act, from: x.from, to: x.to, dummy: false })), ...net.dummies.map((x) => ({ label: x.name, from: x.from, to: x.to, dummy: true }))]
         .sort((x, y) => x.from - y.from || x.to - y.to || natural(x.label, y.label));
-      out.push(svgBlock({ graph: 'aoa', base: net, pert: net, title: alt, desc: alt, dx: PAPER_DX, maxW: PAPER_MAX }, alt),
-        table([tr('col.arc'), tr('col.from'), tr('col.to')], rows.map((x) => [x.dummy ? tr('dummy', { name: x.label }) : x.label, x.from, x.to])));
+      // Con la tabla propia, si la red no cabe en papel a 8 pt (o.ownFit, revisión F11), solo la tabla, que dice lo mismo.
+      if (!(model.example === OWN && o.ownFit && !o.ownFit.aoa)) out.push(svgBlock({ graph: 'aoa', base: net, pert: net, title: alt, desc: alt, dx: PAPER_DX, maxW: PAPER_MAX }, alt));
+      out.push(table([tr('col.arc'), tr('col.from'), tr('col.to')], rows.map((x) => [x.dummy ? tr('dummy', { name: x.label }) : x.label, x.from, x.to])));
       return out;
     };
     let calcExample = false;
@@ -568,7 +573,7 @@
         r: { roy: [{ p: tr('exam.rub.roy') }] }, v: { arcs: roy.arcs.map((e) => `${e.from}>${e.to}`) } };
     };
     P.pert = () => {
-      const min = MD().solve(project);
+      const min = mdSolve(project);
       const k = base.info && Number.isInteger(base.info.dummies) ? base.info.dummies : min.value;
       // F5g (AC20): con la tabla propia, el mínimo puede no estar demostrado: la mejor red encontrada, dicho así.
       const best = model.example === OWN && !min.exact;
@@ -670,7 +675,7 @@
       return { s, o: o2, r, v };
     };
     P.minDummy = () => {
-      const k = base.info && Number.isInteger(base.info.dummies) ? base.info.dummies : MD().solve(project).value;
+      const k = base.info && Number.isInteger(base.info.dummies) ? base.info.dummies : mdSolve(project).value;
       return { s: [{ p: tr('exam.ask.minDummy') }, { box: 1 }], o: [{ p: k === 0 ? tr('sol.minDummyNone') : k === 1 ? tr('sol.minDummyOne') : tr('sol.minDummy', { n: k }) }],
         r: { minDummy: [{ p: tr('exam.rub.minDummy') }] }, v: { dummies: k } };
     };
@@ -931,11 +936,37 @@
       }
     }
     const link = linkOf(model, o, c, ctx);
-    if (extras.qr) student.push({ link });
+    // Con la tabla propia y «Del enunciado a la tabla», el enlace llevaría la tabla, que es la respuesta: va en la solución
+    // (revisión F5g, F2; decisión del autor).
+    if (extras.qr && model.example === OWN && stmtOn) solution.push({ link });
+    else if (extras.qr) student.push({ link });
     if (has('tcl') && extras.normal) student.push({ annex: 'normal' });
     if (extras.grid) student.push({ annex: 'grid', w: GRID.aon[gridLv][0], h: GRID.aon[gridLv][1] });
     const meta = { letter: model.letter || 'A', seed: model.seed, sdUsed: model.sdUsed, example: model.example || null, level: o.level };
     return { ok: true, meta, student, solution, rubric, values, points, link };
+  }
+
+  // ---------- F5g (revisión, F11): ¿caben en papel las redes de la tabla propia? ----------
+  /** El cuerpo de la hoja (A4: 680×987; carta: 703×921) y el de la girada (921×680, menos el título): lo menor de los dos
+   *  papeles. Una red de hasta 829 px va derecha (a 680 px de ancho como mucho); una más ancha, girada, hasta 1120 px. Con
+   *  eso, la letra (13 px) no baja de 8 pt; además, el alto no puede pasar del de la hoja. */
+  const PAPER_BODY = { w: 680, h: 921, rotH: 640 };
+  function fitsPaper(svg) {
+    const num = (k) => { const m = new RegExp(`${k}="(\\d+(?:\\.\\d+)?)"`).exec(svg || ''); return m ? Number(m[1]) : 0; };
+    const w = num('width'); const h = num('height');
+    if (!w || !h) return true;
+    if (w <= WIDE) return h * Math.min(1, PAPER_BODY.w / w) <= PAPER_BODY.h;
+    return w <= PAPER_MAX && h * Math.min(1, PAPER_BODY.h / w) <= PAPER_BODY.rotH;
+  }
+  /** Las redes de una tabla propia válida (t, de examown.parse) como se dibujan en papel: { aon, aoa } (null sin ctx.svg). */
+  function paperFit(t, ctx) {
+    if (!t || !t.ok || !ctx || !ctx.svg) return null;
+    const project = t.project;
+    const sol = GRD().solve(project);
+    const names = { start: ctx.tr ? ctx.tr('start') : 'Inicio', end: ctx.tr ? ctx.tr('end') : 'Fin' };
+    const aon = ctx.svg({ graph: 'aon', project, solution: sol.cpm, roy: RC().fromTable(project), names, title: '', desc: '', dx: PAPER_DX, maxW: PAPER_MAX });
+    const aoa = [mdSolve(project).net, sol.net].every((n) => fitsPaper(ctx.svg({ graph: 'aoa', base: n, pert: n, title: '', desc: '', dx: PAPER_DX, maxW: PAPER_MAX })));
+    return { aon: fitsPaper(aon), aoa };
   }
 
   /** El enlace corto del alumno (P3; con un ejemplo, H3). */
@@ -957,7 +988,8 @@
   }
 
   const api = { PARTS, ITEMS, LEVELS, MAX_MODELS, TRIES_EXAM, MODEL_STEP, SEED_MAX, EXAMPLES, STRUCT_ONLY, partsOf, detOwnEx, check, stagesOf,
-    modelSeed, start, step, result, project, models, APP, PAPER_DX, PAPER_MAX, WIDE, GRID, OWN, gridLevel, points, itemPoints, document };
+    modelSeed, start, step, result, project, models, APP, PAPER_DX, PAPER_MAX, WIDE, GRID, OWN, gridLevel, points, itemPoints, document,
+    PAPER_BODY, fitsPaper, paperFit };
   root.PNL = root.PNL || {};
   root.PNL.exam = api;
   if (isNode) module.exports = api;

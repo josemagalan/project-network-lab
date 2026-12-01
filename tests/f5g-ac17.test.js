@@ -1,0 +1,27 @@
+'use strict';
+// F5g · AC17 (revisión de nivel 2, F1): los exámenes de hoy no cambian. Huella (sha-256 de los documentos) de los nueve
+// ejemplos con todas sus partes y de dos tablas generadas (determinista y probabilidad), en ES y EN, fácil y difícil, con
+// todos los extras: tests/fixtures/f5g-ac17-huella.json se sacó con el código de cb4980e, antes de la F5g.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
+const path = require('node:path');
+
+require('../js/i18n.js'); require('../js/i18n-moodle.js'); require('../js/i18n-exam.js'); require('../js/i18n-det.js'); require('../js/i18n-prob.js'); require('../js/i18n-mc.js');
+const E = require('../js/core/exam.js');
+const EA = require('../js/exam-app.js');
+const NS = require('../js/views/net-svg.js');
+const CS = require('../js/views/chart-svg.js');
+const WANT = require(path.join(__dirname, 'fixtures', 'f5g-ac17-huella.json'));
+
+test('F5g AC17 · los documentos de los ejemplos y de las tablas generadas son los de antes de la F5g (huella de cb4980e)', () => {
+  const keys = Object.keys(WANT);
+  assert.equal(keys.length, 44);
+  for (const k of keys) {
+    const [lang, h] = k.split('|');
+    const o = EA.optsOf(EA.load(`#lang=${lang}&${h}`, '', lang).state);
+    const ctx = EA.docCtx(lang, 'en', { netSvg: NS, chartSvg: CS });
+    const docs = E.models(o, ctx).map((m) => (m.ok === false ? m : E.document(Object.assign({ letter: m.letter }, m), o, ctx)));
+    assert.equal(crypto.createHash('sha256').update(JSON.stringify(docs)).digest('hex').slice(0, 16), WANT[k], k);
+  }
+});
