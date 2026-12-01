@@ -583,8 +583,21 @@
     const capsLine = () => (m.mode === 'lim' ? h('p', { class: 'small rs-caps', id: 'rsCaps' }, [h('span', { class: 'sr-only' }, [`${tr('capsLabel')}: `]),
       m.res.map((r) => (r.cap == null ? tr('unlimited', { name: r.label }) : tr('cap', { name: r.label, cap: num(r.cap) }))).join(' · ')]) : null);
 
+    // F5f (T005; tableros 165 y 167): «Exportar a MS Project o ProjectLibre (.xml)» y «Abrir .xml». Con un ejemplo, bajo el
+    // título de la tabla; con la tabla propia, bajo «Pegar desde una hoja de cálculo».
+    let xt = null;
+    const xchSpec = {
+      view: 'rs', lang, state, dispatch: (a, o) => hooks.dispatch(a, o),
+      source: () => {
+        if (!m || m.report.errors.length) return { reason: m ? 'errors' : 'empty' };
+        if (!m.p) return { reason: 'empty' };
+        return { project: m.p, example: m.src.kind === 'example' ? { id: m.src.id, title: m.src.title } : null };
+      },
+    };
+
     // ---------- La tabla de un ejemplo, de solo lectura (tablero 131) ----------
     function exampleCard() {
+      xt = root.PNL.dom.xchTools(xchSpec);
       const bf = bfCur;
       const head = h('tr', {}, [tr('col.id'), tr('col.links'), tr('col.d')].concat(m.res.map((r) => r.label)).map((c) => h('th', { scope: 'col' }, [c]))
         .concat(bf ? [h('th', { scope: 'col', title: tr('bf.pHint') }, [tr('bf.colP')])] : []));
@@ -593,14 +606,17 @@
         return h('tr', { 'data-act': id }, [h('th', { scope: 'row' }, [id]), h('td', { class: 'rs-mono' }, [m.p.preds[id].join(', ') || '—']),
           h('td', {}, [num(a.d)])].concat(a.r.map((v) => h('td', {}, [num(v)]))).concat(bf ? [h('td', {}, [num(bf.w[id])])] : []));
       });
-      return h('section', { class: 'card rs-card', 'aria-labelledby': 'rsTableHead' }, [
+      const card = h('section', { class: 'card rs-card', 'aria-labelledby': 'rsTableHead' }, [
         h('h2', { id: 'rsTableHead' }, [m.src.unit ? tr('tableTitleUnit', { unit: m.src.unit }) : tr('tableTitle')]),
+        h('div', { class: 'xch-row' }, xt.buttons), xt.extra,
         h('div', { class: 'rs-scroll', tabindex: '0', role: 'region', 'aria-label': tr('tableLabel', { name: m.src.title }) }, [
           h('table', { class: 'data rs-proj', id: 'rsProjTable' }, [h('thead', {}, [head]), h('tbody', {}, body)])]),
         capsLine(),
         bf ? h('p', { class: 'muted small', id: 'rsPHint' }, [tr('bf.pHint')]) : null,
         h('p', { class: 'muted small', id: 'rsSource' }, [tr('source', { source: m.src.source, unit: m.src.unit })]),
       ]);
+      xt.update();
+      return card;
     }
 
     // ---------- La tabla propia (tablero 139) ----------
@@ -621,6 +637,7 @@
     }
     const commit = (next) => hooks.dispatch({ type: 'rsTable', rows: next.length ? next : [blank()] });
     function ownCard() {
+      xt = root.PNL.dom.xchTools(xchSpec);
       ownK = m.res.length;
       const fields = FIELDS.slice(0, 4 + ownK).concat(bfCur ? ['p'] : []);
       const typed = () => hooks.dispatch({ type: 'rsTable', rows: readOwn() }, { fromEditor: true });
@@ -656,6 +673,7 @@
           button(tr('clear'), () => { commit([blank()]); focus('rsT-0-id'); }, { id: 'rsClear' }),
         ]),
         paste,
+        h('div', { class: 'xch-row' }, xt.buttons), xt.extra,
         h('p', { class: 'muted small', id: 'rsHelp' }, [tr('help')]),
       ]);
       markOwn();
@@ -663,6 +681,7 @@
     }
     // Marca cada fila con su error, su aviso o su hito sin rehacer la tabla (el foco y el cursor no se mueven), y el resumen.
     function markOwn() {
+      if (xt) xt.update();
       const mk = rowMarks(m, lang());
       for (const row of ownTable.querySelectorAll('tbody tr')) {
         const r = mk.rows.get(Number(row.getAttribute('data-row'))) || { bad: new Set(), warn: new Set(), msgs: [] };

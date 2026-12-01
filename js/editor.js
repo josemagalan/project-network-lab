@@ -67,6 +67,21 @@
     const { h, clear } = G.dom;
     let refs = null;
     let randLevel = 'medium';     // nivel de «Tabla al azar» (solo en la página)
+    // F5f (T005): «Exportar a MS Project o ProjectLibre (.xml)» y «Abrir .xml» (dom.xchTools), con el último modelo pintado.
+    let lastCtx = null; let xt = null;
+    const xchSpec = {
+      view: 'work', lang: () => hooks.lang(), state: () => hooks.state(), dispatch: (a, o) => hooks.dispatch(a, o),
+      source: () => {
+        const c = lastCtx;
+        if (!c || !c.report) return { reason: 'empty' };
+        if (c.report.errors.length) return { reason: 'errors' };
+        if (!c.project) return { reason: 'empty' };
+        if (c.structureOnly) return { reason: 'noDur' };
+        const ex = hooks.state().ex;
+        const e = ex && G.examples.get(ex);
+        return { project: c.project, example: e ? { id: e.id, title: e.title[hooks.lang()] } : null };
+      },
+    };
     let randShown = null;         // { rows, level }: la tabla al azar recién puesta, para su aviso
 
     const t = (k, p) => G.i18n.t(hooks.lang(), k, p);
@@ -96,6 +111,7 @@
     }
 
     function full(ctx) {
+      lastCtx = ctx;
       const s = hooks.state();
       const mode = s.mode;
       const exSelect = h('select', { 'aria-label': t('work.example'), onchange: (e) => { if (e.target.value) hooks.loadExample(e.target.value); } }, [
@@ -132,14 +148,17 @@
         return;
       }
       const side = h('div', { class: 'work-side', 'aria-live': 'polite' });
+      xt = G.dom.xchTools(xchSpec);
       container.appendChild(h('div', { class: 'work-main' }, [
         h('div', { class: 'work-tools' }, [
           h('label', { class: 'small' }, [t('work.example'), ' ', exSelect]),
           h('button', { type: 'button', class: 'ghost', onclick: () => { pasteBox.hidden = !pasteBox.hidden; if (!pasteBox.hidden) pasteArea.focus(); } }, [t('work.paste')]),
+          ...xt.buttons,
           h('button', { type: 'button', class: 'ghost', onclick: () => hooks.dispatch({ type: 'table', rows: [] }, {}) }, [t('work.clear')]),
           // F2c, T020: entrada a M0 (practicar desde un enunciado), con su propia tabla; «Atrás» vuelve al taller.
           hooks.toM0 ? h('button', { type: 'button', class: 'ghost', onclick: () => hooks.toM0() }, [t('work.toM0')]) : null,
         ]),
+        xt.extra,
         hooks.random ? randomGroup() : null,
         randomNoticeEl(ctx),
         pasteBox,
@@ -179,6 +198,7 @@
 
     function partial(ctx) {
       if (!refs) return;
+      lastCtx = ctx;
       const { h, clear } = G.dom;
       const s = hooks.state();
       const report = ctx.report;
@@ -212,6 +232,7 @@
         });
         return;
       }
+      if (xt) xt.update();
       clear(refs.side);
       const msg = messages(hooks.lang(), report, ctx.project, ctx.solution, ctx.numFmt, ctx.hideDuration);
       if (msg.errorsHead) refs.side.appendChild(h('div', { class: 'issues err', role: 'alert' }, [h('strong', {}, [msg.errorsHead]),

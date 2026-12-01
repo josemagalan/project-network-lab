@@ -727,6 +727,14 @@
   dict.es.app.urlTooLong = 'La tabla ya no cabe en el enlace: la dirección de la página no recoge los últimos cambios. Acorta los nombres o quita filas para poder compartirla.';
   dict.en.app.urlTooLong = 'The table no longer fits in the link: the page address does not keep your latest changes. Shorten the names or remove rows to be able to share it.';
   // F4b (revisión, I-F3 e I-F5): una parte que se carga al abrirla no llegó.
+  // F5f (T005; textos aprobados en T003): los botones del intercambio con MS Project y ProjectLibre y por qué no se puede
+  // exportar, que se pintan antes de cargar el grupo xc; el resto, en i18n-xch.
+  dict.es.xch = { export: 'Exportar a MS Project o ProjectLibre (.xml)', open: 'Abrir .xml',
+    disabled: 'Corrige los errores de la tabla para poder exportarla.', disabledEmpty: 'La tabla está vacía.',
+    disabledNoDur: 'Escribe todas las duraciones para poder exportar.' };
+  dict.en.xch = { export: 'Export to MS Project or ProjectLibre (.xml)', open: 'Open .xml',
+    disabled: 'Fix the errors in the table to export it.', disabledEmpty: 'The table is empty.',
+    disabledNoDur: 'Write all the durations to export.' };
   dict.es.app.loadFailed = 'No se pudo cargar esta parte del laboratorio. Comprueba la conexión y vuelve a intentarlo.';
   dict.en.app.loadFailed = 'This part of the lab could not be loaded. Check your connection and try again.';
   dict.es.m0 = {

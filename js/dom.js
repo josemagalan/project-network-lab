@@ -56,7 +56,42 @@
     return d;
   }
 
-  const api = { h, clear, figButton };
+  // F5f (T005, P5–P6; tableros 164–167): «Exportar a MS Project o ProjectLibre (.xml)» y «Abrir .xml» en el taller, las
+  // precedencias generalizadas y los recursos. Aquí solo los botones, el campo de archivo, por qué no se puede exportar y el
+  // hueco del panel y de los avisos: lo demás es del grupo xc (PNL.xchLoad, PNL.xch), que se carga al pulsar o al elegir un
+  // archivo. spec: { view: 'work'|'gpr'|'rs', lang(), state(), dispatch(action, opts), source() → { project, example } o
+  // { reason: 'errors'|'empty'|'noDur' } }. Devuelve { buttons, extra, update }: la vista pone los botones y extra donde van y
+  // llama a update() cada vez que cambia la tabla (también sin rehacerla).
+  function xchTools(spec) {
+    const G = root.PNL;
+    const v = spec.view;
+    const t = (k) => G.i18n.t(spec.lang(), `xch.${k}`);
+    const why = h('p', { class: 'muted small xch-why', id: `${v}XchWhy`, hidden: true });
+    const slot = h('div', { class: 'xch-slot', id: `${v}XchSlot` });
+    slot.xchSpec = spec;
+    const exportBtn = h('button', { type: 'button', class: 'ghost', id: `${v}XchExport`, 'aria-expanded': 'false', 'aria-controls': `${v}XchSlot`, onclick: () => {
+      if (exportBtn.getAttribute('aria-expanded') === 'true') { if (G.xch) G.xch.closePanel(slot); return; }
+      G.xchLoad().then(() => G.xch.panel(slot, exportBtn), () => {});
+    } }, [t('export')]);
+    const file = h('input', { type: 'file', id: `${v}XchFile`, accept: '.xml,text/xml,application/xml', hidden: true, tabindex: '-1', 'aria-hidden': 'true', onchange: () => {
+      const f = file.files && file.files[0];
+      if (!f) return;
+      G.xchLoad().then(() => { file.value = ''; return G.xch.open(f, slot, openBtn); }, () => { file.value = ''; });
+    } });
+    const openBtn = h('button', { type: 'button', class: 'ghost', id: `${v}XchOpen`, onclick: () => file.click() }, [t('open')]);
+    function update() {
+      const src = spec.source();
+      const reason = src && src.reason;
+      exportBtn.disabled = !!reason;
+      why.hidden = !reason;
+      why.textContent = reason ? t(reason === 'errors' ? 'disabled' : reason === 'empty' ? 'disabledEmpty' : 'disabledNoDur') : '';
+      if (reason) exportBtn.setAttribute('aria-describedby', why.id); else exportBtn.removeAttribute('aria-describedby');
+      if (G.xch) G.xch.refresh(slot, exportBtn);
+    }
+    return { buttons: [exportBtn, openBtn, file], extra: h('div', { class: 'xch' }, [why, slot]), update };
+  }
+
+  const api = { h, clear, figButton, xchTools };
   root.PNL = root.PNL || {};
   root.PNL.figButton = figButton;
   root.PNL = root.PNL || {};

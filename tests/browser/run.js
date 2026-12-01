@@ -1084,7 +1084,7 @@ check('Taller · AC18: el selector pasa de posteriores a predecesoras con los mi
 
 check('Taller · tabla vacía: invita a empezar, sin −∞ ni errores', async () => {
   const page = await lab('v=work&t=&lang=es');
-  await page.locator('#workshop .work-tools button').nth(1).click();   // Limpiar
+  await page.locator('#workshop .work-tools button', { hasText: 'Vaciar' }).click();   // Limpiar (F5f: por su texto; delante van «Exportar…» y «Abrir .xml»)
   await page.waitForFunction(() => !PNL.app.model().project);
   const txt = await sideText(page);
   assert.doesNotMatch(txt, /∞|NaN|0 actividades/, txt);
@@ -16332,6 +16332,286 @@ check('D2 T005 · AC5: la portada dice «Ocho módulos. Del enunciado a la incer
     await page.waitForTimeout(300);
     assert.match(await page.locator('body').innerText(), re, lang);
     await close(page);
+  }
+});
+
+// ---------- F5f T005: exportar e importar el XML de MS Project y ProjectLibre ----------
+const MS5 = require(path.join(ROOT, 'js', 'core', 'mspdi.js'));
+const F5F_FIX = path.join(ROOT, 'tests', 'fixtures', 'mspdi');
+// El lunes siguiente a hoy (spec, punto 6), en la hora local, como lo calcula la página.
+const nextMonday = () => { const d = new Date(); d.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7)); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+async function xchDownload(page, v) {
+  const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 10000 }), page.locator(`#${v}XchGo`).click()]);
+  const file = await dl.path();
+  return { name: dl.suggestedFilename(), text: fs.readFileSync(file, 'utf8') };
+}
+const xchFile = (page, v, name, text) => page.locator(`#${v}XchFile`).setInputFiles({ name, mimeType: 'text/xml', buffer: Buffer.from(text, 'utf8') });
+// XML pequeño de MS Project: una fase (resumen), tareas sin identificador y una restricción.
+const F5F_SMALL = '<?xml version="1.0"?><Project xmlns="http://schemas.microsoft.com/project"><SaveVersion>14</SaveVersion><MinutesPerDay>480</MinutesPerDay>'
+  + '<StartDate>2026-12-07T08:00:00</StartDate><Tasks>'
+  + '<Task><UID>0</UID><Name>Obra</Name><OutlineLevel>0</OutlineLevel><Summary>1</Summary></Task>'
+  + '<Task><UID>1</UID><Name>Fase 1</Name><OutlineLevel>1</OutlineLevel><Summary>1</Summary></Task>'
+  + '<Task><UID>2</UID><Name>Replanteo</Name><OutlineLevel>2</OutlineLevel><Duration>PT16H0M0S</Duration></Task>'
+  + '<Task><UID>3</UID><Name>Zanjas</Name><OutlineLevel>2</OutlineLevel><Duration>PT24H0M0S</Duration><ConstraintType>2</ConstraintType>'
+  + '<PredecessorLink><PredecessorUID>2</PredecessorUID><Type>1</Type></PredecessorLink></Task></Tasks></Project>';
+
+check('F5f T005 · taller: «Exportar…» y «Abrir .xml» tras «Pegar»; el panel con la fecha (el lunes siguiente) descarga ej6-taller.xml, que vuelve a dar la tabla', async () => {
+  const page = await lab('v=work&ex=ej6&lang=es');
+  await page.waitForSelector('#workXchExport');
+  const tools = await page.locator('.work-tools > *').evaluateAll((els) => els.map((e) => e.id || e.textContent.trim()));
+  const k = tools.indexOf('Pegar desde una hoja de cálculo');
+  assert.deepEqual(tools.slice(k, k + 3), ['Pegar desde una hoja de cálculo', 'workXchExport', 'workXchOpen'], tools.join(' | '));
+  assert.equal(await page.locator('#workXchExport').innerText(), 'Exportar a MS Project o ProjectLibre (.xml)');
+  assert.equal(await page.locator('#workXchOpen').innerText(), 'Abrir .xml');
+  assert.equal(await page.locator('#workXchExport').getAttribute('aria-expanded'), 'false');
+  assert.equal(await page.locator('#workXchPanel').count(), 0);
+  await page.locator('#workXchExport').click();
+  await page.waitForSelector('#workXchPanel');
+  assert.equal(await page.locator('#workXchExport').getAttribute('aria-expanded'), 'true');
+  assert.equal(await page.locator('#workXchStart').inputValue(), nextMonday());
+  assert.equal(await page.locator('#workXchPanel input[type=radio]').count(), 0, 'sin selector de programa en el taller');
+  assert.match(await page.locator('#workXchPanel').innerText(), /El día 0 de la red\. En el archivo, todos los días son laborables, de 8:00 a 17:00\./);
+  await axe(page, 'F5f taller, panel de exportar');
+  await page.locator('#workXchStart').fill('2026-12-07');
+  const got = await xchDownload(page, 'work');
+  assert.equal(got.name, 'ej6-taller.xml');
+  assert.match(got.text, /<Title>Mecánicas del Sureste \(Ejercicio 6\)<\/Title>/);
+  assert.match(got.text, /<StartDate>2026-12-07T08:00:00<\/StartDate>/);
+  const r = MS5.read(got.text);
+  assert.equal(r.view, 'work');
+  const ex = EXS0.get('ej6');
+  const want = PRJ0.parse(ex.rows, ex.mode).project;
+  const back = PRJ0.parse(r.rows, r.mode).project;
+  assert.deepEqual(back.preds, want.preds);
+  assert.deepEqual(back.activities.map((a) => [a.id, a.d]), want.activities.map((a) => [a.id, a.d]));
+  await page.waitForFunction(() => !document.getElementById('workXchPanel'));
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'workXchExport');
+  // «Cancelar» cierra sin descargar.
+  await page.locator('#workXchExport').click();
+  await page.locator('#workXchCancel').click();
+  assert.equal(await page.locator('#workXchPanel').count(), 0);
+  await close(page);
+});
+
+check('F5f T005 · taller: «Exportar…» desactivado, con su explicación, con la tabla vacía, con errores o sin duraciones', async () => {
+  const page = await lab('v=work&ex=ej6&lang=es');
+  await page.waitForSelector('#workXchExport');
+  assert.ok(!(await page.locator('#workXchExport').isDisabled()));
+  assert.ok(await page.locator('#workXchWhy').isHidden());
+  await page.locator('.work-tools button', { hasText: 'Vaciar' }).click();
+  await page.waitForFunction(() => document.getElementById('workXchExport').disabled);
+  assert.equal(await page.locator('#workXchWhy').innerText(), 'La tabla está vacía.');
+  assert.equal(await page.locator('#workXchExport').getAttribute('aria-describedby'), 'workXchWhy');
+  await close(page);
+  const bad = await workshop([{ id: 'A', duration: '2', links: '' }, { id: 'B', duration: 'x', links: 'A' }]);
+  await bad.waitForFunction(() => document.getElementById('workXchExport').disabled);
+  assert.equal(await bad.locator('#workXchWhy').innerText(), 'Corrige los errores de la tabla para poder exportarla.');
+  // Al corregir la duración, sin rehacer la tabla, se activa.
+  await bad.locator('#workshop tbody tr:nth-child(2) [data-f="duration"]').fill('3');
+  await bad.waitForFunction(() => !document.getElementById('workXchExport').disabled);
+  await close(bad);
+  const st = await lab('v=work&ex=ej1&lang=es');
+  await st.waitForSelector('#workXchExport');
+  assert.ok(await st.locator('#workXchExport').isDisabled());
+  assert.equal(await st.locator('#workXchWhy').innerText(), 'Escribe todas las duraciones para poder exportar.');
+  await close(st);
+});
+
+check('F5f T005 · generalizadas: ROSEBUD con «Para» (MS Project por defecto); para ProjectLibre, los hitos auxiliares; los botones bajo el título de la tabla', async () => {
+  const page = await gprLab('v=gpr&qe=rb&lang=es');
+  await page.waitForSelector('#gprXchExport');
+  const order = await page.locator('section.gpr-card').first().evaluate((s) => [...s.querySelectorAll('h2, #gprXchExport, #gprChips')].map((e) => e.id));
+  assert.deepEqual(order, ['gprTableHead', 'gprXchExport', 'gprChips']);
+  await page.locator('#gprXchExport').click();
+  await page.waitForSelector('#gprXchPanel');
+  assert.ok(await page.locator('#gprXchMsp').isChecked());
+  assert.equal(await page.locator('#gprXchPanel legend').innerText(), 'Para');
+  assert.match(await page.locator('#gprXchPanel').innerText(), /ProjectLibre admite una sola relación entre dos actividades: la segunda va por un hito auxiliar, «\[A FF B\]»\./);
+  await axe(page, 'F5f generalizadas, panel con «Para»');
+  let got = await xchDownload(page, 'gpr');
+  assert.equal(got.name, 'rb-generalizadas.xml');
+  assert.doesNotMatch(got.text, /<Name>\[/);
+  assert.match(got.text, /<Name>L<\/Name>|<Name>L\. /);
+  await page.locator('#gprXchExport').click();
+  await page.locator('#gprXchPl').check();
+  got = await xchDownload(page, 'gpr');
+  assert.match(got.text, /<Name>\[G FF L\]<\/Name>/);
+  const r = MS5.read(got.text);
+  assert.equal(r.view, 'gpr');
+  assert.deepEqual(r.rows.map((x) => x.links), GPRX.get('rb').rows.map((x) => x.links.replace(/SS/g, 'CC').replace(/FS/g, 'FC')));
+  await close(page);
+});
+
+check('F5f T005 · abrir: con la tabla propia de destino con datos, la confirmación en línea; desde el taller, en generalizadas con el resumen y por qué; al editar, se va', async () => {
+  const g = await gprLab(gprHash({ qe: 'own', qt: [{ id: 'A', name: '', duration: '2', links: '' }], lang: 'es' }));
+  await g.waitForSelector('#gprXchOpen');
+  await g.locator('#gprXchFile').setInputFiles(path.join(F5F_FIX, 'msp', 'f5f-prueba-2-tipos.xml'));
+  await g.waitForSelector('#gprXchConfirm');
+  assert.equal(await g.locator('#gprXchConfirm').getAttribute('role'), 'alertdialog');
+  assert.match(await g.locator('#gprXchConfirm').innerText(), /^Abrir f5f-prueba-2-tipos\.xml reemplaza tu tabla propia de precedencias generalizadas\. ¿Seguir\?/);
+  assert.equal(await g.evaluate(() => document.activeElement.id), 'gprXchYes');
+  await axe(g, 'F5f confirmación');
+  // Cancelar no cambia nada.
+  await g.locator('#gprXchNo').click();
+  assert.equal(await g.locator('#gprXchConfirm').count(), 0);
+  assert.deepEqual((await state(g)).qt.map((r) => r.id), ['A']);
+  assert.equal(await g.evaluate(() => document.activeElement.id), 'gprXchOpen');
+  await g.locator('#gprXchFile').setInputFiles(path.join(F5F_FIX, 'msp', 'f5f-prueba-2-tipos.xml'));
+  await g.locator('#gprXchYes').click();
+  await g.waitForSelector('#gprXchNotice');
+  assert.deepEqual((await state(g)).qt.map((r) => r.id), ['A', 'B', 'C', 'D', 'E']);
+  assert.equal(await g.locator('#gprXchNotice').innerText(), 'Abierto f5f-prueba-2-tipos.xml: 5 actividades, en precedencias generalizadas.', 'en la misma vista, sin por qué');
+  await close(g);
+  // Desde el taller con su tabla propia: la de generalizadas está vacía, no se pregunta.
+  const page = await workshop([{ id: 'A', duration: '2', links: '' }]);
+  await page.waitForSelector('#workXchOpen');
+  await page.locator('#workXchFile').setInputFiles(path.join(F5F_FIX, 'pl', 'f5f-prueba-2-tipos.xml'));
+  await page.waitForSelector('#gprXchNotice');
+  const st = await state(page);
+  assert.equal(st.v, 'gpr');
+  assert.equal(st.qe, 'own');
+  assert.deepEqual(st.qt.map((r) => [r.id, r.name, r.duration, r.links]), [['A', 'Comienzo', '4', ''], ['B', 'Comienzo-fin', '3', 'A CF+6'],
+    ['C', 'Solape', '2.5', 'A FC-1'], ['D', 'Fin-fin', '2', 'C FF+1,5, B'], ['E', 'Hito', '0', 'D']]);
+  assert.equal(await page.locator('#gprXchNotice').getAttribute('role'), 'status');
+  assert.equal(await page.locator('#gprXchNotice').innerText(), 'Abierto f5f-prueba-2-tipos.xml: 5 actividades, en precedencias generalizadas. Se abre en precedencias generalizadas porque tiene relaciones que no son fin–comienzo sin desfase.');
+  assert.match(await page.evaluate(() => location.hash), /qe=own/);
+  await axe(page, 'F5f generalizadas tras abrir');
+  // «Atrás» vuelve al taller con su tabla.
+  await page.goBack();
+  await page.waitForFunction(() => PNL.app.state().v === 'work');
+  assert.deepEqual((await state(page)).t.map((r) => r.id), ['A']);
+  await page.goForward();
+  await page.waitForFunction(() => PNL.app.state().v === 'gpr');
+  // Al editar la tabla, el resumen se va.
+  await page.waitForSelector('#gprT-0-name');
+  await page.locator('#gprT-0-name').fill('Inicio');
+  await page.waitForFunction(() => !document.getElementById('gprXchNotice'));
+  await close(page);
+});
+
+check('F5f T005 · abrir: los avisos, uno por clase (resumen, identificadores, restricciones) en el taller; un .mpp no se abre y la tabla no cambia', async () => {
+  const page = await lab('v=work&ex=ej6&lang=es');
+  await page.waitForSelector('#workXchOpen');
+  await xchFile(page, 'work', 'obra.xml', F5F_SMALL);
+  await page.waitForSelector('#workXchNotice');
+  const st = await state(page);
+  assert.equal(st.v, 'work');
+  assert.deepEqual(st.t.map((r) => [r.id, r.name, r.duration, r.links]), [['A', 'Replanteo', '2', ''], ['B', 'Zanjas', '3', 'A']]);
+  const items = await page.locator('#workXchNotice li').allInnerTexts();
+  assert.deepEqual(items, ['Tareas de resumen descartadas (sus tareas se quedan): Fase 1.',
+    'Sin identificador en el nombre («A. Nombre»): se han puesto A, B.',
+    'Restricciones de fecha y programación manual descartadas: B. El portal calcula las fechas solo con las precedencias.']);
+  assert.match(await page.locator('#workXchNotice').innerText(), /^Abierto obra\.xml: 2 actividades, en el taller\.\nLo que ha cambiado al abrir:/);
+  await axe(page, 'F5f taller con avisos');
+  // Abrir otro archivo quita los avisos; uno que no se lee deja la tabla como estaba.
+  await page.locator('#workXchFile').setInputFiles({ name: 'obra.mpp', mimeType: 'application/octet-stream', buffer: Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1, 0, 0, 1, 2]) });
+  await page.waitForSelector('#workXchError');
+  assert.equal(await page.locator('#workXchNotice').count(), 0);
+  assert.equal(await page.locator('#workXchError').innerText(), 'No se ha abierto obra.mpp. No es un XML que se pueda leer. Los archivos .mpp (MS Project) y .pod (ProjectLibre) no se abren aquí: guárdalos desde el programa con «Guardar como» y el tipo XML.');
+  assert.deepEqual((await state(page)).t, st.t);
+  // Más de 1 MB: no se lee.
+  await page.locator('#workXchFile').setInputFiles({ name: 'grande.xml', mimeType: 'text/xml', buffer: Buffer.alloc(1024 * 1024 + 10, 32) });
+  await page.waitForFunction(() => /grande\.xml/.test((document.getElementById('workXchError') || {}).textContent || ''));
+  assert.equal(await page.locator('#workXchError').innerText(), 'No se ha abierto grande.xml. Pasa de 1 MB, más de lo que ocupa un proyecto de 30 actividades.');
+  // Un XML que no es de MS Project.
+  await xchFile(page, 'work', 'nota.xml', '<html><body/></html>');
+  await page.waitForFunction(() => /nota\.xml/.test((document.getElementById('workXchError') || {}).textContent || ''));
+  assert.equal(await page.locator('#workXchError').innerText(), 'No se ha abierto nota.xml. Es un XML, pero no de MS Project.');
+  await close(page);
+});
+
+check('F5f T005 · recursos: abrir Mecánicas con 6 operarios (MS Project) desde un ejemplo, sin confirmación: tabla propia, recursos limitados con 6; exportar mec6-recursos.xml', async () => {
+  const page = await rsLab('v=rs&we=k81&lang=es');
+  await page.waitForSelector('#rsXchOpen');
+  const order = await page.locator('section.rs-card').first().evaluate((s) => [...s.querySelectorAll('h2, #rsXchExport, #rsProjTable')].map((e) => e.id));
+  assert.deepEqual(order, ['rsTableHead', 'rsXchExport', 'rsProjTable']);
+  await page.locator('#rsXchFile').setInputFiles(path.join(F5F_FIX, 'msp', 'f5f-prueba-3-mec6.xml'));
+  await page.waitForSelector('#rsXchNotice');
+  const st = await state(page);
+  assert.equal(st.we, 'own');
+  assert.equal(st.wm, 'lim');
+  assert.deepEqual(st.wr, [{ name: 'Operarios', cap: 6 }]);
+  assert.equal(st.wt.length, 11);
+  assert.equal(await page.locator('#rsXchNotice').innerText(), 'Abierto f5f-prueba-3-mec6.xml: 11 actividades, en recursos.');
+  // Los botones, ahora junto a «Pegar» de la tabla propia.
+  const own = await page.locator('#rsOwnHead').evaluate((h2) => [...h2.closest('section').querySelectorAll('#rsPaste, #rsXchExport')].map((e) => e.id));
+  assert.deepEqual(own, ['rsPaste', 'rsXchExport']);
+  await page.locator('#rsXchExport').click();
+  const got = await xchDownload(page, 'rs');
+  assert.equal(got.name, 'mi-proyecto-recursos.xml');
+  assert.match(got.text, /<Title>Mi proyecto<\/Title>/);
+  assert.match(got.text, /<MaxUnits>6\.00<\/MaxUnits>/);
+  await close(page);
+  // Mecánicas como ejemplo: el nombre del ejemplo.
+  const ex = await rsLab('v=rs&we=mec6&lang=es');
+  await ex.locator('#rsXchExport').click();
+  assert.equal((await xchDownload(ex, 'rs')).name, 'mec6-recursos.xml');
+  await close(ex);
+});
+
+check('F5f T005 · en inglés y a 360 px (oscuro): textos, nombre del archivo y sin desplazamiento horizontal; nada sale a la red', async () => {
+  const page = await gprLab('v=gpr&qe=rb&lang=en', { width: 360, height: 800, scheme: 'dark' });
+  const hosts = new Set();
+  page.on('request', (r) => hosts.add(new URL(r.url()).host));
+  await page.waitForSelector('#gprXchExport');
+  assert.equal(await page.locator('#gprXchExport').innerText(), 'Export to MS Project or ProjectLibre (.xml)');
+  assert.equal(await page.locator('#gprXchOpen').innerText(), 'Open .xml');
+  await page.locator('#gprXchExport').click();
+  await page.waitForSelector('#gprXchPanel');
+  assert.equal(await page.locator('#gprXchPanel legend').innerText(), 'For');
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth) <= 360);
+  await axe(page, 'F5f 360 px EN oscuro');
+  const got = await xchDownload(page, 'gpr');
+  assert.equal(got.name, 'rb-generalized.xml');
+  assert.match(got.text, /<Name>Lab \(7 days, 8 h\)<\/Name>/);
+  await page.locator('#gprXchFile').setInputFiles(path.join(F5F_FIX, 'pl', 'f5f-prueba-1b-rosebud-hitos.xml'));
+  await page.waitForSelector('#gprXchNotice');
+  assert.equal(await page.locator('#gprXchNotice').innerText(), 'Opened f5f-prueba-1b-rosebud-hitos.xml: 8 activities, in generalized precedences.');
+  assert.deepEqual([...hosts], [new URL(BASE).host], 'solo el servidor del laboratorio');
+  await close(page);
+});
+
+check('F5f T005 · principio 27: generalizadas y recursos con el intercambio cargado, por debajo de 1 MB; sin pulsar, no se carga', async () => {
+  for (const [hash, v] of [['v=gpr&qe=rb&lang=es', 'gpr'], ['v=rs&we=mec6&lang=es', 'rs'], ['v=work&ex=ej6&lang=es', 'work']]) {
+    const page = await lab(hash);
+    await page.waitForSelector(`#${v}XchExport`);
+    assert.equal(await page.evaluate(() => !!PNL.mspdi), false, `${v}: sin pulsar no se carga`);
+    await page.locator(`#${v}XchExport`).click();
+    await page.waitForSelector(`#${v}XchPanel`);
+    await page.waitForLoadState('networkidle');
+    const bytes = await page.evaluate(() => [...performance.getEntriesByType('navigation'), ...performance.getEntriesByType('resource')]
+      .reduce((sum, e) => sum + (e.encodedBodySize || e.transferSize || 0), 0));
+    console.log(`    ${hash} con el intercambio: ${(bytes / 1024).toFixed(0)} KB`);
+    assert.ok(bytes > 0 && bytes <= BUDGET, `${hash}: ${bytes} bytes`);
+    await close(page);
+  }
+});
+
+check('F5f T006 · «Aprende más»: «Del laboratorio a MS Project y ProjectLibre» en el taller (paso del Gantt), en generalizadas y en recursos (ES y EN)', async () => {
+  const LW = require(path.join(ROOT, 'js', 'learn.js'));
+  for (const lang of ['es', 'en']) {
+    const page = await lab(`v=work&ex=ej6&lang=${lang}`);
+    const last = await page.evaluate(() => PNL.app.model().solution.trace.length - 1);
+    await go(page, last);
+    await page.locator('#btnLearn').click();
+    await page.locator('#learnDialog[open]').waitFor();
+    const heads = await page.locator('#learnBody h3').allInnerTexts();
+    assert.ok(heads.includes(LW.xch[lang].head), heads.join(' | '));
+    assert.match(await page.locator('#learnBody').innerText(), lang === 'es' ? /retraso por redistribución/ : /leveling delay/);
+    await page.keyboard.press('Escape');
+    // En otro paso, no.
+    await go(page, 0);
+    await page.locator('#btnLearn').click();
+    await page.locator('#learnDialog[open]').waitFor();
+    assert.ok(!(await page.locator('#learnBody h3').allInnerTexts()).includes(LW.xch[lang].head));
+    await close(page);
+    for (const [hash, btn, glob] of [[gprHash({ qe: 'rb', lang }), '#gprLearn', 'learnGpr'], [rsHash({ we: 'k81', lang }), '#rsLearn', 'learnRs']]) {
+      const p = await lab(hash);
+      await p.locator(btn).click();
+      await p.waitForFunction((g) => document.getElementById('learnDialog').open && PNL[g], glob);
+      assert.ok((await p.locator('#learnBody h3').allInnerTexts()).includes(LW.xch[lang].head), `${hash}`);
+      await close(p);
+    }
   }
 });
 

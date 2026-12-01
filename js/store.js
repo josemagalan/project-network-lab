@@ -352,6 +352,22 @@
         if (wq !== undefined) s.wq = wq;
         break;
       }
+      // F5f (T005, plan P6): abrir un .xml de MS Project o ProjectLibre reemplaza la tabla propia de la vista que le toca
+      // (core/mspdi.viewOf): el taller (con predecesoras), las precedencias generalizadas o los recursos (con sus recursos y
+      // el modo: recursos limitados si alguno limita). Algo que no vale no cambia nada.
+      case 'xmlOpen': {
+        const rows = (action.rows || []).map((r) => Object.assign({}, r));
+        if (action.view === 'work' && rows.length) {
+          Object.assign(s, { v: 'work', ex: null, step: 0, wi: null, rn: null, t: rows, mode: 'pred' });
+        } else if (action.view === 'gpr') {
+          const qt = U.GPR.cleanQt(rows);
+          if (qt) Object.assign(s, { v: 'gpr', qe: 'own', qt, step: 0, qr: null, qw: null });
+        } else if (action.view === 'rs') {
+          const wt = U.RS.cleanWt(rows); const wr = U.RS.cleanWr(action.res);
+          if (wt && wr) Object.assign(s, U.RS.DEFAULTS, { v: 'rs', we: 'own', wt, wr, wm: action.mode === 'lim' ? 'lim' : 'lev', ws: s.ws, wp: s.wp, step: 0 });
+        }
+        break;
+      }
       case 'gprTable': {
         const qt = U.GPR.cleanQt(action.rows);
         if (qt) Object.assign(s, { qe: 'own', qt, qr: null, qw: null });

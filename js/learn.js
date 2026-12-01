@@ -404,7 +404,21 @@
     return step ? (step.kind === 'table' ? 'table' : step.kind) : 'table';
   }
 
-  const api = { pseudo, pseudoPert, pseudoLines, topics, schemes, schemeCredit, methods, history, refs, topicFor };
+  // F5f (T006; textos aprobados en T003): «Del laboratorio a MS Project y ProjectLibre», en el taller, con el tema del Gantt.
+  const xch = {
+    es: { head: 'Del laboratorio a MS Project y ProjectLibre', paras: [
+      'El portal cuenta en días desde el 0; MS Project y ProjectLibre, en fechas de un calendario. Al exportar, el archivo lleva un calendario propio, «Laboratorio (7 días, 8 h)», con todos los días laborables de 8:00 a 12:00 y de 13:00 a 17:00: el día t de la red empieza en la fecha de inicio + t, y un día de duración son 8 horas también en los dos programas. Si el ejemplo cuenta en semanas, cada semana pasa a ser un día del calendario. Cada actividad lleva su identificador en el nombre («A. Excavar»), para reconocerla al volver a abrirla aquí.',
+      'El archivo lleva las actividades, las duraciones, las precedencias con su tipo y su desfase y, en recursos, lo que hay de cada recurso y lo que usa cada actividad. Las fechas van escritas, pero el programa las recalcula. No lleva el calendario nivelado ni el de recursos limitados: cada programa nivela con su propio algoritmo, sin explicarlo, y MS Project lo hace posponiendo actividades (el «retraso por redistribución»). Compara su resultado con el de la vista.',
+      'Al abrir un .xml, el portal se queda con lo que entiende y avisa de lo demás: tareas de resumen, restricciones de fecha, recursos de material o de coste. Se abre en el taller si todas las relaciones son fin–comienzo sin desfase; en recursos, si además hay recursos; si no, en precedencias generalizadas. El archivo se lee en el navegador: no se sube a ningún sitio.',
+    ] },
+    en: { head: 'From the lab to MS Project and ProjectLibre', paras: [
+      'The portal counts in days from 0; MS Project and ProjectLibre, in calendar dates. On export, the file carries its own calendar, «Lab (7 days, 8 h)», with every day a working day from 8:00 to 12:00 and from 13:00 to 17:00: day t of the network starts on the start date + t, and one day of duration is 8 hours in both programs too. If the example counts in weeks, each week becomes a calendar day. Each activity carries its identifier in its name («A. Excavate»), so that it is recognized when opened here again.',
+      'The file carries the activities, the durations, the precedences with their type and lag and, in resources, what is available of each resource and what each activity uses. The dates are written, but the program recomputes them. It does not carry the levelled schedule or the limited-resources one: each program levels with its own algorithm, without explaining it, and MS Project does it by postponing activities (the «leveling delay»). Compare its result with the view’s.',
+      'When opening an .xml, the portal keeps what it understands and warns about the rest: summary tasks, date constraints, material or cost resources. It opens in the workshop if all relations are finish–start without lag; in resources, if there are also resources; otherwise, in generalized precedences. The file is read in the browser: it is not uploaded anywhere.',
+    ] },
+  };
+
+  const api = { pseudo, pseudoPert, pseudoLines, topics, schemes, schemeCredit, methods, history, refs, topicFor, xch };
   root.PNL = root.PNL || {};
   root.PNL.learn = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

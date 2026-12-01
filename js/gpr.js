@@ -578,17 +578,32 @@
     }
 
     // ---------- La tabla de un ejemplo: fichas de solo lectura con su fuente (tablero 115) ----------
+    // F5f (T005; tablero 165): «Exportar a MS Project o ProjectLibre (.xml)» y «Abrir .xml». Con un ejemplo, bajo el título de
+    // la tabla; con la tabla propia, bajo «Pegar desde una hoja de cálculo».
+    let xt = null;
+    const xchSpec = {
+      view: 'gpr', lang, state, dispatch: (a, o) => hooks.dispatch(a, o),
+      source: () => {
+        if (!m || m.report.errors.length) return { reason: m ? 'errors' : 'empty' };
+        if (!m.gp) return { reason: 'empty' };
+        return { project: m.gp, example: m.src.kind === 'example' ? { id: m.src.id, title: m.src.title } : null };
+      },
+    };
     function chipsCard() {
+      xt = root.PNL.dom.xchTools(xchSpec);
       const title = m.src.unit ? tg('tableTitleUnit', { unit: m.src.unit }) : tg('tableTitle');
       const items = m.gp.activities.map((a) => {
         const links = m.gp.rels.filter((r) => r.to === a.id).map((r) => relText(r, nota(), lang())).join(', ');
         return h('li', { class: 'gpr-chip' }, [h('strong', {}, [a.id]), ` ${num(a.d)} · `, h('span', { class: 'gpr-mono' }, [links || '—'])]);
       });
-      return h('section', { class: 'card gpr-card', 'aria-labelledby': 'gprTableHead' }, [
+      const card = h('section', { class: 'card gpr-card', 'aria-labelledby': 'gprTableHead' }, [
         h('h2', { id: 'gprTableHead' }, [title]),
+        h('div', { class: 'xch-row' }, xt.buttons), xt.extra,
         h('ul', { class: 'gpr-chips', id: 'gprChips', 'aria-label': tg('chipsLabel', { name: m.src.title }) }, items),
         h('p', { class: 'muted small', id: 'gprSource' }, [tg('source', { source: m.src.source })]),
       ]);
+      xt.update();
+      return card;
     }
 
     // ---------- La tabla propia (tablero 120) ----------
@@ -604,6 +619,7 @@
     }
     const commit = (next) => hooks.dispatch({ type: 'gprTable', rows: next.length ? next : [blank()] });
     function ownCard() {
+      xt = root.PNL.dom.xchTools(xchSpec);
       const typed = () => hooks.dispatch({ type: 'gprTable', rows: readOwn() }, { fromEditor: true });
       const body = m.src.rows.map((r, i) => h('tr', { 'data-row': String(i) }, COLS().map(([f, label, size]) => h('td', {}, [h('input', {
         id: `gprT-${i}-${f}`, value: str(r[f]), size: String(size), class: f === 'links' ? 'gpr-mono' : null, 'aria-label': tg('cell', { col: label, n: i + 1 }),
@@ -637,12 +653,14 @@
           button(tg('clear'), () => { commit([blank()]); focus('gprT-0-id'); }, { id: 'gprClear' }),
         ]),
         paste,
+        h('div', { class: 'xch-row' }, xt.buttons), xt.extra,
       ]);
       markOwn();
       return card;
     }
     // Marca cada fila con su error o su aviso sin rehacer la tabla (el foco y el cursor no se mueven), y el resumen de arriba.
     function markOwn() {
+      if (xt) xt.update();
       const mk = rowMarks(m, lang(), nota());
       for (const tr of ownTable.querySelectorAll('tbody tr')) {
         const r = mk.rows.get(Number(tr.getAttribute('data-row'))) || { bad: new Set(), warn: new Set(), msgs: [] };

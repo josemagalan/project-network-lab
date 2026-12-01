@@ -116,8 +116,10 @@
     rl: ['js/learn-rs.js'],
     // F5d (P8, T005): exportar una figura, al abrir el menú «Exportar».
     fx: ['css/fx.css', 'js/i18n-fx.js', 'js/views/fig-tikz.js', 'js/fig-export.js'],
+    // F5f (T005, P9): el intercambio con MS Project y ProjectLibre, al pulsar «Exportar…» o al elegir un archivo.
+    xc: ['js/core/xml.js', 'js/core/mspdi.js', 'js/i18n-xch.js', 'js/xch.js'],
   };
-  const READY = { m0: () => !!G.m0, ex: () => !!G.ex, st: () => !!G.statements, sg: () => !!G.stmtgen, un: () => !!G.unc, u7: () => !!G.m7, u7r: () => !!G.m7rep, u56: () => !!G.uncM56, cr: () => !!G.retoTable, xb: () => !!G.exBuild, dt: () => !!G.exDet, pb: () => !!G.exProb, mx: () => !!G.exMc, mxr: () => !!G.exMcRead, mxh: () => !!G.exMcHand, xr: () => !!G.royTable, lr: () => !!G.learn, ul: () => !!G.learnUnc, l7: () => !!G.learnM7, gr: () => !!G.gprTab, gl: () => !!G.learnGpr, ct: () => !!G.ctTab, cl: () => !!G.learnCt, rs: () => !!G.rsTab, rl: () => !!G.learnRs, fx: () => !!G.figExport && !!G.figTikz && !!G.i18nFx };
+  const READY = { m0: () => !!G.m0, ex: () => !!G.ex, st: () => !!G.statements, sg: () => !!G.stmtgen, un: () => !!G.unc, u7: () => !!G.m7, u7r: () => !!G.m7rep, u56: () => !!G.uncM56, cr: () => !!G.retoTable, xb: () => !!G.exBuild, dt: () => !!G.exDet, pb: () => !!G.exProb, mx: () => !!G.exMc, mxr: () => !!G.exMcRead, mxh: () => !!G.exMcHand, xr: () => !!G.royTable, lr: () => !!G.learn, ul: () => !!G.learnUnc, l7: () => !!G.learnM7, gr: () => !!G.gprTab, gl: () => !!G.learnGpr, ct: () => !!G.ctTab, cl: () => !!G.learnCt, rs: () => !!G.rsTab, rl: () => !!G.learnRs, fx: () => !!G.figExport && !!G.figTikz && !!G.i18nFx, xc: () => !!G.xch && !!G.mspdi && !!G.i18nXch };
   // Un grupo que falló (un script que no llegó o que no dejó su global) no está listo hasta que se vuelva a cargar entero:
   // sus scripts pueden haberse quedado con dependencias sin definir (revisión de la F4b, I-F3 e I-F5).
   const broken = new Set();
@@ -164,6 +166,8 @@
   }
   // F5d (T005): el botón «Exportar» (dom.figButton) carga fx.
   G.figLoad = () => need('fx');
+  // F5f (T005): los botones del intercambio (dom.xchTools) cargan xc.
+  G.xchLoad = () => need('xc');
   // F4b (T002): el grupo cr hace falta con la red PERT en el comparador, en el reto o en el dibujo progresivo.
   // Solo en la ruta y el taller, como groupsOf: un enlace de otra vista con graph=aoa&view=cmp no lo carga (revisión de la
   // F4b, I-F4: con M7 pasaba de 1 MB).
@@ -406,6 +410,9 @@
     if (needsXr(next) && !READY.xr()) { need('xr').then(() => dispatch(action, opts), noop); return; }
     if (needsDt(next) && !READY.dt()) { need('dt').then(() => dispatch(action, opts), noop); return; }
     if (missingU7(next)) { needU7(next).then(() => dispatch(action, opts), noop); return; }
+    // F5f (T005): abrir un .xml desde otra vista lleva a las precedencias generalizadas o a los recursos; su grupo, antes.
+    const gx = ['gpr', 'ct', 'rs'].includes(next.v) ? groupOf(next.v) : null;
+    if (gx && !READY[gx]()) { need(gx).then(() => dispatch(action, opts), noop); return; }
     state = next;
     // F3d (revisión de T018, I-F9, decisión del autor): en el reto ROY, cambiar la tabla sin cambiar su estructura (una
     // duración o un nombre) conserva la red del alumno; con otra estructura se borra, como antes. Mientras la tabla no es
@@ -1235,6 +1242,12 @@
     LR.topics[topic][lang()].forEach((p) => body.appendChild(h('p', {}, [p])));
     if (LR.schemes[topic]) renderScheme(body, LR.schemes[topic], topic);
     if (['table', 'build', 'succTable'].includes(topic)) { body.appendChild(h('h3', {}, [t('learn.history')])); body.appendChild(h('p', {}, [LR.history[lang()]])); }
+    // F5f (T006): en el taller, con el Gantt, cómo se pasa a MS Project y ProjectLibre.
+    if (topic === 'gantt' && state.v === 'work' && LR.xch) {
+      const x = LR.xch[lang()];
+      body.appendChild(h('h3', {}, [x.head]));
+      x.paras.forEach((p) => body.appendChild(h('p', {}, [p])));
+    }
     body.appendChild(h('h3', {}, [t('learn.pseudo')]));
     const on = new Set(LR.pseudoLines(step, graph));
     const code = graph === 'aoa' ? LR.pseudoPert : LR.pseudo;
