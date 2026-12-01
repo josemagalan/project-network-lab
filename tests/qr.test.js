@@ -9,6 +9,9 @@
 // - Thonky.com, «QR Code Tutorial» (https://www.thonky.com/qr-code-tutorial/), que reproduce los ejemplos y las tablas de
 //   ISO/IEC 18004: los códigos de corrección de «HELLO WORLD» 1-M («Error Correction Coding»), las cadenas de formato
 //   («Format and Version String Tables») y las de versión de la 7 a la 10.
+// F5g (spec f5g-tabla-examen, AC21 y AC22; plan P5; T002): versiones hasta la 20 (666 bytes en M), para el enlace del
+// alumno con una tabla propia. Vectores de las versiones 11 a 20 con el mismo paquete (qrcodegen 1.8.0), generados con
+// spikes/f5g-tabla-examen/qr-vectores-v20.py en tests/fixtures/qr-nayuki-v20.json (el de la F3f no cambia).
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
@@ -16,6 +19,7 @@ const path = require('path');
 const Q = require('../js/core/qr.js');
 
 const FIX = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'qr-nayuki.json'), 'utf8'));
+const FIX20 = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'qr-nayuki-v20.json'), 'utf8'));
 // Las filas de los vectores van en hexadecimal (el bit más alto es el módulo de la izquierda): se comparan igual.
 const rowsOf = (qr) => Array.from({ length: qr.size }, (_, y) => BigInt(`0b${Array.from({ length: qr.size }, (_, x) => (qr.modules[y * qr.size + x] ? '1' : '0')).join('')}`)
   .toString(16).padStart(Math.ceil(qr.size / 4), '0'));
@@ -69,15 +73,42 @@ test('qr · penalización de matrices hechas a mano (reglas de la norma: N1 = 3,
   assert.equal(Q._penalty(new Uint8Array(441).fill(1), 21), 2088);
 });
 
-test('qr · la versión más pequeña que cabe, minVersion y el tope de la versión 10 (213 bytes en M)', () => {
+test('qr · la versión más pequeña que cabe, minVersion y el tope de la versión 20 (666 bytes en M; F5g)', () => {
+  assert.equal(Q.MAX_VERSION, 20);
   assert.equal(Q.encode('a').version, 1);
   assert.equal(Q.encode('a', { minVersion: 3 }).version, 3);
   assert.equal(Q.encode('x'.repeat(213)).version, 10);
-  assert.throws(() => Q.encode('x'.repeat(214)), RangeError);
+  assert.equal(Q.encode('x'.repeat(214)).version, 11);
+  assert.equal(Q.encode('x'.repeat(666)).version, 20);
+  assert.throws(() => Q.encode('x'.repeat(667)), RangeError);
+  assert.throws(() => Q.encode('x'.repeat(214), { maxVersion: 10 }), RangeError);
   assert.throws(() => Q.encode('x'.repeat(100), { maxVersion: 5 }), RangeError);
+  assert.throws(() => Q.encode('a', { maxVersion: 21 }), RangeError);
   // UTF-8: «ñ» ocupa dos bytes.
   assert.equal(Q.encode('ñ'.repeat(106)).version, 10);
-  assert.throws(() => Q.encode('ñ'.repeat(107)), RangeError);
+  assert.equal(Q.encode('ñ'.repeat(107)).version, 11);
+  assert.equal(Q.encode('ñ'.repeat(333)).version, 20);
+  assert.throws(() => Q.encode('ñ'.repeat(334)), RangeError);
+});
+
+test('qr · F5g AC21: los vectores de Nayuki de las versiones 11 a 20 (misma versión, máscara y matriz)', () => {
+  const seen = new Set(FIX20.vectors.map((v) => v.version));
+  for (let v = 11; v <= 20; v++) assert.ok(seen.has(v), `versión ${v}`);
+  for (const v of FIX20.vectors) {
+    const qr = Q.encode(v.text);
+    assert.equal(qr.version, v.version, v.text);
+    assert.equal(qr.size, v.size, v.text);
+    assert.equal(qr.mask, v.mask, v.text);
+    assert.deepEqual(rowsOf(qr), v.rows, v.text);
+  }
+});
+
+test('qr · F5g AC22: lo que cabía en la versión 10 sale igual con el tope en la 20 que con maxVersion 10', () => {
+  for (const v of FIX.vectors) {
+    const a = Q.encode(v.text); const b = Q.encode(v.text, { maxVersion: 10 });
+    assert.equal(a.version, b.version, v.text);
+    assert.deepEqual(Array.from(a.modules), Array.from(b.modules), v.text);
+  }
 });
 
 test('qr · solo corrección M (la del plan); otro nivel o una máscara fuera de 0..7, RangeError', () => {

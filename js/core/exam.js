@@ -44,6 +44,7 @@
   const PG = () => req('./probgen.js', 'probgen');
   const D = () => req('./detective.js', 'detective');
   const X = () => req('./examples.js', 'examples');
+  const EO = () => req('./examown.js', 'examown');
 
   const PARTS = ['stmt', 'roy', 'pert', 'det', 'times', 'floats', 'minDummy', 'succ', 'tcl', 'read', 'disc', 'rep'];
   const ITEMS = {
@@ -64,6 +65,7 @@
 
   // ---------- ejemplos citados (H4) ----------
   const EXAMPLES = ['ej1', 'ej2', 'ej3', 'ej4', 'ej6', 'ej7', 'kl', 'hl', 'kd'];
+  const OWN = 'own';                     // F5g: la tabla propia del profesor (o.own), en el lugar de un ejemplo
   const STRUCT = ['stmt', 'roy', 'pert', 'det', 'minDummy', 'succ'];
   /** Las partes que permite un ejemplo, según sus datos: solo la estructura, duraciones, a, m y b, o discretas. */
   // Los ejercicios de la F2a sin duraciones (structureOnly en core/examples; una prueba lo comprueba). Aquí, para que
@@ -100,7 +102,18 @@
       if (!items[p].length && !errors.some((e) => e.key === 'items')) errors.push({ key: 'items' });
     }
     const example = o.example == null || o.example === '' ? null : o.example;
-    if (example != null) {
+    // F5g (plan P4): la tabla propia del profesor (o.own, sus filas) como modelo A; las partes, según sus datos (allowed).
+    let ownT = null; let ownAl = null;
+    if (example === OWN) {
+      ownT = EO().parse(o.own || []);
+      if (!ownT.ok) errors.push({ key: 'own', params: { errors: ownT.errors, empty: ownT.empty } });
+      else {
+        ownAl = EO().allowed(ownT, { level: o.level, seed: o.seed, tcl: parts.includes('tcl') });
+        const bad = parts.filter((p) => ownAl.parts[p] !== true);
+        if (bad.length) errors.push({ key: 'ownParts', params: { parts: bad, reasons: Object.fromEntries(bad.map((p) => [p, ownAl.parts[p]])) } });
+        if (items.tcl && items.tcl.includes('route')) errors.push({ key: 'exampleRoute' });
+      }
+    } else if (example != null) {
       const ok = partsOf(example);
       if (!ok) errors.push({ key: 'example' });
       else {
@@ -127,9 +140,11 @@
       const net = parts.includes('times') || parts.includes('floats') || (example != null && EXAMPLES.includes(example) && durationless(example));
       det = { graph, kind: net ? 'net' : 'all', own };
       if (own) warnings.push({ key: 'detOwn' });
-      else if (example != null && detOwnEx(example, graph, det.kind, o.level)) { det.own = true; warnings.push({ key: 'detOwnEx' }); }
+      else if (example != null && example !== OWN && detOwnEx(example, graph, det.kind, o.level)) { det.own = true; warnings.push({ key: 'detOwnEx' }); }
+      // Con la tabla propia, la red que no admite los errores lo dice la propia siembra (con su familia ya cargada; A F5g).
+      else if (example === OWN && ownT && ownT.ok && D() && !D().seed(ownT.project, { graph, kind: det.kind, level: o.level, sd: o.seed })) { det.own = true; warnings.push({ key: 'detOwnTable' }); }
     }
-    return { ok: !errors.length, parts, items, det, warnings, errors, example };
+    return { ok: !errors.length, parts, items, det, warnings, errors, example, own: ownT, ownAl };
   }
 
   /** Las etapas de las series que corresponden a las partes (las que admite core/series). */
@@ -151,6 +166,8 @@
     return g.ok ? { level, seed: s, gv: G.VERSION, rows: g.rows, info: g.info, tcl: null } : null;
   }
 
+  /** El nivel de la rejilla de una tabla de n actividades (F5g, A4): fácil hasta 7, media hasta 10, difícil el resto. */
+  const gridLevel = (n) => (n <= 7 ? 'easy' : n <= 10 ? 'medium' : 'hard');
   const modelSeed = (sd, k) => 1 + ((((sd - 1 + k * MODEL_STEP) % SEED_MAX) + SEED_MAX) % SEED_MAX);
   const rowsKey = (base) => JSON.stringify(base.rows);
 
@@ -181,6 +198,29 @@
       }
     }
     return { base, tcl: base.tcl || null, read, disc, rep, det };
+  }
+
+  /** El modelo A con la tabla propia (F5g, plan P4): su proyecto (EO.base), las réplicas de sus a, m y b y el detective. */
+  function fromOwn(o, c, ctx) {
+    const t = c.own; const al = c.ownAl;
+    const base = EO().base(t, { level: o.level, seed: o.seed, tcl: c.parts.includes('tcl') }, al);
+    const meta = { level: 'own', example: null, sd: o.seed, sdUsed: o.seed };
+    const rep = c.parts.includes('rep') ? PG().fromRows(EO()._.tclRows(t), { kind: 'rep', n: PG().REPS[o.level], us: o.seed, deadline: al.plan.deadline, meta }) : null;
+    let det = null;
+    if (c.det) {
+      const { graph, kind, own } = c.det;
+      if (own) {
+        const r = D().forSeed(G.LEVELS[o.level], modelSeed(o.seed, 0), { graph, kind, level: o.level });
+        det = r && { own: true, graph, kind, sd: r.sd, rows: r.rows, errors: r.seeded.errors };
+      } else {
+        const seeded = D().seed(t.project, { graph, kind, level: o.level, sd: o.seed });
+        det = seeded && { own: false, graph, kind, sd: o.seed, errors: seeded.errors };
+      }
+      if (!det) return { ok: false, reason: 'det' };
+    }
+    const st = stagesOf(c);
+    if (st.length && !SR().question(st, base, ctx, ctx.tr)) return { ok: false, reason: 'own' };
+    return { ok: true, seed: null, sdUsed: null, tries: 0, example: OWN, base, tcl: base.tcl, read: null, disc: null, rep, det, own: t, exact: al.exact };
   }
 
   /** El modelo A con un ejemplo citado (sin semilla). */
@@ -221,7 +261,7 @@
     const c = check(o);
     const job = { o, c, k, ctx, done: false, res: null, tries: 0, avoid: avoid || [] };
     if (!c.ok) { job.done = true; job.res = { ok: false, reason: 'check', errors: c.errors }; return job; }
-    if (c.example && k === 0) { job.done = true; job.res = fromExample(o, c); return job; }
+    if (c.example && k === 0) { job.done = true; job.res = c.example === OWN ? fromOwn(o, c, ctx) : fromExample(o, c); return job; }
     job.seed = o._seeds && o._seeds[k] != null ? o._seeds[k] : modelSeed(o.seed, k);
     job.s = job.seed;
     job.valid = (s) => at(o, c, s, ctx);
@@ -384,6 +424,8 @@
     const it = c.items;
     const level = LEVELS.includes(o.level) ? o.level : 'medium';
     const base = model.base;
+    // La rejilla para dibujar (F5g, análisis A4): con la tabla propia, la del menor nivel que cubre su tamaño.
+    const gridLv = model.example === OWN ? gridLevel(base.rows.length) : level;
     const project = PR.parse(base.rows, 'pred').project;
     const acts = project.activities.map((a) => a.id);
     const preds = project.preds;
@@ -496,7 +538,7 @@
 
     P.stmt = () => {
       let lines; let nameOf;
-      if (model.example) {
+      if (model.example && model.example !== OWN) {
         const def = STS().get(model.example);
         lines = def.text[lang].map((x) => (typeof x === 'string' ? x : x[1])).join('').split('\n').filter((x) => x.trim());
         nameOf = Object.fromEntries((def.ref.rows || []).map((r) => [r.id, (r.name && (r.name[lang] || r.name)) || '']));
@@ -519,22 +561,24 @@
       const m = { graph: 'aon', project, solution: sol.cpm, roy, names, title: tr('exam.part.roy'), desc: alt, dx: PAPER_DX, maxW: PAPER_MAX };
       const name = (id) => (id === '_S' ? names.start : id === '_E' ? names.end : id);
       const ids = acts.concat(['_E']);
-      return { s: [{ p: tr('exam.ask.roy') }, { grid: 'aon', w: GRID.aon[level][0], h: GRID.aon[level][1] }],
+      return { s: [{ p: tr('exam.ask.roy') }, { grid: 'aon', w: GRID.aon[gridLv][0], h: GRID.aon[gridLv][1] }],
         o: [svgBlock(m, alt), table([tr('col.node'), tr('col.netPreds')], ids.map((id) => [name(id), roy.arcs.filter((e) => e.to === id).map((e) => name(e.from)).join(', ') || tr('none')]))],
         r: { roy: [{ p: tr('exam.rub.roy') }] }, v: { arcs: roy.arcs.map((e) => `${e.from}>${e.to}`) } };
     };
     P.pert = () => {
       const min = MD().solve(project);
       const k = base.info && Number.isInteger(base.info.dummies) ? base.info.dummies : min.value;
+      // F5g (AC20): con la tabla propia, el mínimo puede no estar demostrado: la mejor red encontrada, dicho así.
+      const best = model.example === OWN && !min.exact;
       const pn = min.net;
-      const alt = tr('exam.alt.pert', { n: pn.events.length, m: pn.arcs.length, k: pn.dummies.length });
+      const alt = tr(best ? 'exam.alt.pertBest' : 'exam.alt.pert', { n: pn.events.length, m: pn.arcs.length, k: pn.dummies.length });
       const m = { graph: 'aoa', base: pn, pert: pn, title: tr('exam.part.pert'), desc: alt, dx: PAPER_DX, maxW: PAPER_MAX };
       const rows = [...pn.arcs.map((a) => ({ label: a.act, from: a.from, to: a.to, dummy: false })), ...pn.dummies.map((d, i) => ({ label: d.name || `f${i + 1}`, from: d.from, to: d.to, dummy: true }))]
         .sort((x, y) => x.from - y.from || x.to - y.to || natural(x.label, y.label));
-      return { s: [{ p: tr('exam.ask.pert') }, { grid: 'aoa', w: GRID.aoa[level][0], h: GRID.aoa[level][1] }],
-        o: [{ p: k === 0 ? tr('sol.minDummyNone') : k === 1 ? tr('sol.minDummyOne') : tr('sol.minDummy', { n: k }) }, svgBlock(m, alt),
+      return { s: [{ p: tr('exam.ask.pert') }, { grid: 'aoa', w: GRID.aoa[gridLv][0], h: GRID.aoa[gridLv][1] }],
+        o: [{ p: best ? tr('exam.sol.pertBest', { n: k }) : k === 0 ? tr('sol.minDummyNone') : k === 1 ? tr('sol.minDummyOne') : tr('sol.minDummy', { n: k }) }, svgBlock(m, alt),
           table([tr('col.arc'), tr('col.from'), tr('col.to')], rows.map((a) => [a.dummy ? tr('dummy', { name: a.label }) : a.label, a.from, a.to]))],
-        r: { pert: [{ p: tr('exam.rub.pert', { n: k }) }] }, v: { dummies: k } };
+        r: { pert: [{ p: tr(best ? 'exam.rub.pertBest' : 'exam.rub.pert', { n: k }) }] }, v: { dummies: k } };
     };
     P.det = () => {
       const dt = model.det;
@@ -887,7 +931,7 @@
     const link = linkOf(model, o, c, ctx);
     if (extras.qr) student.push({ link });
     if (has('tcl') && extras.normal) student.push({ annex: 'normal' });
-    if (extras.grid) student.push({ annex: 'grid', w: GRID.aon[level][0], h: GRID.aon[level][1] });
+    if (extras.grid) student.push({ annex: 'grid', w: GRID.aon[gridLv][0], h: GRID.aon[gridLv][1] });
     const meta = { letter: model.letter || 'A', seed: model.seed, sdUsed: model.sdUsed, example: model.example || null, level: o.level };
     return { ok: true, meta, student, solution, rubric, values, points, link };
   }
@@ -897,6 +941,7 @@
     const lang = ctx.lang === 'en' ? 'en' : 'es';
     const nota = ctx.nota === 'es' ? '&nota=es' : '';
     const id = model.example;
+    if (id === OWN) return EO().studentLink(c.own, lang, ctx.nota);
     if (id) {
       if (id === 'kl' || id === 'hl') return `${APP}#v=unc&um=m6&ue=${id}&lang=${lang}${nota}`;
       if (id === 'kd') return `${APP}#v=unc&um=m7&ue=kd&lang=${lang}${nota}`;
@@ -910,7 +955,7 @@
   }
 
   const api = { PARTS, ITEMS, LEVELS, MAX_MODELS, TRIES_EXAM, MODEL_STEP, SEED_MAX, EXAMPLES, STRUCT_ONLY, partsOf, detOwnEx, check, stagesOf,
-    modelSeed, start, step, result, project, models, APP, PAPER_DX, PAPER_MAX, WIDE, GRID, points, itemPoints, document };
+    modelSeed, start, step, result, project, models, APP, PAPER_DX, PAPER_MAX, WIDE, GRID, OWN, gridLevel, points, itemPoints, document };
   root.PNL = root.PNL || {};
   root.PNL.exam = api;
   if (isNode) module.exports = api;

@@ -20,7 +20,8 @@
  * Búsqueda a trozos (puerta T001: la otra ruta tarda hasta unos segundos): start(kind, sd, params, opts) →
  * step(job, { tries, ms }) → { done } → result(job); tcl, read, disc y rep lo hacen de una vez. candidate(kind, s, …)
  * prueba una sola semilla. solve(kind, ex) da la solución; fromExample los ejemplos citados de core/stochex; toUt la tabla
- * propia de M5–M7 para «Ver la solución».
+ * propia de M5–M7 para «Ver la solución». F5g (plan P2 y P4; análisis A5): tclCheck, planOf y fromRows, las piezas de
+ * tclAt y de fromExample, también para la tabla propia del examen; lo que dan tclAt y fromExample no cambia.
  * Secuencias propias mulberry32((s · 7 + SALT[…]) >>> 0): no tocan la del generador. Sin DOM ni azar del navegador.
  * core/sim y core/mc (grupo mx) solo hacen falta para read y rep; core/stochex, para fromExample.
  */
@@ -128,14 +129,37 @@
 
   // ---------- un candidato por tipo (una sola semilla) ----------
 
+  /** ¿Vale una tabla de a, m y b para el TCL? No, si el camino de las medias no tiene incertidumbre (flat) o empata en
+   *  media con otro de la misma varianza (tie). { ok, reason, model, e } (F5g, plan P2: también para la tabla propia). */
+  function tclCheck(rows) {
+    const model = tclModel(rows);
+    const e = L.exam(model, { prob: 0.5 });
+    if (!(e.var > EPS)) return { ok: false, reason: 'flat', model, e };
+    if (e.ties.some((t) => Math.abs(t.var - e.var) < EPS)) return { ok: false, reason: 'tie', model, e };
+    return { ok: true, model, e };
+  }
+  /** Probabilidad y plazo de la semilla s (los de tclAt; F5g P-B: también para la tabla propia): probabilidad de PROBS y
+   *  plazo entero ⌈μ + zσ⌉ con z en Z_RANGE; con la otra ruta, sin que quede casi segura. null si no sale. */
+  function planOf(e, s, route) {
+    const r = seq(s, SALT.plan);
+    const prob = PROBS[R.int(r, 0, PROBS.length - 1)];
+    for (let k = 0; k < Z_TRIES; k++) {
+      const z = Z_RANGE[0] + (Z_RANGE[1] - Z_RANGE[0]) * r();
+      const d = Math.ceil(e.mu + z * e.sd);
+      if (d < 1) continue;
+      if (route && T.tableP((d - route.mu) / Math.sqrt(route.var)).p4 > ROUTE_PMAX) continue;
+      return { prob, deadline: d };
+    }
+    return null;
+  }
+
   function tclAt(s, lv, opts) {
     const g = generated(s, lv.prm);
     if (!g.ok) return { ok: false, reason: 'gen' };
     const rows = amb(s, g.rows, lv.level);
-    const model = tclModel(rows);
-    const e = L.exam(model, { prob: 0.5 });
-    if (!(e.var > EPS)) return { ok: false, reason: 'flat' };
-    if (e.ties.some((t) => Math.abs(t.var - e.var) < EPS)) return { ok: false, reason: 'tie' };
+    const ck = tclCheck(rows);
+    if (!ck.ok) return { ok: false, reason: ck.reason };
+    const { model, e } = ck;
     let route = null;
     if (opts && opts.route) {
       const o = routeOf(model, e.path);
@@ -143,18 +167,9 @@
       route = o.route;
       if (!(route.var > EPS) || (e.mu - route.mu) / Math.sqrt(route.var) > ROUTE_K + EPS) return { ok: false, reason: 'route' };
     }
-    const r = seq(s, SALT.plan);
-    const prob = PROBS[R.int(r, 0, PROBS.length - 1)];
-    let deadline = null;
-    for (let k = 0; k < Z_TRIES && deadline == null; k++) {
-      const z = Z_RANGE[0] + (Z_RANGE[1] - Z_RANGE[0]) * r();
-      const d = Math.ceil(e.mu + z * e.sd);
-      if (d < 1) continue;
-      if (route && T.tableP((d - route.mu) / Math.sqrt(route.var)).p4 > ROUTE_PMAX) continue;
-      deadline = d;
-    }
-    if (deadline == null) return { ok: false, reason: 'deadline' };
-    return { ok: true, ex: { kind: 'tcl', level: lv.level, sd: s, sdUsed: s, rows, deadline, prob, route: route ? route.acts.slice() : null } };
+    const plan = planOf(e, s, route);
+    if (!plan) return { ok: false, reason: 'deadline' };
+    return { ok: true, ex: { kind: 'tcl', level: lv.level, sd: s, sdUsed: s, rows, deadline: plan.deadline, prob: plan.prob, route: route ? route.acts.slice() : null } };
   }
 
   /** Las preguntas de interpretación con respuesta clara (H3), en el orden de QUESTIONS. */
@@ -441,6 +456,16 @@
     }
     const rows = e.rows.map((r) => (e.m6only ? { id: r.id, mu: r.mu, var: r.var, preds: splitIds(r.links) }
       : { id: r.id, a: r.a, m: r.m, b: r.b, preds: splitIds(r.links) }));
+    return fromRows(rows, Object.assign({}, o, { deadline, meta }));
+  }
+  /**
+   * Un ejercicio tcl o rep de unas filas { id, a, m, b, preds } (o { id, mu, var, preds }) sin semilla: los de fromExample
+   * y los de la tabla propia del examen (F5g, plan P4; análisis A5). opts = { kind, n, us, route, deadline, prob, meta }.
+   */
+  function fromRows(rows, opts) {
+    const o = opts || {};
+    const meta = o.meta || { level: 'own', example: null, sd: null, sdUsed: null };
+    const deadline = o.deadline;
     if (o.kind === 'rep') {
       const n = o.n || REPS.easy; const us = o.us || 1;
       return Object.assign({ kind: 'rep' }, meta, { rows, n, us }, draws(rows, n, us), { deadline });
@@ -461,7 +486,7 @@
 
   const api = { VERSION, SEED_MAX, TRIES_TCL, SALT, PFIX, PROBS, Z_RANGE, ROUTE_K, ROUTE_PMAX, PCTS, SIM: SIM_OPTS, MARGIN, REPS, DISC, P2, P3,
     KINDS, QUESTIONS, seedAt, simSeed, candidate, start, step, result,
-    tcl: run('tcl'), read: run('read'), disc: run('disc'), rep: run('rep'), solve, fromExample, toUt };
+    tcl: run('tcl'), read: run('read'), disc: run('disc'), rep: run('rep'), solve, fromExample, fromRows, tclCheck, planOf, toUt };
   root.PNL = root.PNL || {};
   root.PNL.probgen = api;
   if (isNode) module.exports = api;

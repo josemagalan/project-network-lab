@@ -28,6 +28,7 @@
       pointsBad: 'Los puntos van de 0 a 10, de 0,25 en 0,25.', empty: 'Marca al menos una parte.',
       detOwn: 'Con «Del enunciado a la tabla» o con las dos redes que construir, el detective lleva un proyecto aparte.',
       detOwnEx: 'En la red PERT de este ejemplo no caben los errores del detective de este nivel: el detective lleva un proyecto aparte.',
+      detOwnTable: 'La red de tu tabla no admite los errores del detective de este nivel: el detective lleva un proyecto aparte.',
       detGraph: 'Red del detective', graphAon: 'ROY (actividad en el nodo)', graphAoa: 'PERT (actividad en el arco)',
       more: 'Cabecera, extras y papel',
       header: 'Cabecera del enunciado', subject: 'Asignatura', call: 'Convocatoria', date: 'Fecha', duration: 'Duración', instructions: 'Instrucciones',
@@ -59,6 +60,7 @@
     ex: {
       ej1: 'Nave almacén (Ejercicio 1)', ej2: 'Ejercicio 2', ej3: 'Ejercicio 3', ej4: 'Proyecto industrial (Ejercicio 4)', ej6: 'Mecánicas del Sureste (Ejercicio 6)', ej7: 'Ejercicio 7',
       kl: 'Proyecto informático de 6 tareas (Klastorin)', hl: 'Reliable Construction Co. con tres tiempos (Hillier y Lieberman)', kd: 'Cuatro tareas con tiempos discretos (Klastorin)',
+      own: 'tabla del profesor',
     },
     part: {
       stmt: 'Del enunciado a la tabla', roy: 'Construir la red ROY', pert: 'Construir la red PERT', det: 'Detective', times: 'Tiempos',
@@ -112,6 +114,7 @@
     alt: {
       roy: 'Red ROY del proyecto, de {n} nodos (con Inicio y Fin) y {m} arcos. La misma red está en la tabla que sigue.',
       pert: 'Red PERT del proyecto con el mínimo de ficticias: {n} sucesos, {m} actividades y {k} ficticias. La misma red está en la tabla que sigue.',
+      pertBest: 'Red PERT del proyecto con la menor cantidad de ficticias encontrada: {n} sucesos, {m} actividades y {k} ficticias. La misma red está en la tabla que sigue.',
       refNet: 'Red PERT de referencia (la de las reglas de los conjuntos): {n} sucesos, {m} actividades y {k} ficticias. La misma red está en la tabla que sigue.',
       det: 'Red ROY con errores, de {n} nodos (con Inicio y Fin) y {m} arcos. La misma red está en la tabla que sigue.',
       detAoa: 'Red PERT con errores, de {n} sucesos, {m} actividades y {k} ficticias. La misma red está en la tabla que sigue.',
@@ -120,6 +123,7 @@
       intro: 'Solución del modelo {letter} (semilla {sd}). Todas las cifras salen del mismo núcleo que el laboratorio.',
       introEx: 'Solución del modelo {letter}: {name}. Todas las cifras salen del mismo núcleo que el laboratorio.',
       means: 'Los tiempos y las holguras se calculan con las medias tₑ de dos decimales.',
+      pertBest: 'La mejor red PERT encontrada tiene {n} ficticias; no está demostrado que sea el mínimo.',
       refNet: 'Con la red PERT de referencia (la de las reglas de los conjuntos). Si el alumno numeró los sucesos de otra manera, se corrige con su red.',
       detErr: 'Error {i}: {text}', mcq: '{q} {a}.',
     },
@@ -129,6 +133,7 @@
       stmt: 'Por actividad: sus predecesoras inmediatas. Una precedencia redundante (que ya se deduce de otras) no resta; una que el enunciado no da, sí.',
       roy: 'Se compara con la tabla de precedencias: cada arco que falta o sobra resta; uno redundante (otro camino ya implica su precedencia) no resta. Inicio va a las actividades sin predecesoras y llegan a Fin las que no tienen sucesoras.',
       pert: 'La red tiene que dar exactamente las precedencias de la tabla (una precedencia falsa resta más que una ficticia de más). El mínimo es de {n} ficticias: cada ficticia de más resta.',
+      pertBest: 'La red tiene que dar exactamente las precedencias de la tabla (una precedencia falsa resta más que una ficticia de más). La mejor red encontrada tiene {n} ficticias (no está demostrado que sea el mínimo): con {n} o menos, la red vale entera; cada ficticia de más resta.',
       det: 'Por error: entero si se marca en su sitio y se explica bien; la mitad si se marca en su sitio con otra explicación. Cada falsa alarma resta la mitad de un error.',
       times: 'Celda a celda, con error consecuente: cada comienzo temprano es el mayor de los fines tempranos de sus predecesoras, con los del alumno; cada fin, el comienzo más la duración. Hacia atrás, igual con los tardíos.',
       events: 'Celda a celda, con error consecuente: el tiempo temprano de un suceso, el mayor de los que llegan a él con los datos del alumno; el tardío, el menor de los que salen; la holgura, su diferencia.',
@@ -168,6 +173,7 @@
       pointsBad: 'Points go from 0 to 10, in steps of 0.25.', empty: 'Tick at least one part.',
       detOwn: 'With “From statement to table” or with both networks to build, the detective uses a separate project.',
       detOwnEx: 'This example’s AOA network has no room for the detective’s mistakes at this level: the detective uses a separate project.',
+      detOwnTable: 'Your table’s network has no room for the detective’s mistakes at this level: the detective uses a separate project.',
       detGraph: 'Detective network', graphAon: 'AON (activity on node)', graphAoa: 'AOA (activity on arrow)',
       more: 'Header, extras and paper',
       header: 'Statement header', subject: 'Course', call: 'Session', date: 'Date', duration: 'Duration', instructions: 'Instructions',
@@ -199,6 +205,7 @@
     ex: {
       ej1: 'Warehouse (Exercise 1)', ej2: 'Exercise 2', ej3: 'Exercise 3', ej4: 'Industrial project (Exercise 4)', ej6: 'Mecánicas del Sureste (Exercise 6)', ej7: 'Exercise 7',
       kl: '6-task IT project (Klastorin)', hl: 'Reliable Construction Co. with three-point estimates (Hillier & Lieberman)', kd: 'Four tasks with discrete durations (Klastorin)',
+      own: 'teacher’s table',
     },
     part: {
       stmt: 'From statement to table', roy: 'Build the AON network', pert: 'Build the AOA network', det: 'Detective', times: 'Times',
@@ -251,6 +258,7 @@
     alt: {
       roy: 'AON network of the project, with {n} nodes (including Start and End) and {m} arcs. The same network is in the table below.',
       pert: 'AOA network of the project with the fewest dummies: {n} events, {m} activities and {k} dummies. The same network is in the table below.',
+      pertBest: 'AOA network of the project with the fewest dummies found: {n} events, {m} activities and {k} dummies. The same network is in the table below.',
       refNet: 'Reference AOA network (the one of the set rules): {n} events, {m} activities and {k} dummies. The same network is in the table below.',
       det: 'AON network with errors, with {n} nodes (including Start and End) and {m} arcs. The same network is in the table below.',
       detAoa: 'AOA network with errors, with {n} events, {m} activities and {k} dummies. The same network is in the table below.',
@@ -259,6 +267,7 @@
       intro: 'Solution of version {letter} (seed {sd}). Every figure comes from the same core as the lab.',
       introEx: 'Solution of version {letter}: {name}. Every figure comes from the same core as the lab.',
       means: 'Times and floats are found with the means tₑ to two decimals.',
+      pertBest: 'The best AOA network found has {n} dummies; it is not proven to be the minimum.',
       refNet: 'With the reference AOA network (the one of the set rules). If the student numbered the events differently, mark it on their network.',
       detErr: 'Error {i}: {text}', mcq: '{q} {a}.',
     },
@@ -268,6 +277,7 @@
       stmt: 'Per activity: its immediate predecessors. A redundant precedence (implied by others) does not lose marks; one the statement does not give does.',
       roy: 'Compare with the precedence table: each missing or extra arc loses marks; a redundant one (already implied by another path) does not. Start goes to the activities with no predecessors and those with no successors go to End.',
       pert: 'The network must give exactly the precedences of the table (a false precedence costs more than an extra dummy). The minimum is {n} dummies: each extra dummy loses marks.',
+      pertBest: 'The network must give exactly the precedences of the table (a false precedence costs more than an extra dummy). The best network found has {n} dummies (it is not proven to be the minimum): with {n} or fewer, the network gets full marks; each extra dummy loses marks.',
       det: 'Per error: full marks if marked in its place and explained well; half if marked in its place with another explanation. Each false alarm loses half an error.',
       times: 'Cell by cell, with carried errors: each early start is the largest early finish of its predecessors, using the student’s; each finish, the start plus the duration. Backwards, the same with late times.',
       events: 'Cell by cell, with carried errors: an event’s early time is the largest of those arriving at it with the student’s figures; the late time, the smallest of those leaving; the slack, their difference.',

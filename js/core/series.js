@@ -103,6 +103,27 @@
   /** Respuestas sin repetir (las que Moodle escribe igual, con la misma tolerancia; T021, ronda 2, R2-F1). */
   const uniq = I.uniqNums;
 
+  /**
+   * El enunciado generado de un proyecto (stmtgen.compose con el nivel y la semilla de base; con a, m y b, un contexto en
+   * semanas): { cx, made, sv }, o null si no se puede escribir (el reparto no sale o una actividad tiene más de 8
+   * predecesoras). Lo usa question y, para la tabla propia del examen, core/examown (F5g, plan P2); la salida no cambia.
+   */
+  function stmtOf(base) {
+    const G3 = SG();
+    const level = base.level || 'medium';
+    const seed = base.seed == null ? 1 : base.seed;
+    let cx = G3.contextOf(seed, level);
+    const weeks = (c) => CX().CONTEXTS[c].unit.many.en === 'weeks';
+    if (base.tcl && !weeks(cx)) {
+      const W = CX().KEYS.filter(weeks);
+      cx = W[R.int(R.mulberry32(((seed * 7) + SALT_CTX) >>> 0), 0, W.length - 1)];
+    }
+    const made = G3.compose(base.rows, level, cx, seed);
+    const preds = PR.parse(base.rows, 'pred').project.preds;
+    if (!made.ok || Object.values(preds).some((p) => p.length > 8)) return null;
+    return { cx, made, sv: G3.VERSION };
+  }
+
   /** La pregunta de una serie: stages (admitidas), el proyecto de exercise o fromRows; null si el proyecto no vale. */
   function question(stages0, base, ctx, tr) {
     const stages = order(stages0);
@@ -162,19 +183,10 @@
     const text = [{ p: tr('series.intro') }];
     let cx = null; let sv = null; let made = null;
     if (stages.includes('stmt')) {
-      const G3 = SG();
-      const level = base.level || 'medium';
-      const seed = base.seed == null ? 1 : base.seed;
-      cx = G3.contextOf(seed, level);
-      const weeks = (c) => CX().CONTEXTS[c].unit.many.en === 'weeks';
-      if (tcl && !weeks(cx)) {
-        const W = CX().KEYS.filter(weeks);
-        cx = W[R.int(R.mulberry32(((seed * 7) + SALT_CTX) >>> 0), 0, W.length - 1)];
-      }
-      made = G3.compose(base.rows, level, cx, seed);
-      if (!made.ok || acts.some((id) => preds[id].length > 8)) return null;
-      sv = G3.VERSION;
-      text.push({ p: tr('series.stmt') }, { quote: G3.render(made.def, lang).split('\n').filter(Boolean) });
+      const st = stmtOf(base);
+      if (!st) return null;
+      ({ cx, made, sv } = st);
+      text.push({ p: tr('series.stmt') }, { quote: SG().render(made.def, lang).split('\n').filter(Boolean) });
       if (tcl) text.push({ p: tr('series.ab') }, table([tr('col.act'), ...acts], [['a', ...acts.map((id) => amb[id].a)], ['b', ...acts.map((id) => amb[id].b)]]));
     } else if (tcl) {
       text.push({ p: tr('series.tableTcl') }, table([tr('col.act'), tr('col.preds'), 'a', 'm', 'b'], acts.map((id) => [id, none(preds[id]), amb[id].a, amb[id].m, amb[id].b])));
@@ -455,7 +467,7 @@
     return r.result();
   }
 
-  const api = { ADMITTED, CODE, TCL, SERIES_MULT, TOL_T, order, multOf, exercise, fromRows, fromTcl, question, runner, generate };
+  const api = { ADMITTED, CODE, TCL, SERIES_MULT, TOL_T, order, multOf, exercise, fromRows, fromTcl, stmtOf, question, runner, generate };
   root.PNL = root.PNL || {};
   root.PNL.series = api;
   if (isNode) module.exports = api;

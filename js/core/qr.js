@@ -1,12 +1,12 @@
 /*
  * core/qr — codificador de códigos QR propio, sin dependencias (spec f3f-examen-imprimible, AC12 y AC27; plan §0, §3 y
  * P4). Lo justo para el enlace del examen impreso: modo byte (el texto en UTF-8), corrección M y versiones de la 1 a la
- * 10 (hasta 213 bytes). Sigue la norma ISO/IEC 18004 con el mismo orden de pasos que «QR Code generator» de Project
+ * 20 (hasta 666 bytes; F5g, plan P5: el enlace del alumno con una tabla propia; hasta la F5g, de la 1 a la 10). Sigue la norma ISO/IEC 18004 con el mismo orden de pasos que «QR Code generator» de Project
  * Nayuki (MIT), que es la referencia de las pruebas: bits de datos con terminador y relleno 0xEC/0x11; bloques con
  * Reed-Solomon sobre GF(2^8) (polinomio 0x11D) e intercalado; patrones de función (búsqueda, alineación, sincronismo,
  * formato y versión); colocación en zigzag; y la máscara con menos penalización (reglas N1 = 3, N2 = 3, N3 = 40,
  * N4 = 10; con empate, la de número menor), salvo que se pida una.
- *   encode(text, { ecc = 'M', minVersion = 1, maxVersion = 10, mask = -1 }) → { version, size, mask, modules }
+ *   encode(text, { ecc = 'M', minVersion = 1, maxVersion = 20, mask = -1 }) → { version, size, mask, modules }
  *     modules: Uint8Array(size²), fila a fila (y · size + x), 1 = oscuro. RangeError si no cabe o si las opciones no valen.
  *   svg(qr, { quiet = 4, title }) → SVG en texto, un módulo por unidad, con la zona en blanco alrededor.
  * Sin DOM ni azar.
@@ -14,10 +14,10 @@
 (function (root) {
   'use strict';
 
-  const MAX_VERSION = 10;
-  // Corrección M, versiones 1 a 10: códigos de corrección por bloque y número de bloques (tabla de la norma).
-  const ECC_PER_BLOCK = [null, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26];
-  const BLOCKS = [null, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5];
+  const MAX_VERSION = 20;
+  // Corrección M, versiones 1 a 20: códigos de corrección por bloque y número de bloques (tabla de la norma).
+  const ECC_PER_BLOCK = [null, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24, 28, 28, 26, 26, 26];
+  const BLOCKS = [null, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10, 10, 11, 13, 14, 16];
   // Bits de formato del nivel de corrección (la norma: L = 01, M = 00).
   const ECC_BITS = { L: 1, M: 0 };
   const PENALTY = { N1: 3, N2: 3, N3: 40, N4: 10 };
@@ -134,7 +134,7 @@
     const minV = o.minVersion == null ? 1 : o.minVersion;
     const maxV = o.maxVersion == null ? MAX_VERSION : o.maxVersion;
     const want = o.mask == null ? -1 : o.mask;
-    if (!(Number.isInteger(minV) && Number.isInteger(maxV) && minV >= 1 && minV <= maxV && maxV <= MAX_VERSION)) throw new RangeError('qr: versiones de 1 a 10');
+    if (!(Number.isInteger(minV) && Number.isInteger(maxV) && minV >= 1 && minV <= maxV && maxV <= MAX_VERSION)) throw new RangeError(`qr: versiones de 1 a ${MAX_VERSION}`);
     if (!(Number.isInteger(want) && want >= -1 && want <= 7)) throw new RangeError('qr: máscara de 0 a 7');
     const bytes = utf8(text);
 
