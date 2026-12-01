@@ -46,6 +46,59 @@
       statusEx: 'Modelo {l} · {name} · {pages}',
       searching: 'Buscando un proyecto que valga para todas las partes…',
       noProject: 'Con esta semilla no sale ningún proyecto que valga para todas las partes en {n} intentos. Prueba con otra semilla o quita alguna parte.',
+      // F5g (T004 y T006; tableros 168–171): la tabla propia del profesor como modelo A.
+      projectOwn: 'Tabla propia',
+      qrLong: 'El enlace de tu tabla no cabe en un código QR: el enunciado lleva solo el enlace escrito.',
+      own: {
+        title: 'Tu tabla',
+        hint: 'Hasta 16 actividades, con duraciones enteras de 0 a 99. Si escribes a, m y b en todas las filas, la duración es la media tₑ y puedes usar el TCL y las réplicas. El modelo A es esta tabla; los demás, tablas generadas.',
+        col: { id: 'Actividad', duration: 'Duración', links: 'Predecesoras', a: 'a', m: 'm', b: 'b', te: 'tₑ' },
+        cell: '{col} de la fila {n}',
+        add: '+ Añadir actividad', remove: 'Quitar la fila {id}',
+        paste: 'Pegar desde una hoja de cálculo', pasteHint: 'Pega aquí las filas (actividad, duración, predecesoras; o actividad, a, m, b, predecesoras) y pulsa Añadir.', pasteApply: 'Añadir',
+        link: 'Desde un enlace del laboratorio', linkHint: 'Pega el enlace de una tabla del taller, de «Duraciones inciertas» o de «Desfases» (cpm.html#…).', linkLoad: 'Cargar',
+        xml: 'Abrir .xml de MS Project o ProjectLibre',
+        confirm: 'Cargar {what} reemplaza tu tabla. ¿Seguir?', confirmYes: 'Cargar y reemplazar', confirmNo: 'Cancelar',
+        what: { link: 'el enlace', file: '{file}' },
+        loaded: 'Cargada la tabla {from}: {n} actividades.', loadedOne: 'Cargada la tabla {from}: 1 actividad.',
+        from: { link: 'del enlace', file: 'de {file}' },
+        clipped: 'Solo caben 16 actividades: se han quedado fuera {n} filas.',
+        invalid: 'La tabla tiene errores: corrígelos para ver el examen.',
+        empty: 'Escribe tu tabla para ver el examen.',
+        rowErr: 'Fila {row} · {id}: {text}', rowErrNoId: 'Fila {row}: {text}',
+        err: {
+          badDuration: 'La duración tiene que ser un número entero de 0 a 99.',
+          ambPartial: 'Faltan a, m o b: si los escribes, van en todas las filas.',
+          badAmb: 'a, m y b son números de 0 a 99, con dos decimales como mucho.',
+          ambOrder: 'Tiene que ser a ≤ m ≤ b.',
+          tooMany: 'Como mucho 16 actividades.',
+        },
+        load: {
+          notLab: 'No es un enlace del laboratorio (cpm.html#…).',
+          labView: 'Los enlaces de recursos y de coste–tiempo no se traen: copia el enlace de la tabla en el taller.',
+          uncKind: 'Ese ejemplo no tiene a, m y b (tiene μ y σ² o duraciones discretas).',
+          rels: 'El examen solo usa relaciones fin–comienzo sin desfase. Sobran: {list}.',
+          tooMany: 'Tiene más de 16 actividades, las que caben en el examen.',
+          badTable: 'La tabla de ese enlace tiene errores: ábrelo en el laboratorio y corrígelos antes.',
+        },
+        warn: {
+          names: 'Los nombres de las actividades no salen en el examen: se han quitado.',
+          noDur: 'Ese ejemplo no tiene duraciones: escríbelas.',
+          resDropped: 'Los recursos no se usan en el examen: se han quitado.',
+        },
+        why: {
+          noAmb: 'Hace falta a, m y b en la tabla.',
+          ownRead: 'Con tabla propia no hay simulación que leer.',
+          ownDisc: 'Con tabla propia no hay duraciones discretas.',
+          flat: 'Ningún camino tiene incertidumbre (a = m = b en todo el camino crítico).',
+          tie: 'Dos caminos críticos empatan en media y en varianza: el TCL no sabe cuál tomar.',
+          roundCrit: 'Las actividades críticas cambian al redondear las medias a dos decimales.',
+          notExact: 'No está demostrado cuál es el mínimo de ficticias de esta tabla.',
+          zero: 'Para el enunciado, ninguna duración puede ser 0.',
+          mDec: 'Para el enunciado, cada m tiene que ser un número entero de 1 en adelante.',
+          stmt: 'No se ha podido escribir un enunciado para esta tabla.',
+        },
+      },
     },
     head: {
       name: 'Nombre y apellidos', id: 'Identificación', page: 'Página {p} de {n}', foot: 'Modelo {l} · semilla {s}', footEx: 'Modelo {l} · {name}',
@@ -191,6 +244,59 @@
       statusEx: 'Version {l} · {name} · {pages}',
       searching: 'Looking for a project that works for every part…',
       noProject: 'No project works for every part within {n} tries from this seed. Try another seed or remove a part.',
+      // F5g (T004 and T006; boards 168–171): the teacher’s own table as version A.
+      projectOwn: 'Your own table',
+      qrLong: 'Your table’s link does not fit in a QR code: the statement only has the written link.',
+      own: {
+        title: 'Your table',
+        hint: 'Up to 16 activities, with whole durations from 0 to 99. If you fill in a, m and b on every row, the duration is the mean tₑ and you can use the CLT and the runs. Version A is this table; the others are generated tables.',
+        col: { id: 'Activity', duration: 'Duration', links: 'Predecessors', a: 'a', m: 'm', b: 'b', te: 'tₑ' },
+        cell: '{col} in row {n}',
+        add: '+ Add activity', remove: 'Remove row {id}',
+        paste: 'Paste from a spreadsheet', pasteHint: 'Paste the rows here (activity, duration, predecessors; or activity, a, m, b, predecessors) and press Add.', pasteApply: 'Add',
+        link: 'From a lab link', linkHint: 'Paste the link of a table from the workshop, «Uncertain durations» or «Lags» (cpm.html#…).', linkLoad: 'Load',
+        xml: 'Open an MS Project or ProjectLibre .xml',
+        confirm: 'Loading {what} replaces your table. Go on?', confirmYes: 'Load and replace', confirmNo: 'Cancel',
+        what: { link: 'the link', file: '{file}' },
+        loaded: 'Loaded the table {from}: {n} activities.', loadedOne: 'Loaded the table {from}: 1 activity.',
+        from: { link: 'from the link', file: 'from {file}' },
+        clipped: 'Only 16 activities fit: {n} rows were left out.',
+        invalid: 'The table has errors: fix them to see the exam.',
+        empty: 'Fill in your table to see the exam.',
+        rowErr: 'Row {row} · {id}: {text}', rowErrNoId: 'Row {row}: {text}',
+        err: {
+          badDuration: 'The duration must be a whole number from 0 to 99.',
+          ambPartial: 'a, m or b is missing: if you use them, they go on every row.',
+          badAmb: 'a, m and b are numbers from 0 to 99, with at most two decimals.',
+          ambOrder: 'It must be a ≤ m ≤ b.',
+          tooMany: '16 activities at most.',
+        },
+        load: {
+          notLab: 'It is not a lab link (cpm.html#…).',
+          labView: 'Links from resources and time–cost are not loaded: copy the link of the table in the workshop.',
+          uncKind: 'That example has no a, m and b (it has μ and σ² or discrete durations).',
+          rels: 'The exam only uses finish-to-start links with no lag. These do not fit: {list}.',
+          tooMany: 'It has more than 16 activities, the most the exam takes.',
+          badTable: 'The table in that link has errors: open it in the lab and fix them first.',
+        },
+        warn: {
+          names: 'Activity names are not used in the exam: they were removed.',
+          noDur: 'That example has no durations: fill them in.',
+          resDropped: 'Resources are not used in the exam: they were removed.',
+        },
+        why: {
+          noAmb: 'Needs a, m and b in the table.',
+          ownRead: 'There is no simulation to read with your own table.',
+          ownDisc: 'There are no discrete durations with your own table.',
+          flat: 'No path has any uncertainty (a = m = b along the critical path).',
+          tie: 'Two critical paths tie in mean and variance: the CLT cannot tell which to use.',
+          roundCrit: 'The critical activities change when the means are rounded to two decimals.',
+          notExact: 'The fewest dummies for this table is not proven.',
+          zero: 'For the statement, no duration can be 0.',
+          mDec: 'For the statement, each m must be a whole number from 1 up.',
+          stmt: 'A statement could not be written for this table.',
+        },
+      },
     },
     head: {
       name: 'Full name', id: 'ID', page: 'Page {p} of {n}', foot: 'Version {l} · seed {s}', footEx: 'Version {l} · {name}',
@@ -308,7 +414,8 @@
   I.dict.es.exam = es;
   I.dict.en.exam = en;
   // «Detective» y «Error» se escriben igual en los dos idiomas (como ex.kind.det y mq.stage.detective).
-  for (const k of ['exam.part.det', 'exam.page.group.det', 'exam.sol.detErr']) if (!I.SAME_IN_BOTH.includes(k)) I.SAME_IN_BOTH.push(k);
+  // F5g: el nombre del archivo, tal cual, en los dos idiomas.
+  for (const k of ['exam.part.det', 'exam.page.group.det', 'exam.sol.detErr', 'exam.page.own.what.file']) if (!I.SAME_IN_BOTH.includes(k)) I.SAME_IN_BOTH.push(k);
 
   const api = { es, en };
   root.PNL = root.PNL || {};

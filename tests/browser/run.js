@@ -11471,7 +11471,7 @@ check('F3f T013 AC24 · «Proyecto»: un ejemplo de los apuntes como modelo A, c
   const res = () => exRes(page);
   assert.equal((await res()).some((r) => /examples\.js|stochex\.js|statements\.js/.test(r)), false, 'sin los ejemplos al abrir');
   assert.deepEqual(await page.locator('#exProject option').allTextContents(), ['Tabla generada con la semilla', 'Nave almacén (Ejercicio 1)', 'Ejercicio 2', 'Ejercicio 3', 'Proyecto industrial (Ejercicio 4)', 'Mecánicas del Sureste (Ejercicio 6)', 'Ejercicio 7',
-    'Proyecto informático de 6 tareas (Klastorin)', 'Reliable Construction Co. con tres tiempos (Hillier y Lieberman)', 'Cuatro tareas con tiempos discretos (Klastorin)']);
+    'Proyecto informático de 6 tareas (Klastorin)', 'Reliable Construction Co. con tres tiempos (Hillier y Lieberman)', 'Cuatro tareas con tiempos discretos (Klastorin)', 'Tabla propia']);
   await page.selectOption('#exProject', 'kl');
   await page.waitForFunction(() => PNL.examApp.state().state.ee === 'kl' && PNL.examApp.state().doc && PNL.examApp.state().doc.meta.example === 'kl', null, { timeout: 60000 });
   let st = await exState(page);
@@ -11664,7 +11664,8 @@ check('F3f T015 AC17 · principio 27: examen.html con todas las familias a la ve
   }));
   // F5d (T008): la familia fx (exportar una red) no la pide ninguna parte: llega al abrir el menú «Exportar» (T009 la mide).
   const FAMS = require('../../js/family-load.js').FAMILIES;
-  for (const f of Object.keys(FAMS).filter((k) => k !== 'fx').flatMap((k) => FAMS[k])) assert.ok(r.files.includes(f), `cargado ${f}`);
+  // F5g (T007): las de la tabla propia (xo, xl y xm) no van con un ejemplo: las mide «F5g T007 · AC18».
+  for (const f of Object.keys(FAMS).filter((k) => !['fx', 'xo', 'xl', 'xm'].includes(k)).flatMap((k) => FAMS[k])) assert.ok(r.files.includes(f), `cargado ${f}`);
   console.log(`    examen.html con todas las familias (también xe y xs): ${(r.bytes / 1024).toFixed(0)} KB`);
   assert.ok(r.bytes <= BUDGET, `${r.bytes} bytes`);
   await close(p);
@@ -16678,6 +16679,323 @@ check('F5f T010 · criterio 7: sin botones de intercambio en coste–tiempo ni e
     assert.equal(await page.locator('[id$="XchExport"], [id$="XchOpen"]').count(), 0, hash);
     await close(page);
   }
+});
+
+// ---------- F5g T007: la tabla propia en el examen (plan P6, P7 y P9; tableros 168–171) ----------
+
+const F5G_T1 = 'A,4;B,6;C,3,A;D,5,A;E,7,B%2C%20C;F,2,B;G,4,D%2C%20E;H,6,F;I,3,G%2C%20H;J,0,I';
+const F5G_T2 = 'A,,,2,4,6;B,,,3,5,13;C,,A,1,2,3;D,,A,4,6,14;E,,B%2C%20C,2,3,4;F,,D%2C%20E,5,8,11;G,,C,1,3,5;H,,F%2C%20G,2,2,8';
+const xoOpen = async (hash, opts) => { const p = await exOpen(hash, opts); await p.waitForSelector('#exOwn', { timeout: 60000 }); return p; };
+const xoWhy = (page) => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('.xo-why')].map((x) => [x.id.replace('exWhy-', ''), x.textContent])));
+const xoNotice = (page) => page.locator('#exOwnNotice').innerText().then((x) => x.replace(/\n+/g, '\n'));
+const xoStatus = (page, re) => page.waitForFunction((src) => new RegExp(src).test(document.getElementById('exStatus').textContent), re.source, { timeout: 120000 });
+const xoRows = (page) => page.evaluate(() => [...document.querySelectorAll('#exOwn tbody tr')].map((tr) => [...tr.querySelectorAll('input[data-f]')].map((i) => i.value)));
+
+check('F5g T007 · AC1 AC2 AC3 · «Tabla propia»: el editor con una fila «A» y sus botones; escrita la tabla, el modelo A es la tabla del profesor con las cifras de Node y el B, el de la tabla generada', async () => {
+  const page = await exOpen('lang=es&em=2');
+  await exReady(page);
+  assert.equal(await page.locator('#exProject option').last().textContent(), 'Tabla propia');
+  await page.selectOption('#exProject', 'own');
+  await page.waitForSelector('#exOwn');
+  assert.equal(await page.locator('#exOwnHead').textContent(), 'Tu tabla');
+  assert.deepEqual(await xoRows(page), [['A', '', '', '', '', '']]);
+  assert.deepEqual(await page.locator('.xo-tools button').allTextContents(), ['+ Añadir actividad', 'Pegar desde una hoja de cálculo', 'Desde un enlace del laboratorio', 'Abrir .xml de MS Project o ProjectLibre']);
+  assert.deepEqual(await page.locator('#exOwn thead th').allTextContents(), ['Actividad', 'Duración', 'Predecesoras', 'a', 'm', 'b', 'tₑ', 'Quitar la fila']);
+  assert.equal(await page.locator('#exExampleNote').count(), 0);
+  await page.waitForFunction(() => /Escribe tu tabla/.test(document.getElementById('exPreview').textContent));
+  assert.equal(await page.locator('#exOwnErrors').isVisible(), false, 'la fila «A» sin nada no da errores');
+  // Escribir: cada tecla va al «#» sin rehacer la tabla (el foco sigue en la casilla).
+  await page.locator('#exOwn-0-duration').fill('4');
+  await page.locator('#exOwnAdd').click();
+  await page.waitForFunction(() => document.activeElement && document.activeElement.id === 'exOwn-1-id');
+  await page.keyboard.type('B');
+  await page.keyboard.press('Tab');
+  await page.keyboard.type('3');
+  await page.keyboard.press('Tab');
+  await page.keyboard.type('A');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'exOwn-1-links');
+  // Al dejar de teclear, la vista previa se rehace con la tabla entera (y el foco sigue en la casilla).
+  await page.waitForFunction(() => { const x = PNL.examApp.state(); return x.doc && !x.pending && x.doc.values.times && 'B.ES' in x.doc.values.times; }, null, { timeout: 60000 });
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'exOwn-1-links');
+  assert.match(await page.locator('#exStatus').textContent(), /^Modelo A · tabla del profesor · /);
+  const st = await exState(page);
+  assert.equal(st.hash, '#lang=es&nota=en&em=2&ee=own&et=A,4;B,3,A');
+  const nodeA = exNodeModels(st.hash)[0];
+  assert.deepEqual(st.doc.values, JSON.parse(JSON.stringify(E0.document(nodeA, EA0.optsOf(EA0.load(st.hash, '', 'es').state), EA0.docCtx('es', 'en', { netSvg: NSx, chartSvg: CSx })).values)));
+  // El modelo B es el mismo que con «Tabla generada».
+  await page.locator('#exModel-1').click();
+  const b = await exDoc(page);
+  const gen = exNodeModels('#lang=es&em=2')[1];
+  assert.equal(b.doc.meta.sdUsed, gen.sdUsed);
+  await close(page);
+});
+
+check('F5g T007 · AC4 AC5 AC9 · los errores por fila (casilla y lista; la vista previa dice por qué); pegar con a, m y b (Duración apagada, tₑ; el TCL y las réplicas se marcan); las razones de las partes', async () => {
+  const page = await xoOpen(`lang=es&ee=own&et=${F5G_T1}`);
+  await xoStatus(page, /tabla del profesor/);
+  assert.deepEqual(await xoWhy(page), {
+    stmt: 'Para el enunciado, ninguna duración puede ser 0.', tcl: 'Hace falta a, m y b en la tabla.', read: 'Con tabla propia no hay simulación que leer.',
+    disc: 'Con tabla propia no hay duraciones discretas.', rep: 'Hace falta a, m y b en la tabla.' });
+  for (const p of ['stmt', 'tcl', 'read', 'disc', 'rep']) {
+    assert.equal(await page.locator(`#exPart-${p}`).isDisabled(), true, p);
+    assert.equal(await page.locator(`#exPart-${p}`).getAttribute('aria-describedby'), `exWhy-${p}`);
+  }
+  assert.deepEqual(await page.locator('td[data-out="te"]').allTextContents(), Array(10).fill('—'));
+  await page.locator('#exOwn-2-links').fill('A, X');
+  await page.waitForFunction(() => /corrígelos/.test(document.getElementById('exPreview').textContent));
+  assert.equal(await page.locator('#exOwnErrors').innerText(), 'Fila 3: «X» no es una actividad de la tabla.');
+  assert.equal(await page.locator('#exOwn-2-links').getAttribute('aria-invalid'), 'true');
+  assert.equal(await page.locator('#exOwn tbody tr').nth(2).getAttribute('class'), 'bad');
+  assert.equal(await page.locator('#exStatus').textContent(), '');
+  // Pegar (reemplaza): con a, m y b, Duración se apaga y sale tₑ.
+  await page.locator('#exOwn-pasteBtn').click();
+  assert.equal(await page.locator('#exOwn-pasteBtn').getAttribute('aria-expanded'), 'true');
+  await page.locator('#exOwnPasteText').fill('A\t2\t4\t6\t\nB\t3\t5\t13\t\nC\t1\t2\t3\tA\nD\t4\t6\t14\tA\nE\t2\t3\t4\tB, C\nF\t5\t8\t11\tD, E\nG\t1\t3\t5\tC\nH\t2\t2\t8\tF, G');
+  await page.locator('#exOwnPasteApply').click();
+  await xoStatus(page, /tabla del profesor/);
+  assert.equal(await page.locator('#exOwn-0-duration').isDisabled(), true);
+  assert.deepEqual(await page.locator('td[data-out="te"]').allTextContents(), ['4', '6', '2', '7', '3', '8', '3', '3']);
+  assert.deepEqual(Object.keys(await xoWhy(page)), ['read', 'disc']);
+  await page.locator('#exPart-tcl').check();
+  await page.locator('#exPart-rep').check();
+  await xoStatus(page, /tabla del profesor/);
+  assert.deepEqual((await exState(page)).state.ep, ['times', 'floats', 'tcl', 'rep']);
+  // a > m en una fila: error con sus dos casillas.
+  await page.locator('#exOwn-2-a').fill('3');
+  await page.waitForFunction(() => !document.getElementById('exOwnErrors').hidden);
+  assert.equal(await page.locator('#exOwnErrors').innerText(), 'Fila 3 · C: tiene que ser a ≤ m ≤ b.');
+  assert.deepEqual(await page.locator('#exOwn tbody tr').nth(2).locator('input[aria-invalid="true"]').evaluateAll((xs) => xs.map((x) => x.dataset.f)), ['a', 'm']);
+  // Pegar 18 filas: caben 16, con aviso.
+  await page.locator('#exOwn-pasteBtn').click();
+  await page.locator('#exOwnPasteText').fill(Array.from({ length: 18 }, (_, i) => `A${i}\t1\t${i ? `A${i - 1}` : ''}`).join('\n'));
+  await page.locator('#exOwnPasteApply').click();
+  await page.waitForFunction(() => document.querySelectorAll('#exOwn tbody tr').length === 16);
+  assert.equal(await xoNotice(page), 'Solo caben 16 actividades: se han quedado fuera 2 filas.');
+  // Al editar, la caja se va.
+  await page.locator('#exOwn-0-duration').fill('2');
+  assert.equal(await xoNotice(page), '');
+  await close(page);
+});
+
+check('F5g T007 · AC10 AC12 · desde un enlace del laboratorio: la confirmación en línea (Cancelar no cambia nada); el taller, «Duraciones inciertas» y lo que no se carga, con su razón', async () => {
+  const page = await xoOpen(`lang=es&ee=own&et=${F5G_T1}`);
+  await xoStatus(page, /tabla del profesor/);
+  const load = async (link) => {
+    if (!(await page.locator('#exOwnLinkText').count())) await page.locator('#exOwn-linkBtn').click();
+    await page.locator('#exOwnLinkText').fill(link);
+    await page.locator('#exOwnLinkLoad').click();
+  };
+  await load(`${BASE}/cpm.html#v=route&ex=ej6&lang=es`);
+  await page.waitForSelector('#exOwnConfirm');
+  assert.equal(await page.locator('#exOwnConfirm').getAttribute('role'), 'alertdialog');
+  assert.equal(await page.locator('#exOwnConfirmText').textContent(), 'Cargar el enlace reemplaza tu tabla. ¿Seguir?');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'exOwnYes');
+  await page.locator('#exOwnNo').click();
+  assert.equal((await xoRows(page)).length, 10, 'Cancelar no cambia la tabla');
+  await load(`${BASE}/cpm.html#v=route&ex=ej6&lang=es`);
+  await page.locator('#exOwnYes').click();
+  await page.waitForFunction(() => document.querySelectorAll('#exOwn tbody tr').length === 11);
+  assert.equal(await xoNotice(page), 'Cargada la tabla del enlace: 11 actividades.');
+  assert.equal((await xoRows(page))[4].slice(0, 3).join('|'), 'E|4|A, B');
+  await xoStatus(page, /tabla del profesor/);
+  // «Duraciones inciertas»: trae a, m y b.
+  await load('https://josemagalan.github.io/project-network-lab/cpm.html#v=unc&ue=kl');
+  await page.locator('#exOwnYes').click();
+  await page.waitForFunction(() => document.getElementById('exOwn-0-duration').disabled);
+  assert.match(await xoNotice(page), /^Cargada la tabla del enlace: 6 actividades\./);
+  // Lo que no se carga: la tabla no cambia y la página dice por qué.
+  const before = await xoRows(page);
+  for (const [link, why] of [
+    ['https://example.com/cpm.html', 'No es un enlace del laboratorio (cpm.html#…).'],
+    ['cpm.html#v=rs&we=mec6', 'Los enlaces de recursos y de coste–tiempo no se traen: copia el enlace de la tabla en el taller.'],
+    ['cpm.html#v=gpr&qe=rb', /^El examen solo usa relaciones fin–comienzo sin desfase\. Sobran: G → L \(SS \+3\)/],
+  ]) {
+    await load(link);
+    await page.waitForSelector('#exOwnNotice [role="alert"]');
+    const text = await xoNotice(page);
+    if (typeof why === 'string') assert.equal(text, why); else assert.match(text, why);
+    assert.deepEqual(await xoRows(page), before, link);
+  }
+  await close(page);
+});
+
+check('F5g T007 · AC11 · abrir un .xml: Mecánicas (los recursos fuera, con aviso); ROSEBUD no se abre y nombra las relaciones; un .mpp no se abre', async () => {
+  const page = await xoOpen('lang=es&ee=own');
+  assert.equal(await page.evaluate(() => !!PNL.mspdi), false, 'sin abrir, no se carga');
+  await page.locator('#exOwnFile').setInputFiles(path.join(F5F_FIX, 'msp', 'f5f-prueba-3-mec6.xml'));
+  await page.waitForFunction(() => document.querySelectorAll('#exOwn tbody tr').length === 11, null, { timeout: 60000 });
+  assert.equal(await page.locator('#exOwnConfirm').count(), 0, 'con la fila «A» sin nada, sin confirmación');
+  assert.equal(await xoNotice(page), 'Cargada la tabla de f5f-prueba-3-mec6.xml: 11 actividades.\nLos recursos no se usan en el examen: se han quitado.');
+  await xoStatus(page, /tabla del profesor/);
+  const before = await xoRows(page);
+  await page.locator('#exOwnFile').setInputFiles(path.join(F5F_FIX, 'msp', 'f5f-prueba-1-rosebud.xml'));
+  await page.waitForSelector('#exOwnNotice [role="alert"]');
+  assert.equal(await xoNotice(page), 'No se ha abierto f5f-prueba-1-rosebud.xml.\nEl examen solo usa relaciones fin–comienzo sin desfase. Sobran: G → L (SS +3), G → L (FF), V → Y (SS +2), V → Y (FF +6), Y → W (SS +5), Y → W (FF), W → X (FS +1).');
+  await page.locator('#exOwnFile').setInputFiles({ name: 'p.mpp', mimeType: 'application/octet-stream', buffer: Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 1, 2, 3]) });
+  await page.waitForFunction(() => /p\.mpp/.test(document.getElementById('exOwnNotice').textContent));
+  assert.match(await xoNotice(page), /^No se ha abierto p\.mpp\.\nNo es un XML que se pueda leer\./);
+  assert.deepEqual(await xoRows(page), before);
+  await close(page);
+});
+
+check('F5g T007 · AC6 AC13 · el enlace: recarga igual en ES y EN; las partes que la tabla no permite se desmarcan con aviso; un identificador con etiquetas es texto', async () => {
+  for (const lang of ['es', 'en']) {
+    const page = await xoOpen(`lang=${lang}&ee=own&ep=stmt-times-floats-tcl-read&et=${F5G_T1}`);
+    await xoStatus(page, lang === 'es' ? /tabla del profesor/ : /teacher’s table/);
+    const st = await exState(page);
+    assert.deepEqual(st.state.ep, ['times', 'floats']);
+    assert.equal(await page.locator('#urlWarning').isVisible(), true);
+    const h1 = st.hash;
+    const v1 = (await exDoc(page)).doc.values;
+    await page.reload();
+    await page.waitForSelector('#exOwn');
+    await xoStatus(page, lang === 'es' ? /tabla del profesor/ : /teacher’s table/);
+    const st2 = await exDoc(page);
+    assert.equal(st2.hash, h1);
+    assert.deepEqual(st2.doc.values, v1);
+    assert.equal(await page.locator('#urlWarning').isVisible(), false);
+    if (lang === 'en') assert.equal(await page.locator('#exOwnHead').textContent(), 'Your table');
+    await close(page);
+  }
+  const page = await xoOpen(`lang=es&ee=own&et=${encodeURIComponent('<b>x</b>')},1`);
+  assert.equal(await page.locator('#exOwn-0-id').inputValue(), '<b>x</b>');
+  assert.equal(await page.locator('#exOwn b').count(), 0);
+  assert.match(await page.locator('#exOwnErrors').innerText(), /identificador/);
+  await close(page);
+});
+
+check('F5g T007 · AC14 AC19 · el detective sobre la tabla; el enlace del alumno abre la tabla en el taller (o, con a, m y b, en «Duraciones inciertas»); un enlace que no cabe en un QR va solo escrito, con aviso', async () => {
+  // El detective con la red de la tabla (la de 16 actividades del tablero 171 los admite).
+  const t16 = 'A,6;B,9;C,5;D,3,A;E,5,B%2C%20C;F,5,A%2C%20D;G,5,C%2C%20D;H,3,C%2C%20D%2C%20F;I,4,G;J,1,E%2C%20I;K,9,J;L,2,H;M,9,J%2C%20L;N,7,I;O,3,N;P,6,O';
+  let page = await xoOpen(`lang=es&ee=own&lv=hard&ep=times-floats-det&et=${t16}`);
+  await xoStatus(page, /tabla del profesor/);
+  assert.deepEqual(Object.keys(await xoWhy(page)), ['minDummy', 'tcl', 'read', 'disc', 'rep']);
+  assert.equal((await xoWhy(page)).minDummy, 'No está demostrado cuál es el mínimo de ficticias de esta tabla.');
+  let st = await exDoc(page);
+  assert.equal(await page.locator('.xm-warn', { hasText: 'proyecto aparte' }).count(), 0);
+  const link = new URL(st.doc.link);
+  assert.match(link.hash, /^#v=route&t=A,6,,;B,9,,;/);
+  await close(page);
+  const lab1 = await open(`cpm.html${link.hash}`);
+  const acts = await lab1.evaluate(() => PNL.app.model().project.activities.map((a) => `${a.id}${a.d}`).join(' '));
+  assert.equal(acts, 'A6 B9 C5 D3 E5 F5 G5 H3 I4 J1 K9 L2 M9 N7 O3 P6');
+  assert.equal(await lab1.evaluate(() => PNL.app.state().v), 'route');
+  await close(lab1);
+  // Con a, m y b: «Duraciones inciertas» con la tabla propia.
+  page = await xoOpen(`lang=es&ee=own&et=${F5G_T2}`);
+  st = await exDoc(page);
+  await close(page);
+  const lab2 = await open(`cpm.html${new URL(st.doc.link).hash}`);
+  await lab2.waitForFunction(() => PNL.unc && PNL.unc.state && PNL.unc.state() && PNL.unc.state().acts, null, { timeout: 60000 });
+  assert.deepEqual(await lab2.evaluate(() => [PNL.app.state().ue, PNL.app.state().um, PNL.unc.state().acts.map((a) => `${a.id}:${Math.round(a.mean * 100) / 100}`).join(' ')]),
+    ['own', 'm6', 'A:4 B:6 C:2 D:7 E:3 F:8 G:3 H:3']);
+  await close(lab2);
+  // 16 actividades con identificadores largos y a, m y b con decimales: el enlace pasa de 666 bytes.
+  let s = 3; const r = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+  const id = (i) => `Q${String.fromCharCode(65 + ((i * 7) % 26))}${10 + i}`;
+  const rows = Array.from({ length: 16 }, (_, i) => {
+    const pr = [...new Set(Array.from({ length: Math.min(i, 4) }, () => id(Math.floor(r() * i))))];
+    return { id: id(i), duration: '', links: pr.join(', '), a: (r() * 30).toFixed(2), m: (30 + r() * 30).toFixed(2), b: (60 + r() * 39).toFixed(2) };
+  });
+  const EOx = require('../../js/core/examown.js');
+  assert.ok(EOx.studentLink(EOx.parse(rows), 'es', 'en').length > 666);
+  page = await xoOpen(`lang=es&ee=own&et=${EOx.encode(rows)}`);
+  await xoStatus(page, /tabla del profesor/);
+  await page.waitForSelector('#exQrLong');
+  assert.equal(await page.locator('#exQrLong').textContent(), 'El enlace de tu tabla no cabe en un código QR: el enunciado lleva solo el enlace escrito.');
+  const paper = await page.evaluate(() => ({ qr: document.querySelectorAll('#exPreview .xm-qr').length, link: /cpm\.html#v=unc/.test(document.getElementById('exPreview').textContent) }));
+  assert.deepEqual(paper, { qr: 0, link: true });
+  await close(page);
+});
+
+check('F5g T007 · AC18 · axe en claro y oscuro; el editor entero con el teclado; a 360 px sin desplazamiento horizontal; con xo, xl y xm, por debajo de 1 MB', async () => {
+  for (const scheme of ['light', 'dark']) {
+    const page = await xoOpen(`lang=es&ee=own&et=${F5G_T2}&ep=times-floats-tcl`, { scheme });
+    await xoStatus(page, /tabla del profesor/);
+    await axe(page, `F5g tabla propia ${scheme}`);
+    await page.locator('#exOwn-linkBtn').click();
+    await page.locator('#exOwnLinkText').fill('cpm.html#v=route&ex=ej6');
+    await page.locator('#exOwnLinkLoad').click();
+    await page.waitForSelector('#exOwnConfirm');
+    await axe(page, `F5g confirmación ${scheme}`);
+    await page.locator('#exOwnYes').click();
+    await page.waitForFunction(() => document.querySelectorAll('#exOwn tbody tr').length === 11);
+    await axe(page, `F5g cargado ${scheme}`);
+    await close(page);
+  }
+  // Con el teclado: añadir, escribir, abrir «Pegar» y quitar una fila.
+  const page = await xoOpen('lang=es&ee=own');
+  await page.locator('#exOwn-0-id').focus();
+  await page.keyboard.press('Tab');
+  await page.keyboard.type('5');
+  for (let i = 0; i < 5; i++) await page.keyboard.press('Tab');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'exOwnDel-0');
+  await page.keyboard.press('Tab');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'exOwnAdd');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => document.activeElement && document.activeElement.id === 'exOwn-1-id');
+  await page.keyboard.type('B');
+  await page.keyboard.press('Tab'); await page.keyboard.type('2');
+  await page.keyboard.press('Tab'); await page.keyboard.type('A');
+  await xoStatus(page, /tabla del profesor/);
+  await page.locator('#exOwn-pasteBtn').focus();
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => document.activeElement && document.activeElement.id === 'exOwnPasteText');
+  await page.locator('#exOwnDel-1').focus();
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => document.querySelectorAll('#exOwn tbody tr').length === 1);
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'exOwnDel-0');
+  await close(page);
+  // A 360 px.
+  const t16 = 'A,6;B,9;C,5;D,3,A;E,5,B%2C%20C;F,5,A%2C%20D;G,5,C%2C%20D;H,3,C%2C%20D%2C%20F;I,4,G;J,1,E%2C%20I;K,9,J;L,2,H;M,9,J%2C%20L;N,7,I;O,3,N;P,6,O';
+  const small = await xoOpen(`lang=es&ee=own&lv=hard&et=${t16}`, { width: 360, height: 800 });
+  await xoStatus(small, /tabla del profesor/);
+  assert.ok(await small.evaluate(() => document.documentElement.scrollWidth) <= 360);
+  assert.ok(await small.evaluate(() => { const x = document.querySelector('.xo-scroll'); return x.scrollWidth > x.clientWidth; }), 'la tabla se desplaza en su región');
+  await axe(small, 'F5g 360 px');
+  await close(small);
+  // Con todo: las partes, la tabla propia, un enlace y un .xml.
+  const all = await xoOpen(`lang=es&ee=own&et=${F5G_T2}&ep=stmt-times-floats-minDummy-succ-roy-pert-det-tcl-rep`);
+  await all.waitForFunction(() => PNL.examApp.state().ready, null, { timeout: 60000 });
+  await all.locator('#exOwn-linkBtn').click();
+  await all.locator('#exOwnLinkText').fill('https://example.com/x');
+  await all.locator('#exOwnLinkLoad').click();
+  await all.waitForSelector('#exOwnNotice [role="alert"]');
+  await all.locator('#exOwnFile').setInputFiles(path.join(F5F_FIX, 'msp', 'f5f-prueba-1-rosebud.xml'));
+  await all.waitForFunction(() => /rosebud/.test(document.getElementById('exOwnNotice').textContent));
+  await all.waitForLoadState('networkidle');
+  const r = await all.evaluate(() => ({
+    bytes: [...performance.getEntriesByType('navigation'), ...performance.getEntriesByType('resource')].reduce((x, e) => x + (e.encodedBodySize || e.transferSize || 0), 0),
+    files: performance.getEntriesByType('resource').map((e) => new URL(e.name).pathname.replace(/^.*?\/js\//, 'js/')),
+  }));
+  const FAMS = require('../../js/family-load.js').FAMILIES;
+  for (const f of ['sg', 'lab', 'st', 'pr', 'dt', 'xo', 'xl', 'xm'].flatMap((k) => FAMS[k])) assert.ok(r.files.includes(f), `cargado ${f}`);
+  console.log(`    examen.html con la tabla propia, un enlace y un .xml: ${(r.bytes / 1024).toFixed(0)} KB`);
+  assert.ok(r.bytes <= BUDGET, `${r.bytes} bytes`);
+  await close(all);
+});
+
+check('F5g T008 · AC15 · una tabla propia de 16 actividades con a, m y b (difícil, todas las partes que permite): los tres documentos en A4 y en carta, sin nada partido ni fuera del margen, letra ≥ 8 pt', async () => {
+  const et = 'A,,,5,6,9;B,,,8,9,12;C,,,4,5,8;D,,A,2,3,6;E,,B%2C%20C,4,5,8;F,,A%2C%20D,4,5,8;G,,C%2C%20D,4,5,8;H,,C%2C%20D%2C%20F,2,3,6;I,,G,3,4,7;J,,E%2C%20I,0,1,4;K,,J,8,9,12;L,,H,1,2,5;M,,J%2C%20L,8,9,12;N,,I,6,7,10;O,,N,2,3,6;P,,O,5,6,9';
+  const parts = 'stmt-roy-pert-det-times-floats-succ-tcl-rep';
+  const DOC = { s: 'Enunciado', o: 'Solución', r: 'Rúbrica' };
+  const page = await xoOpen(`lang=es&ee=own&lv=hard&ep=${parts}&et=${et}`);
+  await xoStatus(page, /tabla del profesor/);
+  assert.equal((await exState(page)).state.ep.join('-'), parts, 'todas las partes que permite, marcadas');
+  for (const pp of ['a4', 'letter']) {
+    for (const dv of ['s', 'o', 'r']) {
+      await exGo(page, `lang=es&nota=en&ep=${parts}&lv=hard&ee=own&et=${et}&pp=${pp}&dv=${dv}`, { pp, dv });
+      await page.emulateMedia({ media: 'print' });
+      const sheets = await exSheets(page);
+      exPaperOk(sheets, `16 ${pp} ${dv}`, new RegExp(`^Modelo A · tabla del profesor · ${DOC[dv]}$`));
+      const pdf = pdfInfo(await page.pdf({ preferCSSPageSize: true }));
+      assert.equal(pdf.pages, sheets.length, `${pp} ${dv}: páginas del PDF`);
+      assert.ok(Math.abs(pdf.box[0] - PAPER_PT[pp][0]) < 2 && Math.abs(pdf.box[1] - PAPER_PT[pp][1]) < 2, `${pp} ${dv}: ${pdf.box}`);
+      await page.emulateMedia({ media: 'screen' });
+      console.log(`    16 actividades ${pp} ${dv}: ${sheets.length} hojas (${sheets.filter((x) => x.rot).length} giradas)`);
+    }
+  }
+  await close(page);
 });
 
 // ---------- Ejecución ----------

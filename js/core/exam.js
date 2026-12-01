@@ -218,7 +218,9 @@
       }
       if (!det) return { ok: false, reason: 'det' };
     }
-    const st = stagesOf(c);
+    // Las etapas de los caminos críticos y de los sucesores piden lo que pide Moodle (distractores; 8 opciones correctas como
+    // mucho), que en papel no hace falta: con la tabla propia no se exige (T007; una tabla de 3 actividades no tenía examen).
+    const st = stagesOf(c).filter((x) => x !== 'critPath' && x !== 'succ');
     if (st.length && !SR().question(st, base, ctx, ctx.tr)) return { ok: false, reason: 'own' };
     return { ok: true, seed: null, sdUsed: null, tries: 0, example: OWN, base, tcl: base.tcl, read: null, disc: null, rep, det, own: t, exact: al.exact };
   }

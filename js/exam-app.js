@@ -15,6 +15,11 @@
  * nueva, e imprime; al acabar, afterprint deja la página como estaba).
  * T013: «Proyecto»: la tabla generada o un ejemplo de los apuntes como modelo A (ee); las partes que no permite se quitan y
  * no se pueden marcar (withExample), y sus archivos llegan al elegirlo (familias xe y xs).
+ * F5g (T007; tableros 168–171): «Tabla propia» en «Proyecto» (ee=own) con la tabla en el «#» (et, la forma de
+ * core/examown); el editor llega con la familia xo (exam-own.js) y, al usarlos, los lectores de enlaces (xl) y de .xml (xm).
+ * Las partes que no permite la tabla salen deshabilitadas con su razón debajo; las que no permite y estaban marcadas se
+ * quitan (withOwn: al abrir un enlace, con el aviso de la dirección). Teclear en la tabla guarda el «#» sin rehacer la
+ * página; la vista previa se rehace al dejar de teclear.
  * Estado en el «#» (P7): las claves de §3, con lista blanca; un valor que no vale vuelve al defecto y se avisa, como
  * en cpm.html. La cabecera del enunciado va siempre como texto (textContent y value), 600 caracteres como mucho.
  * La parte sin DOM (KEYS, DEFAULTS, decode, load, encode, optsOf, familiesOf, backHref, GROUPS, docCtx, searchKey,
@@ -27,14 +32,15 @@
   const isNode = typeof module !== 'undefined' && module.exports;
   const E = isNode ? require('./core/exam.js') : root.PNL.exam;
   const FL = isNode ? require('./family-load.js') : root.PNL.familyLoad;
+  const EO = isNode ? require('./core/examown.js') : root.PNL.examown;
 
   // ---------- estado del enlace (§3) ----------
-  const KEYS = ['lang', 'nota', 'ep', 'lv', 'sd', 'em', 'eq', 'pt', 'ee', 'ed', 'ea', 'eh', 'pp', 'dv', 'mi'];
+  const KEYS = ['lang', 'nota', 'ep', 'lv', 'sd', 'em', 'eq', 'pt', 'ee', 'et', 'ed', 'ea', 'eh', 'pp', 'dv', 'mi'];
   const HEAD_FIELDS = ['subject', 'call', 'date', 'duration', 'instructions'];
   const HEADER_MAX = 600;
   const EXTRAS = 'ingq';
   const DEFAULTS = {
-    lang: 'es', nota: 'en', ep: ['times', 'floats'], lv: 'medium', sd: 1, em: 1, eq: [], pt: {}, ee: '', ed: 'aon', ea: EXTRAS,
+    lang: 'es', nota: 'en', ep: ['times', 'floats'], lv: 'medium', sd: 1, em: 1, eq: [], pt: {}, ee: '', et: null, ed: 'aon', ea: EXTRAS,
     eh: { subject: '', call: '', date: '', duration: '', instructions: '' }, pp: 'a4', dv: 's', mi: 0,
   };
   /** Los grupos de la tabla de partes (tablero 107). */
@@ -82,7 +88,9 @@
       }
       return Object.fromEntries(E.PARTS.filter((p) => p in out).map((p) => [p, out[p]]));
     },
-    ee: (v) => (v === '' || E.EXAMPLES.includes(v) ? v : undefined),
+    ee: (v) => (v === '' || E.EXAMPLES.includes(v) || v === E.OWN ? v : undefined),
+    // F5g: la tabla propia (16 filas y 2000 caracteres como mucho; core/examown.decode).
+    et: (v) => { const rows = EO.decode(v); return rows && rows.length ? rows : undefined; },
     ed: (v) => (v === 'aon' || v === 'aoa' ? v : undefined),
     ea: (v) => ([...v].every((c) => EXTRAS.includes(c)) ? [...EXTRAS].filter((c) => v.includes(c)).join('') : undefined),
     eh: (v) => {
@@ -108,7 +116,7 @@
       const k = i < 0 ? pair : pair.slice(0, i);
       const raw = i < 0 ? null : pair.slice(i + 1);
       if (!KEYS.includes(k) || raw == null) { warning = true; continue; }
-      const v = k === 'eh' ? raw : dec(raw);
+      const v = k === 'eh' || k === 'et' ? raw : dec(raw);
       const r = v == null ? undefined : PARSE[k](v);
       if (r === undefined) { warning = true; s[k] = k === 'lang' ? null : clone(DEFAULTS[k]); continue; }
       s[k] = r;
@@ -122,7 +130,10 @@
     const r = decode(hash);
     let { state, warning } = r;
     // Un ejemplo con partes que no permite (T013): se quitan y se avisa.
-    if (state.ee) { const w = withExample(state, state.ee); if (JSON.stringify(w) !== JSON.stringify(state)) { state = w; warning = true; } }
+    if (state.ee) {
+      const w = state.ee === E.OWN ? withOwn(state, ownStatic(state.et)) : withExample(state, state.ee);
+      if (JSON.stringify(w) !== JSON.stringify(state)) { state = w; warning = true; }
+    }
     if (!state.lang) {
       const q = new URLSearchParams(search || '').get('lang');
       state.lang = q === 'en' || q === 'es' ? q : (String(navLang || '').toLowerCase().startsWith('en') ? 'en' : 'es');
@@ -141,6 +152,7 @@
     const pt = E.PARTS.filter((p) => p in s.pt);
     if (pt.length) out.push(`pt=${pt.map((p) => `${p}:${s.pt[p]}`).join('-')}`);
     if (s.ee) out.push(`ee=${s.ee}`);
+    if (s.ee === E.OWN && s.et && s.et.length) out.push(`et=${EO.encode(s.et)}`);
     if (s.ed !== DEFAULTS.ed) out.push(`ed=${s.ed}`);
     if (s.ea !== DEFAULTS.ea) out.push(`ea=${s.ea}`);
     if (headerLength(s.eh)) out.push(`eh=${HEAD_FIELDS.map((k) => encodeURIComponent(wellFormed(s.eh[k] || ''))).join('|')}`);
@@ -166,12 +178,14 @@
       items[p] = { off: toggled.filter((x) => itemsOn()[p].includes(x)), on: toggled.filter((x) => !itemsOn()[p].includes(x)) };
     }
     const pts = s.ep.filter((p) => p in s.pt);
-    return {
+    const o = {
       parts: s.ep.slice(), items, level: s.lv, seed: s.sd, models: s.em,
       points: pts.length ? Object.fromEntries(pts.map((p) => [p, s.pt[p]])) : null,
       example: s.ee || null, det: s.ed, paper: s.pp, header: Object.assign({}, s.eh),
       extras: { id: s.ea.includes('i'), normal: s.ea.includes('n'), grid: s.ea.includes('g'), qr: s.ea.includes('q') },
     };
+    if (s.ee === E.OWN) o.own = ownRows(s.et);
+    return o;
   }
 
   /** Las familias que piden las partes, en el orden de family-load. */
@@ -180,7 +194,9 @@
    *  enunciado, los de los apuntes (xs). */
   const familiesOf = (parts, example) => {
     const set = new Set((parts || []).flatMap((p) => FAMILY_OF[p] || []));
-    if (example) {
+    // F5g: con la tabla propia, el editor (xo) y, para saber qué partes permite, el enunciado (sg) y lo estocástico (st).
+    if (example === E.OWN) ['sg', 'st', 'xo'].forEach((f) => set.add(f));
+    else if (example) {
       set.add('xe');
       if (['kl', 'hl', 'kd'].includes(example)) set.add('st');
       else if ((parts || []).includes('stmt')) set.add('xs');
@@ -192,7 +208,10 @@
     const out = clone(s);
     out.ee = id || '';
     if (!id) return out;
-    const ok = E.partsOf(id) || [];
+    return keepParts(s, out, E.partsOf(id) || []);
+  }
+  /** Las partes de ok (con sus puntos y apartados) y sin la otra ruta del TCL. */
+  function keepParts(s, out, ok) {
     out.ep = s.ep.filter((p) => ok.includes(p));
     out.eq = s.eq.filter((x) => out.ep.includes(x.split('.')[0]) && x !== 'tcl.route');
     // Si sin la otra ruta el TCL se queda sin apartados, vuelve a los suyos por defecto (revisión de nivel 2, ronda 2, F5).
@@ -201,6 +220,24 @@
     out.pt = Object.fromEntries(Object.entries(s.pt).filter(([p]) => out.ep.includes(p)));
     return out;
   }
+  // ---------- F5g: la tabla propia ----------
+  /** Las filas de la tabla propia (sin tabla, una fila «A», como en «Desfases»). */
+  const ownRows = (et) => (et && et.length ? et : [{ id: 'A', duration: '', links: '', a: '', m: '', b: '' }]);
+  /** Lo que se sabe de las partes sin las familias: nunca «Leer» ni «Discretas»; sin a, m y b, ni el TCL ni las réplicas. */
+  function ownStatic(et) {
+    const t = EO.parse(ownRows(et));
+    const r = { read: 'own', disc: 'own' };
+    if (!t.amb) { r.tcl = 'noAmb'; r.rep = 'noAmb'; }
+    return r;
+  }
+  /** La tabla propia como proyecto (ee=own): fuera las partes que no permite (reasons[p] distinto de true) y la otra ruta. */
+  function withOwn(s, reasons) {
+    const out = clone(s);
+    out.ee = E.OWN;
+    return keepParts(s, out, E.PARTS.filter((p) => reasons[p] == null || reasons[p] === true));
+  }
+  /** La clave del texto de la razón de una parte que no se puede marcar. */
+  const whyKey = (p, code) => `exam.page.own.why.${code === 'own' ? (p === 'read' ? 'ownRead' : 'ownDisc') : code}`;
   /** «Volver al laboratorio»: cpm.html con el mismo idioma y la misma notación. */
   const backHref = (s) => `cpm.html#lang=${s.lang}&nota=${s.nota}`;
 
@@ -219,7 +256,8 @@
    *  del detective (los puntos, los extras, la cabecera, el papel, el idioma y lo que está a la vista, no). */
   function searchKey(o) {
     const c = E.check(o);
-    return JSON.stringify({ parts: c.parts, stages: c.ok ? E.stagesOf(c) : null, level: o.level, seed: o.seed, example: o.example || null, det: o.det });
+    return JSON.stringify({ parts: c.parts, stages: c.ok ? E.stagesOf(c) : null, level: o.level, seed: o.seed, example: o.example || null, det: o.det,
+      own: c.own && c.own.ok ? c.own.acts : null });
   }
   /** Los bloques del documento a la vista: el enunciado con su cabecera delante; la solución y la rúbrica con su título. */
   function viewBlocks(d, dv, st, t) {
@@ -260,6 +298,35 @@
     const num = (v) => (state.lang === 'es' ? String(v).replace('.', ',') : String(v));
     const announce = (text) => { if (text !== lastAnnounced) { $('live').textContent = text; lastAnnounced = text; } };
     const loader = FL.create({ doc, onFail: () => { $('loadFailed').hidden = false; }, onOk: () => { $('loadFailed').hidden = true; } });
+    // ---------- F5g: la tabla propia (T007) ----------
+    const isOwn = () => state.ee === E.OWN;
+    /** Las familias de la tabla propia y de las partes marcadas están: ya se puede preguntar a core/exam. */
+    const ownReady = () => loader.ready(familiesOf(state.ep, state.ee));
+    /** ¿Valen las opciones? (con la tabla propia, solo con sus familias). */
+    const okNow = () => (!isOwn() || ownReady()) && E.check(optsOf(state)).ok;
+    let ownLoading = null;
+    let fromLink = true;      // al abrir un enlace: si sus partes no valen con la tabla, se quitan con el aviso
+    let editor = null;
+    let typeTimer = null;
+    /** Qué permite la tabla: lo de siempre (ownStatic) y, con las familias y la tabla sin errores, core/examown.allowed. */
+    function ownReasons() {
+      const r = ownStatic(state.et);
+      if (!ownReady()) return r;
+      const tt = EO.parse(ownRows(state.et));
+      return tt.ok ? Object.assign(r, EO.allowed(tt, { level: state.lv, seed: state.sd, tcl: state.ep.includes('tcl') }).parts) : r;
+    }
+    /** Las filas que llegan del editor: al teclear, solo el «#» y, al dejar de teclear, la página; si no, la página ya. */
+    function onRows(rows, o) {
+      state = Object.assign({}, state, { et: rows });
+      writeHash();
+      root.clearTimeout(typeTimer);
+      if (o && o.typed) typeTimer = root.setTimeout(render, 350); else render();
+    }
+    function ownEditor() {
+      if (!editor) editor = root.PNL.examOwnPage.create({ t, num, lang: () => state.lang, nota: () => state.nota, rows: () => state.et, onRows, need: (f) => loader.need(f) });
+      else editor.sync();
+      return editor;
+    }
 
     function writeHash() {
       const hash = encode(state);
@@ -297,10 +364,11 @@
     const select = (id, label, options, value, onchange) => h('label', { class: 'xm-field' }, [label,
       h('select', { id, onchange: (e) => onchange(e.target.value) }, options.map(([v, text]) => h('option', { value: v, selected: String(v) === String(value) }, [text])))]);
 
-    function partRow(p, c, prop) {
+    function partRow(p, c, prop, why0) {
       const on = state.ep.includes(p);
-      // Con un ejemplo (T013), las partes que no permite no se pueden marcar.
-      const barred = !!state.ee && !(E.partsOf(state.ee) || []).includes(p);
+      // Con un ejemplo (T013), las partes que no permite no se pueden marcar; con la tabla propia (F5g), con su razón debajo.
+      const why = isOwn() && why0 && why0[p] != null && why0[p] !== true ? why0[p] : null;
+      const barred = isOwn() ? !!why : !!state.ee && !(E.partsOf(state.ee) || []).includes(p);
       const name = t(`exam.part.${p}`);
       const toggle = (e) => {
         const ep = E.PARTS.filter((x) => (x === p ? e.target.checked : state.ep.includes(x)));
@@ -321,18 +389,26 @@
           set({ pt: Object.assign({}, state.pt, { [p]: Number(x) }) });
         } }) : null;
       return h('div', { class: on ? 'xm-prow on' : 'xm-prow' }, [
-        h('label', { class: 'xm-pcheck' }, [h('input', { type: 'checkbox', id: `exPart-${p}`, checked: on, disabled: barred && !on, onchange: toggle }), name]),
+        h('label', { class: 'xm-pcheck' }, [h('input', { type: 'checkbox', id: `exPart-${p}`, checked: on, disabled: barred && !on, onchange: toggle, 'aria-describedby': why ? `exWhy-${p}` : null }), name]),
         items, h('div', { class: 'xm-pts' }, [pts]),
+        why ? h('p', { class: 'xo-why', id: `exWhy-${p}` }, [t(whyKey(p, why))]) : null,
       ]);
     }
 
     function form() {
-      const opts = optsOf(state);
+      const own = isOwn();
+      const ready = !own || ownReady();
+      // Con la tabla propia y sin sus familias todavía, las partes y los puntos de siempre (sin el proyecto).
+      const opts = ready ? optsOf(state) : Object.assign(optsOf(state), { example: null, own: undefined });
       const c = E.check(opts);
       const prop = c.ok || c.errors.every((e) => e.key !== 'empty') ? E.points(opts) : {};
+      const why = own ? ownReasons() : null;
       const levels = E.LEVELS.map((l) => [l, t(`mq.level.${l}`)]);
       // El proyecto (T013): la tabla generada o un ejemplo de los apuntes; encoge con su columna (los nombres son largos).
-      const project = select('exProject', t('exam.page.project'), [['', t('exam.page.projectGen')], ...E.EXAMPLES.map((id) => [id, t(`exam.ex.${id}`)])], state.ee, (v) => set(withExample(state, v)));
+      const project = select('exProject', t('exam.page.project'), [['', t('exam.page.projectGen')], ...E.EXAMPLES.map((id) => [id, t(`exam.ex.${id}`)]), [E.OWN, t('exam.page.projectOwn')]], state.ee, (v) => {
+        if (editor) editor.reset();
+        set(v === E.OWN ? withOwn(state, ownStatic(state.et)) : withExample(state, v));
+      });
       project.classList.add('xm-project');
       const top = h('div', { class: 'xm-row' }, [
         select('exLevel', t('exam.page.level'), levels, state.lv, (v) => set({ lv: v })),
@@ -341,7 +417,7 @@
         select('exModels', t('exam.page.models'), Array.from({ length: E.MAX_MODELS }, (_, i) => [i + 1, String(i + 1)]), state.em, (v) => set({ em: Number(v) })),
         project,
       ]);
-      const groups = GROUPS.map((g) => h('div', { class: 'xm-group' }, [h('p', { class: 'xm-group-name' }, [t(`exam.page.group.${g.id}`)]), ...g.parts.map((p) => partRow(p, c, prop))]));
+      const groups = GROUPS.map((g) => h('div', { class: 'xm-group' }, [h('p', { class: 'xm-group-name' }, [t(`exam.page.group.${g.id}`)]), ...g.parts.map((p) => partRow(p, c, prop, why))]));
       let total;
       if (!state.ep.length) total = h('p', { class: 'xm-warn', role: 'status' }, [t('exam.page.empty')]);
       else {
@@ -353,9 +429,14 @@
       const parts = h('fieldset', { class: 'xm-parts' }, [h('legend', {}, [t('exam.page.parts')]), h('p', { class: 'xm-hint' }, [t('exam.page.partsHint')]), ...groups,
         h('div', { class: 'xm-sum' }, [total, reset])]);
       const out = [h('p', { class: 'xm-lead' }, [t('exam.page.lead')]), top];
-      if (state.ee) out.push(h('p', { id: 'exExampleNote', class: 'xm-hint', role: 'status' }, [t('exam.page.exampleNote')]));
+      if (own) out.push(ready ? ownEditor().el : h('section', { class: 'xo', id: 'exOwnBox', 'aria-busy': 'true' }, [h('h2', {}, [t('exam.page.own.title')])]));
+      else if (state.ee) out.push(h('p', { id: 'exExampleNote', class: 'xm-hint', role: 'status' }, [t('exam.page.exampleNote')]));
       out.push(parts);
-      for (const k of ['detOwn', 'detOwnEx']) if (c.warnings.some((x) => x.key === k)) out.push(h('p', { class: 'xm-warn', role: 'status' }, [t(`exam.page.${k}`)]));
+      for (const k of ['detOwn', 'detOwnEx', 'detOwnTable']) if (c.warnings.some((x) => x.key === k)) out.push(h('p', { class: 'xm-warn', role: 'status' }, [t(`exam.page.${k}`)]));
+      // F5g (AC19): el enlace de la tabla que no cabe en un QR de la versión 20 va solo escrito, y se avisa.
+      if (own && ready && c.ok && state.ea.includes('q')) {
+        try { root.PNL.qr.encode(EO.studentLink(c.own, state.lang, state.nota), { ecc: 'M' }); } catch { out.push(h('p', { class: 'xm-warn', id: 'exQrLong', role: 'status' }, [t('exam.page.qrLong')])); }
+      }
       if (state.ep.includes('det') && !state.ep.includes('roy') && !state.ep.includes('pert')) {
         out.push(h('div', { class: 'xm-row' }, [select('exDetGraph', t('exam.page.detGraph'), [['aon', t('exam.page.graphAon')], ['aoa', t('exam.page.graphAoa')]], state.ed, (v) => set({ ed: v }))]));
       }
@@ -411,7 +492,7 @@
         const fail = () => announce(t('exam.page.copyFailed'));
         try { root.navigator.clipboard.writeText(root.location.href).then(done, fail); } catch { fail(); }
       } }, [t('exam.page.copy')]);
-      const ok = E.check(optsOf(state)).ok;
+      const ok = okNow();
       const print = h('button', { type: 'button', id: 'exPrint', class: 'ghost primary', disabled: true, onclick: () => { endPrintAll(); root.print(); } }, [t('exam.page.print')]);
       const all = h('button', { type: 'button', id: 'exPrintAll', class: 'ghost', disabled: !ok || !!printJob, onclick: startPrintAll }, [t('exam.page.printAll')]);
       return [h('div', { class: 'xm-side-head' }, [tabs, models]), h('div', { class: 'xm-actions' }, [print, all, copy]),
@@ -421,7 +502,24 @@
     }
 
     function render() {
-      const focused = doc.activeElement && doc.activeElement.id;
+      const ae = doc.activeElement;
+      const focused = ae && ae.id;
+      const caret = ae && ae.tagName === 'INPUT' && ae.type === 'text' ? [ae.selectionStart, ae.selectionEnd] : null;
+      root.clearTimeout(typeTimer);
+      if (isOwn()) {
+        if (!ownReady()) {
+          if (!ownLoading) ownLoading = (loader.need(familiesOf(state.ep, state.ee)) || Promise.resolve()).then(() => { ownLoading = null; render(); }, () => { ownLoading = null; });
+        } else {
+          // Las partes marcadas que la tabla no permite se quitan; al abrir un enlace, con el aviso de la dirección (AC6).
+          const w = withOwn(state, ownReasons());
+          if (JSON.stringify(w) !== JSON.stringify(state)) {
+            state = w;
+            writeHash();
+            if (fromLink) { $('urlWarning').hidden = false; $('urlWarning').textContent = I.t(state.lang, 'app.urlWarning'); }
+          }
+          fromLink = false;
+        }
+      } else fromLink = false;
       // Lo plegado se lee del DOM: el evento toggle llega más tarde que un cambio hecho justo después de abrirlo (CI 149).
       const more = doc.querySelector('.xm-more');
       if (more) moreOpen = more.open;
@@ -433,7 +531,10 @@
         h('section', { class: 'xm-side', 'aria-label': t(`exam.page.docs.${state.dv}`) }, side()),
       ]));
       preview();
-      if (focused && $(focused)) $(focused).focus();
+      if (focused && $(focused)) {
+        $(focused).focus();
+        if (caret) try { $(focused).setSelectionRange(caret[0], caret[1]); } catch { /* no es de texto */ }
+      }
     }
 
     // ---------- la vista previa (T011): modelos a trozos y documentos en caché ----------
@@ -559,7 +660,7 @@
       }
       printJob = null;
       if ($('exPrintStatus')) $('exPrintStatus').textContent = '';
-      if ($('exPrintAll')) $('exPrintAll').disabled = !E.check(optsOf(state)).ok;
+      if ($('exPrintAll')) $('exPrintAll').disabled = !okNow();
       doc.documentElement.classList.add('xm-print-all');
       root.print();
     }
@@ -569,7 +670,7 @@
       doc.documentElement.classList.remove('xm-print-all');
       clear($('exPrintOut'));
       if ($('exPrintStatus')) $('exPrintStatus').textContent = '';
-      if ($('exPrintAll')) $('exPrintAll').disabled = !E.check(optsOf(state)).ok;
+      if ($('exPrintAll')) $('exPrintAll').disabled = !okNow();
     }
     /** Las opciones ya no son las de la búsqueda (no valen o faltan familias): se abandona, sin dibujar nada (I-F4). */
     function stop() {
@@ -607,7 +708,15 @@
     }
     function preview() {
       const o = optsOf(state);
-      if (!E.check(o).ok) { stop(); idle(); pendingSince = 0; clear($('exPreview')); if (printJob) endPrintAll(); return; }
+      if (isOwn() && !ownReady()) { stop(); pending(); return; }
+      const c0 = E.check(o);
+      if (!c0.ok) {
+        stop(); idle(); pendingSince = 0; clear($('exPreview')); if (printJob) endPrintAll();
+        // F5g: con la tabla propia vacía o con errores, la vista previa dice por qué (AC4).
+        const er = c0.errors.find((e) => e.key === 'own');
+        if (er) message(t(er.params.empty || root.PNL.examOwnPage.untouched(ownRows(state.et)) ? 'exam.page.own.empty' : 'exam.page.own.invalid'), 'xm-hint xm-own-msg');
+        return;
+      }
       // Las familias de las partes marcadas, antes de buscar.
       const p = loader.need(familiesOf(state.ep, state.ee));
       if (p) { if (searchKey(o) !== search.key) stop(); pending(); p.then(() => { if (loader.ready(familiesOf(state.ep, state.ee))) preview(); }, () => {}); return; }
@@ -631,6 +740,8 @@
     $('selNota').addEventListener('change', (e) => set({ nota: e.target.value }));
     root.addEventListener('hashchange', () => {
       if (root.location.hash === encode(state)) return;
+      fromLink = true;
+      if (editor) editor.reset();
       read();
       writeHash();
       render();
@@ -638,11 +749,12 @@
     api.state = () => ({
       state: clone(state), hash: root.location.hash, opts: optsOf(state), families: familiesOf(state.ep, state.ee), ready: loader.ready(familiesOf(state.ep, state.ee)),
       models: search.models.map((m) => ({ letter: m.letter, ok: m.ok, sdUsed: m.sdUsed, tries: m.tries })), searches: search.searches,
-      pending: !current, doc: current && { k: current.k, meta: current.d.meta, values: current.d.values, points: current.d.points, link: current.d.link }, sheets: current ? sheets : 0,
+      pending: !current, ownReady: isOwn() && ownReady(), reasons: isOwn() ? ownReasons() : null, doc: current && { k: current.k, meta: current.d.meta, values: current.d.values, points: current.d.points, link: current.d.link }, sheets: current ? sheets : 0,
     });
   }
 
-  const api = { KEYS, DEFAULTS, HEADER_MAX, GROUPS, headerLength, clipText, decode, load, encode, optsOf, familiesOf, backHref, docCtx, searchKey, viewBlocks, pageCss, footOf, statusOf, withExample };
+  const api = { KEYS, DEFAULTS, HEADER_MAX, GROUPS, headerLength, clipText, decode, load, encode, optsOf, familiesOf, backHref, docCtx, searchKey, viewBlocks, pageCss, footOf, statusOf, withExample,
+    withOwn, ownStatic, ownRows, whyKey };
   root.PNL = root.PNL || {};
   root.PNL.examApp = api;
   if (isNode) module.exports = api;

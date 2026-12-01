@@ -5,7 +5,8 @@
  * que la familia llegó; un script que no carga se quita y se avisa (onFail), y el reintento pide la familia entera; al
  * llegar todas las que fallaron, onOk (quita el aviso). La familia está cuando están los globales que deja (READY).
  * Familias: el enunciado (sg), las redes y el detective (lab) y lo estocástico (st), las de moodle.html; examen.html
- * añade la rúbrica de probabilidad y la tabla de la normal (pr) y las explicaciones del detective (dt).
+ * añade la rúbrica de probabilidad y la tabla de la normal (pr) y las explicaciones del detective (dt) y, con la tabla
+ * propia (F5g), su editor (xo) y los lectores de enlaces (xl) y de .xml (xm).
  * create({ doc, PNL, onFail, onOk }) → { need(familias) (null si ya están; si no, la promesa), ready(familias), family(f) }.
  */
 (function (root) {
@@ -27,6 +28,12 @@
     // los enunciados de los apuntes (statements, que usa examples: después de xe).
     xe: ['js/core/examples.js', 'js/core/stochex.js'],
     xs: ['js/core/statements.js'],
+    // F5g (plan P6 y P9): la tabla propia del examen: el editor (xo, al elegirla); los lectores de los enlaces del laboratorio
+    // (xl, al pulsar «Cargar») y del .xml de MS Project y ProjectLibre con sus textos (xm, al abrir un archivo; gpr, para
+    // saber qué relaciones sobran).
+    xo: ['js/exam-own.js'],
+    xl: ['js/core/examples.js', 'js/core/stochex.js', 'js/core/gpr.js', 'js/core/gprex.js'],
+    xm: ['js/core/xml.js', 'js/core/gpr.js', 'js/core/mspdi.js', 'js/i18n-xch.js'],
     // F5d (T008, P8): exportar una red del documento, al abrir el menú «Exportar» (con su hoja, que no hace esperar).
     fx: ['css/fx.css', 'js/i18n-fx.js', 'js/views/fig-tikz.js', 'js/fig-export.js'],
   };
@@ -39,6 +46,9 @@
     dt: (P) => !!P.i18nDet,
     xe: (P) => !!P.examples && !!P.stochex,
     xs: (P) => !!P.statements,
+    xo: (P) => !!P.examOwnPage,
+    xl: (P) => !!P.examples && !!P.stochex && !!P.gpr && !!P.gprex,
+    xm: (P) => !!P.xml && !!P.gpr && !!P.mspdi && !!P.i18nXch,
     fx: (P) => !!P.figExport && !!P.figTikz && !!P.i18nFx,
   };
 

@@ -23,7 +23,14 @@ test('F3f T010 · las familias de moodle.html no cambian (sg, lab, st) y examen.
   assert.deepEqual(FL.FAMILIES.xs, ['js/core/statements.js']);
   // F5d (T008): exportar una red del documento, con su hoja (fx).
   assert.deepEqual(FL.FAMILIES.fx, ['css/fx.css', 'js/i18n-fx.js', 'js/views/fig-tikz.js', 'js/fig-export.js']);
-  assert.deepEqual(Object.keys(FL.FAMILIES), ['sg', 'lab', 'st', 'pr', 'dt', 'xe', 'xs', 'fx']);
+  // F5g (T007): la tabla propia: el editor (xo), los lectores de enlaces del laboratorio (xl) y del .xml (xm).
+  assert.deepEqual(FL.FAMILIES.xo, ['js/exam-own.js']);
+  assert.deepEqual(FL.FAMILIES.xl, ['js/core/examples.js', 'js/core/stochex.js', 'js/core/gpr.js', 'js/core/gprex.js']);
+  assert.deepEqual(FL.FAMILIES.xm, ['js/core/xml.js', 'js/core/gpr.js', 'js/core/mspdi.js', 'js/i18n-xch.js']);
+  assert.deepEqual(Object.keys(FL.FAMILIES), ['sg', 'lab', 'st', 'pr', 'dt', 'xe', 'xs', 'xo', 'xl', 'xm', 'fx']);
+  assert.equal(FL.READY.xo({ examOwnPage: {} }), true); assert.equal(FL.READY.xo({}), false);
+  assert.equal(FL.READY.xl({ examples: {}, stochex: {}, gpr: {}, gprex: {} }), true); assert.equal(FL.READY.xl({ examples: {}, stochex: {} }), false);
+  assert.equal(FL.READY.xm({ xml: {}, gpr: {}, mspdi: {}, i18nXch: {} }), true); assert.equal(FL.READY.xm({ xml: {} }), false);
   assert.equal(FL.READY.xe({ examples: {}, stochex: {} }), true); assert.equal(FL.READY.xe({ examples: {} }), false);
   assert.equal(FL.READY.xs({ statements: {} }), true); assert.equal(FL.READY.xs({}), false);
   for (const f of Object.values(FL.FAMILIES).flat()) assert.ok(fs.existsSync(path.join(ROOT, f)), `existe ${f}`);

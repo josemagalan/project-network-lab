@@ -25,11 +25,12 @@ test('F3f T010 · el estado por defecto: partes «Tiempos» y «Holguras», nive
   const { state, warning } = EA.load('', '', 'es-ES');
   assert.equal(warning, undefined);
   assert.deepEqual(state, {
-    lang: 'es', nota: 'en', ep: ['times', 'floats'], lv: 'medium', sd: 1, em: 1, eq: [], pt: {}, ee: '', ed: 'aon', ea: 'ingq',
+    lang: 'es', nota: 'en', ep: ['times', 'floats'], lv: 'medium', sd: 1, em: 1, eq: [], pt: {}, ee: '', et: null, ed: 'aon', ea: 'ingq',
     eh: { subject: '', call: '', date: '', duration: '', instructions: '' }, pp: 'a4', dv: 's', mi: 0,
   });
   assert.equal(EA.encode(state), DEF);
-  assert.deepEqual(EA.KEYS, ['lang', 'nota', 'ep', 'lv', 'sd', 'em', 'eq', 'pt', 'ee', 'ed', 'ea', 'eh', 'pp', 'dv', 'mi']);
+  // F5g (T007): et, la tabla propia, después de ee.
+  assert.deepEqual(EA.KEYS, ['lang', 'nota', 'ep', 'lv', 'sd', 'em', 'eq', 'pt', 'ee', 'et', 'ed', 'ea', 'eh', 'pp', 'dv', 'mi']);
 });
 
 test('F3f T010 · el idioma: el del «#», si no el de ?lang= y si no el del navegador (como moodle.html)', () => {
