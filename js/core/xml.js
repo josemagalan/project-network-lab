@@ -33,7 +33,7 @@
     let bad = false;
     const out = s.replace(/&([^;&\s]{0,10});?/g, (m, ent) => {
       if (!m.endsWith(';')) { bad = true; return ''; }
-      if (NAMED[ent]) return NAMED[ent];
+      if (Object.prototype.hasOwnProperty.call(NAMED, ent)) return NAMED[ent];   // no las del prototipo (&toString;; revisión F12)
       const n = /^#x[0-9A-Fa-f]{1,6}$/.test(ent) ? parseInt(ent.slice(2), 16) : /^#\d{1,7}$/.test(ent) ? parseInt(ent.slice(1), 10) : NaN;
       if (!(n === 0x9 || n === 0xA || n === 0xD || (n >= 0x20 && n <= 0xD7FF) || (n >= 0xE000 && n <= 0xFFFD) || (n >= 0x10000 && n <= 0x10FFFF))) {
         bad = true; return '';

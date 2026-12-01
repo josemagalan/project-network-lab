@@ -95,7 +95,7 @@
     for (const r of rels) {
       const key = `${r.from}>${r.to}`;
       if (!seen.has(key)) { seen.add(key); L.push(r); continue; }
-      const id = `${r.from}${r.type}${r.to}`;
+      const id = `@aux${L.length}`;   // no choca con ningún identificador (revisión F8)
       const at = Math.max(0, (r.type[0] === 'S' ? times[r.from].ES : times[r.from].EF) + r.lag);
       tm[id] = { ES: rnd(at), EF: rnd(at) };
       const type = lang === 'en' ? r.type : ES_NAME[r.type];
@@ -203,14 +203,23 @@
   const MAX_ACTS = 30;                               // como la tabla propia (project.MAX_ACTIVITIES)
   const MAX_RELS = 120;                              // como core/gpr
   const MAX_RES = 3;                                 // como core/resource
+  // Lo que cabe en las casillas de la tabla propia (urlstate.LIMITS y urlstate.RS; tests/f5f-mspdi-read.test.js lo comprueba).
+  const LINKS_MAX = 200; const NAME_MAX = 80; const RES_NAME_MAX = 20; const CAP_MAX = 9999;
   const ID_RE = /^[A-Z0-9]{1,4}$/;
-  const NAME_ID = /^([A-Za-z0-9]{1,4})(?:\.\s*([\s\S]*))?$/;   // «A. Nombre» o «A»
-  const RESERVED = new Set(['INI', 'FIN', 'END', 'PRIN', 'START', 'FS', 'SS', 'FF', 'SF', 'FC', 'CC', 'CF']);
+  // «A. Nombre» (con espacio tras el punto) y, si todo el archivo es así, «A» suelto (lo que escribe el portal; revisión
+  // F17: «1.1 Excavación» o «Plan» no son identificadores).
+  const DOTTED = /^([A-Za-z0-9]{1,4})\.\s+(\S[\s\S]*)$/;
+  const BARE = /^[A-Za-z0-9]{1,4}$/;
+  const RESERVED = new Set(['INI', 'FIN', 'END', 'PRIN', 'START']);
+  const TYPE_CODES = new Set(['FS', 'SS', 'FF', 'SF', 'FC', 'CC', 'CF']);   // reservados solo en generalizadas (revisión F3)
   const TYPE_OF = { 0: 'FF', 1: 'FS', 2: 'SF', 3: 'SS' };
   const CODE = { FS: 'FS', SS: 'SS', FF: 'FF', SF: 'SF', FC: 'FS', CC: 'SS', CF: 'SF' };
+  const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   const AUX_RE = /^\[([A-Za-z0-9]{1,4}) (FS|SS|FF|SF|FC|CC|CF)(?:[+\-−]\d+(?:[.,]\d+)?)? ([A-Za-z0-9]{1,4})\]$/;
-  const LAG_PCT = new Set([19, 20]);                 // desfase en porcentaje de la predecesora (LinkLag = % × 10)
-  const LAG_ELAPSED = new Set([4, 6, 8, 10, 12, 20, 36, 38, 40, 42, 44, 48, 52]);   // formatos «transcurridos» (e)
+  // Formatos de LagFormat (MSPDI): 19 %, 20 e%, 51 %?, 52 e%? (LinkLag = % × 10); los «e» y los «?» transcurridos, en
+  // décimas de minuto de reloj (revisión F9). Los demás, en décimas de minuto de trabajo.
+  const LAG_PCT = new Set([19, 20, 51, 52]);
+  const LAG_ELAPSED = new Set([4, 6, 8, 10, 12, 36, 38, 40, 42, 44]);
   const round2 = (x) => Math.round(x * 100) / 100;
   const num = (s, def) => { const v = s == null || s === '' ? NaN : Number(s); return Number.isFinite(v) ? v : def; };
 
@@ -222,12 +231,12 @@
     return d * 24 * 60 + h * 60 + mi + se / 60;
   }
 
-  // Letras para las tareas sin identificador: A…Z, A1…Z1, A2…; sin repetir las que ya están.
-  function* freshIds(used) {
+  // Letras para las tareas sin identificador: A…Z, A1…Z1, A2…; sin repetir las que ya están ni las reservadas.
+  function* freshIds(used, reserved) {
     for (let k = 0; ; k++) {
       for (let c = 0; c < 26; c++) {
         const id = String.fromCharCode(65 + c) + (k ? String(k) : '');
-        if (!used.has(id) && !RESERVED.has(id)) yield id;
+        if (!used.has(id) && !reserved(id)) yield id;
       }
     }
   }
@@ -251,11 +260,13 @@
   }
 
   /**
-   * Texto de un .xml → { ok: true, view: 'work'|'gpr'|'rs', mode, rows, res?, warnings } o { ok: false, error }.
+   * Texto de un .xml → { ok: true, view: 'work'|'gpr'|'rs', mode, rows, res?, warnings } o { ok: false, error, ids? }.
    * opts: { lang } (cómo se escriben los tipos en las filas de precedencias generalizadas). Las filas son las de la tabla
    * propia de la vista (las valida el parse de la vista: ciclos, límites de duraciones y usos). Errores: tooBig, badXml,
-   * notMspdi, noTasks, tooMany. Avisos ({ code, ids, names? }, uno por clase): summary, newIds, rounded, constraint,
-   * lagPct, lagElapsed, linkDropped, material, tooManyRes, resDropped.
+   * notMspdi, noTasks, tooMany, tooLong (con ids: la casilla de relaciones no cabe). Avisos ({ code, ids, names? }, uno por
+   * clase): summary, inactive, newIds, rounded, nameCut, constraint, lagPct, lagElapsed, linkDropped, material,
+   * tooManyRes, resDropped. Todo es lineal en el tamaño del archivo (revisión F4): índices por tarea y por recurso, y los
+   * topes de cantidad antes de recorrer las relaciones.
    */
   function read(text, opts) {
     const lang = (opts && opts.lang) || 'es';
@@ -266,81 +277,122 @@
     if (root.name !== 'Project' || (!tasksEl && !X.child(root, 'SaveVersion') && !X.child(root, 'Calendars'))) return { ok: false, error: 'notMspdi' };
     const t = X.text;
     const mpd = num(t(root, 'MinutesPerDay'), MPD) || MPD;
+    const tol = 0.5 / mpd + 1e-9;   // medio minuto: la precisión con la que el archivo guarda duraciones y desfases (revisión F1)
     const pStart = t(root, 'StartDate') || '';
-    const warn = {};
+    const warn = new Map();
     // Aviso de una clase: who es una tarea (su identificador se pone al final) o un identificador; name, un nombre.
     const note = (code, who, name) => {
-      const w = (warn[code] = warn[code] || { code, ids: [] });
-      if (who != null && !w.ids.includes(who)) w.ids.push(who);
-      if (name != null && !(w.names = w.names || []).includes(name)) w.names.push(name);
+      if (!warn.has(code)) warn.set(code, { code, ids: new Set(), names: new Set() });
+      const w = warn.get(code);
+      if (who != null) w.ids.add(who);
+      if (name != null) w.names.add(name);
     };
 
-    // Tareas: fuera la del proyecto (UID 0 o nivel 0), las vacías y las de resumen (con aviso).
+    // Tareas: fuera la del proyecto (UID 0 o nivel 0), las vacías, las de resumen y las inactivas (con aviso).
     const all = X.kids(tasksEl, 'Task').map((el) => ({ el, uid: t(el, 'UID'), name: t(el, 'Name') || '' }));
     const byUid = new Map(all.map((x) => [x.uid, x]));
-    const summary = new Set();
+    const gone = new Set();    // de resumen: sus relaciones se avisan
+    const quiet = new Set();   // la del proyecto, las vacías y las inactivas: sus relaciones se quitan sin más
     const tasks = [];
     for (const x of all) {
-      if (x.uid === '0' || t(x.el, 'OutlineLevel') === '0' || t(x.el, 'IsNull') === '1') { summary.add(x.uid); continue; }
-      if (t(x.el, 'Summary') === '1') { summary.add(x.uid); note('summary', null, x.name); continue; }
+      if (x.uid === '0' || t(x.el, 'OutlineLevel') === '0' || t(x.el, 'IsNull') === '1') { quiet.add(x.uid); continue; }
+      if (t(x.el, 'Summary') === '1') { gone.add(x.uid); note('summary', null, x.name); continue; }
+      if (t(x.el, 'Active') === '0') { quiet.add(x.uid); note('inactive', null, x.name); continue; }
       tasks.push(x);
     }
     if (!tasks.length) return { ok: false, error: 'noTasks' };
+    // Cada hito auxiliar quita una tarea y une dos relaciones en una: más de esto no puede quedar dentro de los topes.
+    if (tasks.length > MAX_ACTS + MAX_RELS) return { ok: false, error: 'tooMany' };
+    const linksOf = new Map(tasks.map((x) => [x, X.kids(x.el, 'PredecessorLink')]));
+    if ([...linksOf.values()].reduce((s, l) => s + l.length, 0) > 2 * MAX_RELS + MAX_ACTS) return { ok: false, error: 'tooMany' };
 
-    // Relaciones, con el tipo y el desfase en días.
-    const dOf = (x) => {
-      const m = minutes(t(x.el, 'Duration'));
-      return m == null ? 0 : m / mpd;
-    };
-    for (const x of tasks) x.d = dOf(x);
-    const rels = [];
+    // Relaciones, con el tipo y el desfase en días (a dos decimales, salvo la diferencia de medio minuto del archivo).
+    for (const x of tasks) { const m = minutes(t(x.el, 'Duration')); x.d = m == null ? 0 : m / mpd; }
+    const lagFix = (v, x) => { const r = round2(v); if (Math.abs(r - v) > tol) note('rounded', x); return r === 0 ? 0 : r; };
+    let rels = [];
     for (const x of tasks) {
-      for (const l of X.kids(x.el, 'PredecessorLink')) {
-        const from = byUid.get(t(l, 'PredecessorUID'));
-        if (!from || summary.has(from.uid) || t(l, 'CrossProject') === '1') { note('linkDropped', x); continue; }
-        const type = TYPE_OF[t(l, 'Type') == null ? 1 : t(l, 'Type')] || 'FS';
+      for (const l of linksOf.get(x)) {
+        const fromUid = t(l, 'PredecessorUID');
+        if (quiet.has(fromUid)) continue;
+        const from = byUid.get(fromUid);
+        if (!from || gone.has(fromUid) || t(l, 'CrossProject') === '1') { note('linkDropped', x); continue; }
+        const tt = t(l, 'Type') == null ? '1' : t(l, 'Type');
+        const type = own(TYPE_OF, tt) ? TYPE_OF[tt] : 'FS';
         const raw = num(t(l, 'LinkLag'), 0);
         const fmt = num(t(l, 'LagFormat'), 7);
         let lag;
         if (LAG_PCT.has(fmt)) { lag = (raw / 10 / 100) * from.d; note('lagPct', x); }
         else if (LAG_ELAPSED.has(fmt)) { lag = raw / 10 / 1440; note('lagElapsed', x); }
         else lag = raw / 10 / mpd;
-        rels.push({ from, to: x, type, lag });
+        rels.push({ from, to: x, type, lag: lagFix(lag, x) });
       }
     }
 
     // Hitos auxiliares «[A TIPO±d B]» (los escribe el portal para ProjectLibre): si encajan, una relación directa A→B.
-    const idOfName = (x) => { const m = NAME_ID.exec(x.name.trim()); return m ? m[1].toUpperCase() : null; };
-    const aux = new Set();
+    const nameId = (x) => { const s = x.name.trim(); const m = DOTTED.exec(s); return m ? m[1].toUpperCase() : BARE.test(s) ? s.toUpperCase() : null; };
+    const into = new Map(); const out = new Map();
+    for (const r of rels) { (into.get(r.to) || into.set(r.to, []).get(r.to)).push(r); (out.get(r.from) || out.set(r.from, []).get(r.from)).push(r); }
+    const aux = new Set(); const dropped = new Set(); const replaced = new Map(); const auxTo = new Map();
     for (const x of tasks) {
       const m = AUX_RE.exec(x.name.trim());
-      if (!m || x.d !== 0) continue;
-      const into = rels.filter((r) => r.to === x);
-      const out = rels.filter((r) => r.from === x);
-      if (into.length !== 1 || out.length !== 1) continue;
-      const [a, b] = [into[0].from, out[0].to];
+      if (!m || Math.abs(x.d) > tol) continue;
+      const i = into.get(x) || []; const o = out.get(x) || [];
+      if (i.length !== 1 || o.length !== 1) continue;
+      const [a, b] = [i[0].from, o[0].to];
       const type = CODE[m[2]];
-      const okA = idOfName(a) === m[1].toUpperCase() && into[0].type === (type[0] === 'S' ? 'SS' : 'FS');
-      const okB = idOfName(b) === m[3].toUpperCase() && out[0].type === (type[1] === 'S' ? 'FS' : 'FF') && Math.abs(out[0].lag) < 1e-9;
-      if (!okA || !okB || aux.has(a) || aux.has(b)) continue;
+      const okA = !aux.has(a) && nameId(a) === m[1].toUpperCase() && i[0].type === (type[0] === 'S' ? 'SS' : 'FS');
+      const okB = !aux.has(b) && nameId(b) === m[3].toUpperCase() && o[0].type === (type[1] === 'S' ? 'FS' : 'FF') && o[0].lag === 0;
+      if (!okA || !okB) continue;
       aux.add(x);
-      const k = rels.indexOf(out[0]);
-      rels.splice(k, 1, { from: a, to: b, type, lag: into[0].lag });
-      rels.splice(rels.indexOf(into[0]), 1);
+      dropped.add(i[0]);
+      replaced.set(o[0], { from: a, to: b, type, lag: i[0].lag });
+      auxTo.set(x, b);   // un aviso del desfase que pasaba por el hito, a la sucesora (revisión N2)
     }
+    rels = rels.filter((r) => !dropped.has(r)).map((r) => replaced.get(r) || r);
     const acts = tasks.filter((x) => !aux.has(x));
-    const keptRels = rels.filter((r) => !aux.has(r.from) && !aux.has(r.to));
-    if (acts.length > MAX_ACTS || keptRels.length > MAX_RELS) return { ok: false, error: 'tooMany' };
+    if (acts.length > MAX_ACTS || rels.length > MAX_RELS) return { ok: false, error: 'tooMany' };
 
-    // Identificadores: «A. Nombre» o «A»; los que faltan o se repiten, letras en orden (aviso newIds).
+    // Recursos de trabajo (Type 1) con algún uso en las actividades; los demás, con aviso. Un índice por recurso.
+    const actByUid = new Map(acts.map((x) => [x.uid, x]));
+    const byRes = new Map();
+    for (const a of X.kids(X.child(root, 'Assignments'), 'Assignment')) {
+      const ta = actByUid.get(t(a, 'TaskUID'));
+      const u = num(t(a, 'Units'), 0);
+      if (!ta || !(u > 0)) continue;
+      const rid = t(a, 'ResourceUID');
+      if (!byRes.has(rid)) byRes.set(rid, new Map());
+      const m = byRes.get(rid);
+      m.set(ta, (m.get(ta) || 0) + u);
+    }
+    const resList = [];
+    for (const r of X.kids(X.child(root, 'Resources'), 'Resource')) {
+      const uid = t(r, 'UID');
+      if (uid === '0' || t(r, 'IsNull') === '1' || !byRes.has(uid)) continue;
+      if ((t(r, 'Type') || '1') !== '1') { note('material', null, t(r, 'Name') || ''); continue; }
+      if (resList.length >= MAX_RES) { note('tooManyRes', null, t(r, 'Name') || ''); continue; }
+      resList.push({ name: (t(r, 'Name') || '').trim(), max: num(t(r, 'MaxUnits'), Infinity), uses: byRes.get(uid) });
+      byRes.delete(uid);   // un UID repetido no cuenta dos veces
+    }
+
+    // La vista, con los desfases ya redondeados (revisión F11).
+    const view = viewOf(rels, resList.length > 0);
+    if (view === 'gpr' && resList.length) note('resDropped', null, null);
+    const res = view === 'rs' ? resList : [];
+
+    // Identificadores: «A. Nombre»; «A» suelto si todo el archivo es así; los que faltan o se repiten, letras en orden
+    // (aviso newIds). Los códigos de tipo (CC, FF…) solo están reservados en generalizadas (revisión F3).
+    const reserved = (id) => RESERVED.has(id) || (view === 'gpr' && TYPE_CODES.has(id));
+    const portal = acts.every((x) => { const s = x.name.trim(); return !s || BARE.test(s) || DOTTED.test(s); });
     const used = new Set();
     for (const x of acts) {
-      const m = NAME_ID.exec(x.name.trim());
-      const id = m && m[1].toUpperCase();
-      if (id && ID_RE.test(id) && !RESERVED.has(id) && !used.has(id)) { x.id = id; x.label = (m[2] || '').trim(); used.add(id); }
+      const s = x.name.trim();
+      const m = DOTTED.exec(s);
+      const id = m ? m[1].toUpperCase() : portal && BARE.test(s) ? s.toUpperCase() : null;
+      if (id && ID_RE.test(id) && !reserved(id) && !used.has(id)) { x.id = id; x.label = m ? m[2].trim() : ''; used.add(id); }
     }
-    const gen = freshIds(used);
+    const gen = freshIds(used, reserved);
     for (const x of acts) if (!x.id) { x.id = gen.next().value; x.label = x.name.trim(); used.add(x.id); note('newIds', x.id); }
+    for (const x of acts) if (x.label.length > NAME_MAX) { x.label = x.label.slice(0, NAME_MAX); note('nameCut', x); }
 
     // Restricciones y tareas manuales (la de no comenzar antes del inicio del proyecto no cuenta).
     for (const x of acts) {
@@ -350,78 +402,67 @@
       if (!harmless || t(x.el, 'Manual') === '1') note('constraint', x);
     }
 
-    // Recursos de trabajo (Type 1) con algún uso en las actividades; los demás, con aviso.
-    const resEls = X.kids(X.child(root, 'Resources'), 'Resource').filter((r) => t(r, 'UID') !== '0' && t(r, 'IsNull') !== '1');
-    const asg = X.kids(X.child(root, 'Assignments'), 'Assignment');
-    const actByUid = new Map(acts.map((x) => [x.uid, x]));
-    const resList = [];
-    for (const r of resEls) {
-      const uid = t(r, 'UID');
-      const mine = asg.filter((a) => t(a, 'ResourceUID') === uid && actByUid.has(t(a, 'TaskUID')) && num(t(a, 'Units'), 0) > 0);
-      if (!mine.length) continue;
-      if ((t(r, 'Type') || '1') !== '1') { note('material', null, t(r, 'Name') || ''); continue; }
-      resList.push({ name: t(r, 'Name') || '', max: num(t(r, 'MaxUnits'), Infinity), asg: mine });
-    }
-    for (const r of resList.slice(MAX_RES)) note('tooManyRes', null, r.name);
-    const res = resList.slice(0, MAX_RES);
-
-    const view = viewOf(keptRels, res.length > 0);
-    if (view === 'gpr' && res.length) note('resDropped', null, null);
-
-    // Duraciones y desfases: dos decimales; en recursos, enteros (aviso rounded).
-    const fix = (v, x) => {
+    // Duraciones: dos decimales; en recursos, enteros (aviso rounded si cambian más que la precisión del archivo).
+    for (const x of acts) {
+      const v = Math.max(0, x.d);
       const r = view === 'rs' ? Math.round(v) : round2(v);
-      if (Math.abs(r - v) > 1e-6) note('rounded', x);
-      return r === 0 ? 0 : r;
-    };
-    for (const x of acts) x.d = Math.max(0, fix(x.d, x));
-    const R = keptRels.map((r) => ({ from: r.from.id, to: r.to.id, type: r.type, lag: fix(r.lag, r.to) }));
+      if (Math.abs(r - v) > tol) note('rounded', x);
+      x.d = r === 0 ? 0 : r;
+    }
     // Una relación repetida (mismo par y tipo) se queda una vez.
     const seen = new Set();
-    const relsOut = R.filter((r) => { const k = `${r.from}>${r.to}>${r.type}`; if (seen.has(k)) return false; seen.add(k); return true; });
+    const relsOut = rels.map((r) => ({ from: r.from.id, to: r.to.id, type: r.type, lag: r.lag }))
+      .filter((r) => { const k = `${r.from}>${r.to}>${r.type}`; if (seen.has(k)) return false; seen.add(k); return true; });
+    // Las relaciones de una fila, con «, »; si así no caben en la casilla, con «,» (revisión N1: lo que el alumno pudo escribir).
+    const linksTo = (x, fmt) => {
+      const parts = relsOut.filter((r) => r.to === x.id).map(fmt);
+      const wide = parts.join(', ');
+      return wide.length > LINKS_MAX ? parts.join(',') : wide;
+    };
 
     const order = new Map(acts.map((x, i) => [x.id, i]));
-    const warnings = () => Object.values(warn).map((w) => {
-      const ids = [...new Set(w.ids.map((v) => (typeof v === 'string' ? v : v.id)).filter(Boolean))]
+    const warnings = () => [...warn.values()].map((w) => {
+      const ids = [...new Set([...w.ids].map((v) => (typeof v === 'string' ? v : (auxTo.get(v) || v).id)).filter(Boolean))]
         .sort((a, b) => order.get(a) - order.get(b));
-      return Object.assign({ code: w.code, ids }, w.names ? { names: w.names } : {});
+      return Object.assign({ code: w.code, ids }, w.names.size ? { names: [...w.names] } : {});
     });
+    // La casilla de relaciones tiene que caber en la tabla: si no, no se abre (revisión F5; recortarla perdería relaciones).
+    const fmt = view === 'gpr' ? (r) => linkText(r, lang) : (r) => r.from;
+    const long = acts.filter((x) => linksTo(x, fmt).length > LINKS_MAX).map((x) => x.id);
+    if (long.length) return { ok: false, error: 'tooLong', ids: long };
+
     if (view === 'work') {
-      const rows = acts.map((x) => ({ id: x.id, name: x.label, duration: String(x.d),
-        links: relsOut.filter((r) => r.to === x.id).map((r) => r.from).join(', ') }));
+      const rows = acts.map((x) => ({ id: x.id, name: x.label, duration: String(x.d), links: linksTo(x, fmt) }));
       return { ok: true, view, mode: 'pred', rows, warnings: warnings() };
     }
     if (view === 'gpr') {
-      const rows = acts.map((x) => ({ id: x.id, name: x.label, duration: String(x.d),
-        links: relsOut.filter((r) => r.to === x.id).map((r) => linkText(r, lang)).join(', ') }));
+      const rows = acts.map((x) => ({ id: x.id, name: x.label, duration: String(x.d), links: linksTo(x, fmt) }));
       return { ok: true, view, rows, warnings: warnings() };
     }
-    // Recursos: usos enteros; disponibilidad ≥ suma de los usos = sin límite (P-C).
+    // Recursos: usos enteros; disponibilidad ≥ suma de los usos = sin límite (P-C); como mucho 9999; nombres de 20.
     const uses = res.map((r) => {
       const u = new Map();
-      for (const a of r.asg) {
-        const x = actByUid.get(t(a, 'TaskUID'));
-        u.set(x.id, (u.get(x.id) || 0) + num(t(a, 'Units'), 0));
-      }
-      for (const [id, v] of u) { const w = Math.round(v); if (Math.abs(w - v) > 1e-6) note('rounded', id); u.set(id, w); }
+      for (const [x, v] of r.uses) { const w = Math.round(v); if (Math.abs(w - v) > 1e-6) note('rounded', x); u.set(x.id, w); }
       return u;
     });
     const resOut = res.map((r, k) => {
+      let name = r.name;
+      if (name.length > RES_NAME_MAX) { name = name.slice(0, RES_NAME_MAX); note('nameCut', null, r.name); }
       const sum = [...uses[k].values()].reduce((s, v) => s + v, 0);
-      if (!(r.max < sum - 1e-9)) return { name: r.name, cap: '' };
-      const cap = Math.max(1, Math.round(r.max));
+      if (!(r.max < sum - 1e-9)) return { name, cap: '' };
+      const cap = Math.min(CAP_MAX, Math.max(1, Math.round(r.max)));
       if (Math.abs(cap - r.max) > 1e-6) note('rounded', null);
-      return { name: r.name, cap: String(cap) };
+      return { name, cap: String(cap) };
     });
     const rows = acts.map((x) => {
-      const row = { id: x.id, name: x.label, links: relsOut.filter((r) => r.to === x.id).map((r) => r.from).join(', '), d: String(x.d) };
+      const row = { id: x.id, name: x.label, links: linksTo(x, fmt), d: String(x.d) };
       ['r1', 'r2', 'r3'].forEach((f, k) => { row[f] = k < res.length && uses[k].has(x.id) ? String(uses[k].get(x.id)) : ''; });
       return row;
     });
     return { ok: true, view, mode: resOut.some((r) => r.cap !== '') ? 'lim' : 'lev', rows, res: resOut, warnings: warnings() };
   }
 
-  const api = { KINDS, TARGETS, MPD, MAX_ACTS, MAX_RELS, fromWork, fromGpr, fromRes, write, viewOf, read };
+  const api = { KINDS, TARGETS, MPD, MAX_ACTS, MAX_RELS, fromWork, fromGpr, fromRes, write, viewOf, read, LIMITS: { links: LINKS_MAX, name: NAME_MAX, resName: RES_NAME_MAX, cap: CAP_MAX } };
   root.PNL = root.PNL || {};
   root.PNL.mspdi = api;
   if (isNode) module.exports = api;

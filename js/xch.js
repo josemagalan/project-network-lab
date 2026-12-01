@@ -97,10 +97,15 @@
     const done = () => { closePanel(slot); btn.focus(); };
     kids.push(h('div', { class: 'xch-row' }, [
       h('button', { type: 'button', class: 'ghost', id: `${v}XchGo`, onclick: () => {
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(start.value)) { err.hidden = false; err.textContent = T(lang, 'badStart'); start.focus(); return; }
-        const pl = root.document.getElementById(`${v}XchPl`);
-        const out = build(spec, start.value, pl && pl.checked ? 'pl' : 'msp');
-        if (out) download(out.name, out.text);
+        // Los años que admite MS Project (revisión F7): un año de dos cifras deja el campo en 0026.
+        const y = /^(\d{4})-\d{2}-\d{2}$/.exec(start.value);
+        let out = null;
+        try {
+          const pl = root.document.getElementById(`${v}XchPl`);
+          if (y && +y[1] >= 1984 && +y[1] <= 2149) out = build(spec, start.value, pl && pl.checked ? 'pl' : 'msp');
+        } catch { out = null; }
+        if (!out) { err.hidden = false; err.textContent = T(lang, 'badStart'); start.focus(); return; }
+        download(out.name, out.text);
         done();
       } }, [T(lang, 'download')]),
       h('button', { type: 'button', class: 'ghost', id: `${v}XchCancel`, onclick: done }, [T(lang, 'cancel')]),
@@ -114,9 +119,9 @@
 
   // ---------- Abrir ----------
 
-  function showError(slot, file, code) {
+  function showError(slot, file, code, ids) {
     const spec = slot.xchSpec;
-    notice = { kind: 'error', view: spec.view, file, code, sig: sigOf(spec.view, spec.state()) };
+    notice = { kind: 'error', view: spec.view, file, code, ids: ids || [], sig: sigOf(spec.view, spec.state()) };
     paint(slot);
   }
 
@@ -130,7 +135,7 @@
     if (file.size > X.MAX_SIZE) { showError(slot, file.name, 'tooBig'); return Promise.resolve(); }
     return file.text().then((text) => {
       const r = M.read(text, { lang });
-      if (!r.ok) { showError(slot, file.name, r.error); return; }
+      if (!r.ok) { showError(slot, file.name, r.error, r.ids); return; }
       const apply = () => {
         notice = { kind: 'ok', view: r.view, from: spec.view, file: file.name, n: r.rows.length, warnings: r.warnings, sig: null, focus: true };
         spec.dispatch({ type: 'xmlOpen', view: r.view, rows: r.rows, res: r.res, mode: r.mode }, { push: true });
@@ -152,7 +157,7 @@
   // ---------- La caja de lo abierto o del error ----------
 
   function warnLine(lang, w, view) {
-    const items = w.names && w.names.length ? w.names : w.ids;
+    const items = w.ids.concat(w.names || []);
     const list = items.length ? `: ${items.join(', ')}` : '';
     const key = w.code === 'rounded' && view === 'rs' ? 'roundedRs' : w.code;
     return T(lang, `warn.${key}`, { list, ids: w.ids.join(', '), names: (w.names || []).join(', ') });
@@ -166,7 +171,7 @@
     clear(box);
     box.xchNotice = notice; box.xchLang = lang;
     if (notice.kind === 'error') {
-      box.appendChild(h('p', { class: 'xch-err', id: `${v}XchError`, role: 'status' }, [`${T(lang, 'notOpened', { file: notice.file })} ${T(lang, `err.${notice.code}`)}`]));
+      box.appendChild(h('p', { class: 'xch-err', id: `${v}XchError`, role: 'status' }, [`${T(lang, 'notOpened', { file: notice.file })} ${T(lang, `err.${notice.code}`, { ids: (notice.ids || []).join(', ') })}`]));
       return;
     }
     const head = [h('strong', {}, [T(lang, notice.n === 1 ? 'openedOne' : 'opened', { file: notice.file, n: notice.n, view: T(lang, `view.${v}`) })])];

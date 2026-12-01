@@ -67,3 +67,7 @@ test('F5f T001 · esc y el: escapan &, < y >, y quitan lo que XML 1.0 no admite'
   const s = 'Pruebas <final> & «arranque» 😀';
   assert.equal(X.text(ok(`<R>${X.el('N', s)}</R>`), 'N'), s);
 });
+
+test('F5f revisión F12 · las entidades del prototipo (&toString;, &__proto__;, &valueOf;) no valen', () => {
+  for (const e of ['toString', '__proto__', 'valueOf', 'constructor']) err(`<a>x&${e};y</a>`, 'badXml');
+});

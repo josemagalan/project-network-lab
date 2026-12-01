@@ -16615,6 +16615,71 @@ check('F5f T006 · «Aprende más»: «Del laboratorio a MS Project y ProjectLib
   }
 });
 
+// ---------- F5f T010: lo que encontró la revisión de nivel 2 ----------
+check('F5f T010 · taller: «Cargar un ejemplo» exporta con el nombre del ejemplo mientras la tabla sea la suya; la fecha fuera de 1984–2149 avisa y no descarga', async () => {
+  const page = await lab('v=work&lang=es');
+  await page.waitForSelector('#workXchExport');
+  await page.locator('.work-tools select').selectOption('ej6');
+  await page.waitForFunction(() => (PNL.app.state().t || []).length === 11);
+  assert.equal((await state(page)).ex, null, 'la tabla es del alumno');
+  await page.locator('#workXchExport').click();
+  await page.locator('#workXchStart').fill('2026-12-07');
+  let got = await xchDownload(page, 'work');
+  assert.equal(got.name, 'ej6-taller.xml');
+  assert.match(got.text, /<Title>Mecánicas del Sureste \(Ejercicio 6\)<\/Title>/);
+  // Con otra duración, ya es «mi proyecto».
+  await page.locator('#workshop tbody tr:first-child [data-f="duration"]').fill('5');
+  await page.waitForFunction(() => PNL.app.state().t[0].duration === '5');
+  await page.locator('#workXchExport').click();
+  // Revisión F7: un año de dos cifras (0026) o vacío, el aviso y ninguna descarga.
+  let downloads = 0;
+  page.on('download', () => { downloads++; });
+  for (const v of ['0026-12-07', '2150-01-05', '']) {
+    await page.locator('#workXchStart').fill(v);
+    await page.locator('#workXchGo').click();
+    await page.waitForSelector('#workXchStartErr:not([hidden])');
+    assert.equal(await page.locator('#workXchStartErr').innerText(), 'Escribe una fecha de inicio entre 1984 y 2149.', v);
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'workXchStart');
+    assert.ok(await page.locator('#workXchPanel').isVisible());
+  }
+  await page.waitForTimeout(300);
+  assert.equal(downloads, 0);
+  await page.locator('#workXchStart').fill('1984-01-02');
+  got = await xchDownload(page, 'work');
+  assert.equal(got.name, 'mi-proyecto-taller.xml');
+  // Revisión F15: el lunes siguiente, también un lunes y un domingo.
+  assert.deepEqual(await page.evaluate(() => [new Date(2026, 11, 7, 10), new Date(2026, 11, 1, 10), new Date(2026, 11, 6, 23)].map((d) => PNL.xch.nextMonday(d))),
+    ['2026-12-14', '2026-12-07', '2026-12-07']);
+  await close(page);
+});
+
+check('F5f T010 · generalizadas y recursos: con errores, «Exportar…» desactivado con «Corrige los errores…»; abrir un .xml con una casilla de relaciones que no cabe no cambia nada', async () => {
+  const g = await gprLab(gprHash({ qe: 'own', qt: [{ id: 'A', name: '', duration: '2', links: 'B' }, { id: 'B', name: '', duration: '1', links: 'A' }], lang: 'es' }));
+  await g.waitForFunction(() => document.getElementById('gprXchExport').disabled);
+  assert.equal(await g.locator('#gprXchWhy').innerText(), 'Corrige los errores de la tabla para poder exportarla.');
+  const before = (await state(g)).qt;
+  const tasks = Array.from({ length: 21 }, (_, i) => `<Task><UID>${i + 1}</UID><Name>${String.fromCharCode(65 + i)}</Name><Duration>PT8H0M0S</Duration></Task>`).join('');
+  const links = Array.from({ length: 21 }, (_, i) => `<PredecessorLink><PredecessorUID>${i + 1}</PredecessorUID><Type>3</Type><LinkLag>58800</LinkLag><LagFormat>7</LagFormat></PredecessorLink>`).join('');
+  await xchFile(g, 'gpr', 'largo.xml', `<Project><SaveVersion>14</SaveVersion><Tasks>${tasks}<Task><UID>30</UID><Name>Z</Name><Duration>PT8H0M0S</Duration>${links}</Task></Tasks></Project>`);
+  await g.waitForSelector('#gprXchError');
+  assert.equal(await g.locator('#gprXchError').innerText(), 'No se ha abierto largo.xml. Una actividad tiene más relaciones de las que caben en su casilla de la tabla (200 caracteres): Z.');
+  assert.deepEqual((await state(g)).qt, before);
+  await close(g);
+  const r = await rsLab(rsHash({ we: 'own', wt: [{ id: 'A', name: '', links: '', d: 'x', r1: '1', r2: '', r3: '' }], lang: 'es' }));
+  await r.waitForFunction(() => document.getElementById('rsXchExport').disabled);
+  assert.equal(await r.locator('#rsXchWhy').innerText(), 'Corrige los errores de la tabla para poder exportarla.');
+  await close(r);
+});
+
+check('F5f T010 · criterio 7: sin botones de intercambio en coste–tiempo ni en M5–M7', async () => {
+  for (const hash of ['v=ct&lang=es', 'v=unc&ue=hl&uc=1&lang=es', 'v=unc&um=m7&ue=kd&lang=es']) {
+    const page = await lab(hash);
+    await page.waitForTimeout(800);
+    assert.equal(await page.locator('[id$="XchExport"], [id$="XchOpen"]').count(), 0, hash);
+    await close(page);
+  }
+});
+
 // ---------- Ejecución ----------
 
 (async () => {

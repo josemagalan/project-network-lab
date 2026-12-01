@@ -161,15 +161,30 @@ test('F5f T002 · read: tareas de resumen, vacías y la del proyecto; relaciones
   assert.deepEqual(warnOf(r, 'linkDropped').ids, ['C', 'D'], 'con una de resumen, con una que no está y entre proyectos');
 });
 
-test('F5f T002 · read: identificadores («A. Nombre», «A»), los que faltan o se repiten y los reservados', () => {
+test('F5f T002 y revisión F3, F17 · read: identificadores («A. Nombre», «A» solo si todo el archivo es así), los que faltan o se repiten y los reservados', () => {
   const r = M.read(mk({ tasks: [
     { uid: 1, name: 'b. Diseño', min: D }, { uid: 2, name: 'Diseño de detalle', min: D }, { uid: 3, name: 'B. Otra', min: D },
     { uid: 4, name: 'C', min: D }, { uid: 5, name: 'FC. Tipo', min: D }, { uid: 6, name: 'A1B2C. Largo', min: D },
-    { uid: 7, name: '  E.Pegado  ', min: D }, { uid: 8, name: '', min: D },
+    { uid: 7, name: '  E.Pegado  ', min: D }, { uid: 8, name: '', min: D }, { uid: 9, name: '1.1 Excavación', min: D }, { uid: 10, name: 'Plan', min: D },
   ] }));
-  assert.deepEqual(r.rows.map((x) => [x.id, x.name]), [['B', 'Diseño'], ['A', 'Diseño de detalle'], ['D', 'B. Otra'], ['C', ''],
-    ['F', 'FC. Tipo'], ['G', 'A1B2C. Largo'], ['E', 'Pegado'], ['H', '']]);
-  assert.deepEqual(r.warnings, [{ code: 'newIds', ids: ['A', 'D', 'F', 'G', 'H'] }]);
+  // No es un archivo del portal: «C» y «Plan» son nombres; «1.1 Excavación» y «E.Pegado», sin espacio tras el punto, también.
+  assert.deepEqual(r.rows.map((x) => [x.id, x.name]), [['B', 'Diseño'], ['A', 'Diseño de detalle'], ['C', 'B. Otra'], ['D', 'C'],
+    ['FC', 'Tipo'], ['E', 'A1B2C. Largo'], ['F', 'E.Pegado'], ['G', ''], ['H', '1.1 Excavación'], ['I', 'Plan']]);
+  assert.deepEqual(r.warnings, [{ code: 'newIds', ids: ['A', 'C', 'D', 'E', 'F', 'G', 'H', 'I'] }]);
+  // Como lo escribe el portal («A» suelto sin nombre): identificadores.
+  const p = M.read(mk({ tasks: [{ uid: 1, name: 'A', min: D }, { uid: 2, name: 'B. Dos', min: D }, { uid: 3, name: 'PLAN', min: D }, { uid: 4, name: '', min: D }] }));
+  assert.deepEqual(p.rows.map((x) => [x.id, x.name]), [['A', ''], ['B', 'Dos'], ['PLAN', ''], ['C', '']]);
+  assert.deepEqual(p.warnings, [{ code: 'newIds', ids: ['C'] }]);
+  // Los códigos de tipo, reservados solo si se abre en generalizadas (en el taller y en recursos valen).
+  const tasks = (type) => [{ uid: 1, name: 'CC. x', min: D }, { uid: 2, name: 'B', min: D, links: [[1, type, 0, 7]] }];
+  const g = M.read(mk({ tasks: tasks(3) }));
+  assert.equal(g.view, 'gpr');
+  assert.deepEqual(g.rows.map((x) => [x.id, x.name, x.links]), [['A', 'CC. x', ''], ['B', '', 'A CC']]);
+  assert.deepEqual(g.warnings, [{ code: 'newIds', ids: ['A'] }]);
+  const w = M.read(mk({ tasks: tasks(1) }));
+  assert.equal(w.view, 'work');
+  assert.deepEqual(w.rows.map((x) => [x.id, x.name, x.links]), [['CC', 'x', ''], ['B', '', 'CC']]);
+  assert.deepEqual(w.warnings, []);
   // Más de 26 sin identificador: A1, B1…
   const many = M.read(mk({ tasks: Array.from({ length: 28 }, (_, i) => ({ uid: i + 1, name: `Tarea ${i + 1}`, min: D })) }));
   assert.deepEqual(many.rows.slice(24).map((x) => x.id), ['Y', 'Z', 'A1', 'B1']);
@@ -197,10 +212,10 @@ test('F5f T002 · read: desfases en días, en porcentaje y transcurridos; repeti
     { uid: 3, name: 'C', min: D, links: [[1, 1, 1440 * 10, 8]] },       // FC + 1 día transcurrido
     { uid: 4, name: 'D', min: D, links: [[1, 1, 600 * 10, 5]] },        // FC + 10 h (de trabajo) = 1,25 días
     { uid: 5, name: 'E', min: D, links: [[1, 0, -2 * D * 10, 7], [1, 0, -2 * D * 10, 7], [2, 2, 0, 7]] },
-    { uid: 6, name: 'F', min: D, links: [[5, 1, 100, 7]] },             // 10 minutos: 0,02 días, con redondeo
+    { uid: 6, name: 'F', min: D, links: [[5, 1, 600, 7]] },             // 1 hora: 0,125 días → 0,13, con redondeo
   ] }));
   assert.equal(r.view, 'gpr');
-  assert.deepEqual(r.rows.map((x) => x.links), ['', 'A CC+2', 'A FC+1', 'A FC+1,25', 'A FF-2, B CF', 'E FC+0,02']);
+  assert.deepEqual(r.rows.map((x) => x.links), ['', 'A CC+2', 'A FC+1', 'A FC+1,25', 'A FF-2, B CF', 'E FC+0,13']);
   assert.deepEqual(codes(r), ['lagElapsed', 'lagPct', 'rounded']);
   assert.deepEqual(warnOf(r, 'lagPct').ids, ['B']);
   assert.deepEqual(warnOf(r, 'lagElapsed').ids, ['C']);
@@ -272,4 +287,117 @@ test('F5f T002 · read: errores (tamaño, XML, no es MSPDI, sin tareas, demasiad
   const dense = n(30).map((x, i) => Object.assign(x, { links: Array.from({ length: Math.min(i, 5) }, (_, j) => [i - j]) }));
   assert.equal(dense.reduce((s, x) => s + x.links.length, 0), 135);
   assert.deepEqual(M.read(mk({ tasks: dense })), { ok: false, error: 'tooMany' });
+});
+
+// ---------- Revisión de nivel 2 (T009 → T010) ----------
+const U = require('../js/core/urlstate.js');
+
+test('F5f revisión F1 · ida y vuelta de duraciones y desfases de dos decimales sin avisos de redondeo falsos', () => {
+  for (let k = 1; k <= 1000; k += 7) {
+    const d = k / 100;
+    const gp = G.parse([row('A', '', String(d), ''), row('B', '', '1', `A FC+${String(d).replace('.', ',')}`)]).project;
+    const r = M.read(M.write(M.fromGpr(gp, 't'), { start: '2026-12-07' }));
+    assert.deepEqual(r.warnings, [], `d = ${d}`);
+    assert.equal(r.rows[0].duration, String(d));
+  }
+  // Un cambio de verdad (más de medio minuto) sí avisa.
+  assert.deepEqual(M.read(mk({ tasks: [{ uid: 1, name: 'A', dur: 'PT1H0M0S' }] })).warnings, [{ code: 'rounded', ids: ['A'] }]);
+});
+
+test('F5f revisión F2, F11 · viewOf: FC con desfase negativo, FF y CF sin desfase van a generalizadas; un desfase de medio minuto, al taller', () => {
+  const two = (type, lag) => M.read(mk({ tasks: [{ uid: 1, name: 'A', min: D }, { uid: 2, name: 'B', min: D, links: [[1, type, lag, 7]] }] }));
+  assert.equal(M.viewOf([{ type: 'FS', lag: -1 }], false), 'gpr');
+  assert.equal(M.viewOf([{ type: 'FF', lag: 0 }], false), 'gpr');
+  assert.equal(M.viewOf([{ type: 'SF', lag: 0 }], true), 'gpr');
+  assert.deepEqual([two(1, -4800).view, two(1, -4800).rows[1].links], ['gpr', 'A FC-1']);
+  assert.deepEqual([two(0, 0).view, two(0, 0).rows[1].links], ['gpr', 'A FF']);
+  assert.deepEqual([two(2, 0).view, two(2, 0).rows[1].links], ['gpr', 'A CF']);
+  const half = two(1, 2);   // 0,2 minutos
+  assert.deepEqual([half.view, half.rows[1].links, half.warnings], ['work', 'A', []]);
+});
+
+test('F5f revisión F4 · un .xml hostil por debajo de 1 MB se lee en menos de un segundo', () => {
+  const big = (inner) => `<Project><SaveVersion>14</SaveVersion><Tasks><Task><UID>1</UID><Name>A</Name><Duration>PT8H0M0S</Duration></Task></Tasks>${inner}</Project>`;
+  const cases = [
+    big(`<Resources>${'<Resource/>'.repeat(45000)}</Resources><Assignments>${'<Assignment/>'.repeat(40000)}</Assignments>`),
+    big(`<Resources>${Array.from({ length: 7000 }, (_, i) => `<Resource><UID>${i + 1}</UID><Type>1</Type></Resource>`).join('')}</Resources>`
+      + `<Assignments>${Array.from({ length: 7000 }, (_, i) => `<Assignment><TaskUID>1</TaskUID><ResourceUID>${i + 1}</ResourceUID><Units>1</Units></Assignment>`).join('')}</Assignments>`),
+    `<Project><SaveVersion>14</SaveVersion><Tasks>${Array.from({ length: 9000 }, (_, i) => `<Task><UID>${i + 1}</UID><Name>[A FF B]</Name></Task>`).join('')}</Tasks></Project>`,
+  ];
+  for (const x of cases) {
+    assert.ok(x.length < 1024 * 1024, String(x.length));
+    const t0 = Date.now();
+    const r = M.read(x);
+    assert.ok(Date.now() - t0 < 1000, `${Date.now() - t0} ms`);
+    if (r.ok && r.res) assert.ok(r.res.length <= 3);
+  }
+  assert.deepEqual(M.read(cases[2]), { ok: false, error: 'tooMany' });
+  // El tope exacto: 120 relaciones sí, 121 no.
+  // Cada tarea depende de todas las anteriores hasta llegar a rels relaciones.
+  const n = (k, rels) => { let left = rels; return Array.from({ length: k }, (_, i) => { const m = Math.min(i, left); left -= m; return { uid: i + 1, name: `T${i + 1}`, min: D, links: Array.from({ length: m }, (_, j) => [j + 1]) }; }); };
+  const count = (ts) => ts.reduce((s, x) => s + x.links.length, 0);
+  const t120 = n(17, 120); const t121 = n(17, 121);
+  assert.equal(count(t120), 120); assert.equal(count(t121), 121);
+  assert.equal(M.read(mk({ tasks: t120 })).ok, true);
+  assert.deepEqual(M.read(mk({ tasks: t121 })), { ok: false, error: 'tooMany' });
+});
+
+test('F5f revisión F5 · una casilla de relaciones que no cabe no se abre (tooLong); los nombres largos se recortan con aviso; los topes son los de la tabla', () => {
+  assert.deepEqual(M.LIMITS, { links: U.LIMITS.links, name: U.LIMITS.name, resName: U.RS.LIMITS.name, cap: U.RS.LIMITS.cap });
+  const ts = Array.from({ length: 21 }, (_, i) => ({ uid: i + 1, name: String.fromCharCode(65 + i), min: D }));
+  ts.push({ uid: 30, name: 'Z', min: D, links: ts.map((x) => [x.uid, 3, 12.25 * 4800, 7]) });
+  assert.deepEqual(M.read(mk({ tasks: ts })), { ok: false, error: 'tooLong', ids: ['Z'] });
+  const long = 'x'.repeat(90);
+  const r = M.read(mk({ tasks: [{ uid: 1, name: `A. ${long}`, min: D }], res: [{ name: 'Operarios de mecánica', type: 1, max: 1 }], asg: [[1, 1, 1]] }));
+  assert.equal(r.rows[0].name, 'x'.repeat(80));
+  assert.deepEqual(r.res, [{ name: 'Operarios de mecáni', cap: '' }].map((x) => Object.assign(x, { name: 'Operarios de mecánica'.slice(0, 20) })));
+  assert.deepEqual(r.warnings, [{ code: 'nameCut', ids: ['A'], names: ['Operarios de mecánica'] }]);
+});
+
+test('F5f revisión F8–F10, F12, F14, F18 · el hito auxiliar no choca con un identificador; formatos de desfase; prototipos; disponibilidad > 9999; tareas inactivas', () => {
+  // F8: una actividad llamada AFFB y una segunda relación A FF B, para ProjectLibre.
+  const gp = G.parse([row('A', '', '2', ''), row('B', '', '3', 'A, A FF'), row('AFFB', '', '1', 'B')]).project;
+  const r8 = M.read(M.write(M.fromGpr(gp, 'x'), { start: '2026-12-07', target: 'pl' }));
+  assert.deepEqual(r8.rows.map((x) => [x.id, x.links]), [['A', ''], ['B', 'A, A FF'], ['AFFB', 'B']]);
+  assert.deepEqual(r8.warnings, []);
+  // F9: 51 (%?) y 52 (e%?) son porcentajes.
+  for (const fmt of [51, 52]) {
+    const r = M.read(mk({ tasks: [{ uid: 1, name: 'A', min: 4 * D }, { uid: 2, name: 'B', min: D, links: [[1, 3, 500, fmt]] }] }));
+    assert.deepEqual([r.rows[1].links, r.warnings.map((w) => w.code)], ['A CC+2', ['lagPct']], String(fmt));
+  }
+  // F10: un <Type> que no es 0–3, también 'constructor', es FC.
+  for (const ty of ['constructor', '__proto__', 'toString', '7']) {
+    const r = M.read(`<Project><SaveVersion>14</SaveVersion><Tasks><Task><UID>1</UID><Name>A</Name></Task><Task><UID>2</UID><Name>B</Name><PredecessorLink><PredecessorUID>1</PredecessorUID><Type>${ty}</Type></PredecessorLink></Task></Tasks></Project>`);
+    assert.deepEqual([r.view, r.rows[1].links], ['work', 'A'], ty);
+  }
+  // F12 está en f5f-xml; F14: una disponibilidad de 12000 que limita se queda en 9999 (lo que admite la tabla).
+  const r14 = M.read(mk({ tasks: [{ uid: 1, name: 'A', min: D }, { uid: 2, name: 'B', min: D }], res: [{ name: 'X', type: 1, max: 12000 }], asg: [[1, 1, 13000], [2, 1, 1]] }));
+  assert.deepEqual(r14.res, [{ name: 'X', cap: '9999' }]);
+  assert.ok(U.RS.cleanWr(r14.res), 'la tabla lo admite');
+  // F18: las tareas inactivas se quitan con su aviso, y sus relaciones sin más.
+  const r18 = M.read('<Project><SaveVersion>14</SaveVersion><Tasks><Task><UID>1</UID><Name>A</Name><Active>0</Active><Duration>PT16H0M0S</Duration></Task>'
+    + '<Task><UID>2</UID><Name>B</Name><Duration>PT8H0M0S</Duration><PredecessorLink><PredecessorUID>1</PredecessorUID></PredecessorLink></Task></Tasks></Project>');
+  assert.deepEqual(r18.rows, [{ id: 'B', name: '', duration: '1', links: '' }]);
+  assert.deepEqual(r18.warnings, [{ code: 'inactive', ids: [], names: ['A'] }]);
+});
+
+test('F5f ronda 2, N1 y N2 · una casilla escrita sin espacios que cabe en la tabla vuelve (con «,»); el aviso de un desfase de un hito auxiliar va a su sucesora', () => {
+  // N1: Z con 19 relaciones CC+1,25 escritas sin espacios: «ACC+1,25,BCC+1,25,…» cabe (199) y con «, » no (217).
+  const ids = Array.from({ length: 19 }, (_, i) => String.fromCharCode(65 + i));
+  const rows = ids.map((id) => row(id, '', '1', '')).concat([row('Z', '', '1', ids.map((id) => `${id}CC+1,25`).join(','))]);
+  const gp = G.parse(rows).project;
+  assert.ok(gp, 'la tabla es válida');
+  const r = M.read(M.write(M.fromGpr(gp, 'z'), { start: '2026-12-07' }));
+  assert.equal(r.ok, true, r.error);
+  const z = r.rows[r.rows.length - 1].links;
+  assert.ok(z.length <= M.LIMITS.links, String(z.length));
+  assert.equal(G.parse(r.rows).project.rels.length, 19);
+  // N2: el hito «[A FF+1 B]» con un desfase de 1 h (0,125 → 0,13): el aviso dice B.
+  const xml = '<Project><SaveVersion>14</SaveVersion><Tasks><Task><UID>1</UID><Name>A</Name><Duration>PT16H0M0S</Duration></Task>'
+    + '<Task><UID>2</UID><Name>[A FF+1 B]</Name><Duration>PT0H0M0S</Duration><PredecessorLink><PredecessorUID>1</PredecessorUID><Type>1</Type><LinkLag>600</LinkLag><LagFormat>7</LagFormat></PredecessorLink></Task>'
+    + '<Task><UID>3</UID><Name>B</Name><Duration>PT8H0M0S</Duration><PredecessorLink><PredecessorUID>1</PredecessorUID><Type>1</Type></PredecessorLink>'
+    + '<PredecessorLink><PredecessorUID>2</PredecessorUID><Type>0</Type><LinkLag>0</LinkLag><LagFormat>7</LagFormat></PredecessorLink></Task></Tasks></Project>';
+  const r2 = M.read(xml);
+  assert.deepEqual(r2.rows.map((x) => [x.id, x.links]), [['A', ''], ['B', 'A, A FF+0,13']]);
+  assert.deepEqual(r2.warnings, [{ code: 'rounded', ids: ['B'] }]);
 });

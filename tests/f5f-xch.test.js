@@ -35,9 +35,9 @@ test('F5f T005 · i18n-xch: las mismas claves y los mismos parámetros en ES y E
 test('F5f T005 · cada aviso y cada error de core/mspdi.read tiene su texto; cada vista, su nombre y su archivo', () => {
   const src = fs.readFileSync(path.join(__dirname, '..', 'js', 'core', 'mspdi.js'), 'utf8');
   const warns = [...new Set([...src.matchAll(/note\('(\w+)'/g)].map((m) => m[1]))].sort();
-  assert.deepEqual(warns, ['constraint', 'lagElapsed', 'lagPct', 'linkDropped', 'material', 'newIds', 'resDropped', 'rounded', 'summary', 'tooManyRes']);
+  assert.deepEqual(warns, ['constraint', 'inactive', 'lagElapsed', 'lagPct', 'linkDropped', 'material', 'nameCut', 'newIds', 'resDropped', 'rounded', 'summary', 'tooManyRes']);
   const errs = [...new Set([...src.matchAll(/error: ([^}]*)\}/g)].flatMap((m) => [...m[1].matchAll(/'(\w+)'/g)].map((x) => x[1])))].sort();
-  assert.deepEqual(errs, ['badXml', 'noTasks', 'notMspdi', 'tooBig', 'tooMany']);
+  assert.deepEqual(errs, ['badXml', 'noTasks', 'notMspdi', 'tooBig', 'tooLong', 'tooMany']);
   for (const lang of I.languages) {
     for (const w of warns) assert.ok(IX[lang].warn[w], `${lang} warn.${w}`);
     assert.ok(IX[lang].warn.roundedRs);

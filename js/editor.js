@@ -78,10 +78,25 @@
         if (!c.project) return { reason: 'empty' };
         if (c.structureOnly) return { reason: 'noDur' };
         const ex = hooks.state().ex;
-        const e = ex && G.examples.get(ex);
+        const e = ex ? G.examples.get(ex) : sameExample(c.project);
         return { project: c.project, example: e ? { id: e.id, title: e.title[hooks.lang()] } : null };
       },
     };
+    // «Cargar un ejemplo» copia sus filas a la tabla: mientras la tabla sea la del ejemplo (actividades, duraciones y
+    // precedencias), el archivo lleva su nombre (verificación T008, decisión del autor).
+    let sameKey = null; let sameVal = null;
+    const shape = (p) => JSON.stringify(p.activities.map((a) => [a.id, a.d, p.preds[a.id]]));
+    function sameExample(p) {
+      const key = shape(p);
+      if (key !== sameKey) {
+        sameKey = key;
+        sameVal = G.examples.list().map((x) => G.examples.get(x.id)).find((x) => {
+          const q = PRJ().parse(x.rows, x.mode).project;
+          return q && shape(q) === key;
+        }) || null;
+      }
+      return sameVal;
+    }
     let randShown = null;         // { rows, level }: la tabla al azar recién puesta, para su aviso
 
     const t = (k, p) => G.i18n.t(hooks.lang(), k, p);
