@@ -28,7 +28,9 @@ test('F3f T010 · las familias de moodle.html no cambian (sg, lab, st) y examen.
   assert.deepEqual(FL.FAMILIES.xl, ['js/core/examples.js', 'js/core/stochex.js', 'js/core/gpr.js', 'js/core/gprex.js']);
   assert.deepEqual(FL.FAMILIES.xm, ['js/core/xml.js', 'js/core/gpr.js', 'js/core/mspdi.js', 'js/i18n-xch.js']);
   assert.deepEqual(FL.FAMILIES.so, FL.FAMILIES.st.filter((f) => f !== 'js/views/chart-svg.js'));
-  assert.deepEqual(Object.keys(FL.FAMILIES), ['sg', 'lab', 'st', 'so', 'pr', 'dt', 'xe', 'xs', 'xo', 'xl', 'xm', 'gx', 'fx']);
+  assert.deepEqual(Object.keys(FL.FAMILIES), ['sg', 'lab', 'st', 'so', 'pr', 'dt', 'xe', 'xs', 'xo', 'xl', 'xm', 'gx', 'xg', 'fx']);
+  // F5j (plan P4): la parte «Desfases» del examen, sin core/moodlelag y con core/examlag y sus textos.
+  assert.deepEqual(FL.FAMILIES.xg, ['js/core/gpr.js', 'js/core/gprgen.js', 'js/core/gprgrade.js', 'js/views/gpr-net.js', 'js/views/layout.js', 'js/views/net-svg.js', 'js/core/examlag.js', 'js/i18n-examlag.js']);
   // F5i (plan P5): las etapas 18 a 22 de Moodle.
   assert.deepEqual(FL.FAMILIES.gx, ['js/core/gpr.js', 'js/core/gprgen.js', 'js/core/gprgrade.js', 'js/views/gpr-net.js', 'js/views/layout.js', 'js/views/net-svg.js', 'js/core/moodlelag.js']);
   assert.equal(FL.READY.xo({ examOwnPage: {} }), true); assert.equal(FL.READY.xo({}), false);

@@ -129,9 +129,11 @@ test('F3f T010 · las familias que piden las partes: enunciado (sg), redes y det
   assert.deepEqual(EA.familiesOf(['det']), ['lab', 'dt']);
   for (const p of ['tcl', 'read', 'disc', 'rep']) assert.deepEqual(EA.familiesOf([p]), ['st', 'pr'], p);
   assert.deepEqual(EA.familiesOf(['rep', 'det', 'stmt', 'times']), ['sg', 'lab', 'st', 'pr', 'dt']);
+  // F5j (plan P4): «Desfases», su familia (xg).
+  assert.deepEqual(EA.familiesOf(['lag']), ['xg']);
   for (const f of EA.familiesOf(E.PARTS)) assert.ok(FL.FAMILIES[f], f);
   // Cada parte de core/exam, en un grupo de la tabla de partes (tablero 107).
-  assert.deepEqual(EA.GROUPS.map((g) => g.id), ['calc', 'build', 'det', 'prob']);
+  assert.deepEqual(EA.GROUPS.map((g) => g.id), ['calc', 'build', 'det', 'prob', 'lag']);
   assert.deepEqual(EA.GROUPS.flatMap((g) => g.parts).sort(), E.PARTS.slice().sort());
 });
 

@@ -49,6 +49,8 @@
     { id: 'build', parts: ['roy', 'pert'] },
     { id: 'det', parts: ['det'] },
     { id: 'prob', parts: ['tcl', 'read', 'disc', 'rep'] },
+    // F5j: la parte «Desfases», la última.
+    { id: 'lag', parts: ['lag'] },
   ];
   const clone = (v) => JSON.parse(JSON.stringify(v));
   const headerLength = (eh) => HEAD_FIELDS.reduce((n, k) => n + String((eh && eh[k]) || '').length, 0);
@@ -190,7 +192,7 @@
   }
 
   /** Las familias que piden las partes, en el orden de family-load. */
-  const FAMILY_OF = { stmt: ['sg'], roy: ['lab'], pert: ['lab'], minDummy: ['lab'], succ: ['lab'], det: ['lab', 'dt'], tcl: ['st', 'pr'], read: ['st', 'pr'], disc: ['st', 'pr'], rep: ['st', 'pr'] };
+  const FAMILY_OF = { stmt: ['sg'], roy: ['lab'], pert: ['lab'], minDummy: ['lab'], succ: ['lab'], det: ['lab', 'dt'], tcl: ['st', 'pr'], read: ['st', 'pr'], disc: ['st', 'pr'], rep: ['st', 'pr'], lag: ['xg'] };
   /** Con un ejemplo citado (T013): examples y stochex (xe); los de tres tiempos y discretas, además probgen (st); con el
    *  enunciado, los de los apuntes (xs). */
   const familiesOf = (parts, example) => {
@@ -254,7 +256,9 @@
     const det = (k) => k.startsWith('exam.det.') && k !== 'exam.det.lab' && k !== 'exam.det.labEv';
     const tr = (k, p) => (det(k) ? I.t(lang, `det.exp.${k.slice(9)}`, p) : k.startsWith('exam.') ? I.t(lang, k, p) : I.t(lang, `mq.${k}`, p));
     const NS = P && P.netSvg; const CS = P && P.chartSvg;
-    return { lang, nota, labels: IM.labels(nota), tr, svg: NS ? (m) => NS.render(m) : null, chart: CS ? (m) => (m.kind === 'dist' ? CS.dist(m) : CS.indices(m)) : null };
+    // F5j (nota A2): clash(m), si en la red de «Desfases» se tocan etiquetas o una pisa una caja (views/net-svg con stats).
+    const clash = NS ? (m) => { const st = {}; NS.render(Object.assign({}, m, { stats: st })); return st.touch > 0 || st.onBox > 0; } : null;
+    return { lang, nota, labels: IM.labels(nota), tr, svg: NS ? (m) => NS.render(m) : null, chart: CS ? (m) => (m.kind === 'dist' ? CS.dist(m) : CS.indices(m)) : null, clash };
   }
   /** Lo que decide la búsqueda de los modelos: las partes, las etapas de las series, el nivel, la semilla, el ejemplo y la red
    *  del detective (los puntos, los extras, la cabecera, el papel, el idioma y lo que está a la vista, no). */
@@ -771,7 +775,7 @@
     api.state = () => ({
       state: clone(state), hash: root.location.hash, opts: optsNow(), families: familiesOf(state.ep, state.ee), ready: loader.ready(familiesOf(state.ep, state.ee)),
       models: search.models.map((m) => ({ letter: m.letter, ok: m.ok, sdUsed: m.sdUsed, tries: m.tries })), searches: search.searches,
-      pending: !current, ownReady: isOwn() && ownReady(), reasons: isOwn() ? ownReasons() : null, doc: current && { k: current.k, meta: current.d.meta, values: current.d.values, points: current.d.points, link: current.d.link }, sheets: current ? sheets : 0,
+      pending: !current, ownReady: isOwn() && ownReady(), reasons: isOwn() ? ownReasons() : null, doc: current && { k: current.k, meta: current.d.meta, values: current.d.values, points: current.d.points, link: current.d.link, lagLink: current.d.lagLink || null }, sheets: current ? sheets : 0,
     });
   }
 

@@ -10795,11 +10795,11 @@ check('F3f T010 · examen.html: cabecera propia con el título, idioma, notació
 });
 
 check('F3f T010 · al abrirla: «Tiempos» y «Holguras» marcadas con sus apartados y la propuesta de puntos (suman 10); la tabla de partes por grupos (ES y EN)', async () => {
-  for (const [lang, groups, total] of [['es', ['Lo determinista', 'Construir las redes', 'Detective', 'Probabilidad y Montecarlo'], 'Total: 10 puntos'],
-    ['en', ['Deterministic', 'Build the networks', 'Detective', 'Probability and Monte Carlo'], 'Total: 10 points']]) {
+  for (const [lang, groups, total] of [['es', ['Lo determinista', 'Construir las redes', 'Detective', 'Probabilidad y Montecarlo', 'Precedencias generalizadas'], 'Total: 10 puntos'],
+    ['en', ['Deterministic', 'Build the networks', 'Detective', 'Probability and Monte Carlo', 'Generalised precedences'], 'Total: 10 points']]) {
     const page = await exOpen(`lang=${lang}`);
     assert.deepEqual(await page.locator('.xm-group-name').allTextContents(), groups);
-    assert.equal(await page.locator('.xm-pcheck').count(), 12);
+    assert.equal(await page.locator('.xm-pcheck').count(), 13);
     const c = await exChecked(page);
     assert.deepEqual(c.parts, ['times', 'floats']);
     assert.deepEqual(c.items, ['times-times', 'times-events', 'floats-floats', 'floats-sf', 'floats-critical']);
@@ -11672,8 +11672,8 @@ check('F3f T015 AC17 · principio 27: examen.html con todas las familias a la ve
   // F5d (T008): la familia fx (exportar una red) no la pide ninguna parte: llega al abrir el menú «Exportar» (T009 la mide).
   const FAMS = require('../../js/family-load.js').FAMILIES;
   // F5g (T007): las de la tabla propia (xo, xl y xm) no van con un ejemplo: las mide «F5g T007 · AC18».
-  // F5i (T008): gx (desfases) es de moodle.html; el examen la pedirá en la F5j.
-  for (const f of Object.keys(FAMS).filter((k) => !['fx', 'xo', 'xl', 'xm', 'gx'].includes(k)).flatMap((k) => FAMS[k])) assert.ok(r.files.includes(f), `cargado ${f}`);
+  // F5i (T008): gx (desfases) es de moodle.html. F5j: xg (la parte «Desfases») la mide «F5j T008 · AC13».
+  for (const f of Object.keys(FAMS).filter((k) => !['fx', 'xo', 'xl', 'xm', 'gx', 'xg'].includes(k)).flatMap((k) => FAMS[k])) assert.ok(r.files.includes(f), `cargado ${f}`);
   console.log(`    examen.html con todas las familias (también xe y xs): ${(r.bytes / 1024).toFixed(0)} KB`);
   assert.ok(r.bytes <= BUDGET, `${r.bytes} bytes`);
   await close(p);
@@ -17567,6 +17567,140 @@ check('F5j T002 · P-A: examen.html y moodle.html no cargan i18n-lab.js, cpm.htm
     assert.deepEqual(await looseKeys(page), [], `${name}: claves sueltas`);
     await close(page);
   }
+});
+
+// T008 (P4, P5): la parte en la página, el enlace del alumno, la recarga, el papel, la accesibilidad y el peso.
+const XL0 = require('../../js/core/examlag.js');
+const GG0 = require('../../js/core/gprgen.js');
+const lagReady = (page) => page.waitForFunction(() => { const s = PNL.examApp.state(); return s.ready && s.doc && !s.pending; }, null, { timeout: 120000 });
+
+check('F5j T008 · AC1 y AC2: «Desfases», la última parte, sin marcar y sin cargar; al marcarla, se carga su familia y salen sus cuatro apartados (no se puede quitar el último)', async () => {
+  const page = await exOpen('lang=es');
+  await page.waitForFunction(() => PNL.examApp.state().ready);
+  const ids = await page.locator('.xm-pcheck input').evaluateAll((xs) => xs.map((x) => x.id));
+  assert.equal(ids[ids.length - 1], 'exPart-lag');
+  assert.equal(await page.locator('#exPart-lag').isChecked(), false);
+  const files = () => page.evaluate(() => performance.getEntriesByType('resource').map((e) => new URL(e.name).pathname.replace(/^.*?\/js\//, 'js/')));
+  assert.equal((await files()).includes('js/core/examlag.js'), false);
+  await page.locator('#exPart-lag').check();
+  await lagReady(page);
+  const got = await files();
+  for (const f of ['js/core/examlag.js', 'js/i18n-examlag.js', 'js/core/gprgen.js', 'js/core/gprgrade.js']) assert.ok(got.includes(f), f);
+  assert.equal(got.includes('js/core/moodlelag.js'), false);
+  for (const x of XL0.ITEMS) assert.equal(await page.locator(`#exItem-lag-${x}`).isChecked(), true, x);
+  assert.match(await page.locator('#exPreview').textContent(), /Parte \d+ · Desfases/);
+  for (const x of ['lagTimes', 'lagFloats', 'lagCrit']) { await page.locator(`#exItem-lag-${x}`).uncheck(); await lagReady(page); }
+  assert.equal(await page.locator('#exItem-lag-lagCls').isDisabled(), true, 'el último apartado no se quita');
+  assert.match((await exState(page)).hash, /eq=[^&]*lag\.lagTimes/);
+  await close(page);
+});
+
+check('F5j T008 · AC9 y AC10: el segundo enlace abre en «Ejercicios» la misma tabla, en el idioma y la notación del examen; la recarga da el mismo examen', async () => {
+  for (const [lang, nota] of [['es', 'es'], ['en', 'en']]) {
+    const hash = `lang=${lang}&nota=${nota}&ep=times-lag&lv=medium&sd=5&em=2`;
+    const page = await exOpen(hash);
+    await lagReady(page);
+    const st = await exState(page);
+    const urls = await page.locator('#exPreview a.xm-url').evaluateAll((xs) => xs.map((x) => x.getAttribute('href')));
+    assert.deepEqual(urls, [st.doc.link, st.doc.lagLink]);
+    assert.equal(await page.locator('#exPreview .xm-qr').count(), 2);
+    // La recarga (y el otro idioma) da la misma tabla.
+    const again = await exOpen(st.hash.slice(1).replace(`lang=${lang}`, `lang=${lang === 'es' ? 'en' : 'es'}`));
+    await lagReady(again);
+    assert.deepEqual((await exState(again)).doc.meta.lag, st.doc.meta.lag);
+    assert.deepEqual((await exState(again)).doc.values.lag, st.doc.values.lag);
+    await close(again);
+    // El enlace, en el laboratorio: «Ejercicios», tipo «Desfases», la misma tabla, idioma y notación.
+    const lab = await open(`cpm.html${st.doc.lagLink.slice(st.doc.lagLink.indexOf('#'))}`);
+    await lab.waitForFunction(() => PNL.exGpr && PNL.exGpr.state && PNL.exGpr.state() && PNL.exGpr.state().rows);
+    assert.deepEqual((await xgSt(lab)).rows, GG0.generate('medium', st.doc.meta.lag.seed).rows);
+    assert.equal(await lab.evaluate(() => document.documentElement.lang), lang);
+    await close(lab);
+    await close(page);
+  }
+});
+
+check('F5j T008 · AC11: un examen difícil con todas las partes y «Desfases», 4 modelos: los tres documentos en A4 y en carta, nada partido ni fuera del margen, letra ≥ 8 pt (también las relaciones)', async () => {
+  const DOC = { s: 'Enunciado', o: 'Solución', r: 'Rúbrica' };
+  const ep = `${EX_ALL}-lag`;
+  const page = await exOpen(`lang=es&nota=es&ep=${ep}&lv=hard&em=4`);
+  await lagReady(page);
+  for (const pp of ['a4', 'letter']) {
+    for (const dv of ['s', 'o', 'r']) {
+      await exGo(page, `lang=es&nota=es&ep=${ep}&lv=hard&em=4&pp=${pp}&dv=${dv}`, { pp, dv });
+      await page.emulateMedia({ media: 'print' });
+      const sheets = await exSheets(page);
+      exPaperOk(sheets, `F5j ${pp} ${dv}`, new RegExp(`^Modelo A · semilla \\d+ · ${DOC[dv]}$`));
+      const pdf = pdfInfo(await page.pdf({ preferCSSPageSize: true }));
+      assert.equal(pdf.pages, sheets.length, `${pp} ${dv}: páginas del PDF`);
+      await page.emulateMedia({ media: 'screen' });
+      console.log(`    difícil con «Desfases» ${pp} ${dv}: ${sheets.length} hojas (${sheets.filter((x) => x.rot).length} giradas)`);
+    }
+  }
+  await close(page);
+});
+
+check('F5j T008 · AC13: axe en claro y oscuro, la parte con el teclado, 1280×720 y 360 px sin desplazamiento horizontal, y por debajo de 1 MB en los tres usos más pesados', async () => {
+  for (const scheme of ['light', 'dark']) {
+    const page = await exOpen('lang=es&ep=times-lag&lv=hard&sd=12', { scheme });
+    await lagReady(page);
+    await axe(page, `F5j ${scheme}`);
+    for (const dv of ['o', 'r']) { await page.locator(`#exDoc-${dv}`).click(); await lagReady(page); await axe(page, `F5j ${scheme} ${dv}`); }
+    await close(page);
+  }
+  // Con el teclado: la parte y un apartado.
+  const kb = await exOpen('lang=es');
+  await kb.locator('#exPart-rep').focus();
+  for (let i = 0; i < 8 && (await kb.evaluate(() => document.activeElement.id)) !== 'exPart-lag'; i++) await kb.keyboard.press('Tab');
+  assert.equal(await kb.evaluate(() => document.activeElement.id), 'exPart-lag');
+  await kb.keyboard.press('Space');
+  await lagReady(kb);
+  await kb.keyboard.press('Tab');
+  assert.equal(await kb.evaluate(() => document.activeElement.id), 'exItem-lag-lagTimes');
+  await kb.keyboard.press('Space');
+  await lagReady(kb);
+  assert.match((await exState(kb)).hash, /lag\.lagTimes/);
+  await close(kb);
+  for (const [w, h] of [[1280, 720], [360, 800]]) {
+    const p = await exOpen('lang=es&ep=lag&lv=hard&sd=3', { width: w, height: h });
+    await lagReady(p);
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth) <= w, `${w} px`);
+    await close(p);
+  }
+  // El peso, con la familia xg, en los tres usos más pesados (nota A3).
+  const weigh = (p) => p.evaluate(() => [...performance.getEntriesByType('navigation'), ...performance.getEntriesByType('resource')].reduce((x, e) => x + (e.encodedBodySize || e.transferSize || 0), 0));
+  let p = await exOpen(`lang=es&ee=own&et=${F5G_T2}&ep=times-floats-tcl-rep-roy-pert-det-lag`);
+  await lagReady(p);
+  await p.locator('#exOwn-linkBtn').click();
+  await p.locator('#exOwnLinkText').fill('https://example.com/x');
+  await p.locator('#exOwnLinkLoad').click();
+  await p.waitForSelector('#exOwnNotice [role="alert"]');
+  await p.locator('#exOwnFile').setInputFiles(path.join(F5F_FIX, 'msp', 'f5f-prueba-1-rosebud.xml'));
+  await p.waitForFunction(() => /rosebud/.test(document.getElementById('exOwnNotice').textContent));
+  await p.waitForLoadState('networkidle');
+  let bytes = await weigh(p);
+  console.log(`    tabla propia, enlace, .xml y «Desfases»: ${(bytes / 1024).toFixed(0)} KB`);
+  assert.ok(bytes <= BUDGET, `${bytes}`);
+  await close(p);
+  p = await exOpen(`lang=es&ee=ej6&ep=stmt-roy-pert-det-times-floats-minDummy-succ-lag`);
+  await lagReady(p);
+  await p.waitForLoadState('networkidle');
+  bytes = await weigh(p);
+  console.log(`    ejemplo con el enunciado y «Desfases»: ${(bytes / 1024).toFixed(0)} KB`);
+  assert.ok(bytes <= BUDGET, `${bytes}`);
+  await close(p);
+  p = await exOpen(`lang=es&ep=${EX_ALL}-lag`);
+  await lagReady(p);
+  await p.waitForSelector('#exPreview .fx-holder > details.fx', { timeout: 60000 });
+  await openFirst(p, '#exPreview .fx-holder');
+  await p.waitForFunction(() => !!PNL.figExport);
+  await p.waitForLoadState('networkidle');
+  bytes = await weigh(p);
+  console.log(`    todo, «Desfases» y «Exportar»: ${(bytes / 1024).toFixed(0)} KB`);
+  assert.ok(bytes <= BUDGET, `${bytes}`);
+  // La red de «Desfases» no lleva «Exportar» (TikZ no dibuja las relaciones).
+  assert.equal(await p.locator('#exPreview img[alt^="Red ROY del proyecto"]').evaluateAll((xs) => xs.filter((x) => x.closest('[data-net]')).length), 0);
+  await close(p);
 });
 
 // ---------- Ejecución ----------

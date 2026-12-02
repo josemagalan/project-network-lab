@@ -13,6 +13,11 @@
  * fitDx(m, maxW) da el dx con el que se dibuja.
  * F5i (plan P3): labels opcional en la ROY, Map('U>V' → [{ text }]) (las de views/gpr-net): la relación escrita en el tramo
  * del medio de cada flecha, sobre un fondo blanco, una debajo de otra si hay varias. Sin labels, el dibujo de siempre.
+ * F5j (plan P3): labelPx opcional, la letra de esas etiquetas (11 px por defecto, la de siempre; el examen en papel usa 13
+ * para no bajar de 8 pt): su caja crece en la misma proporción. stats opcional: un objeto en el que render deja, al final
+ * del reparto, { touch, onBox }: las parejas de etiquetas de flechas distintas que se tocan y las que pisan una caja.
+ * bold opcional en la ROY: Set('U>V') de flechas que van gruesas (las críticas de la solución; Inicio y Fin con los nombres
+ * de core/topo, como views/gpr-net.critEdges).
  */
 (function (root) {
   'use strict';
@@ -43,7 +48,10 @@
     + `<title id="t">${esc(title)}</title><desc id="d">${esc(desc)}</desc>`
     + '<defs><marker id="a" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#222"/></marker></defs>'
     + `<rect width="${w}" height="${h}" fill="#fff"/><g font-family="Liberation Sans, Arial, sans-serif" font-size="13" fill="#222">`;
-  const line = (pts, dash) => `<polyline points="${pts.map((p) => `${f1(p[0])},${f1(p[1])}`).join(' ')}" fill="none" stroke="#222" stroke-width="1.4"${dash ? ' stroke-dasharray="5 4"' : ''} marker-end="url(#a)"/>`;
+  const pointsOf = (pts) => pts.map((p) => `${f1(p[0])},${f1(p[1])}`).join(' ');
+  // F5j (P3): una flecha gruesa lleva debajo un trazo ancho sin punta (la punta, la de siempre).
+  const line = (pts, dash, bold) => (bold ? `<polyline points="${pointsOf(pts)}" fill="none" stroke="#222" stroke-width="3.6"/>` : '')
+    + `<polyline points="${pointsOf(pts)}" fill="none" stroke="#222" stroke-width="1.4"${dash ? ' stroke-dasharray="5 4"' : ''} marker-end="url(#a)"/>`;
   // Recorta el primer y el último tramo para que la flecha empiece y acabe en el borde (caja o círculo).
   const clip = (pts, cut) => {
     const out = pts.map((p) => p.slice());
@@ -56,6 +64,7 @@
 
   function roy(m) {
     const lay = L.layout(m.solution, m.project);
+    const k = (m.labelPx || 11) / 11;   // F5j (P3): la escala de las etiquetas de las relaciones
     const minRow = Math.min(...Object.values(lay.nodes).map((n) => n.row), ...Object.values(lay.bends).flat().map((n) => n.row));
     const DXm = dxOf(m, lay.cols, m.maxW);
     const xy = (n) => [PAD + BW + 4 + n.col * DXm, PAD + BH + 2 + (n.row - minRow) * DY];
@@ -69,7 +78,7 @@
       if (!u || !v) continue;
       const mid = (lay.bends[`${key(a.from)}>${key(a.to)}`] || []).map(xy);
       const pts = clip([xy(u), ...mid, xy(v)], boxCut);
-      s += line(pts, false);
+      s += line(pts, false, !!(m.bold && m.bold.has(`${key(a.from)}>${key(a.to)}`)));
       const lab = m.labels && m.labels.get(`${a.from}>${a.to}`);
       // En el último tramo, a NEAR px de la punta: cerca de su caja, la etiqueta no cae en el cruce de dos flechas.
       if (lab && lab.length) {
@@ -86,7 +95,7 @@
       .map((n) => { const [x, y] = xy(n); return [x - BW, y - BH, x + BW, y + BH]; });
     const hits = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
     const extent = (tg, x, y) => {
-      const wd = Math.max(...tg.lab.map((l) => 7 * String(l.text).length + 6)); const ht = 15 * tg.lab.length - 1;
+      const wd = Math.max(...tg.lab.map((l) => (7 * String(l.text).length + 6) * k)); const ht = 15 * k * tg.lab.length - 1;
       return [x - wd / 2 - TAG_GAP, y - ht / 2 - TAG_GAP, x + wd / 2 + TAG_GAP, y + ht / 2 + TAG_GAP];
     };
     const inside = (b) => b[0] >= -TAG_GAP && b[1] >= -TAG_GAP && b[2] <= w + TAG_GAP && b[3] <= h + TAG_GAP;
@@ -103,7 +112,7 @@
     // Los sitios de una etiqueta, en orden de preferencia: el suyo y, en cada punto de la flecha, el mismo, más arriba y más abajo.
     const spots = (tg) => {
       const L = total(tg.pts); const d0 = Math.min(NEAR, L / 2);
-      const off = (15 * tg.lab.length - 1) / 2 - 2;   // la caja, aun movida, sigue encima de su flecha
+      const off = (15 * k * tg.lab.length - 1) / 2 - 2;   // la caja, aun movida, sigue encima de su flecha
       const ds = [];
       for (let k = 1; d0 - k * SLIDE >= END_GAP || d0 + k * SLIDE <= L - END_GAP; k++) ds.push(d0 - k * SLIDE, d0 + k * SLIDE);
       const pts = [[tg.x0, tg.y0], ...ds.filter((d) => d >= END_GAP && d <= L - END_GAP).map((d) => along(tg.pts, d)).filter(Boolean)];
@@ -129,13 +138,20 @@
       done.push(tg);
     }
     // F5i: las relaciones, encima de las flechas (como la pestaña «Desfases»): una caja blanca por etiqueta, centradas en el tramo.
+    const drawn = [];
     for (const tg of tags) {
       const n = tg.lab.length;
       tg.lab.forEach((l, i) => {
-        const wd = 7 * String(l.text).length + 6; const y = tg.y + (i - (n - 1) / 2) * 15;
-        s += `<rect x="${f1(tg.x - wd / 2)}" y="${f1(y - 7)}" width="${wd}" height="14" rx="3" fill="#fff" stroke="#888" stroke-width="0.8"/>`
-          + `<text x="${f1(tg.x)}" y="${f1(y + 4)}" text-anchor="middle" font-size="11" font-weight="700">${esc(l.text)}</text>`;
+        const wd = (7 * String(l.text).length + 6) * k; const y = tg.y + (i - (n - 1) / 2) * 15 * k;
+        drawn.push({ tg, b: [tg.x - wd / 2, y - 7 * k, tg.x + wd / 2, y + 7 * k] });
+        s += `<rect x="${f1(tg.x - wd / 2)}" y="${f1(y - 7 * k)}" width="${f1(wd)}" height="${f1(14 * k)}" rx="3" fill="#fff" stroke="#888" stroke-width="0.8"/>`
+          + `<text x="${f1(tg.x)}" y="${f1(y + 4 * k)}" text-anchor="middle" font-size="${f1(11 * k)}" font-weight="700">${esc(l.text)}</text>`;
       });
+    }
+    // F5j (P3): lo que queda mal al final del reparto (el examen cambia de tabla si algo se toca).
+    if (m.stats) {
+      m.stats.touch = drawn.reduce((t, a, i) => t + drawn.slice(i + 1).filter((c) => c.tg !== a.tg && hits(a.b, c.b)).length, 0);
+      m.stats.onBox = drawn.filter((a) => boxes.some((c) => hits(a.b, c))).length;
     }
     for (const n of m.roy.nodes) {
       const p = lay.nodes[key(n.id)];

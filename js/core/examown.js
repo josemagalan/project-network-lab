@@ -45,7 +45,8 @@
   const ET_MAX = 2000;
   const STMT_TRIES = 40;
   const FIELD_MAX = { id: 8, duration: 12, links: 200, a: 12, m: 12, b: 12 };
-  const PARTS = ['stmt', 'roy', 'pert', 'det', 'times', 'floats', 'minDummy', 'succ', 'tcl', 'read', 'disc', 'rep'];
+  // F5j: «Desfases» lleva su propia tabla generada: con la tabla propia, siempre se puede marcar.
+  const PARTS = ['stmt', 'roy', 'pert', 'det', 'times', 'floats', 'minDummy', 'succ', 'tcl', 'read', 'disc', 'rep', 'lag'];
   const APP = 'https://josemagalan.github.io/project-network-lab/cpm.html';
   const EPS = 1e-9;
 

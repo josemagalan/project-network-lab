@@ -79,7 +79,7 @@ test('F5g examown · encode y decode (el valor de et): ida y vuelta; null si no 
 test('F5g examown · allowed (P2): sin a, m y b, ni TCL ni réplicas; «Leer» y discretas nunca; el enunciado y el mínimo (AC5)', () => {
   const t = O.parse(ej6());
   const al = O.allowed(t, { level: 'medium', seed: 5, tcl: false });
-  assert.deepEqual(al.parts, { stmt: true, roy: true, pert: true, det: true, times: true, floats: true, minDummy: true, succ: true, tcl: 'noAmb', read: 'own', disc: 'own', rep: 'noAmb' });
+  assert.deepEqual(al.parts, { stmt: true, roy: true, pert: true, det: true, times: true, floats: true, minDummy: true, succ: true, tcl: 'noAmb', read: 'own', disc: 'own', rep: 'noAmb', lag: true });
   assert.equal(al.exact, true);
   assert.equal(al.plan, null);
   assert.ok(Number.isInteger(al.stmtSeed));

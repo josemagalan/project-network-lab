@@ -22,7 +22,7 @@
       lead: 'Genera con una semilla un examen en papel sobre un solo proyecto: el enunciado del alumno, la solución completa y la rúbrica, con los puntos y cómo aplicar el error consecuente. Se imprime o se guarda como PDF desde el navegador.',
       level: 'Nivel', seed: 'Semilla', models: 'Modelos',
       parts: 'Partes, apartados y puntos', partsHint: 'En el orden del recorrido; cada parte usa lo que el alumno hizo antes. Desmarca un apartado para quitarlo.',
-      group: { calc: 'Lo determinista', build: 'Construir las redes', det: 'Detective', prob: 'Probabilidad y Montecarlo' },
+      group: { calc: 'Lo determinista', build: 'Construir las redes', det: 'Detective', prob: 'Probabilidad y Montecarlo', lag: 'Precedencias generalizadas' },
       itemsOf: 'Apartados de «{part}»', pointsOf: 'Puntos de «{part}»',
       total: 'Total: {n} puntos', sumWarn: 'Los puntos suman {n}, no 10. Puedes imprimir igual.', reset: 'Volver a la propuesta',
       pointsBad: 'Los puntos van de 0 a 10, de 0,25 en 0,25.', empty: 'Marca al menos una parte.',
@@ -125,12 +125,15 @@
       stmt: 'Del enunciado a la tabla', roy: 'Construir la red ROY', pert: 'Construir la red PERT', det: 'Detective', times: 'Tiempos',
       floats: 'Holguras y caminos críticos', minDummy: 'Mínimo de ficticias', succ: 'Sucesores de cada suceso', tcl: 'Probabilidad (TCL)',
       read: 'Leer una simulación', disc: 'Discretas a mano', rep: 'Réplicas a mano',
+      // F5j (T005): la parte de desfases y sus apartados (el resto de sus textos, en i18n-examlag, con su familia).
+      lag: 'Desfases',
     },
     item: {
       times: 'Tiempos de las actividades', events: 'Tiempos de los sucesos', floats: 'Holguras', sf: 'Holgura de seguridad', critical: 'Actividades y caminos críticos',
       moments: 'Medias y varianzas', path: 'Camino crítico', project: 'μ y σ² del proyecto', prob: 'z y probabilidad del plazo', deadline: 'Plazo de una probabilidad', route: 'La otra ruta',
       pct: 'Percentil', pT: 'Probabilidad del plazo', crit: 'Índice de criticidad', questions: 'Preguntas de interpretación', combos: 'Combinaciones', mean: 'E[T]',
       reps: 'Duración de cada réplica', marks: 'Críticas de cada réplica',
+      lagTimes: 'Tiempos y duración', lagFloats: 'Holguras total y libre', lagCrit: 'Actividades y relaciones críticas', lagCls: 'Clase de cada crítica',
     },
     // ---------- bloque 2 (T011): partes, enunciados y solución; bloque 3: la rúbrica ----------
     data: 'Un proyecto tiene las actividades, las duraciones (en días) y las precedencias de esta tabla.',
@@ -226,7 +229,7 @@
       lead: 'Generate from a seed a paper exam on a single project: the student’s statement, the full solution and the marking guide, with the points and how to apply carried errors. Print it or save it as PDF from the browser.',
       level: 'Level', seed: 'Seed', models: 'Versions',
       parts: 'Parts, items and points', partsHint: 'In course order; each part uses what the student did before. Untick an item to leave it out.',
-      group: { calc: 'Deterministic', build: 'Build the networks', det: 'Detective', prob: 'Probability and Monte Carlo' },
+      group: { calc: 'Deterministic', build: 'Build the networks', det: 'Detective', prob: 'Probability and Monte Carlo', lag: 'Generalised precedences' },
       itemsOf: 'Items of “{part}”', pointsOf: 'Points for “{part}”',
       total: 'Total: {n} points', sumWarn: 'The points add up to {n}, not 10. You can still print.', reset: 'Back to the proposal',
       pointsBad: 'Points go from 0 to 10, in steps of 0.25.', empty: 'Tick at least one part.',
@@ -329,12 +332,14 @@
       stmt: 'From statement to table', roy: 'Build the AON network', pert: 'Build the AOA network', det: 'Detective', times: 'Times',
       floats: 'Floats and critical paths', minDummy: 'Fewest dummies', succ: 'What leaves each event', tcl: 'Probability (CLT)',
       read: 'Read a simulation', disc: 'Discrete by hand', rep: 'Runs by hand',
+      lag: 'Lags',
     },
     item: {
       times: 'Activity times', events: 'Event times', floats: 'Floats', sf: 'Safety float', critical: 'Critical activities and paths',
       moments: 'Means and variances', path: 'Critical path', project: 'Project μ and σ²', prob: 'z and probability of the deadline', deadline: 'Deadline for a probability', route: 'The other route',
       pct: 'Percentile', pT: 'Probability of the deadline', crit: 'Criticality index', questions: 'Interpretation questions', combos: 'Combinations', mean: 'E[T]',
       reps: 'Duration of each run', marks: 'Critical activities of each run',
+      lagTimes: 'Times and duration', lagFloats: 'Total and free floats', lagCrit: 'Critical activities and relations', lagCls: 'Class of each critical activity',
     },
     // ---------- bloques 2 y 3 (T011) ----------
     data: 'A project has the activities, durations (in days) and precedences of this table.',

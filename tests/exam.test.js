@@ -23,11 +23,13 @@ const opts = (o) => Object.assign({ level: 'medium', seed: 1, models: 1 }, o);
 // ---------- partes, orden y compatibilidad ----------
 
 test('exam · PARTS en el orden del recorrido; constantes del plan', () => {
-  assert.deepEqual(E.PARTS, ALL);
+  // F5j (plan P2): «Desfases», la última.
+  assert.deepEqual(E.PARTS, [...ALL, 'lag']);
   assert.equal(E.MAX_MODELS, 8);
   assert.equal(E.TRIES_EXAM, 2000);
   assert.equal(E.MODEL_STEP, 7919);
-  assert.deepEqual(Object.keys(E.ITEMS).sort(), ['disc', 'floats', 'read', 'rep', 'tcl', 'times']);
+  assert.deepEqual(Object.keys(E.ITEMS).sort(), ['disc', 'floats', 'lag', 'read', 'rep', 'tcl', 'times']);
+  assert.deepEqual(E.ITEMS.lag, ['lagTimes', 'lagFloats', 'lagCrit', 'lagCls']);
   assert.deepEqual(E.ITEMS.times, ['times', 'events']);
   assert.deepEqual(E.ITEMS.floats, ['floats', 'sf', 'critical']);
   assert.ok(E.ITEMS.tcl.includes('route'));
@@ -226,10 +228,11 @@ test('exam · models: si un modelo repite la tabla de uno anterior, sigue buscan
 
 test('exam · EXAMPLES y las partes que permite cada uno, según sus datos', () => {
   assert.deepEqual(E.EXAMPLES, ['ej1', 'ej2', 'ej3', 'ej4', 'ej6', 'ej7', 'kl', 'hl', 'kd']);
-  for (const id of ['ej1', 'ej2', 'ej3']) assert.deepEqual(E.partsOf(id), ['stmt', 'roy', 'pert', 'det', 'minDummy', 'succ']);
-  for (const id of ['ej4', 'ej6', 'ej7']) assert.deepEqual(E.partsOf(id), ['stmt', 'roy', 'pert', 'det', 'times', 'floats', 'minDummy', 'succ']);
-  for (const id of ['kl', 'hl']) assert.deepEqual(E.partsOf(id), ['roy', 'pert', 'det', 'times', 'floats', 'minDummy', 'succ', 'tcl', 'rep']);
-  assert.deepEqual(E.partsOf('kd'), ['roy', 'pert', 'disc']);
+  // F5j: «Desfases» lleva su propia tabla generada, así que vale con cualquier ejemplo.
+  for (const id of ['ej1', 'ej2', 'ej3']) assert.deepEqual(E.partsOf(id), ['stmt', 'roy', 'pert', 'det', 'minDummy', 'succ', 'lag']);
+  for (const id of ['ej4', 'ej6', 'ej7']) assert.deepEqual(E.partsOf(id), ['stmt', 'roy', 'pert', 'det', 'times', 'floats', 'minDummy', 'succ', 'lag']);
+  for (const id of ['kl', 'hl']) assert.deepEqual(E.partsOf(id), ['roy', 'pert', 'det', 'times', 'floats', 'minDummy', 'succ', 'tcl', 'rep', 'lag']);
+  assert.deepEqual(E.partsOf('kd'), ['roy', 'pert', 'disc', 'lag']);
   assert.equal(E.partsOf('nada'), null);
 });
 

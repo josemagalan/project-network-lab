@@ -45,8 +45,10 @@
   const D = () => req('./detective.js', 'detective');
   const X = () => req('./examples.js', 'examples');
   const EO = () => req('./examown.js', 'examown');
+  const XL = () => req('./examlag.js', 'examlag');
 
-  const PARTS = ['stmt', 'roy', 'pert', 'det', 'times', 'floats', 'minDummy', 'succ', 'tcl', 'read', 'disc', 'rep'];
+  // F5j (plan P2): «Desfases», la última, con su propia tabla (core/examlag); no entra en la búsqueda del proyecto común.
+  const PARTS = ['stmt', 'roy', 'pert', 'det', 'times', 'floats', 'minDummy', 'succ', 'tcl', 'read', 'disc', 'rep', 'lag'];
   const ITEMS = {
     times: ['times', 'events'],
     floats: ['floats', 'sf', 'critical'],
@@ -54,6 +56,7 @@
     read: ['pct', 'pT', 'crit', 'questions'],
     disc: ['combos', 'mean', 'pT', 'crit'],
     rep: ['reps', 'marks', 'pT', 'crit'],
+    lag: ['lagTimes', 'lagFloats', 'lagCrit', 'lagCls'],
   };
   const OFF_BY_DEFAULT = { tcl: ['route'] };
   const LEVELS = ['easy', 'medium', 'hard'];
@@ -73,9 +76,10 @@
   const STRUCT_ONLY = ['ej1', 'ej2', 'ej3'];
   function partsOf(id) {
     if (!EXAMPLES.includes(id)) return null;
-    if (id === 'kd') return ['roy', 'pert', 'disc'];
+    // F5j (spec, objetivo 2): «Desfases» lleva su propia tabla generada, así que vale con cualquier ejemplo.
+    if (id === 'kd') return ['roy', 'pert', 'disc', 'lag'];
     if (id === 'kl' || id === 'hl') return PARTS.filter((p) => p !== 'stmt' && !['read', 'disc'].includes(p));
-    return STRUCT_ONLY.includes(id) ? STRUCT.slice() : PARTS.filter((p) => STRUCT.includes(p) || p === 'times' || p === 'floats');
+    return STRUCT_ONLY.includes(id) ? STRUCT.concat(['lag']) : PARTS.filter((p) => STRUCT.includes(p) || p === 'times' || p === 'floats' || p === 'lag');
   }
   const durationless = (id) => id === 'kd' || STRUCT_ONLY.includes(id);
   // Los ejemplos cuya red no admite los errores del detective (detective.seed no siembra, sea cual sea la semilla; una
@@ -415,10 +419,28 @@
     return gradeOf(ans);
   }
 
+  /**
+   * F5j (plan P2): la tabla de «Desfases» del modelo k: la de examlag.table desde modelSeed(sd, k) (con un ejemplo o la
+   * tabla propia en el A, la semilla del examen, que es modelSeed(sd, 0)), sin repetir la de un modelo anterior. Se
+   * recorren los anteriores para saber cuáles son: unos milisegundos por modelo.
+   */
+  function lagTable(o, k, items, ctx) {
+    const avoid = [];
+    let t = null;
+    for (let j = 0; j <= k; j++) {
+      t = XL().table(o.level, modelSeed(o.seed, j), { items, avoid, clash: ctx.clash, dx: PAPER_DX, maxW: PAPER_MAX });
+      if (!t) return null;
+      avoid.push(t.key);
+    }
+    return t;
+  }
+
   function document(model, o, ctx) {
     if (!model || !model.ok) return { ok: false, reason: (model && model.reason) || 'model' };
     const c = check(o);
     if (!c.ok) return { ok: false, reason: 'check', errors: c.errors };
+    // F5j (nota A2): la tabla de «Desfases» depende de cómo se dibuja su red; sin ctx.clash no se elige a ciegas.
+    if (c.parts.includes('lag') && typeof ctx.clash !== 'function') return { ok: false, reason: 'lagSvg' };
     const tr = ctx.tr; const L = ctx.labels;
     const lang = ctx.lang === 'en' ? 'en' : 'es';
     const I = M()._;
@@ -459,7 +481,8 @@
     const student = []; const solution = []; const rubric = [];
 
     // ---------- la cabecera de cada documento: los datos del proyecto ----------
-    const needsData = !stmtOn && c.parts.some((p) => !['disc', 'rep'].includes(p) && !(p === 'det' && c.det && c.det.own));
+    // «Desfases» (F5j) trae sus propios datos: no pide los del proyecto común.
+    const needsData = !stmtOn && c.parts.some((p) => !['disc', 'rep', 'lag'].includes(p) && !(p === 'det' && c.det && c.det.own));
     if (needsData) {
       if (tcl) {
         student.push({ p: tr('exam.dataTcl') }, table([tr('col.act'), tr('col.preds'), 'a', 'm', 'b'], acts.map((id) => [id, none(preds[id]), n2(amb[id].a), n2(amb[id].m), n2(amb[id].b)])));
@@ -912,6 +935,14 @@
       return { consequent: { kind, answers: ans, sown, carried }, p: tr('exam.rub.example', { cell: cellName(kind, sown), wrong: wrongTxt, right: rightTxt, list: carried.map((k) => cellName(kind, k)).join(', ') }) };
     }
 
+    // ---------- F5j: la parte «Desfases» (plan P1 y P2; notas A1, A2, A5–A7) ----------
+    let lagT = null;
+    if (has('lag')) {
+      lagT = lagTable(o, LETTERS.indexOf(model.letter || 'A'), it.lag, ctx);
+      if (!lagT) return { ok: false, reason: 'lag' };
+      P.lag = () => XL().part(lagT, it.lag, ctx, { dx: PAPER_DX, maxW: PAPER_MAX, wide: (svg) => widthOf(svg) > WIDE });
+    }
+
     // ---------- montaje ----------
     for (const p of c.parts) {
       const part = P[p]();
@@ -930,20 +961,27 @@
         const ex = calcExampleOf();
         if (ex) rubric.push(ex);
       }
+      if (p === 'lag' && part.ex) rubric.push(part.ex);
       if (['tcl', 'disc', 'rep'].includes(p)) {
         const ex = probExampleOf(p);
         if (ex) rubric.push(ex);
       }
     }
-    const link = linkOf(model, o, c, ctx);
+    // Con solo «Desfases», el proyecto común no sale en el examen: solo el enlace de su parte (F5j).
+    const link = c.parts.some((p) => p !== 'lag') ? linkOf(model, o, c, ctx) : null;
+    const lagLink = lagT ? XL().link(lagT, ctx, APP) : null;
     // Con la tabla propia y «Del enunciado a la tabla», el enlace llevaría la tabla, que es la respuesta: va en la solución
     // (revisión F5g, F2; decisión del autor).
-    if (extras.qr && model.example === OWN && stmtOn) solution.push({ link });
-    else if (extras.qr) student.push({ link });
+    if (link && extras.qr && model.example === OWN && stmtOn) solution.push({ link });
+    else if (link && extras.qr) student.push({ link });
+    // El de «Desfases», aparte y siempre en el enunciado (su tabla no es la respuesta de nada; notas A1 y A6).
+    if (lagLink && extras.qr) student.push({ link: lagLink, lag: true, alone: !student.some((b) => 'link' in b) });
     if (has('tcl') && extras.normal) student.push({ annex: 'normal' });
     if (extras.grid) student.push({ annex: 'grid', w: GRID.aon[gridLv][0], h: GRID.aon[gridLv][1] });
     const meta = { letter: model.letter || 'A', seed: model.seed, sdUsed: model.sdUsed, example: model.example || null, level: o.level };
-    return { ok: true, meta, student, solution, rubric, values, points, link };
+    const out = { ok: true, meta, student, solution, rubric, values, points, link };
+    if (lagT) { out.lagLink = lagLink; out.meta.lag = { level: lagT.level, seed: lagT.seed }; }
+    return out;
   }
 
   // ---------- F5g (revisión, F11): ¿caben en papel las redes de la tabla propia? ----------

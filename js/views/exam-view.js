@@ -118,7 +118,8 @@
         el = h('div', { class: 'xm-link' }, [
           qr ? h('img', { class: 'xm-qr', src: dataUri(qr), alt: t('exam.view.qr', { url: b.link }) }) : null,
           // El enlace, dentro del párrafo de su frase: en la vista previa a escala es texto corrido (WCAG 2.5.8, excepción en línea).
-          h('p', {}, [h('span', {}, [t('exam.head.link')]), ' ', h('a', { class: 'xm-url', href: b.link, target: '_blank', rel: 'noopener' }, [b.link])]),
+          // F5j: el de la parte «Desfases» lleva su frase (sola, si no va el del proyecto).
+          h('p', {}, [h('span', {}, [t(b.lag ? (b.alone ? 'exam.lag.linkOnly' : 'exam.lag.link') : 'exam.head.link')]), ' ', h('a', { class: 'xm-url', href: b.link, target: '_blank', rel: 'noopener' }, [b.link])]),
         ]);
       } else if (k === 'grid') {
         el = grid(b.w, b.h, t(b.grid === 'aoa' ? 'exam.view.gridAoa' : 'exam.view.gridAon'));
@@ -126,7 +127,8 @@
       } else if (k === 'svg') {
         el = b.svg ? fig(img(b.svg, b.alt, svgSize(b.svg)), !!b.wide) : h('p', { class: 'xm-alt' }, [b.alt]);
         // F5d (T008, P5): las redes (no los gráficos) llevan su tipo, para el botón «Exportar» de examen.html.
-        if (b.svg && b.model && (b.model.graph === 'aon' || b.model.graph === 'aoa')) el.setAttribute('data-net', b.model.graph === 'aoa' ? 'pert' : 'roy');
+        // F5j: la red de «Desfases» (con relaciones en las flechas) no se exporta: TikZ no las dibuja.
+        if (b.svg && b.model && !b.model.labels && (b.model.graph === 'aon' || b.model.graph === 'aoa')) el.setAttribute('data-net', b.model.graph === 'aoa' ? 'pert' : 'roy');
         wide = !!(b.svg && b.wide);
       } else if (k === 'table') {
         el = table(b.table.head, b.table.rows, b.fill ? 'xm-table xm-fill' : 'xm-table');
