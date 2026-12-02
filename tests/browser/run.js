@@ -4122,7 +4122,7 @@ const mqOpen = async (lang, opts) => { const p = await open(`moodle.html#v=moodl
 // Abre un enlace sin esperar al laboratorio y espera al exportador en moodle.html (F3e, T017).
 const mqRedirect = async (url, opts) => { const p = await open(url, Object.assign({ wait: false }, opts)); await p.waitForURL(/\/moodle\.html/); await mqWait(p); return p; };
 // Los seis tipos de «Ejercicios», publicados en la F3e (T017).
-const EX_KINDS = ['calc', 'roy', 'pert', 'det', 'tcl', 'mc'];
+const EX_KINDS = ['calc', 'roy', 'pert', 'det', 'tcl', 'mc', 'lag'];   // F5h (T007): «Desfases»
 // Deja marcadas solo estas etapas y niveles (por su texto) y fija los ejemplares.
 async function mqSelect(page, stages, levels, count) {
   const labels = await page.$$eval('#mqView .mq-check', (ls) => ls.map((l) => l.textContent));
@@ -9519,7 +9519,8 @@ check('F3e T011 · principio 27: cada variante difícil, corregida y con todo ab
 
 // Cada tipo, con su botón y una semilla del nivel difícil.
 const LX_VIEWS = [['calc', '#exLearn', { sd: 92846, lv: 'hard', ask: ALL_ASK }], ['roy', '#xbLearn', { sd: 92846, lv: 'hard', xk: 'roy' }], ['pert', '#xbLearn', { sd: 92846, lv: 'hard', xk: 'pert' }],
-  ['det', '#dtLearn', { sd: 92846, lv: 'hard', xk: 'det', dg: 'aoa', dk: 'all' }], ['tcl', '#pbLearn', { sd: 50, lv: 'hard', xk: 'tcl', xo: 1 }], ['mc', '#mxLearn', { sd: 12, lv: 'hard', xk: 'mc' }]];
+  ['det', '#dtLearn', { sd: 92846, lv: 'hard', xk: 'det', dg: 'aoa', dk: 'all' }], ['tcl', '#pbLearn', { sd: 50, lv: 'hard', xk: 'tcl', xo: 1 }], ['mc', '#mxLearn', { sd: 12, lv: 'hard', xk: 'mc' }],
+  ['lag', '#xgLearn', { sd: 12, lv: 'hard', xk: 'lag' }]];   // F5h (T008)
 const lxFiles = (page) => page.evaluate(() => performance.getEntriesByType('resource').map((e) => e.name.split('/').pop()).filter((n) => /^learn-ex/.test(n)).sort());
 
 check('F3e T012 AC22 · «Aprende más» en cada tipo de «Ejercicios»: se abre en la sección del tipo, con su título, y solo carga learn-ex y esa sección; Moodle al final', async () => {
@@ -9533,7 +9534,8 @@ check('F3e T012 AC22 · «Aprende más» en cada tipo de «Ejercicios»: se abre
     assert.deepEqual(await page.locator('#lxPanel [role="tab"], .lx-tabs [role="tab"]').allInnerTexts(), LX0.KINDS.map((x) => LX0.TX[lang].kinds[x]));
     assert.equal(await page.locator('#lxHead').innerText(), LX0.section(k, lang).title);
     const sec = LX0.section(k, lang);
-    assert.deepEqual(await page.locator('#lxPanel > p').allInnerTexts(), sec.blocks.filter((b) => typeof b === 'string')
+    // F5h: los códigos de la notación ({fs}…) los pone learn-ex (la notación del enlace, la inglesa).
+    assert.deepEqual(await page.locator('#lxPanel > p').allInnerTexts(), sec.blocks.filter((b) => typeof b === 'string').map((b) => LX0.fill(b, 'en'))
       .concat(sec.blocks.filter((b) => Array.isArray(b) && b[0] === 'links').map((b) => b[1].map((x) => x[0]).join(' · ')), [`${LX0.TX[lang].moodle} ${LX0.TX[lang].moodleLink}.`, `${LX0.TX[lang].exam} ${LX0.TX[lang].examLink}.`]), k);
     assert.deepEqual(await lxFiles(page), ['learn-ex.css', 'learn-ex.js', `learn-ex-${k}.js`].sort(), `${k}: solo su sección`);
     assert.equal(await page.evaluate(() => performance.getEntriesByType('resource').some((e) => /\/js\/learn\.js/.test(e.name))), false, `${k}: sin learn.js`);
@@ -9549,13 +9551,15 @@ check('F3e T012 · las pestañas: flechas, Inicio y Fin cambian de sección y la
   await page.locator('#learnDialog[open] #lxPanel').waitFor();
   await page.locator('#lxTab-tcl').focus();
   const at = async (k) => { await page.waitForFunction((x) => document.getElementById('lxHead') && document.getElementById(`lxTab-${x}`).getAttribute('aria-selected') === 'true', k); assert.equal(await activeId(page), `lxTab-${k}`); };
+  // F5h (T008): «Desfases» es la séptima pestaña.
   await page.keyboard.press('ArrowDown'); await at('mc');
+  await page.keyboard.press('ArrowDown'); await at('lag');
   await page.keyboard.press('ArrowDown'); await at('calc');
-  await page.keyboard.press('ArrowUp'); await at('mc');
+  await page.keyboard.press('ArrowUp'); await at('lag');
   await page.keyboard.press('Home'); await at('calc');
-  await page.keyboard.press('End'); await at('mc');
-  assert.deepEqual(await lxFiles(page), ['learn-ex-calc.js', 'learn-ex-mc.js', 'learn-ex-tcl.js', 'learn-ex.css', 'learn-ex.js'].sort());
-  assert.deepEqual(await page.locator('.lx-tabs [role="tab"]').evaluateAll((xs) => xs.map((x) => x.tabIndex)), [-1, -1, -1, -1, -1, 0], 'una sola pestaña en el orden de tabulación');
+  await page.keyboard.press('End'); await at('lag');
+  assert.deepEqual(await lxFiles(page), ['learn-ex-calc.js', 'learn-ex-lag.js', 'learn-ex-mc.js', 'learn-ex-tcl.js', 'learn-ex.css', 'learn-ex.js'].sort());
+  assert.deepEqual(await page.locator('.lx-tabs [role="tab"]').evaluateAll((xs) => xs.map((x) => x.tabIndex)), [-1, -1, -1, -1, -1, -1, 0], 'una sola pestaña en el orden de tabulación');
   await page.locator('#lxTab-tcl').click();
   await at('tcl');
   await page.locator('#lxPanel a', { hasText: 'M6' }).click();
@@ -17070,6 +17074,263 @@ check('F5g T011 · AC15 (revisión F11): una cadena de 12 y 13 actividades suelt
     }
     await close(page);
   }
+});
+
+// ---------- F5h, T007–T008: «Desfases» en «Ejercicios» (spec f5h-ejercicios-desfases; tableros 172–175) ----------
+
+const XG0 = new Proxy({}, { get: (o, k) => { require(path.join(ROOT, 'js', 'i18n-xgp.js')); return require(path.join(ROOT, 'js', 'ex-gpr.js'))[k]; } });
+const GRG0 = require(path.join(ROOT, 'js', 'core', 'gprgrade.js'));
+const NET0 = require(path.join(ROOT, 'js', 'views', 'gpr-net.js'));
+const xgUrl = (s) => exUrl(Object.assign({ xk: 'lag' }, s));
+async function xgLab(s, opts) {
+  const page = await open(xgUrl(s), opts);
+  await page.waitForFunction(() => PNL.exGpr && PNL.exGpr.state && PNL.exGpr.state() && PNL.exGpr.state().rows);
+  return page;
+}
+const xgSt = (page) => page.evaluate(() => PNL.exGpr.state());
+// Un alumno que lee mal la duración de una actividad (la `misread`, +2) y sigue con ella: errores y errores consecuentes.
+function xgStudent(s, misread) {
+  const ex = XG0.exercise(s);
+  const rows = ex.gen.rows.map((r, i) => Object.assign({}, r, i === misread ? { duration: String(Number(r.duration) + 2) } : {}));
+  const S2 = GRG0.solve(rows).sol;
+  let ga = null;
+  for (const a of ex.S.gp.activities) for (const f of GRG0.FIELDS) ga = XG0.setField(ga, `${a.id}.${f}`, String(f in S2.times[a.id] ? S2.times[a.id][f] : S2.floats[a.id][f]));
+  ga = XG0.setField(ga, 'dur', String(S2.duration));
+  for (const id of S2.critical) { ga = XG0.setCrit(ga, ex, id, true); ga = XG0.setCls(ga, id, (S2.classes[id] && S2.classes[id].cls) || 'normal'); }
+  for (const k of S2.critRels) ga = XG0.setRel(ga, k, true);
+  return { ex, ga };
+}
+// Escribe lo del alumno como él: las casillas con el teclado, las marcas y las clases con el ratón.
+async function xgType(page, ex, ga, lang) {
+  const a = XG0.answers(ga);
+  for (const [k, v] of Object.entries(ga)) if (/^([A-Z0-9]+\.(ES|EF|LS|LF|TF|FF)|dur)$/.test(k)) await exCell(page, k).fill(lang === 'es' ? v.replace('.', ',') : v);
+  for (const id of a.crit) await exCell(page, `${id}.crit`).click();
+  for (const [id, c] of Object.entries(a.cls)) if (a.crit.includes(id)) await exCell(page, `${id}.cls`).selectOption(c);
+  for (const k of a.rels) await exCell(page, `r${k}.crit`).click();
+  await page.waitForFunction((n) => (PNL.app.state().ga || {}).rels && PNL.app.state().ga.rels.length === n, a.rels.length);
+}
+// La marca de cada casilla a la vista (casillas, marcas y desplegables; null sin marca).
+const xgMarks = (page) => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#exView [data-key]')]
+  .map((i) => [i.dataset.key, (/(?:^| )st-(\w+)/.exec(i.closest('.ex-cell').className) || [])[1] || null])));
+const xgWant = (page, g, marked) => xgMarks(page).then((m) => Object.fromEntries(Object.keys(m).map((k) => [k, marked && g.cells[k] ? g.cells[k].state : null])));
+// La explicación de la página: sus párrafos y los términos, como los da explain (con «← manda»).
+const xgExplainDom = (page) => page.evaluate(() => [...document.querySelectorAll('#xgExplain > p, #xgExplain li')].map((x) => x.textContent));
+const xgExplainWant = (ex, ga, g, key, lang, nota) => XG0.explain(ex, ga, g, key, lang, nota).flatMap((b) => (b.p != null ? [b.p] : b.list.map((x) => `${x.text}${x.gov ? ` ${I0.t(lang, 'xgp.term.governs')}` : ''}`)));
+const xgFiles = /ex-gpr\.js|i18n-xgp\.js|views\/gpr-net\.js|core\/gpr\.js|core\/gprgen\.js|core\/gprgrade\.js|xgp\.css/;
+
+check('F5h T007 AC1, AC5, AC6, AC7 y AC10 · Desfases en Practicar (ES, media): el tipo en la barra sin «Personalizar»; el ejercicio de Node; la tabla y la red con las relaciones y sin tiempos; grupo xg sin la pestaña; «Comprobar» con las marcas y las explicaciones de gprgrade; editar borra las marcas; al recargar, lo escrito', async () => {
+  const s = { sd: 12, lv: 'medium', lang: 'es', nota: 'es' };
+  const { ex, ga } = xgStudent(s, 2);
+  const page = await xgLab(s);
+  const st = await xgSt(page);
+  assert.deepEqual(st.rows, ex.gen.rows, 'AC3: la misma semilla, la misma tabla que en Node');
+  assert.equal(await page.locator('#exKind-lag').getAttribute('aria-pressed'), 'true');
+  assert.equal(await page.locator('#exKind-lag').innerText(), 'Desfases');
+  assert.equal(await page.locator('#exLv-custom').count(), 0, 'sin «Personalizar»');
+  assert.equal(await page.locator('.ex-sum').innerText(), XG0.levelText('medium', 'es', 'es'));
+  // AC5: la tabla, con las relaciones como en «Desfases» y la notación elegida; la red, con la relación en cada flecha.
+  const gp = ex.S.gp;
+  assert.deepEqual(await page.locator('#xgGiven tbody tr').evaluateAll((trs) => trs.map((tr) => [...tr.children].map((c) => c.textContent))),
+    gp.activities.map((a) => [a.id, String(a.d), gp.rels.filter((r) => r.to === a.id).map((r) => NET0.relText(r, 'es', 'es')).join(', ') || '—']));
+  assert.equal(await page.locator('#xgRead').innerText(), I0.t('es', 'xgp.read', XG0.codes('es')));
+  assert.equal(await page.locator('#xgClash').count(), 0, 'el aviso de la columna FF, solo con la notación inglesa');
+  assert.equal(await page.locator('#xgNet svg').getAttribute('aria-label'), I0.t('es', 'xgp.netAlt', { n: gp.activities.length, m: gp.rels.length }));
+  const labels = [...NET0.labels(gp, 'es', 'es', (x) => x).values()].flat().map((l) => l.text).sort();
+  assert.deepEqual((await page.locator('#xgNet svg .elab').allTextContents()).sort(), labels, 'una etiqueta por relación que la lleva');
+  assert.equal(await page.locator('#xgNet svg').evaluate((v) => v.getBoundingClientRect().width), 640, 'la red con 640 px como mínimo, deslizable');
+  assert.equal(await page.locator('#xgNet').evaluate((d) => d.scrollWidth > d.clientWidth), true);
+  assert.equal(await page.evaluate((src) => performance.getEntriesByType('resource').filter((e) => new RegExp(src).test(e.name)).length, xgFiles.source), 7, 'el grupo xg');
+  assert.equal(await page.evaluate(() => performance.getEntriesByType('resource').some((e) => /\/js\/gpr\.js|gpr\.css|i18n-gpr\.js|gprex\.js|gpr-gantt\.js/.test(e.name))), false, 'sin la pestaña «Desfases»');
+  // Las casillas: seis por actividad, la crítica, la clase, la duración y una por relación.
+  const keys = gp.activities.flatMap((a) => GRG0.FIELDS.map((f) => `${a.id}.${f}`).concat([`${a.id}.crit`, `${a.id}.cls`])).concat(['dur'], gp.rels.map((r, k) => `r${k}.crit`));
+  assert.deepEqual((await page.locator('#exView [data-key]').evaluateAll((xs) => xs.map((x) => x.dataset.key))).sort(), keys.sort());
+  assert.equal(await exCell(page, 'A.cls').isDisabled(), true, 'la clase, solo si está marcada como crítica');
+  assert.equal(await exCell(page, 'A.crit').getAttribute('aria-label'), 'A es crítica');
+  await xgType(page, ex, ga, 'es');
+  assert.deepEqual((await state(page)).ga, ga, 'lo escrito, en ga');
+  assert.match(await page.evaluate(() => location.hash), /[#&]xk=lag&(.*&)?ga=/);
+  const g = XG0.grade(ex, ga);
+  assert.ok(Object.values(g.cells).some((c) => c.state === 'wrong') && Object.values(g.cells).some((c) => c.state === 'carried'), 'el alumno tiene errores y errores consecuentes');
+  assert.deepEqual(await xgMarks(page), await xgWant(page, g, false), 'sin marcas hasta comprobar');
+  await page.locator('#xgCheck').click();
+  assert.deepEqual(await xgMarks(page), await xgWant(page, g, true), 'las marcas de gprgrade');
+  assert.equal(await page.locator('#xgScore').innerText(), XG0.scoreText(g, 'es'));
+  assert.equal(await page.locator('#xgCount').innerText(), XG0.countText(g, 'es'));
+  assert.equal(await page.locator('#xgClsNote').innerText(), I0.t('es', 'xgp.clsX.note'));
+  // AC7: la explicación de cada casilla que no está bien (y de cada clase), al pasar por ella.
+  const marked = XG0.answers(ga).crit;
+  for (const k of Object.keys(g.cells).filter((x) => g.cells[x].state !== 'ok' || x.endsWith('.cls'))) {
+    if (k.endsWith('.cls') && !marked.includes(k.split('.')[0])) continue;
+    await exCell(page, k).focus();
+    assert.deepEqual(await xgExplainDom(page), xgExplainWant(ex, ga, g, k, 'es', 'es'), k);
+    assert.equal(await page.locator('#xgExplain strong').textContent(), `${I0.t('es', `ex.st.${g.cells[k].state}`)} · ${XG0.label(k, ex, 'es', 'es')}`);
+  }
+  await axe(page, 'Desfases en Practicar, comprobado (ES)');
+  await shot(page, 'f5h-practice-es', true);
+  // Editar borra las marcas (y se dice); el foco sigue en la casilla.
+  const wrong = Object.keys(g.cells).find((k) => g.cells[k].state === 'wrong' && /\.(ES|EF|LS|LF|TF|FF)$/.test(k));
+  await exCell(page, wrong).fill(String(g.cells[wrong].right));
+  assert.deepEqual(await xgMarks(page), await xgWant(page, g, false));
+  assert.equal(await page.locator('#xgStale').innerText(), I0.t('es', 'ex.stale'));
+  assert.equal(await activeId(page), exId(wrong));
+  await page.locator('#xgCheck').click();
+  const g2 = XG0.grade(ex, (await state(page)).ga);
+  assert.equal(g2.cells[wrong].state, 'ok');
+  assert.equal(await page.locator('#xgScore').innerText(), XG0.scoreText(g2, 'es'));
+  // Al recargar, lo escrito (sin marcas: en Practicar la corrección vive en la página).
+  const ga2 = (await state(page)).ga;
+  await page.reload();
+  await page.waitForFunction(() => PNL.exGpr && PNL.exGpr.state && PNL.exGpr.state() && PNL.exGpr.state().rows);
+  assert.deepEqual((await state(page)).ga, ga2);
+  assert.equal(await exCell(page, wrong).inputValue(), String(g.cells[wrong].right));
+  assert.equal(await exCell(page, `${marked[0]}.crit`).isChecked(), true);
+  assert.equal(await page.locator('#xgScore').count(), 0);
+  await close(page);
+});
+
+check('F5h T007 AC8 y AC9 · Examen (EN, difícil, oscuro): sin marcas ni solución; «Entregar» con confirmación; bloqueado; al recargar, igual; «Ver la solución paso a paso» abre «Desfases» con la misma tabla y «Atrás» vuelve a la entrega', async () => {
+  const s = { sd: 31, lv: 'hard', lang: 'en', nota: 'en', xm: 'exam' };
+  const { ex, ga } = xgStudent(s, 4);
+  const page = await xgLab(s, { scheme: 'dark' });
+  for (const id of ['#xgCheck', '#xgScore', '#xgSol']) assert.equal(await page.locator(id).count(), 0, `Examen sin ${id}`);
+  assert.equal(await page.locator('#xgNote').innerText(), I0.t('en', 'ex.examNote'));
+  assert.equal(await page.locator('#xgClash').innerText(), I0.t('en', 'xgp.clash', XG0.codes('en')));
+  await xgType(page, ex, ga, 'en');
+  assert.deepEqual(await xgMarks(page), await xgWant(page, XG0.grade(ex, ga), false), 'sin marcas');
+  await page.locator('#xgDeliver').click();
+  const blanks = Object.values(XG0.grade(ex, ga).cells).filter((c) => c.state === 'blank').length;
+  assert.equal(await page.locator('#xgConfirmText').innerText(), I0.t('en', 'ex.confirm', { n: blanks }));
+  await page.locator('#xgConfirmNo').click();
+  assert.equal(await activeId(page), 'xgDeliver');
+  await page.locator('#xgDeliver').click();
+  await page.locator('#xgConfirmYes').click();
+  await page.waitForFunction(() => PNL.app.state().xd === 1);
+  const g = XG0.grade(ex, (await state(page)).ga);
+  assert.equal(await page.locator('#xgScore').innerText(), XG0.scoreText(g, 'en'));
+  assert.deepEqual(await xgMarks(page), await xgWant(page, g, true));
+  assert.equal(await exCell(page, 'A.ES').getAttribute('readonly'), 'readonly', 'bloqueado');
+  assert.equal(await exCell(page, 'A.crit').isDisabled(), true);
+  assert.equal(await exCell(page, 'r0.crit').isDisabled(), true);
+  const c0 = XG0.answers(ga).crit[0];
+  assert.equal(await exCell(page, `${c0}.cls`).isDisabled(), true);
+  assert.equal(await activeId(page), 'xgSol', 'el foco, en la solución');
+  const k = Object.keys(g.cells).find((x) => g.cells[x].state === 'carried' && /\.(ES|LS|FF)$/.test(x));
+  await exCell(page, k).focus();
+  assert.deepEqual(await xgExplainDom(page), xgExplainWant(ex, ga, g, k, 'en', 'en'), k);
+  await axe(page, 'Desfases entregado (EN, oscuro)');
+  await shot(page, 'f5h-exam-en', true);
+  await page.reload();
+  await page.waitForFunction(() => PNL.exGpr && PNL.exGpr.state && PNL.exGpr.state() && PNL.exGpr.state().grading);
+  assert.equal(await page.locator('#xgScore').innerText(), XG0.scoreText(g, 'en'));
+  // AC9: la solución paso a paso en «Desfases», con la misma tabla; «Atrás» vuelve a la entrega.
+  const href = await page.locator('#xgSol').getAttribute('href');
+  assert.equal(href, XG0.gprHash(ex, exState0(Object.assign({ xk: 'lag' }, s))));
+  await page.locator('#xgSol').click();
+  await page.waitForFunction(() => PNL.app.state().v === 'gpr' && PNL.gprTab && document.getElementById('gprWalk'));
+  const u = await state(page);
+  assert.deepEqual([u.qe, u.step], ['own', 1]);
+  assert.deepEqual(u.qt.map((r) => [r.id, r.duration, r.links]), ex.gen.rows.map((r) => [r.id, r.duration, r.links]));
+  assert.equal(await page.locator('#gprWalk').getAttribute('aria-pressed'), 'true', 'en el paso a paso');
+  assert.deepEqual(await page.evaluate(() => PNL.gprTab.model(PNL.app.state(), 'en').solution.duration), ex.S.sol.duration, 'AC4: la misma duración');
+  await page.goBack();
+  await page.waitForFunction(() => PNL.app.state().v === 'ex' && PNL.exGpr.state() && PNL.exGpr.state().grading);
+  assert.equal(await page.locator('#xgScore').innerText(), XG0.scoreText(g, 'en'));
+  await close(page);
+});
+
+check('F5h T007 AC2, AC5 y AC10 · los tres niveles en ES y EN, con las dos notaciones: el ejercicio de Node, la tabla con la notación, el aviso de la semilla usada; axe', async () => {
+  let moved = 1;
+  while (XG0.exercise({ lv: 'hard', sd: moved }).gen.sdUsed === moved) moved++;
+  for (const [lv, sd, lang, nota] of [['easy', 7, 'es', 'en'], ['medium', 2026, 'en', 'es'], ['hard', moved, 'es', 'es'], ['hard', 3, 'en', 'en']]) {
+    const s = { sd, lv, lang, nota };
+    const ex = XG0.exercise(s);
+    const page = await xgLab(s);
+    assert.deepEqual((await xgSt(page)).rows, ex.gen.rows, `${lv} ${sd}`);
+    assert.equal(await page.locator('.ex-sum').innerText(), XG0.levelText(lv, lang, nota));
+    const links = await page.locator('#xgGiven tbody td.links').allTextContents();
+    assert.deepEqual(links, ex.S.gp.activities.map((a) => ex.S.gp.rels.filter((r) => r.to === a.id).map((r) => NET0.relText(r, nota, lang)).join(', ') || '—'));
+    assert.equal(await page.locator('#xgClash').count(), nota === 'en' ? 1 : 0);
+    assert.equal(await page.locator('#xgMoved').count() ? await page.locator('#xgMoved').innerText() : '', XG0.movedText(ex, lang));
+    const N = I0.notation(nota);
+    assert.deepEqual((await page.locator('table.xg-ans thead th').allInnerTexts()).slice(2, 8), GRG0.FIELDS.map((f) => N[f]));
+    // AC10: al recargar con algo escrito, lo mismo (aquí en otro idioma y con la otra notación).
+    await exCell(page, 'A.ES').fill('0');
+    await exCell(page, 'A.crit').click();
+    await page.waitForFunction(() => (PNL.app.state().ga || {}).crit);
+    const hash = await page.evaluate(() => location.hash);
+    const other = hash.replace(`lang=${lang}`, `lang=${lang === 'es' ? 'en' : 'es'}`).replace(`nota=${nota}`, `nota=${nota === 'es' ? 'en' : 'es'}`);
+    await page.goto(`${BASE}/cpm.html${other}`);
+    await page.waitForFunction(() => PNL.exGpr && PNL.exGpr.state && PNL.exGpr.state() && PNL.exGpr.state().rows);
+    assert.deepEqual((await xgSt(page)).rows, ex.gen.rows);
+    assert.equal(await exCell(page, 'A.ES').inputValue(), '0');
+    assert.equal(await exCell(page, 'A.cls').isDisabled(), false);
+    if (lv !== 'medium') await axe(page, `Desfases ${lv} (${lang}, ${nota})`);
+    await close(page);
+  }
+});
+
+check('F5h T007 AC1, AC11 y AC12 · el tipo desde la barra (y en el desplegable a 360 px); cambiar con algo escrito pide confirmación; «Otro ejercicio» borra lo escrito; teclado: Intro baja de fila; a 360 px sin desplazamiento horizontal y la red deslizable; axe en oscuro', async () => {
+  const page = await exLab({ sd: 12, lv: 'hard', lang: 'es' });
+  await page.locator('#exKind-lag').click();
+  await page.waitForFunction(() => PNL.app.state().xk === 'lag' && PNL.exGpr && PNL.exGpr.state && PNL.exGpr.state() && PNL.exGpr.state().rows);
+  assert.equal((await state(page)).lv, 'hard', 'el mismo nivel');
+  await exCell(page, 'A.ES').focus();
+  await page.keyboard.type('0');
+  await page.keyboard.press('Enter');
+  assert.equal(await activeId(page), exId('B.ES'), 'Intro baja a la misma columna');
+  await page.keyboard.press('Tab');
+  assert.equal(await activeId(page), exId('B.EF'), 'Tab, en orden de lectura');
+  await page.locator('#exKind-calc').click();
+  assert.equal(await page.locator('#exLoseText').innerText(), I0.t('es', 'ex.loseKind'));
+  await page.locator('#exLoseNo').click();
+  assert.equal((await state(page)).xk, 'lag');
+  await page.locator('#exAnother').click();
+  await page.locator('#exLoseYes').click();
+  await page.waitForFunction(() => PNL.app.state().ga === null && PNL.app.state().xk === 'lag');
+  await page.locator('#exKind-tcl').click();
+  await page.waitForFunction(() => PNL.app.state().xk === 'tcl' && PNL.exProb && PNL.exProb.state && PNL.exProb.state());
+  await page.goBack();
+  await page.waitForFunction(() => PNL.app.state().xk === 'lag');
+  await close(page);
+  for (const lang of ['es', 'en']) {
+    const p2 = await open(exUrl({ sd: 12, lv: 'hard', lang, nota: lang }), { width: 360, height: 740, scheme: 'dark' });
+    await p2.waitForFunction(() => PNL.ex && PNL.ex.state && PNL.ex.state().seed);
+    await p2.locator('#exKindSel').selectOption('lag');
+    await p2.waitForFunction(() => PNL.exGpr && PNL.exGpr.state && PNL.exGpr.state() && PNL.exGpr.state().rows);
+    const w = await p2.evaluate(() => document.documentElement.scrollWidth);
+    assert.ok(w <= 360, `${lang} a 360 px: ${w}`);
+    assert.equal(await p2.locator('#xgNet svg').evaluate((v) => v.getBoundingClientRect().width), 640);
+    await axe(p2, `Desfases a 360 px (${lang}, oscuro)`);
+    await shot(p2, `f5h-360-${lang}`, true);
+    await close(p2);
+  }
+});
+
+check('F5h T007 AC12 y T008 · principio 27: Desfases difícil, corregido, con la explicación y «Aprende más» abierto, por debajo de 1 MB; la sección «Desfases» con la notación; la frase en el «Aprende más» de la pestaña', async () => {
+  const s = { sd: 3, lv: 'hard', lang: 'es', nota: 'es' };
+  const { ga } = xgStudent(s, 1);
+  const page = await xgLab(Object.assign({ ga }, s));
+  await page.locator('#xgCheck').click();
+  await exCell(page, 'A.ES').focus();
+  await page.locator('#xgLearn').click();
+  await page.locator('#learnDialog[open] #lxPanel').waitFor();
+  assert.equal(await page.locator('#lxTab-lag').getAttribute('aria-selected'), 'true');
+  assert.equal(await page.locator('#lxHead').innerText(), 'Desfases');
+  assert.deepEqual((await page.locator('#lxPanel tbody th').allTextContents()).slice(0, 2), ['tᵢ', 'fᵢ y fᵢ*'], 'con la notación española');
+  await axe(page, '«Aprende más» de Desfases');
+  await page.waitForLoadState('networkidle');
+  const bytes = await page.evaluate(() => [...performance.getEntriesByType('navigation'), ...performance.getEntriesByType('resource')]
+    .reduce((sum, e) => sum + (e.encodedBodySize || e.transferSize || 0), 0));
+  console.log(`    Desfases difícil con todo abierto: ${(bytes / 1024).toFixed(0)} KB`);
+  assert.ok(bytes > 0 && bytes <= BUDGET, `${bytes} bytes`);
+  // El enlace de «Para repasarlo» lleva al paso a paso de la pestaña.
+  await page.locator('#lxPanel a', { hasText: 'Desfases · paso a paso' }).click();
+  await page.waitForFunction(() => PNL.app.state().v === 'gpr' && PNL.gprTab && document.getElementById('gprLearn'));
+  assert.equal((await state(page)).step, 1);
+  await page.locator('#gprLearn').click();
+  await page.locator('#learnDialog[open] #learnAfter').waitFor();
+  assert.equal(await page.locator('#learnAfter').innerText(), require(path.join(ROOT, 'js', 'learn-gpr.js')).es.after);
+  await close(page);
 });
 
 // ---------- Ejecución ----------

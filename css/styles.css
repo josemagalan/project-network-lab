@@ -569,6 +569,13 @@ table.m0-rtable tr.new th { box-shadow: inset 4px 0 0 var(--ok); }
 .ex-kind-sel { display: none; height: 30px; padding: 0 6px; }
 /* F3e (T017): con los seis tipos, la primera fila de la barra cabe en 1280 px también en español. */
 .ex-bar .ex-kind-seg button { padding: 3px 9px; }
+/* F5h (T007, decisión del autor): con siete tipos, la primera fila (tipo, modo, semilla y «Otro ejercicio») se compacta para
+   seguir en una línea a 1280 px también en español; así «Ejercicios» sigue cabiendo en 1280×720 (F3a AC16, F3d AC18, F3e AC20). */
+.ex-bar .ex-row:first-child { column-gap: 8px; }
+.ex-bar .ex-row:first-child .seg button { padding-left: 9px; padding-right: 9px; }
+.ex-bar .ex-row:first-child .ex-kind-seg button { padding: 3px 7px; }
+.ex-bar .ex-row:first-child > button.ghost { padding: 3px 10px; }
+.ex-bar .ex-seed input { width: 62px; }
 @media (max-width: 720px) { .ex-kind-seg { display: none; } .ex-kind-sel { display: block; } }
 .ex-ask { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: 14px; }
 .ex-ask legend { float: left; padding: 0; margin-right: 2px; }

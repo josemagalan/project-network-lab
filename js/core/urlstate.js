@@ -31,7 +31,8 @@
     // F4b (T011): qué se predice en «Réplica a réplica», la duración (t) o el camino crítico (p).
     uh: ['t', 'p'],
     // F3d (plan f3d-construir-detectar, §3): tipo de ejercicio y, en el detective, la red y los errores que se buscan.
-    xk: ['calc', 'roy', 'pert', 'det', 'tcl', 'mc'], dg: ['aon', 'aoa'], dk: ['net', 'calc', 'all'],
+    // F5h (plan P6): «Desfases» (lag).
+    xk: ['calc', 'roy', 'pert', 'det', 'tcl', 'mc', 'lag'], dg: ['aon', 'aoa'], dk: ['net', 'calc', 'all'],
     mv: ['read', 'disc', 'rep'], xo: ['0', '1'],   // F3e: variante de Montecarlo y la otra ruta (TCL)
     // F5a (plan f5a-precedencias-generalizadas, §3, P5): ejemplo o tabla propia, redes que se ven y Gantt.
     qe: ['fc', 'cc', 'n16', 'rb', 'rv', 'cl', 'own'], qn: ['roy', 'pert', 'both'], qg: ['0', '1', '2'],
@@ -46,7 +47,7 @@
   const NUMERIC = ['pred', 'min', 'sol', 'xd', 'xt', 'uc', 'uw', 'ur', 'xo', 'qg', 'kg', 'ka', 'wk', 'wb', 'wn'];
   const KEYS = ['v', 'ex', 't', 'step', 'view', 'lang', 'nota', 'box', 'mode', 'pred', 'wi', 'graph', 'min', 'm', 'ms', 'pair', 'sn', 'sp', 'st', 'own', 'mk', 'tv', 'mm', 'sol', 'sd', 'lv', 'gp', 'ask', 'xm', 'ans', 'xd', 'gv', 'cx', 'sv', 'xt',
     'um', 'ue', 'ut', 'ua', 'uc', 'ux', 'ud', 'up', 'uk', 'us', 'uw', 'ug', 'uf', 'uq', 'ur', 'uv', 'uo', 'uy', 'ui', 'uz', 'uh',
-    'xk', 'rn', 'dg', 'dk', 'dm', 'mv', 'pa', 'xo', 'qe', 'qt', 'qn', 'qg', 'qr', 'qw', 'ke', 'kt', 'kc', 'kd', 'kn', 'kg', 'ka',
+    'xk', 'rn', 'dg', 'dk', 'dm', 'mv', 'pa', 'ga', 'xo', 'qe', 'qt', 'qn', 'qg', 'qr', 'qw', 'ke', 'kt', 'kc', 'kd', 'kn', 'kg', 'ka',
     'we', 'wt', 'wr', 'wm', 'wk', 'wc', 'ws', 'wp', 'wq', 'wb', 'wf', 'wn'];
   // F2c: enunciados de M0 (core/statements) y límites de los subrayados y del enunciado propio.
   const STATEMENTS = ['ej1', 'ej2', 'ej3', 'ej4', 'ej5', 'ej6', 'ej7', 'cocina', 'congreso', 'mudanza', 'lanzamiento'];
@@ -77,7 +78,7 @@
       cx: null, sv: null, xt: 0,
       um: 'm5', ue: 'mec', ut: null, ua: null, uc: 0, ux: 'exam', ud: null, up: null, uk: null, us: null, uw: 0,
       ug: 'pert', uf: null, uq: null, ur: 4, uv: 95, uo: 'p', uy: 'dist', ui: 'cr', uz: 'c', uh: 't',
-      xk: 'calc', rn: null, dg: 'aon', dk: 'all', dm: null, mv: 'read', pa: null, xo: 0,
+      xk: 'calc', rn: null, dg: 'aon', dk: 'all', dm: null, mv: 'read', pa: null, ga: null, xo: 0,
       qe: 'fc', qt: null, qn: 'both', qg: 0, qr: null, qw: null,
       ke: 'kl', kt: null, kc: null, kd: null, kn: 'both', kg: 0, ka: 0,
       we: 'k81', wt: null, wr: null, wm: null, wk: 0, wc: 'es', ws: 'sf', wp: 'slk', wq: null, wb: 0, wf: 'half', wn: 0 };
@@ -543,10 +544,15 @@
     read: /^(?:pct|pT|crit|q\.(?:mostCrit|mostCruc|critLowCruc|normal|promise))$/,
     disc: /^(?:c(?:[1-9]|[12]\d|3[0-6])\.[Tp]|mean|pT|[A-Z0-9]{1,4}\.crit)$/,
     rep: /^(?:r(?:[1-9]|10)\.T|pT|[A-Z0-9]{1,4}\.crit)$/,
+    // F5h (plan P6): lo escrito en «Desfases» (xk=lag), en su propia clave, ga: tiempos, holguras y la clase (su número) de
+    // cada actividad, la duración, y las listas de las actividades críticas (ids) y de las relaciones críticas (índices).
+    lag: /^(?:[A-Z0-9]{1,4}\.(?:ES|EF|LS|LF|TF|FF|cls)|dur)$/,
   };
-  const PA_LIST = { tcl: /^path$/, rep: /^r(?:[1-9]|10)\.crit$/ };
+  const PA_LIST = { tcl: /^path$/, rep: /^r(?:[1-9]|10)\.crit$/, lag: /^(?:crit|rels)$/ };
   const paKind = (xk, mv) => (xk === 'tcl' ? 'tcl' : xk === 'mc' ? mv : null);
   const isList = (kind, k) => !!PA_LIST[kind] && PA_LIST[kind].test(k);
+  /** F5h: lo escrito en «Desfases» (ga), con las reglas de pa (null si algo no vale; {} si no queda nada). */
+  const cleanGa = (ga) => cleanPa(ga, 'lag');
   /** null si algo no vale; si no, sin las vacías ({} si no queda ninguna). */
   function cleanPa(pa, kind) {
     if (!pa || typeof pa !== 'object' || Array.isArray(pa) || !PA_RE[kind] || Object.keys(pa).length > PA.fields) return null;
@@ -917,6 +923,8 @@
       if (ans) q.set('ans', packAns(ans));
       const pk = paKind(xk, s.mv); const pa = cleanPa(s.pa, pk);
       if (pa && Object.keys(pa).length) q.set('pa', encodePa(pa, pk));
+      const ga = xk === 'lag' ? cleanGa(s.ga) : null;   // F5h
+      if (ga && Object.keys(ga).length) q.set('ga', encodePa(ga, 'lag'));
       if (xk === 'det') {
         if (s.dg === 'aoa') q.set('dg', 'aoa');
         if (ENUMS.dk.includes(s.dk) && s.dk !== 'all') q.set('dk', s.dk);
@@ -1082,13 +1090,18 @@
     if (!(state.v === 'ex' && state.xk === 'tcl')) state.xo = 0;
     const pk = state.v === 'ex' && paKind(state.xk, state.mv);
     if (pk && q.has('pa')) { const pa = decodePa(q.get('pa'), pk); if (!pa) malformed = true; else if (Object.keys(pa).length) state.pa = pa; }
+    // F5h: lo escrito en «Desfases», solo con xk=lag; este tipo no tiene «Personalizar».
+    if (state.v === 'ex' && state.xk === 'lag') {
+      if (q.has('ga')) { const ga = decodePa(q.get('ga'), 'lag'); if (!ga) malformed = true; else if (Object.keys(ga).length) state.ga = ga; }
+      if (state.lv === 'custom') { state.lv = 'medium'; state.gp = null; malformed = true; }
+    }
     const out = { state };
     if (malformed) out.warning = 'malformed'; else if (unknown) out.warning = 'unknownParam'; else if (structure) out.warning = 'structureOnly';
     return out;
   }
 
   const api = { EXAMPLES, STRUCTURE_ONLY, METHODS, LIMITS, MAX_MARKS: MK.marks, MAX_DM: DM_MAX, STATEMENTS, DEFAULT_ST, defaults, encode, encodeSafe, decode, cleanMarks,
-    ASK, DEFAULT_ASK, EX, STMT_VERSION, cleanGp, cleanAsk, cleanAns, DET_TYPES, cleanRn, cleanDm, PA, paKind, cleanPa,
+    ASK, DEFAULT_ASK, EX, STMT_VERSION, cleanGp, cleanAsk, cleanAns, DET_TYPES, cleanRn, cleanDm, PA, paKind, cleanPa, cleanGa,
     UNC: { M6_ONLY: UNC_M6_ONLY, M7_ONLY: UNC_M7_ONLY, cleanUf, cleanUq, pctOk, cleanUk, cleanUt, deadlineOk, probOk, actOk, seedOk },
     GPR: { DEFAULTS: GPR_DEFAULTS, cleanQt, qrOk, qwOk }, CT: { DEFAULTS: CT_DEFAULTS, cleanKt, cleanKc, kdOk },
     RS: { DEFAULTS: RS_DEFAULTS, OPENS: RS_OPENS, LIMITS: RS, cleanWt, cleanWr, cleanWq } };

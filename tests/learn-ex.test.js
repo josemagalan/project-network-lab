@@ -16,13 +16,14 @@ for (const k of LX.KINDS) require(`../js/learn-ex-${k}.js`);
 const text = (k, lang) => LX.section(k, lang).blocks.flatMap((b) => (typeof b === 'string' ? [b] : b[0] === 'h' ? [b[1]] : b[0] === 'table' ? b[1].concat(...b[2]) : b[1].map((x) => x[0]))).join(' ');
 
 test('T012 · una sección por tipo, en los dos idiomas con la misma forma (bloques, tablas y enlaces)', () => {
-  assert.deepEqual(LX.KINDS, ['calc', 'roy', 'pert', 'det', 'tcl', 'mc']);
+  assert.deepEqual(LX.KINDS, ['calc', 'roy', 'pert', 'det', 'tcl', 'mc', 'lag']);   // F5h (P7): «Desfases»
   const shape = (b) => (typeof b === 'string' ? 'p' : b[0] === 'table' ? `t${b[1].length}x${b[2].length}:${b[2].every((r) => r.length === b[1].length)}` : b[0] === 'links' ? JSON.stringify(b[1].map((x) => x[1])) : b[0]);
   for (const k of LX.KINDS) {
     const es = LX.section(k, 'es'); const en = LX.section(k, 'en');
     assert.ok(es && en && es.title && en.title, k);
     assert.deepEqual(es.blocks.map(shape), en.blocks.map(shape), k);
-    for (const lang of ['es', 'en']) assert.doesNotMatch(text(k, lang), /\{\w+\}|undefined/, `${k} ${lang}`);
+    // F5h: los nombres y códigos de la notación ({es}, {fs}…) los pone learn-ex al pintar, con las dos notaciones.
+    for (const lang of ['es', 'en']) for (const nota of ['es', 'en']) assert.doesNotMatch(LX.fill(text(k, lang), nota), /\{\w+\}|undefined/, `${k} ${lang} ${nota}`);
     assert.equal(es.title, I.t('es', `ex.kind.${k}`), 'el título es el nombre del tipo de la barra');
     assert.equal(en.title, I.t('en', `ex.kind.${k}`));
     assert.equal(LX.TX.es.kinds[k], es.title);

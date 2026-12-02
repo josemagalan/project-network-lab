@@ -122,8 +122,8 @@
       case 'ex': {
         s.v = 'ex'; s.ex = null; s.t = null; s.step = 0; s.wi = null; s.ans = null; s.xd = 0; s.gv = null;
         // F3d: otro ejercicio o cambiar de tipo borra lo hecho (red ROY o PERT del alumno y marcas del detective; F3e, pa).
-        s.rn = null; s.sn = null; s.dm = null; s.pa = null;
-        if (['calc', 'roy', 'pert', 'det', 'tcl', 'mc'].includes(action.xk)) s.xk = action.xk;
+        s.rn = null; s.sn = null; s.dm = null; s.pa = null; s.ga = null;
+        if (['calc', 'roy', 'pert', 'det', 'tcl', 'mc', 'lag'].includes(action.xk)) s.xk = action.xk;
         if (['read', 'disc', 'rep'].includes(action.mv)) s.mv = action.mv;
         if (action.xo === 0 || action.xo === 1) s.xo = action.xo;
         if (s.xk !== 'tcl') s.xo = 0;
@@ -134,6 +134,7 @@
         else if (action.lv === 'custom') { const gp = U.cleanGp(action.gp); if (gp) { s.lv = 'custom'; s.gp = gp; } }
         if (action.ask !== undefined) { const ask = U.cleanAsk(action.ask); if (ask) s.ask = ask; }
         if (['practice', 'exam'].includes(action.xm)) s.xm = action.xm;
+        if (s.xk === 'lag' && s.lv === 'custom') { s.lv = 'medium'; s.gp = null; }   // F5h: «Desfases» no tiene «Personalizar»
         if (s.lv === 'custom' || (s.xk && s.xk !== 'calc')) s.xt = 0;   // F3c (P8): con «Personalizar» no hay enunciado; F3d: ni fuera del cálculo
         s.sv = U.STMT_VERSION;   // un ejercicio nuevo es de la versión actual (como gv; revisión de la F3c, ronda 2, F2)
         break;
@@ -164,6 +165,12 @@
         if (s.xd) break;
         const pa = action.value === null ? {} : U.cleanPa(action.value, s.v === 'ex' && U.paKind(s.xk, s.mv));
         if (pa) s.pa = Object.keys(pa).length ? pa : null;
+        break;
+      }
+      case 'ga': {   // F5h: lo escrito en «Desfases»; entregada, no cambia
+        if (s.xd) break;
+        const ga = action.value === null ? {} : U.cleanGa(action.value);
+        if (ga) s.ga = Object.keys(ga).length ? ga : null;
         break;
       }
       case 'dm': {

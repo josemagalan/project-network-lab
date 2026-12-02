@@ -16,16 +16,16 @@
   const isNode = typeof module !== 'undefined' && module.exports;
   const U = isNode ? require('./core/urlstate.js') : root.PNL.urlstate;
 
-  const KINDS = ['calc', 'roy', 'pert', 'det', 'tcl', 'mc'];
+  const KINDS = ['calc', 'roy', 'pert', 'det', 'tcl', 'mc', 'lag'];
   const TX = {
     es: { title: 'Aprende más · Ejercicios', tabs: 'Tipos de ejercicio', refs: 'Referencias', review: 'Para repasarlo',
       moodle: 'Para un examen con nota, usa Moodle: el laboratorio genera bancos de preguntas por etapas con estos mismos niveles.', moodleLink: 'Para profesorado: bancos de preguntas para Moodle',
       exam: 'Para un examen en papel, el laboratorio prepara el enunciado, la solución y la rúbrica de un examen sobre un solo proyecto, con estos mismos tipos.', examLink: 'Para profesorado: examen imprimible',
-      kinds: { calc: 'Cálculo', roy: 'Construir la ROY', pert: 'Construir la PERT', det: 'Detective', tcl: 'Probabilidad (TCL)', mc: 'Montecarlo' } },
+      kinds: { calc: 'Cálculo', roy: 'Construir la ROY', pert: 'Construir la PERT', det: 'Detective', tcl: 'Probabilidad (TCL)', mc: 'Montecarlo', lag: 'Desfases' } },
     en: { title: 'Learn more · Exercises', tabs: 'Exercise types', refs: 'References', review: 'To review it',
       moodle: 'For a graded exam, use Moodle: the lab generates question banks in stages with these same levels.', moodleLink: 'For teachers: question banks for Moodle',
       exam: 'For a paper exam, the lab prepares the statement, the solution and the marking guide of an exam on a single project, with these same types.', examLink: 'For teachers: printable exam',
-      kinds: { calc: 'Calculation', roy: 'Build the AON', pert: 'Build the AOA', det: 'Detective', tcl: 'Probability (CLT)', mc: 'Monte Carlo' } },
+      kinds: { calc: 'Calculation', roy: 'Build the AON', pert: 'Build the AOA', det: 'Detective', tcl: 'Probability (CLT)', mc: 'Monte Carlo', lag: 'Lags' } },
   };
   const REFS = [
     'Hillier, F. S., & Lieberman, G. J. (2015). Introduction to operations research (10th ed.). McGraw-Hill.',
@@ -40,6 +40,16 @@
   const moodleHref = (c) => `moodle.html${hashOf({ v: 'moodle' }, c)}`;
   // F3f (T016, P5): el examen imprimible, en examen.html, con el «#» canónico de esa página (exam-app.encode: idioma y notación).
   const examHref = (c) => `examen.html#lang=${lang(c.lang)}&nota=${c.nota === 'es' ? 'es' : 'en'}`;
+
+  /** F5h (P7): los nombres y los códigos de la notación en un texto ({es}… {ff}; {fs}, {ss}, {sf}), como en «Desfases». */
+  function fill(text, nota) {
+    if (!/\{\w+\}/.test(text)) return text;
+    const I = isNode ? require('./i18n.js') : root.PNL.i18n;
+    const N = I.notation(nota);
+    const sp = nota === 'es';
+    const p = { es: N.ES, ef: N.EF, ls: N.LS, lf: N.LF, tf: N.TF, ff: N.FF, fs: sp ? 'FC' : 'FS', ss: sp ? 'CC' : 'SS', sf: sp ? 'CF' : 'SF' };
+    return text.replace(/\{(\w+)\}/g, (m, k) => (p[k] == null ? m : p[k]));
+  }
 
   /** La sección de un tipo como bloques (para las pruebas y para pintarla). */
   const section = (k, l) => (s[k] ? s[k][lang(l)] : null);
@@ -65,12 +75,12 @@
     const sec = section(k, L);
     const out = [h('h3', { id: 'lxHead' }, [sec.title])];
     for (const b of sec.blocks) {
-      if (typeof b === 'string') out.push(h('p', {}, [b]));
+      if (typeof b === 'string') out.push(h('p', {}, [fill(b, c.nota)]));
       else if (b[0] === 'h') out.push(h('h4', {}, [b[1]]));
       else if (b[0] === 'table') {
         out.push(h('div', { class: 'lx-table', tabindex: '0', role: 'region', 'aria-labelledby': 'lxHead' }, [h('table', { class: 'data' }, [
           h('thead', {}, [h('tr', {}, b[1].map((x) => h('th', { scope: 'col' }, [x])))]),
-          h('tbody', {}, b[2].map((row) => h('tr', {}, row.map((x, i) => (i ? h('td', {}, [x]) : h('th', { scope: 'row' }, [x]))))))])]));
+          h('tbody', {}, b[2].map((row) => h('tr', {}, row.map((x, i) => (i ? h('td', {}, [fill(x, c.nota)]) : h('th', { scope: 'row' }, [fill(x, c.nota)]))))))])]));
       } else if (b[0] === 'links') {
         out.push(h('h4', {}, [tx.review]));
         out.push(h('p', { class: 'lx-links' }, b[1].flatMap(([text, st], i) => [i ? ' · ' : '', h('a', { href: hashOf(st, c), onclick: close }, [text])])));
@@ -88,7 +98,7 @@
     if (!c.dlg.open) { if (typeof c.dlg.showModal === 'function') c.dlg.showModal(); else c.dlg.setAttribute('open', ''); }
   }
 
-  const api = { KINDS, TX, REFS, s, section, open, moodleHref, examHref };
+  const api = { KINDS, TX, REFS, s, section, fill, open, moodleHref, examHref };
   root.PNL = root.PNL || {};
   root.PNL.learnEx = api;
   if (isNode) module.exports = api;

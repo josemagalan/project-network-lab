@@ -157,9 +157,9 @@
   // ---------- Tipo de ejercicio (F3d, T008; tableros 81 y 92) ----------
   // Cálculo (la F3a, sin cambios), construir la ROY o la PERT y detective. Solo se ofrecen los que ya están hechos; la
   // barra con el tipo se ve con buildPublic (publicado en T014) o, sin él, con un tipo que no es el cálculo (por URL).
-  // F3e (T010 y T011): «Probabilidad (TCL)» y «Montecarlo», publicados en T017.
-  const KINDS = ['calc', 'roy', 'pert', 'det', 'tcl', 'mc'];
-  const kindReady = { calc: true, roy: true, pert: true, det: true, tcl: true, mc: true };
+  // F3e (T010 y T011): «Probabilidad (TCL)» y «Montecarlo», publicados en T017. F5h (T007): «Desfases» (xk=lag, PNL.exGpr).
+  const KINDS = ['calc', 'roy', 'pert', 'det', 'tcl', 'mc', 'lag'];
+  const kindReady = { calc: true, roy: true, pert: true, det: true, tcl: true, mc: true, lag: true };
   const kindOf = (state) => (KINDS.includes(state.xk) ? state.xk : 'calc');
   // Lo que se pierde al cambiar de ejercicio: las respuestas del cálculo, la red del alumno o las marcas del detective.
   function hasWork(state) {
@@ -168,6 +168,7 @@
     if (k === 'roy') return !!state.rn && (state.rn.arcs.length > 0 || state.rn.nodes.some((n) => n.id !== '_S' && n.id !== '_E'));
     if (k === 'pert') return !!state.sn;
     if (k === 'tcl' || k === 'mc') return !!(state.pa && Object.keys(state.pa).length);
+    if (k === 'lag') return !!(state.ga && Object.keys(state.ga).length);
     return !!(state.dm && state.dm.length);
   }
 
@@ -352,6 +353,8 @@
     // F3e (T010): «Probabilidad (TCL)», PNL.exProb (grupo pb); T011: «Montecarlo», PNL.exMc (grupo mx; mxh con mv=disc o rep).
     let prob = null;
     let carlo = null;
+    // F5h (T007): «Desfases», PNL.exGpr (grupo xg).
+    let lags = null;
 
     const state = () => hooks.state();
     const nota = () => state().nota;
@@ -374,7 +377,7 @@
     function setKind(k) {
       if (k === kindOf(state()) || !kindReady[k]) return;
       const go = () => newExercise({ xk: k });
-      const group = { roy: 'xb', det: 'dt', tcl: 'pb' }[k];
+      const group = { roy: 'xb', det: 'dt', tcl: 'pb', lag: 'xg' }[k];
       if (k === 'mc' && hooks.need) Promise.all(mcGroups(state().mv).map((g) => hooks.need(g))).then(go, () => {});
       else if (group && hooks.need) hooks.need(group).then(go, () => {}); else go();
     }
@@ -447,10 +450,14 @@
     function bar() {
       const s = state();
       const prm = m.params;
+      // F5h (P1): «Desfases» no tiene «Personalizar» (sus parámetros son los del nivel).
+      const noCustom = kindOf(s) === 'lag';
       const levels = seg(['easy', 'medium', 'hard'].map((k) => [tt(`ex.levels.${k}`), s.lv === k && !customOpen, () => { customOpen = false; newExercise({ lv: k }); }, `exLv-${k}`])
-        .concat([[tt('ex.levels.custom'), s.lv === 'custom' || customOpen, () => { customOpen = !customOpen; draft = draft || Object.assign({}, params(s)); draw(); if (customOpen) focus('exCustN0'); }, 'exLv-custom']]), tt('ex.level'));
-      levels.querySelector('#exLv-custom').setAttribute('aria-expanded', String(customOpen));
-      levels.querySelector('#exLv-custom').setAttribute('aria-controls', 'exCustom');
+        .concat(noCustom ? [] : [[tt('ex.levels.custom'), s.lv === 'custom' || customOpen, () => { customOpen = !customOpen; draft = draft || Object.assign({}, params(s)); draw(); if (customOpen) focus('exCustN0'); }, 'exLv-custom']]), tt('ex.level'));
+      if (!noCustom) {
+        levels.querySelector('#exLv-custom').setAttribute('aria-expanded', String(customOpen));
+        levels.querySelector('#exLv-custom').setAttribute('aria-controls', 'exCustom');
+      }
       const seedIn = h('input', { id: 'exSeed', type: 'text', inputmode: 'numeric', autocomplete: 'off', value: String(s.sd || ''), size: '7',
         onchange: (e) => { const v = Number(String(e.target.value).trim()); if (Number.isInteger(v) && v >= 1 && v <= SEED_MAX) newExercise({ sd: v }); else e.target.value = String(s.sd || ''); } });
       // F3c (T010, tableros 60 y 61): dar el proyecto como enunciado; con «Personalizar», desactivado con su nota. Publicado
@@ -487,12 +494,13 @@
             h('span', { class: 'ex-cap' }, [tt('det.errors')]),
             seg(['net', 'calc', 'all'].map((k) => [tt(`det.kind.${k}`), (s.dk || 'all') === k, () => { if ((s.dk || 'all') !== k) newExercise({ dk: k }); }, `dtKind-${k}`]), tt('det.errors'))])
           : h('div', { class: 'ex-row' }, [h('span', { class: 'ex-cap' }, [tt('ex.level')]), levels,
-            h('span', { class: 'muted small ex-sum' }, [kind === 'tcl' ? root.PNL.exProb.levelText(prm, s.lv, lang()) : kind === 'mc' ? root.PNL.exMc.levelText(prm, s.lv, s.mv, lang()) : levelSummary(prm, lang())]), kind === 'calc' ? textCtl : null]);
+            h('span', { class: 'muted small ex-sum' }, [kind === 'tcl' ? root.PNL.exProb.levelText(prm, s.lv, lang()) : kind === 'mc' ? root.PNL.exMc.levelText(prm, s.lv, s.mv, lang())
+              : kind === 'lag' ? root.PNL.exGpr.levelText(s.lv, lang(), nota()) : levelSummary(prm, lang())]), kind === 'calc' ? textCtl : null]);
         // F3e (T010, tablero 93): en TCL, «Qué se pide: La otra ruta» (xo), sin marcar por defecto.
         const r3 = kind === 'calc' ? h('div', { class: 'ex-row' }, [asksBox()]) : kind === 'tcl' ? h('div', { class: 'ex-row' }, [h('fieldset', { class: 'ex-ask' }, [
           h('legend', { class: 'ex-cap' }, [tt('ex.ask')]), h('label', {}, [h('input', { type: 'checkbox', id: 'exRoute', checked: !!s.xo,
             onchange: (e) => newExercise({ xo: e.target.checked ? 1 : 0 }) }), ' ', tt('pb.route')])])]) : kind === 'mc' ? variantRow(s) : null;
-        return h('section', { class: 'card ex-bar' }, [r1, r2, r3, kind === 'calc' ? textOff : null, customOpen ? customPanel() : null]);
+        return h('section', { class: 'card ex-bar' }, [r1, r2, r3, kind === 'calc' ? textOff : null, customOpen && kind !== 'lag' ? customPanel() : null]);
       }
       const row1 = h('div', { class: 'ex-row' }, [
         h('span', { class: 'ex-cap' }, [tt('ex.level')]), levels,
@@ -761,6 +769,8 @@
       if (!m) return;
       // F3e (T010): la barra de TCL usa los textos del grupo pb; se espera a que llegue.
       if (m.kind === 'tcl' && !root.PNL.exProb) { if (hooks.need) hooks.need('pb').then(draw, () => {}); return; }
+      // F5h (T007): la barra de «Desfases» usa los textos del grupo xg; se espera a que llegue.
+      if (m.kind === 'lag' && !root.PNL.exGpr) { if (hooks.need) hooks.need('xg').then(draw, () => {}); return; }
       // F3e (T011): la barra de Montecarlo usa los textos del grupo mx, y el cuerpo, el de su variante.
       if (m.kind === 'mc' && !mcReady(state().mv)) { if (hooks.need) Promise.all(mcGroups(state().mv).map((g) => hooks.need(g))).then(draw, () => {}); return; }
       container.appendChild(bar());
@@ -770,6 +780,17 @@
         container.appendChild(h('div', { class: 'banner ex-lose', role: 'alertdialog', 'aria-labelledby': 'exLoseText' }, [h('span', { id: 'exLoseText' }, [text]),
           button(toKind ? tt('ex.loseKindYes') : tt('ex.loseYes'), () => { const a = pending; pending = null; hooks.dispatch(a, { push: true }); if (a.xo !== undefined) focus('exRoute'); if (a.mv) focus(`exMv-${a.mv}`); }, { primary: true, attrs: { id: 'exLoseYes' } }),
           button(tt('ex.loseNo'), () => { pending = null; draw(); focus('exAnother'); }, { attrs: { id: 'exLoseNo' } })]));
+      }
+      // F5h (T007): «Desfases» lo pinta exGpr con su generador (core/gprgen), sin la tabla ni la versión de «Cálculo».
+      if (m.kind === 'lag') {
+        if (!lags) {
+          lags = root.PNL.exGpr.create({ state, lang, dispatch: hooks.dispatch, announce: hooks.announce, another, learn: learnOf('lag') });
+          root.PNL.exGpr.state = () => lags.debug();
+        }
+        const body = h('div', { class: 'xg-body' });
+        container.appendChild(body);
+        lags.draw(body);
+        return;
       }
       if (m.oldVersion) container.appendChild(h('p', { class: 'banner', role: 'status' }, [tt('ex.oldVersion')]));
       if (!m.rows) {
@@ -844,6 +865,7 @@
         if (detective) detective.reset();
         if (prob) prob.reset();
         if (carlo) carlo.reset();
+        if (lags) lags.reset();
         if (state().lv !== 'custom') draft = null;
       }
       // Con el enunciado, la red y la tabla empiezan plegadas: las dos dejan ver las precedencias (decisión del autor, T008).

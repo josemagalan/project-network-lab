@@ -1,0 +1,39 @@
+/* Project Network Lab — «Desfases» en «Ejercicios» (F5h, bocetos 172–175). Se carga bajo demanda con xk=lag (app.js, grupo
+   xg), como sus scripts. Usa los tokens de styles.css y las piezas de «Ejercicios» (ex-*). */
+.xg-given td.links { white-space: normal; text-align: left; }
+.xg-given th:last-child { text-align: left; }
+.xg-read, .xg-moved { margin: 0; }
+/* La red con las relaciones: 640 px como mínimo, deslizable en su tarjeta (decisión del autor en T005). */
+.xg-net { overflow-x: auto; }
+.xg-net svg.net { max-height: none; }
+/* Las etiquetas de las relaciones en las flechas (como en la pestaña «Desfases», css/gpr.css, que este grupo no carga). */
+.xg-net .net .elab-bg { fill: var(--card); stroke: var(--line); }
+.xg-net .net .elab { font-size: 11.5px; font-weight: 700; text-anchor: middle; fill: var(--accent); }
+/* La clase de cada actividad: un desplegable con su marca. */
+.xg-cls { padding-right: 16px; }
+.xg-cls .ex-mark { right: 0; top: 9px; }
+.xg-cls select { height: 28px; font: inherit; font-size: 13px; width: 11.4em; }
+.xg-cls select:disabled { color: var(--muted); }
+.xg-cls.st-ok select { border: 1.5px solid var(--ok); }
+.xg-cls.st-wrong select { border: 2px solid var(--critical); background: var(--critical-soft); }
+.xg-cls.st-blank select { border: 1.5px dashed var(--muted); }
+/* Debajo de la tabla: la duración, las relaciones críticas (en cuadrícula) y la ayuda de las clases. */
+.xg-under { display: flex; flex-direction: column; gap: 8px; }
+.xg-under p { margin: 0; }
+.xg-rels { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.xg-rels legend { font-weight: 700; font-size: 14px; padding: 0; margin-bottom: 2px; }
+.xg-rels ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(8.4em, 1fr)); gap: 2px 8px; }
+.xg-rels li label { display: inline-flex; gap: 6px; align-items: center; font-size: 13.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.xg-rels .ex-cell.ex-check { display: inline-flex; }
+.xg-clshelp { font-size: 13px; }
+.xg-clshelp summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+.xg-clshelp table { margin-top: 4px; font-size: 12.5px; }
+.xg-clshelp th, .xg-clshelp td { padding: 1px 6px 1px 0; text-align: left; }
+/* La explicación, bajo los botones y a todo el ancho, con la lista de términos. */
+.xg-terms { margin: 4px 0 0; padding-left: 18px; }
+.xg-terms li { margin: 1px 0; font-variant-numeric: tabular-nums; }
+.xg-terms .gov { font-weight: 700; }
+/* «Ver la solución paso a paso»: un enlace con aspecto de botón (como en TCL). */
+a.xg-link { display: inline-flex; align-items: center; min-height: 36px; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--card);
+  color: var(--accent); font-weight: 600; font-size: 14px; text-decoration: none; box-sizing: border-box; }
+a.xg-link.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }

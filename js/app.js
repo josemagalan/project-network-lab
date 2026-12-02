@@ -98,6 +98,9 @@
     mx: ['css/mc.css', ...PC, 'js/core/sim.js', 'js/core/mc.js', 'js/i18n-mc.js', 'js/ex-mc.js'],
     mxr: ['js/views/chart-svg.js', 'js/ex-mc-read.js'],
     mxh: ['js/ex-mc-hand.js'],
+    // F5h (plan P5 y P8): «Desfases» (xk=lag), con core/gpr, su generador y su corrección, las piezas de la red ROY con
+    // relaciones (views/gpr-net, sin la pestaña entera), sus textos, su controlador y su hoja.
+    xg: ['css/xgp.css', 'js/core/gpr.js', 'js/core/gprgen.js', 'js/core/gprgrade.js', 'js/views/gpr-net.js', 'js/i18n-xgp.js', 'js/ex-gpr.js'],
     un: ['css/unc.css', 'js/core/threept.js', 'js/core/sim.js', 'js/core/tcl.js', 'js/core/stochex.js', 'js/i18n-unc.js', 'js/views/dist-chart.js', 'js/unc.js'],
     // F4b (plan P4, T010): M7, solo con um=m7 y siempre después de un (usa su núcleo y su vista).
     u7: ['css/m7.css', 'js/core/mc.js', 'js/i18n-m7.js', 'js/views/mc-charts.js', 'js/m7.js'],
@@ -119,12 +122,12 @@
     // F5f (T005, P9): el intercambio con MS Project y ProjectLibre, al pulsar «Exportar…» o al elegir un archivo.
     xc: ['js/core/xml.js', 'js/core/mspdi.js', 'js/i18n-xch.js', 'js/xch.js'],
   };
-  const READY = { m0: () => !!G.m0, ex: () => !!G.ex, st: () => !!G.statements, sg: () => !!G.stmtgen, un: () => !!G.unc, u7: () => !!G.m7, u7r: () => !!G.m7rep, u56: () => !!G.uncM56, cr: () => !!G.retoTable, xb: () => !!G.exBuild, dt: () => !!G.exDet, pb: () => !!G.exProb, mx: () => !!G.exMc, mxr: () => !!G.exMcRead, mxh: () => !!G.exMcHand, xr: () => !!G.royTable, lr: () => !!G.learn, ul: () => !!G.learnUnc, l7: () => !!G.learnM7, gr: () => !!G.gprTab, gl: () => !!G.learnGpr, ct: () => !!G.ctTab, cl: () => !!G.learnCt, rs: () => !!G.rsTab, rl: () => !!G.learnRs, fx: () => !!G.figExport && !!G.figTikz && !!G.i18nFx, xc: () => !!G.xch && !!G.mspdi && !!G.i18nXch };
+  const READY = { m0: () => !!G.m0, ex: () => !!G.ex, st: () => !!G.statements, sg: () => !!G.stmtgen, un: () => !!G.unc, u7: () => !!G.m7, u7r: () => !!G.m7rep, u56: () => !!G.uncM56, cr: () => !!G.retoTable, xb: () => !!G.exBuild, dt: () => !!G.exDet, pb: () => !!G.exProb, xg: () => !!G.exGpr && !!G.gprNet && !!G.i18nXgp, mx: () => !!G.exMc, mxr: () => !!G.exMcRead, mxh: () => !!G.exMcHand, xr: () => !!G.royTable, lr: () => !!G.learn, ul: () => !!G.learnUnc, l7: () => !!G.learnM7, gr: () => !!G.gprTab, gl: () => !!G.learnGpr, ct: () => !!G.ctTab, cl: () => !!G.learnCt, rs: () => !!G.rsTab, rl: () => !!G.learnRs, fx: () => !!G.figExport && !!G.figTikz && !!G.i18nFx, xc: () => !!G.xch && !!G.mspdi && !!G.i18nXch };
   // Un grupo que falló (un script que no llegó o que no dejó su global) no está listo hasta que se vuelva a cargar entero:
   // sus scripts pueden haberse quedado con dependencias sin definir (revisión de la F4b, I-F3 e I-F5).
   const broken = new Set();
   // F3e (P8, T012): «Aprende más» de «Ejercicios», con la sección del tipo (lxcalc… = learn-ex y learn-ex-calc…).
-  for (const k of ['calc', 'roy', 'pert', 'det', 'tcl', 'mc']) { LAZY[`lx${k}`] = ['css/learn-ex.css', 'js/learn-ex.js', `js/learn-ex-${k}.js`]; READY[`lx${k}`] = () => !!G.learnEx && !!G.learnEx.s[k]; }
+  for (const k of ['calc', 'roy', 'pert', 'det', 'tcl', 'mc', 'lag']) { LAZY[`lx${k}`] = ['css/learn-ex.css', 'js/learn-ex.js', `js/learn-ex-${k}.js`]; READY[`lx${k}`] = () => !!G.learnEx && !!G.learnEx.s[k]; }
   for (const g of Object.keys(READY)) { const f = READY[g]; READY[g] = () => !broken.has(g) && f(); }
   const loading = {};
   function need(group) {
@@ -197,7 +200,7 @@
     if (v === 'm0') { const st = q.get('st'); return ['m0', st === 'gen' ? 'sg' : 'st']; }
     // F3d (H1): el tipo de ejercicio; xt=1 solo pide el generador de enunciados con el cálculo.
     // F3e: Montecarlo pide mxh solo con mv=disc o mv=rep; con mv=read o sin mv, mxr (revisión de T021, I-F5).
-    if (v === 'ex') { const xk = q.get('xk') || 'calc'; return ['ex'].concat(xk === 'roy' ? ['xb', 'xr'] : xk === 'pert' ? ['xb', 'cr'] : xk === 'det' ? ['dt'] : xk === 'tcl' ? ['pb'] : xk === 'mc' ? ['mx', ['disc', 'rep'].includes(q.get('mv')) ? 'mxh' : 'mxr'] : [], xk === 'calc' && q.get('xt') === '1' ? ['sg'] : []); }
+    if (v === 'ex') { const xk = q.get('xk') || 'calc'; return ['ex'].concat(xk === 'roy' ? ['xb', 'xr'] : xk === 'pert' ? ['xb', 'cr'] : xk === 'det' ? ['dt'] : xk === 'tcl' ? ['pb'] : xk === 'lag' ? ['xg'] : xk === 'mc' ? ['mx', ['disc', 'rep'].includes(q.get('mv')) ? 'mxh' : 'mxr'] : [], xk === 'calc' && q.get('xt') === '1' ? ['sg'] : []); }
     if ((!v || v === 'route' || v === 'work') && needsCr({ graph: q.get('graph'), view: q.get('view'), m: q.get('m') })) return ['cr'];
     if (royRetoOf({ v, graph: q.get('graph'), view: q.get('view') })) return ['xb', 'xr'];
     if (v === 'unc' && q.get('um') === 'm7') return ['un', 'u7'].concat(['rep', 'conv'].includes(q.get('uy')) ? ['u7r'] : []);
@@ -1292,6 +1295,8 @@
       body.appendChild(h('h3', {}, [sec.head]));
       sec.paras.forEach((p) => body.appendChild(h('p', {}, [p])));
     }
+    // F5h (P7): una frase final, antes de las referencias (en «Desfases», que hay ejercicios con nota).
+    if (c.after) body.appendChild(h('p', { id: 'learnAfter' }, [c.after]));
     body.appendChild(h('h3', {}, [t('learn.refs')]));
     body.appendChild(h('ul', {}, LG.refs[lang()].map((r) => h('li', {}, [r]))));
     const dlg = $('learnDialog');

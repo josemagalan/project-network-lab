@@ -48,7 +48,7 @@
       FF: '{ff}({a}) es el menor de estos términos: lo que le sobra a cada relación que sale y lo que queda hasta el fin del proyecto.',
     },
     term: {
-      start: 'Inicio del proyecto: 0', end: 'Fin del proyecto: {expr} = {calc} = {v}', rel: '{rel}: {expr} = {calc} = {v}', governs: '← manda',
+      start: 'Inicio del proyecto: 0', end: 'Fin del proyecto: {expr} = {calc} = {v}', rel: '{rel}: {expr} = {calc} = {v}', relOne: '{rel}: {expr} = {v}', governs: '← manda',
       clamp: 'Las relaciones dan menos de 0, y ninguna actividad empieza antes que el proyecto: manda el inicio.',
     },
     durWhy: 'T es el mayor {ef} de todas las actividades, no solo de las finales: con {ss} o {sf}, una sucesora puede acabar antes que su predecesora.',
@@ -58,6 +58,7 @@
       notCrit: 'Marcaste {rel}, pero con tus holguras {a} no es crítica ({tf} = {v}).',
       notGov: 'Marcaste {rel}, pero no manda: con tus datos da {x}, y tu {es}({b}) es {y}.',
       unmarked: 'No marcaste {rel}, pero une dos actividades críticas y manda: {expr} = {calc} = {x}, que es tu {es}({b}).',
+      unmarkedOne: 'No marcaste {rel}, pero une dos actividades críticas y manda: {expr} = {x}, que es tu {es}({b}).',
       carried: 'Tu marca en {rel} cuadra con tus tiempos y tus holguras. No coincide con la solución porque arrastra un error anterior{origin}: no se penaliza.',
     },
     clsX: {
@@ -105,7 +106,7 @@
       FF: '{ff}({a}) is the smallest of these terms: the spare in each relation that leaves and what is left until the project end.',
     },
     term: {
-      start: 'Project start: 0', end: 'Project end: {expr} = {calc} = {v}', rel: '{rel}: {expr} = {calc} = {v}', governs: '← governs',
+      start: 'Project start: 0', end: 'Project end: {expr} = {calc} = {v}', rel: '{rel}: {expr} = {calc} = {v}', relOne: '{rel}: {expr} = {v}', governs: '← governs',
       clamp: 'The relations give less than 0, and no activity starts before the project: the start governs.',
     },
     durWhy: 'T is the largest {ef} of all the activities, not just the final ones: with {ss} or {sf}, a successor can finish before its predecessor.',
@@ -115,6 +116,7 @@
       notCrit: 'You ticked {rel}, but with your floats {a} is not critical ({tf} = {v}).',
       notGov: 'You ticked {rel}, but it does not govern: with your data it gives {x}, and your {es}({b}) is {y}.',
       unmarked: 'You did not tick {rel}, but it joins two critical activities and governs: {expr} = {calc} = {x}, which is your {es}({b}).',
+      unmarkedOne: 'You did not tick {rel}, but it joins two critical activities and governs: {expr} = {x}, which is your {es}({b}).',
       carried: 'Your tick on {rel} fits your times and your floats. It differs from the solution because it carries an earlier error{origin}: not penalised.',
     },
     clsX: {
