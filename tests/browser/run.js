@@ -17532,6 +17532,43 @@ check('F5i AC10 · moodle.html con todas las familias y la etapa 22 en la vista 
   }
 });
 
+// ---------- F5j: desfases en el examen imprimible (spec f5j-examen-desfases; plan P-A y nota A4) ----------
+
+// T002 (P-A): i18n.js se queda con los textos comunes; los del laboratorio van en i18n-lab.js, que solo carga cpm.html.
+// Una clave del laboratorio pedida desde una página sin i18n-lab.js saldría escrita tal cual («nav.ex»): ninguna página
+// enseña una clave suelta, ni en el texto ni en sus etiquetas accesibles.
+const LAB_GROUPS = ['nav', 'player', 'phase', 'predict', 'sel', 'count', 'whatif', 'cmp', 'diag', 'reto', 'learn', 'legend', 'steps', 'narr',
+  'floatName', 'floatNarr', 'formula', 'work', 'results', 'next', 'prec', 'node', 'a11y', 'progSteps', 'progNarr', 'pertSteps', 'pertNarr',
+  'pert', 'm0', 'm0Steps', 'm0Narr', 'ex'];
+async function looseKeys(page) {
+  return page.evaluate((groups) => {
+    const re = new RegExp(`(^|[^\\w.])(${groups.join('|')}|app|ctl|view|issue|xch|mq|exam|det|pb|mx|fx)\\.[a-zA-Z][\\w.]*`, 'g');
+    const texts = [document.body.innerText, document.title, ...[...document.querySelectorAll('[aria-label],[title],[placeholder],[alt]')]
+      .flatMap((e) => ['aria-label', 'title', 'placeholder', 'alt'].map((a) => e.getAttribute(a) || ''))];
+    return texts.flatMap((t) => (t.match(re) || []).map((x) => x.trim())).filter((x) => !/^(p|e|i)\.\s/.test(x));
+  }, LAB_GROUPS);
+}
+
+check('F5j T002 · P-A: examen.html y moodle.html no cargan i18n-lab.js, cpm.html sí, y ninguna página enseña una clave suelta', async () => {
+  const views = [
+    ['portada', 'index.html#lang=es'],
+    ['ruta', 'cpm.html#v=route&ex=ej6&step=3&lang=es'], ['taller', 'cpm.html#v=work&ex=ej6&lang=en'], ['M0', 'cpm.html#v=m0&lang=es'],
+    ['ejercicios', 'cpm.html#v=ex&xk=calc&lang=es'], ['desfases', 'cpm.html#v=gpr&lang=en'], ['inciertas', 'cpm.html#v=unc&lang=es'],
+    ['moodle ES', 'moodle.html#lang=es&nota=es'], ['moodle EN', 'moodle.html#lang=en&nota=en'],
+    ['examen ES', `examen.html#lang=es&nota=es&ep=${EX_ALL}`], ['examen EN', `examen.html#lang=en&nota=en&ep=${EX_ALL}`],
+    ['examen propia', `examen.html#lang=es&ee=own&et=${F5G_T2}&ep=times-floats-tcl-rep-roy-pert-det`],
+  ];
+  for (const [name, url] of views) {
+    const page = await open(url);
+    if (url.startsWith('examen')) await page.waitForFunction(() => PNL.examApp.state().ready, null, { timeout: 60000 });
+    await page.waitForLoadState('networkidle');
+    const files = await page.evaluate(() => performance.getEntriesByType('resource').map((e) => new URL(e.name).pathname.replace(/^.*?\/js\//, 'js/')));
+    assert.equal(files.includes('js/i18n-lab.js'), url.startsWith('cpm.html'), `${name}: i18n-lab.js`);
+    assert.deepEqual(await looseKeys(page), [], `${name}: claves sueltas`);
+    await close(page);
+  }
+});
+
 // ---------- Ejecución ----------
 
 (async () => {
