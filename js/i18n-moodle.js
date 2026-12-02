@@ -1,7 +1,8 @@
 /*
- * i18n-moodle — textos del banco de Moodle (preguntas del XML) y de su vista, en español e inglés (spec f3b-moodle;
- * plan P5). Se carga bajo demanda con la vista v=moodle y se fusiona con i18n (dict.es.mq y dict.en.mq), así que
- * las demás vistas no pagan estos bytes. tr(lang) da la función de textos que recibe core/moodle.
+ * i18n-moodle — textos del banco de Moodle (preguntas del XML), en español e inglés (spec f3b-moodle; plan P5). Lo
+ * cargan moodle.html y examen.html y se fusiona con i18n (dict.es.mq y dict.en.mq), así que cpm.html no paga estos
+ * bytes. tr(lang) da la función de textos que recibe core/moodle. La cabecera de las dos páginas (mq.app) va aquí; los
+ * de la página del exportador (mq.page), en i18n-mqpage, que solo carga moodle.html (F5i: el examen no los usa).
  */
 (function (root) {
   'use strict';
@@ -67,54 +68,6 @@
       calcES: 'El {f} de {a} está mal calculado.', calcLF: 'El {f} de {a} está mal calculado.', calcFloat: 'La holgura total ({f}) de {a} está mal calculada.',
       calcCrit: 'La marca de crítica de {a} está mal.', calcTE: 'El {f} del suceso {a} está mal calculado.', calcTL: 'El {f} del suceso {a} está mal calculado.',
       calcSlack: 'La holgura del suceso {a} está mal calculada.',
-    },
-    // ---------- Vista del exportador ----------
-    page: {
-      title: 'Bancos de preguntas para Moodle',
-      lead: 'Genera preguntas con el mismo núcleo que el laboratorio y descárgalas en formato Moodle XML para importarlas en el banco de preguntas de tu curso. Las preguntas van por etapas: la 0 pide pasar un enunciado a la tabla y, en las de cálculo, cada una da como datos los resultados correctos de la anterior, así que un error no se arrastra de una pregunta a otra. En la retroalimentación, cada pregunta enlaza con su ejercicio o su enunciado en el laboratorio y con la solución paso a paso.',
-      stagesTitle: 'Etapas',
-      stagesHint: 'Una categoría por etapa y nivel. Las preguntas 4a y 4b dan los cuatro tiempos de cada actividad, sin las holguras.',
-      sf: 'Pedir también la holgura de seguridad en la etapa 3',
-      levelsTitle: 'Niveles',
-      levelHint: {
-        easy: '6 o 7 actividades, 1,2 predecesoras por actividad de media, 0 o 1 ficticias, 1 camino crítico y duraciones de 1 a 9.',
-        medium: '9 o 10 actividades, 1,6 predecesoras por actividad de media, de 2 a 3 ficticias, 1 o 2 caminos críticos y duraciones de 1 a 12.',
-        hard: 'De 12 a 14 actividades, 2 predecesoras por actividad de media, de 3 a 5 ficticias, 2 o 3 caminos críticos y duraciones de 1 a 15.',
-      },
-      sizeTitle: 'Tamaño',
-      count: 'Ejemplares por categoría',
-      countHint: 'De 1 a 50.',
-      summary: 'Se generarán {q} preguntas en {c} categorías.',
-      summaryOneCat: 'Se generarán {q} preguntas en una categoría.',
-      summaryOne: 'Se generará 1 pregunta en una categoría.',
-      nothing: 'Elige al menos una etapa y un nivel.',
-      download: 'Descargar banco (Moodle XML)',
-      cancel: 'Cancelar',
-      progressLabel: 'Progreso de la generación',
-      progress: 'Generando: {made} de {total} preguntas…',
-      done: 'Descargado {file}: {q} preguntas, semilla del banco {seed}.',
-      doneOne: 'Descargado {file}: 1 pregunta, semilla del banco {seed}.',
-      missing: 'No se han encontrado bastantes ejemplares distintos para: {list}.',
-      missingItem: '{stage}, {level} ({made} de {wanted})',
-      cancelled: 'Generación cancelada: no se ha descargado nada.',
-      previewTitle: 'Vista previa',
-      previewHint: 'Así verá el alumnado una pregunta del banco, sin el estilo de Moodle. La solución y los enlaces van en la retroalimentación.',
-      previewFeedback: 'Retroalimentación general',
-      hole: 'Hueco',
-      howTitle: 'Cómo usarlo en Moodle',
-      how1: 'En el curso: Banco de preguntas → Importar → «Moodle XML». Se crea una categoría por etapa y nivel dentro de «Redes de proyectos».',
-      how2: 'En el cuestionario, añade una «pregunta aleatoria» de cada categoría: cada estudiante recibe ejemplares distintos del mismo nivel. Cada pregunta vale 1 punto, y puedes cambiarlo en el cuestionario.',
-      how3: 'En las opciones de revisión, muestra la «Respuesta correcta», la «Retroalimentación específica» y la «Retroalimentación general» solo «Después de cerrar el cuestionario»: las tres dejan ver la solución, y la general lleva además los enlaces al laboratorio.',
-      how4: 'Si usas Safe Exam Browser, comprueba que los enlaces se puedan abrir durante la revisión.',
-      seedNote: 'Cada descarga usa una semilla nueva, así que el banco no se puede volver a generar desde aquí. El nombre de cada pregunta (que el alumnado no ve) lleva su semilla y la versión del generador, para reproducir el ejercicio ante una reclamación.',
-      file: 'banco-redes',
-      stageHint: {
-        minDummy: 'Un número: las ficticias de la red PERT mínima. El enunciado enlaza el ejercicio «Construir la PERT» en modo Examen.',
-        succ: 'La red PERT de las reglas como lista de sucesos numerados con lo que llega a cada uno; se marca lo que sale.',
-        immPred: 'La tabla con 1, 2 o 3 precedencias redundantes añadidas; se marcan las inmediatas (marcar una redundante resta).',
-        detective: 'Una red con un error, como imagen y como tabla; opción múltiple.',
-      },
-      labNote: 'Las etapas 7 a 10 piden trabajar en el laboratorio: la misma tabla se puede abrir en M2 y ver allí la red. Sirven para practicar o para un examen en el aula; en uno a distancia, son menos seguras.',
     },
     // F3e (T013, plan P2; tableros 100 y 105): la cabecera de moodle.html (el título es page.title).
     app: {
@@ -182,53 +135,6 @@
       calcES: 'The {f} of {a} is wrongly computed.', calcLF: 'The {f} of {a} is wrongly computed.', calcFloat: 'The total float ({f}) of {a} is wrongly computed.',
       calcCrit: 'The critical mark of {a} is wrong.', calcTE: 'The {f} of event {a} is wrongly computed.', calcTL: 'The {f} of event {a} is wrongly computed.',
       calcSlack: 'The slack of event {a} is wrongly computed.',
-    },
-    page: {
-      title: 'Question banks for Moodle',
-      lead: 'Generate questions with the same core as the lab and download them in Moodle XML format to import them into your course question bank. The questions go in stages: stage 0 asks students to turn a statement into the table and, in the calculation stages, each one gives the correct results of the previous one as data, so a mistake is not carried from one question to the next. In the feedback, each question links to its exercise or statement in the lab and to the step-by-step solution.',
-      stagesTitle: 'Stages',
-      stagesHint: 'One category per stage and level. Questions 4a and 4b give the four times of each activity, without the floats.',
-      sf: 'Also ask for the safety float in stage 3',
-      levelsTitle: 'Levels',
-      levelHint: {
-        easy: '6 or 7 activities, 1.2 predecessors per activity on average, 0 or 1 dummies, 1 critical path and durations from 1 to 9.',
-        medium: '9 or 10 activities, 1.6 predecessors per activity on average, 2 to 3 dummies, 1 or 2 critical paths and durations from 1 to 12.',
-        hard: '12 to 14 activities, 2 predecessors per activity on average, 3 to 5 dummies, 2 or 3 critical paths and durations from 1 to 15.',
-      },
-      sizeTitle: 'Size',
-      count: 'Instances per category',
-      countHint: 'From 1 to 50.',
-      summary: '{q} questions will be generated in {c} categories.',
-      summaryOneCat: '{q} questions will be generated in one category.',
-      summaryOne: '1 question will be generated in one category.',
-      nothing: 'Choose at least one stage and one level.',
-      download: 'Download bank (Moodle XML)',
-      cancel: 'Cancel',
-      progressLabel: 'Generation progress',
-      progress: 'Generating: {made} of {total} questions…',
-      done: 'Downloaded {file}: {q} questions, bank seed {seed}.',
-      doneOne: 'Downloaded {file}: 1 question, bank seed {seed}.',
-      missing: 'Not enough distinct instances were found for: {list}.',
-      missingItem: '{stage}, {level} ({made} of {wanted})',
-      cancelled: 'Generation cancelled: nothing was downloaded.',
-      previewTitle: 'Preview',
-      previewHint: 'This is how students will see a question from the bank, without Moodle’s styling. The solution and the links go in the feedback.',
-      previewFeedback: 'General feedback',
-      hole: 'Blank',
-      howTitle: 'How to use it in Moodle',
-      how1: 'In the course: Question bank → Import → “Moodle XML”. One category per stage and level is created under “Project networks”.',
-      how2: 'In the quiz, add a “random question” from each category: each student gets different instances of the same level. Each question is worth 1 mark, and you can change that in the quiz.',
-      how3: 'In the review options, show the “Right answer”, the “Specific feedback” and the “General feedback” only “After the quiz is closed”: all three reveal the solution, and the general feedback also holds the links to the lab.',
-      how4: 'If you use Safe Exam Browser, check that the links can be opened during the review.',
-      seedNote: 'Each download uses a new seed, so the bank cannot be regenerated from here. Each question’s name (hidden from students) includes its seed and the generator version, to reproduce the exercise if a student queries the mark.',
-      file: 'network-bank',
-      stageHint: {
-        minDummy: 'A number: the dummies of the minimum AOA network. The statement links to the «Build the AOA» exercise in Exam mode.',
-        succ: 'The AOA network of the rules as a list of numbered events with what arrives at each one; students tick what leaves.',
-        immPred: 'The table with 1, 2 or 3 redundant precedences added; students tick the immediate ones (ticking a redundant one subtracts).',
-        detective: 'A network with one error, as an image and as a table; multiple choice.',
-      },
-      labNote: 'Stages 7 to 10 ask students to work in the lab: the same table can be opened in M2 to see the network there. They are good for practice or for an exam in the classroom; in a remote exam they are less secure.',
     },
     app: {
       docTitle: 'Question banks for Moodle · Project Network Lab',
@@ -332,36 +238,6 @@
       solMeans: 'Los tiempos, las holguras y los sucesos van con las medias a dos decimales; con las medias exactas también se aceptan (±0,01).',
       solTcl: 'En las partes del TCL se aceptan también z, P y el plazo calculados con μ y σ² sumadas con las medias ya redondeadas.',
     },
-    // F3e (T016; plan P2 y P7; tableros 100, 101 y 105): la página del exportador con las etapas 11 a 17 y las series.
-    page: {
-      modeLabel: 'Qué generar', modeStages: 'Preguntas por etapas', modeSeries: 'Series encadenadas',
-      fam: { calc: 'Cálculo · 0 a 6', lab: 'Construir y detectar · 7 a 10', prob: 'Probabilidad y Montecarlo · 11 a 17' },
-      stageHint: {
-        tclMoments: 'Con a, m y b: tₑ y σ² de cada actividad (±0,01).',
-        tclPath: 'Da las medias y las varianzas; el camino, opción múltiple de hasta 4 caminos, y μ y σ² del proyecto.',
-        tclProb: 'Da μ y σ²: z y P(T ≤ plazo), y la z y el plazo de una probabilidad. Valen la tabla o la exacta, y la z con σ redondeada a dos decimales; para el 95 %, 1,64, 1,645 y 1,65.',
-        tclRoute: 'Da el camino crítico y su probabilidad; se piden la media, la varianza, la z y la probabilidad de una ruta sin actividades en común con él, y la de las dos (el producto).',
-        mcRead: 'Histograma, función de distribución y tornado como imágenes SVG, con texto alternativo y sus datos en una tabla plegada: un percentil, P(T ≤ plazo), un índice y una pregunta de interpretación.',
-        mcDisc: 'E[T], P(T ≤ plazo) y la criticidad de las discretas, sin pedir cada combinación (±0,001).',
-        mcRep: 'La duración del proyecto en cada réplica, P(T ≤ plazo) y la criticidad de cada actividad (k/n, ±0,001).',
-      },
-      previewStage: 'Etapa',
-      accepted: 'Respuestas que acepta Moodle (salen del núcleo)',
-      acceptedOption: 'Opción correcta',
-      sr: {
-        lead: 'Una serie es una sola pregunta cloze que lleva un mismo proyecto por las etapas que elijas, en su orden. Una parte no da los resultados de las anteriores, así que cada estudiante sigue con los suyos. Todas las series de una descarga van a la misma categoría.',
-        stagesTitle: 'Etapas de la serie',
-        off: 'En gris, las que no pueden ir en una serie: la 9 y la 10 cambian la tabla o enseñan una red con errores, y de la 15 a la 17 son de Montecarlo, con otros datos.',
-        means: 'Con una etapa del TCL (11 a 14), las etapas 1 a 6 usan como duraciones las medias tₑ (±0,01), como en el examen. Con el enunciado, este da m y una tabla debajo da a y b.',
-        levelTitle: 'Nivel',
-        count: 'Número de series',
-        summary: 'Se generarán {q} series en la categoría {cat}.',
-        summaryOne: 'Se generará 1 serie en la categoría {cat}.',
-        nothing: 'Elige al menos una etapa.',
-        goTo: 'Ir a la parte',
-        how: 'En el curso: Banco de preguntas → Importar → «Moodle XML». Las series van a la categoría Series/<etapas>/<nivel>, dentro de «Redes de proyectos»; en el cuestionario, una «pregunta aleatoria» de esa categoría da a cada estudiante una serie distinta.',
-      },
-    },
   };
   const en3 = {
     stage: {
@@ -454,35 +330,6 @@
       solMeans: 'Times, floats and events use the means to two decimals; with the exact means they are also accepted (±0.01).',
       solTcl: 'In the CLT parts, z, P and the deadline worked out with μ and σ² added from the rounded means are also accepted.',
     },
-    page: {
-      modeLabel: 'What to generate', modeStages: 'Questions by stage', modeSeries: 'Chained series',
-      fam: { calc: 'Calculation · 0 to 6', lab: 'Build and detect · 7 to 10', prob: 'Probability and Monte Carlo · 11 to 17' },
-      stageHint: {
-        tclMoments: 'With a, m and b: tₑ and σ² of each activity (±0.01).',
-        tclPath: 'Gives the means and the variances; the path, multiple choice among up to 4 paths, and μ and σ² of the project.',
-        tclProb: 'Gives μ and σ²: z and P(T ≤ deadline), and the z and the deadline for a probability. The table or the exact value both count, and so does z with σ rounded to two decimals; for 95%, 1.64, 1.645 and 1.65.',
-        tclRoute: 'Gives the critical path and its probability; asks for the mean, the variance, the z and the probability of a route with no activities in common with it, and that of both (the product).',
-        mcRead: 'Histogram, distribution function and tornado as SVG images, with alt text and their data in a folded table: a percentile, P(T ≤ deadline), an index and an interpretation question.',
-        mcDisc: 'E[T], P(T ≤ deadline) and the criticality of the discrete activities, without asking for each combination (±0.001).',
-        mcRep: 'The project duration in each run, P(T ≤ deadline) and the criticality of each activity (k/n, ±0.001).',
-      },
-      previewStage: 'Stage',
-      accepted: 'Answers Moodle accepts (from the core)',
-      acceptedOption: 'Correct option',
-      sr: {
-        lead: 'A series is a single cloze question that takes one project through the stages you choose, in order. A part does not give the results of the previous ones, so each student carries on with their own. All the series in a download go into the same category.',
-        stagesTitle: 'Stages of the series',
-        off: 'Greyed out, those that cannot go in a series: 9 and 10 change the table or show a network with errors, and 15 to 17 are Monte Carlo, with other data.',
-        means: 'With a CLT stage (11 to 14), stages 1 to 6 use the means tₑ as durations (±0.01), as in the exam. With the statement, it gives m and a table below gives a and b.',
-        levelTitle: 'Level',
-        count: 'Number of series',
-        summary: '{q} series will be generated in the category {cat}.',
-        summaryOne: '1 series will be generated in the category {cat}.',
-        nothing: 'Choose at least one stage.',
-        goTo: 'Go to part',
-        how: 'In the course: Question bank → Import → “Moodle XML”. The series go into the category Series/<stages>/<level>, inside “Project networks”; in the quiz, a “random question” from that category gives each student a different series.',
-      },
-    },
   };
   // Une los textos del bloque 3 con los de arriba, sin pisar ninguno.
   const merge = (to, from) => {
@@ -492,14 +339,61 @@
       else to[k] = v;
     }
   };
+  // F5i (T004; spec f5i-moodle-desfases; plan P4, notas A1 y A3): las etapas 18 a 22, las de precedencias generalizadas.
+  // {fs}, {ss} y {sf} son los códigos de la notación elegida (FC, CC y CF o FS, SS y SF).
+  const es5 = {
+    stage: { lagEarly: '18 · Desfases: tiempos tempranos', lagLate: '19 · Desfases: tiempos tardíos', lagFloats: '20 · Desfases: holguras',
+      lagCrit: '21 · Desfases: actividades y relaciones críticas', lagClass: '22 · Desfases: clase de cada crítica' },
+    stem: {
+      lagEarly: 'Cada actividad lleva sus predecesoras con la relación y el desfase («A» sola es {fs} sin desfase; un desfase negativo es un adelanto). Con la tabla y su red ROY, calcula el comienzo temprano y el fin temprano de cada actividad y la duración del proyecto.',
+      lagLate: 'Con esta tabla, su red y sus tiempos tempranos (la duración del proyecto es {dur}), calcula el comienzo tardío y el fin tardío de cada actividad.',
+      lagFloats: 'Con esta tabla, su red y sus tiempos (la duración del proyecto es {dur}), calcula la holgura total y la holgura libre de cada actividad.',
+      lagCrit: 'Con esta tabla, su red y sus tiempos (la duración del proyecto es {dur}), marca las actividades críticas y las relaciones críticas: las que unen dos actividades críticas y mandan.',
+      lagClass: 'Con esta tabla y su red, y sabiendo cuáles son las actividades y las relaciones críticas (la duración del proyecto es {dur}), elige la clase de cada actividad crítica (Valls y Lino, 2001): qué le pasa a la duración del proyecto si la actividad se alarga o se acorta un poco.',
+    },
+    col: { lagLinks: 'Predecesoras y relaciones', lagCls: 'Clase', lagUp: 'Si se alarga un poco', lagDown: 'Si se acorta un poco' },
+    lag: {
+      critActs: 'Actividades críticas:', critRels: 'Relaciones críticas:',
+      given: 'Actividades críticas: {acts}. Relaciones críticas: {rels}.',
+      cls: { normal: 'normal', reverse: 'al revés', neutral: 'neutra', bicritical: 'bicrítica', incNormal: 'normal creciente', decReverse: 'al revés decreciente' },
+      eff: { up: 'el proyecto se alarga', down: 'el proyecto se acorta', same: 'no cambia' },
+      relName: { FS: 'fin–comienzo', SS: 'comienzo–comienzo', FF: 'fin–fin', SF: 'comienzo–fin' },
+    },
+    alt: { lagNet: 'Red ROY del proyecto: {n} actividades y {m} relaciones, con la relación en cada flecha. Su alternativa en texto es la tabla de datos.' },
+    link: { lagEx: 'Abrir este ejercicio en «Ejercicios» (Desfases)', lagStep: 'Ver la solución paso a paso en «Desfases»' },
+  };
+  const en5 = {
+    stage: { lagEarly: '18 · Lags: early times', lagLate: '19 · Lags: late times', lagFloats: '20 · Lags: floats',
+      lagCrit: '21 · Lags: critical activities and relations', lagClass: '22 · Lags: class of each critical activity' },
+    stem: {
+      lagEarly: 'Each activity lists its predecessors with the relation and the lag («A» alone is {fs} with no lag; a negative lag is a lead). With the table and its AON network, work out the early start and early finish of each activity and the project duration.',
+      lagLate: 'With this table, its network and its early times (the project duration is {dur}), work out the late start and late finish of each activity.',
+      lagFloats: 'With this table, its network and its times (the project duration is {dur}), work out the total float and the free float of each activity.',
+      lagCrit: 'With this table, its network and its times (the project duration is {dur}), tick the critical activities and the critical relations: the ones that join two critical activities and govern.',
+      lagClass: 'With this table and its network, and knowing the critical activities and relations (the project duration is {dur}), choose the class of each critical activity (Valls & Lino, 2001): what happens to the project duration if the activity is lengthened or shortened a little.',
+    },
+    col: { lagLinks: 'Predecessors and relations', lagCls: 'Class', lagUp: 'If it is lengthened a little', lagDown: 'If it is shortened a little' },
+    lag: {
+      critActs: 'Critical activities:', critRels: 'Critical relations:',
+      given: 'Critical activities: {acts}. Critical relations: {rels}.',
+      cls: { normal: 'normal', reverse: 'reverse', neutral: 'neutral', bicritical: 'bicritical', incNormal: 'increasing normal', decReverse: 'decreasing reverse' },
+      eff: { up: 'the project gets longer', down: 'the project gets shorter', same: 'no change' },
+      relName: { FS: 'finish-to-start', SS: 'start-to-start', FF: 'finish-to-finish', SF: 'start-to-finish' },
+    },
+    alt: { lagNet: 'AON network of the project: {n} activities and {m} relations, with the relation on each arrow. Its text alternative is the data table.' },
+    link: { lagEx: 'Open this exercise in «Exercises» (Lags)', lagStep: 'See the step-by-step solution in «Lags»' },
+  };
   merge(es, es3);
   merge(en, en3);
+  merge(es, es5);
+  merge(en, en5);
 
   I.dict.es.mq = es;
   I.dict.en.mq = en;
   // F3e (T013): los nombres de los idiomas se escriben igual en las dos páginas (cada uno en su lengua); T015: «Series»,
   // la categoría de las series, es la misma palabra en los dos idiomas.
-  for (const k of ['mq.app.langEs', 'mq.app.langEn', 'mq.series.cat']) if (!I.SAME_IN_BOTH.includes(k)) I.SAME_IN_BOTH.push(k);
+  // F5i: «normal» es la misma palabra en los dos idiomas (la clase de una actividad crítica).
+  for (const k of ['mq.app.langEs', 'mq.app.langEn', 'mq.series.cat', 'mq.lag.cls.normal']) if (!I.SAME_IN_BOTH.includes(k)) I.SAME_IN_BOTH.push(k);
 
   /** La función de textos que recibe core/moodle: tr(key, params) = i18n.t(lang, 'mq.' + key, params). */
   const tr = (lang) => (k, p) => I.t(lang, `mq.${k}`, p);

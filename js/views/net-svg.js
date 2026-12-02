@@ -11,6 +11,8 @@
  * papel usa 95, el dibujo compacto). T012: maxW opcional, el ancho máximo del dibujo: si con dx pasaría de maxW, dx baja lo
  * justo (el mayor entero que cabe), nunca por debajo de DX_MIN (el examen pide 1120 px, 8 pt en la página girada de carta).
  * fitDx(m, maxW) da el dx con el que se dibuja.
+ * F5i (plan P3): labels opcional en la ROY, Map('U>V' → [{ text }]) (las de views/gpr-net): la relación escrita en el tramo
+ * del medio de cada flecha, sobre un fondo blanco, una debajo de otra si hay varias. Sin labels, el dibujo de siempre.
  */
 (function (root) {
   'use strict';
@@ -24,6 +26,7 @@
   const f1 = (v) => (Math.round(v * 10) / 10).toString();
   const DX = 110; const DY = 64; const PAD = 30; const BW = 26; const BH = 14; const R = 15;
   const DX_MIN = 75;
+  const NEAR = 30;   // F5i: distancia de la etiqueta de una relación a la punta de su flecha
   // Ancho del dibujo sin las columnas: ROY, márgenes, una caja y 8 px; PERT, márgenes, un suceso y 2 px.
   const FIXED = { aon: PAD * 2 + 2 * BW + 8, aoa: PAD * 2 + 2 * R + 2 };
   /** El dx con el que se dibuja una red de cols columnas: m.dx (o DX) o, si pasaría de maxW, el mayor entero que cabe (≥ DX_MIN). */
@@ -57,11 +60,29 @@
     const key = (id) => (id === '_S' ? T.START : id === '_E' ? T.END : id);
     const name = (id) => (id === '_S' ? m.names.start : id === '_E' ? m.names.end : id);
     let s = head(w, h, m.title, m.desc);
+    const tags = [];
     for (const a of m.roy.arcs) {
       const u = lay.nodes[key(a.from)]; const v = lay.nodes[key(a.to)];
       if (!u || !v) continue;
       const mid = (lay.bends[`${key(a.from)}>${key(a.to)}`] || []).map(xy);
-      s += line(clip([xy(u), ...mid, xy(v)], boxCut), false);
+      const pts = clip([xy(u), ...mid, xy(v)], boxCut);
+      s += line(pts, false);
+      const lab = m.labels && m.labels.get(`${a.from}>${a.to}`);
+      // En el último tramo, a NEAR px de la punta: cerca de su caja, la etiqueta no cae en el cruce de dos flechas.
+      if (lab && lab.length) {
+        const q = pts[pts.length - 1]; const p0 = pts[pts.length - 2];
+        const len = Math.hypot(q[0] - p0[0], q[1] - p0[1]) || 1; const r = Math.min(0.5, NEAR / len);
+        tags.push({ x: q[0] + (p0[0] - q[0]) * r, y: q[1] + (p0[1] - q[1]) * r, lab });
+      }
+    }
+    // F5i: las relaciones, encima de las flechas (como la pestaña «Desfases»): una caja blanca por etiqueta, centradas en el tramo.
+    for (const tg of tags) {
+      const n = tg.lab.length;
+      tg.lab.forEach((l, i) => {
+        const wd = 7 * String(l.text).length + 6; const y = tg.y + (i - (n - 1) / 2) * 15;
+        s += `<rect x="${f1(tg.x - wd / 2)}" y="${f1(y - 7)}" width="${wd}" height="14" rx="3" fill="#fff" stroke="#888" stroke-width="0.8"/>`
+          + `<text x="${f1(tg.x)}" y="${f1(y + 4)}" text-anchor="middle" font-size="11" font-weight="700">${esc(l.text)}</text>`;
+      });
     }
     for (const n of m.roy.nodes) {
       const p = lay.nodes[key(n.id)];

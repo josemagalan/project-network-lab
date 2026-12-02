@@ -37,27 +37,28 @@ test('resumen en singular con una categoría o una pregunta', () => {
 
 // F3c (T011; plan §4, P6): la etapa «0 · Enunciado → tabla» va la primera en la interfaz y solo cuando está publicada.
 test('etapas que ofrece el exportador: sin publicar, las siete de la F3b (y las 11 a 17); publicada (T013), la 0 la primera', () => {
-  assert.deepEqual(MP.stagesOf(false), [...M.STAGES, ...M.STAGES_F3E]);
-  assert.deepEqual(MP.stagesOf(true), ['stmt', ...M.STAGES, ...M.STAGES_F3E]);
+  // F5i: las 18 a 22, al final.
+  assert.deepEqual(MP.stagesOf(false), [...M.STAGES, ...M.STAGES_F3E, ...M.STAGES_LAG]);
+  assert.deepEqual(MP.stagesOf(true), ['stmt', ...M.STAGES, ...M.STAGES_F3E, ...M.STAGES_LAG]);
   assert.equal(MP.stmtPublic, true, 'publicada en T013');
 });
 
 // F3d (T013; plan §4; tablero 90): las etapas 7 a 10 van al final de la lista, ocultas hasta la publicación (T014).
 test('etapas que ofrece el exportador con las de la F3d: al final, en el orden del núcleo, y solo con f3dPublic', () => {
   assert.deepEqual(MP.LAB_STAGES, ['minDummy', 'succ', 'immPred', 'detective']);
-  assert.deepEqual(MP.stagesOf(true, false), ['stmt', ...M.STAGES, ...M.STAGES_F3E]);
-  assert.deepEqual(MP.stagesOf(true, true), ['stmt', ...M.STAGES, 'minDummy', 'succ', 'immPred', 'detective', ...M.STAGES_F3E]);
-  assert.deepEqual(MP.stagesOf(false, true), [...M.STAGES, 'minDummy', 'succ', 'immPred', 'detective', ...M.STAGES_F3E]);
+  assert.deepEqual(MP.stagesOf(true, false), ['stmt', ...M.STAGES, ...M.STAGES_F3E, ...M.STAGES_LAG]);
+  assert.deepEqual(MP.stagesOf(true, true), ['stmt', ...M.STAGES, 'minDummy', 'succ', 'immPred', 'detective', ...M.STAGES_F3E, ...M.STAGES_LAG]);
+  assert.deepEqual(MP.stagesOf(false, true), [...M.STAGES, 'minDummy', 'succ', 'immPred', 'detective', ...M.STAGES_F3E, ...M.STAGES_LAG]);
   assert.equal(MP.f3dPublic, true, 'publicadas en T014');
   const sel = { stages: new Set(M.STAGES_ALL), levels: new Set(['medium', 'hard']), count: 10 };
-  assert.deepEqual(MP.summary(sel, MP.stagesOf(true, true)), { categories: 38, questions: 380 });
-  assert.deepEqual(MP.summary(sel, MP.stagesOf(true, false)), { categories: 30, questions: 300 }, 'sin las etapas de la F3d');
+  assert.deepEqual(MP.summary(sel, MP.stagesOf(true, true)), { categories: 48, questions: 480 });   // F5i: 5 etapas más
+  assert.deepEqual(MP.summary(sel, MP.stagesOf(true, false)), { categories: 40, questions: 400 }, 'sin las etapas de la F3d');
 });
 
 test('resumen con la etapa 0: cuenta solo las etapas que se ofrecen', () => {
   const sel = { stages: new Set(M.STAGES_ALL), levels: new Set(['medium']), count: 10 };
-  assert.deepEqual(MP.summary(sel, MP.stagesOf(false)), { categories: 14, questions: 140 });
-  assert.deepEqual(MP.summary(sel, MP.stagesOf(true)), { categories: 15, questions: 150 });
+  assert.deepEqual(MP.summary(sel, MP.stagesOf(false)), { categories: 19, questions: 190 });
+  assert.deepEqual(MP.summary(sel, MP.stagesOf(true)), { categories: 20, questions: 200 });
 });
 
 // ---------- F3e (T016; plan P2 y P7; tableros 100, 101 y 105): las etapas 11 a 17, sus familias y las series ----------
@@ -67,14 +68,16 @@ const LAB = ['minDummy', 'succ', 'immPred', 'detective'];
 test('F3e T016 · las etapas 11 a 17 van al final y solo en la página propia (con sus familias); la lista, en tres familias', () => {
   assert.deepEqual(MP.F3E_STAGES, M.STAGES_F3E);
   // Desde T021 (ronda 2, R2-F4) solo hay moodle.html: las 11 a 17 van siempre.
-  assert.deepEqual(MP.stagesOf(true, true), ['stmt', ...M.STAGES, ...LAB, ...M.STAGES_F3E]);
+  assert.deepEqual(MP.stagesOf(true, true), ['stmt', ...M.STAGES, ...LAB, ...M.STAGES_F3E, ...M.STAGES_LAG]);
   const fam = (shown) => MP.groupsOf(shown).map((g) => [g.key, g.stages]);
-  assert.deepEqual(fam(MP.stagesOf(true, true)), [['calc', ['stmt', ...M.STAGES]], ['lab', LAB], ['prob', M.STAGES_F3E]]);
-  assert.deepEqual(fam(MP.stagesOf(false, false)), [['calc', M.STAGES], ['prob', M.STAGES_F3E]]);
+  // F5i: la cuarta familia, «Desfases» (18 a 22).
+  assert.deepEqual(fam(MP.stagesOf(true, true)), [['calc', ['stmt', ...M.STAGES]], ['lab', LAB], ['prob', M.STAGES_F3E], ['lag', M.STAGES_LAG]]);
+  assert.deepEqual(fam(MP.stagesOf(false, false)), [['calc', M.STAGES], ['prob', M.STAGES_F3E], ['lag', M.STAGES_LAG]]);
   const all = { stages: new Set(M.STAGES_ALL), levels: new Set(M.LEVELS), count: 2 };
-  assert.deepEqual(MP.summary(all, MP.stagesOf(true, true)), { categories: 57, questions: 114 });
-  // Al abrir, marcadas las de antes y sin marcar las 11 a 17 (su familia no se carga hasta marcar una).
-  assert.deepEqual(MP.DEFAULT_STAGES, M.STAGES_ALL.filter((s) => !M.STAGES_F3E.includes(s)));
+  assert.deepEqual(MP.summary(all, MP.stagesOf(true, true)), { categories: 72, questions: 144 });
+  // Al abrir, marcadas las de antes y sin marcar las 11 a 17 ni las 18 a 22 (sus familias no se cargan hasta marcar una).
+  assert.deepEqual(MP.DEFAULT_STAGES, M.STAGES_ALL.filter((s) => !M.STAGES_F3E.includes(s) && !M.STAGES_LAG.includes(s)));
+  assert.deepEqual(MP.LAG_STAGES, M.STAGES_LAG);
 });
 
 test('F3e T016 · series: las etapas que admiten, las de por defecto, la categoría y el resumen (ES y EN)', () => {

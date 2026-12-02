@@ -26,7 +26,9 @@
   const FAMILIES = FL.FAMILIES;
   /** La familia de cada etapa que no es de la base (las siete de la F3b van en la base). */
   const FAMILY_OF = { stmt: 'sg', minDummy: 'lab', succ: 'lab', immPred: 'lab', detective: 'lab',
-    tclMoments: 'st', tclPath: 'st', tclProb: 'st', tclRoute: 'st', mcRead: 'st', mcDisc: 'st', mcRep: 'st' };
+    tclMoments: 'st', tclPath: 'st', tclProb: 'st', tclRoute: 'st', mcRead: 'st', mcDisc: 'st', mcRep: 'st',
+    // F5i (plan P5): las de desfases, con su familia.
+    lagEarly: 'gx', lagLate: 'gx', lagFloats: 'gx', lagCrit: 'gx', lagClass: 'gx' };
   /** Las familias que piden unas etapas, sin repetir y en el orden de FAMILIES. */
   const familiesOf = (stages) => Object.keys(FAMILIES).filter((f) => (stages || []).some((s) => FAMILY_OF[s] === f));
 

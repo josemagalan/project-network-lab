@@ -37,6 +37,9 @@
     xo: ['js/exam-own.js'],
     xl: ['js/core/examples.js', 'js/core/stochex.js', 'js/core/gpr.js', 'js/core/gprex.js'],
     xm: ['js/core/xml.js', 'js/core/gpr.js', 'js/core/mspdi.js', 'js/i18n-xch.js'],
+    // F5i (plan P5): las etapas 18 a 22 de Moodle (desfases): core/gpr, su generador y su corrección, las piezas de la red
+    // ROY con relaciones, la imagen (layout y net-svg, como lab) y core/moodlelag.
+    gx: ['js/core/gpr.js', 'js/core/gprgen.js', 'js/core/gprgrade.js', 'js/views/gpr-net.js', 'js/views/layout.js', 'js/views/net-svg.js', 'js/core/moodlelag.js'],
     // F5d (T008, P8): exportar una red del documento, al abrir el menú «Exportar» (con su hoja, que no hace esperar).
     fx: ['css/fx.css', 'js/i18n-fx.js', 'js/views/fig-tikz.js', 'js/fig-export.js'],
   };
@@ -53,6 +56,7 @@
     xo: (P) => !!P.examOwnPage,
     xl: (P) => !!P.examples && !!P.stochex && !!P.gpr && !!P.gprex,
     xm: (P) => !!P.xml && !!P.gpr && !!P.mspdi && !!P.i18nXch,
+    gx: (P) => !!P.moodlelag && !!P.gprNet && !!P.netSvg,
     fx: (P) => !!P.figExport && !!P.figTikz && !!P.i18nFx,
   };
 

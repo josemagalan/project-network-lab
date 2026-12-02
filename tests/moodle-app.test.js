@@ -14,6 +14,8 @@ const M = require('../js/core/moodle.js');
 const U = require('../js/core/urlstate.js');
 const I = require('../js/i18n.js');
 require('../js/i18n-moodle.js');
+// F5i (T008): los textos de mq.page van en i18n-mqpage.
+require('../js/i18n-mqpage.js');
 
 const html = fs.readFileSync(path.join(ROOT, 'moodle.html'), 'utf8');
 const scriptsOf = (page) => [...page.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/g)].map((m) => m[1]);
@@ -38,6 +40,8 @@ test('moodle.html no carga el laboratorio: ni D3, ni app.js, ni sus vistas; mood
   }
   assert.equal(src[src.length - 1], 'js/moodle-app.js');
   assert.ok(src.includes('js/moodle-page.js') && src.includes('js/core/moodle.js') && src.includes('js/i18n-moodle.js'));
+  // F5i (T008): los textos de la página van en i18n-mqpage, justo después de i18n-moodle.
+  assert.equal(src.indexOf('js/i18n-mqpage.js'), src.indexOf('js/i18n-moodle.js') + 1);
   // Las familias van aparte: ni el generador de enunciados ni el detective ni la imagen de la red en la base.
   for (const f of Object.values(MA.FAMILIES).flat()) assert.equal(src.includes(f), false, `${f} en la base`);
 });
@@ -165,7 +169,9 @@ test('F3f T010 · moodle.html carga js/family-load.js justo antes de moodle-app.
   const src = scriptsOf(html);
   assert.equal(src[src.length - 2], 'js/family-load.js');
   for (const f of ['sg', 'lab', 'st']) assert.deepEqual(MA.FAMILIES[f], FL.FAMILIES[f], f);
-  assert.deepEqual(Object.values(MA.FAMILY_OF).filter((f, i, a) => a.indexOf(f) === i).sort(), ['lab', 'sg', 'st']);
+  assert.deepEqual(Object.values(MA.FAMILY_OF).filter((f, i, a) => a.indexOf(f) === i).sort(), ['gx', 'lab', 'sg', 'st']);   // F5i: gx
+  for (const s of M.STAGES_LAG) assert.equal(MA.FAMILY_OF[s], 'gx', s);
+  assert.deepEqual(MA.FAMILIES.gx, FL.FAMILIES.gx);
   const app = fs.readFileSync(path.join(ROOT, 'js', 'moodle-app.js'), 'utf8');
   assert.match(app, /familyLoad/);
   assert.doesNotMatch(app, /createElement\('script'\)/, 'la carga de scripts está en family-load');

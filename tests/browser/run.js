@@ -4665,8 +4665,8 @@ check('F3c P6 · sin publicar (stmtPublic falso, y sin las etapas de la F3d), el
   await setCtl(p, '#selLang', 'es');
   await p.waitForFunction(() => PNL.moodlePage.state().preview.stage === 'early');
   const labels = await p.$$eval('#mqView .mq-stages .mq-check', (ls) => ls.map((l) => l.textContent));
-  // F3e (T016): en moodle.html, además, las 11 a 17 (sin marcar).
-  assert.equal(labels.length, 14);
+  // F3e (T016): en moodle.html, además, las 11 a 17 (sin marcar); F5i (T008): y las 18 a 22.
+  assert.equal(labels.length, 19);
   assert.ok(labels[0].startsWith('1 ·'));
   assert.ok(labels[7].startsWith('11 ·'));
   const st = await mq(p);
@@ -7892,12 +7892,14 @@ check('F3d T011 AC16 y AC17 · notación española y 360 px: la leyenda con tᵢ
 
 const MQ0 = require(path.join(ROOT, 'js', 'core', 'moodle.js'));
 const IM0 = require(path.join(ROOT, 'js', 'i18n-moodle.js'));
+require(path.join(ROOT, 'js', 'i18n-mqpage.js')); // F5i (T008): mq.page va aparte
 const NS0 = require(path.join(ROOT, 'js', 'views', 'net-svg.js'));
 const LAB = ['minDummy', 'succ', 'immPred', 'detective'];
 // Publicadas en T014: el exportador las ofrece al abrirlo. F3e (T016): en moodle.html, también las 11 a 17 (19 en total).
 async function mqLab(lang, opts) {
   const p = await mqOpen(lang, opts);
-  await p.waitForFunction((n) => document.querySelectorAll('#mqView .mq-stages .mq-check').length === n, 19);
+  // F5i: y las 18 a 22 (24 en total).
+  await p.waitForFunction((n) => document.querySelectorAll('#mqView .mq-stages .mq-check').length === n, 24);
   return p;
 }
 // La pregunta de la vista previa, en Node: la primera semilla desde 1 que da pregunta (como moodle-page), con la imagen.
@@ -7912,9 +7914,9 @@ check('F3d T013 · sin publicar (f3dPublic falso), el exportador no ofrece las e
   const p0 = await mqOpen('en');
   await p0.evaluate(() => { PNL.moodlePage.f3dPublic = false; });
   await setCtl(p0, '#selLang', 'es');
-  // F3e (T016): en moodle.html, además, las 11 a 17 (sin marcar).
-  await p0.waitForFunction(() => document.querySelectorAll('#mqView .mq-stages .mq-check').length === 15);
-  assert.equal(await p0.locator('#mqView .mq-labnote').count(), 0);
+  // F3e (T016): en moodle.html, además, las 11 a 17 (sin marcar); F5i (T008): y las 18 a 22.
+  await p0.waitForFunction(() => document.querySelectorAll('#mqView .mq-stages .mq-check').length === 20);
+  assert.equal(await p0.locator('#mqView .mq-labnote:not(#mqLagNote)').count(), 0);
   assert.equal(await p0.locator('.mq-summary').textContent(), 'Se generarán 80 preguntas en 8 categorías.');
   // El grupo mq ya trae lo que necesitan las etapas nuevas (H1): aoacheck, roycheck, detective y net-svg.
   assert.equal(await p0.evaluate((src) => performance.getEntriesByType('resource').filter((e) => new RegExp(src).test(e.name)).length, mqFiles.source), 4);
@@ -7933,7 +7935,7 @@ check('F3d T013 · sin publicar (f3dPublic falso), el exportador no ofrece las e
       assert.equal(await lab.nth(i).textContent(), tr(`stage.${LAB[i]}`) + I0.t(lang, `mq.page.stageHint.${LAB[i]}`));
       assert.equal(await lab.nth(i).locator('.mq-hint').textContent(), I0.t(lang, `mq.page.stageHint.${LAB[i]}`));
     }
-    assert.equal(await p.locator('#mqView .mq-labnote').textContent(), I0.t(lang, 'mq.page.labNote'));
+    assert.equal(await p.locator('#mqView .mq-labnote:not(#mqLagNote)').textContent(), I0.t(lang, 'mq.page.labNote'));
     await close(p);
   }
 });
@@ -8085,11 +8087,11 @@ check('F3d T014 AC12 · taller con la red ROY: «Reto ROY» junto a Red y Matriz
 check('F3d T014 AC14 · el exportador ofrece las etapas 7 a 10 al abrirlo, marcadas, con el aviso del laboratorio', async () => {
   const page = await mqOpen('es');
   assert.equal(await page.evaluate(() => PNL.moodlePage.f3dPublic), true);
-  // F3e (T016): en moodle.html, además, las 11 a 17 (sin marcar).
-  assert.equal(await page.locator('#mqView .mq-stages .mq-check').count(), 19);
+  // F3e (T016): en moodle.html, además, las 11 a 17 (sin marcar); F5i, y las 18 a 22.
+  assert.equal(await page.locator('#mqView .mq-stages .mq-check').count(), 24);
   assert.equal(await page.locator('#mqView .mq-lab .mq-check input:checked').count(), 4);
   assert.equal(await page.locator('.mq-summary').textContent(), 'Se generarán 120 preguntas en 12 categorías.');
-  assert.ok(await visible(page, '#mqView .mq-labnote'));
+  assert.ok(await visible(page, '#mqView .mq-labnote:not(#mqLagNote)'));
   await close(page);
 });
 
@@ -9806,8 +9808,9 @@ const F3E = MQ0.STAGES_F3E;
 const MP_ORDER = ['stmt', ...MQ0.STAGES_ALL.filter((s) => s !== 'stmt')];
 const stFiles = /core\/threept\.js|core\/tcl\.js|core\/sim\.js|core\/mc\.js|core\/probgen\.js|views\/chart-svg\.js/;
 const stLoads = (page) => page.evaluate((src) => performance.getEntriesByType('resource').filter((e) => new RegExp(src).test(e.name)).length, stFiles.source);
-const MQ_FAM = { es: ['Cálculo · 0 a 6', 'Construir y detectar · 7 a 10', 'Probabilidad y Montecarlo · 11 a 17'],
-  en: ['Calculation · 0 to 6', 'Build and detect · 7 to 10', 'Probability and Monte Carlo · 11 to 17'] };
+// F5i: la cuarta, «Desfases · 18 a 22».
+const MQ_FAM = { es: ['Cálculo · 0 a 6', 'Construir y detectar · 7 a 10', 'Probabilidad y Montecarlo · 11 a 17', 'Desfases · 18 a 22'],
+  en: ['Calculation · 0 to 6', 'Build and detect · 7 to 10', 'Probability and Monte Carlo · 11 to 17', 'Lags · 18 to 22'] };
 const code = (lang, s) => IM0.tr(lang)(`stage.${s}`).split(' ')[0] + ' ·';
 // La vista previa de una etapa, en Node (como moodle-page: la primera semilla desde 1), con las imágenes de chart-svg.
 function mqPreviewSt(stage, level, lang, nota) {
@@ -9847,7 +9850,7 @@ check('F3e T016 · moodle.html: las etapas en tres familias plegables; las 11 a 
   for (const [lang, sum] of [['es', 'Se generarán 120 preguntas en 12 categorías.'], ['en', '120 questions will be generated in 12 categories.']]) {
     const p = await mqLab(lang);
     const fams = await p.$$eval('#mqView details.mq-fam', (ds) => ds.map((d) => ({ open: d.open, summary: d.querySelector('summary').textContent, n: d.querySelectorAll('.mq-check').length })));
-    assert.deepEqual(fams, MQ_FAM[lang].map((summary, i) => ({ open: true, summary, n: [8, 4, 7][i] })));
+    assert.deepEqual(fams, MQ_FAM[lang].map((summary, i) => ({ open: true, summary, n: [8, 4, 7, 5][i] })));
     const prob = await p.$$eval('#mqView details.mq-fam:nth-of-type(3) .mq-check', (ls) => ls.map((l) => ({ text: l.querySelector('span').firstChild.textContent, hint: l.querySelector('.mq-hint').textContent, on: l.querySelector('input').checked })));
     assert.deepEqual(prob, F3E.map((s) => ({ text: IM0.tr(lang)(`stage.${s}`), hint: I0.t(lang, `mq.page.stageHint.${s}`), on: false })));
     assert.ok(prob.every((x) => x.hint && !x.hint.startsWith('mq.')));
@@ -11669,7 +11672,8 @@ check('F3f T015 AC17 · principio 27: examen.html con todas las familias a la ve
   // F5d (T008): la familia fx (exportar una red) no la pide ninguna parte: llega al abrir el menú «Exportar» (T009 la mide).
   const FAMS = require('../../js/family-load.js').FAMILIES;
   // F5g (T007): las de la tabla propia (xo, xl y xm) no van con un ejemplo: las mide «F5g T007 · AC18».
-  for (const f of Object.keys(FAMS).filter((k) => !['fx', 'xo', 'xl', 'xm'].includes(k)).flatMap((k) => FAMS[k])) assert.ok(r.files.includes(f), `cargado ${f}`);
+  // F5i (T008): gx (desfases) es de moodle.html; el examen la pedirá en la F5j.
+  for (const f of Object.keys(FAMS).filter((k) => !['fx', 'xo', 'xl', 'xm', 'gx'].includes(k)).flatMap((k) => FAMS[k])) assert.ok(r.files.includes(f), `cargado ${f}`);
   console.log(`    examen.html con todas las familias (también xe y xs): ${(r.bytes / 1024).toFixed(0)} KB`);
   assert.ok(r.bytes <= BUDGET, `${r.bytes} bytes`);
   await close(p);
@@ -17078,6 +17082,7 @@ check('F5g T011 · AC15 (revisión F11): una cadena de 12 y 13 actividades suelt
 
 // ---------- F5h, T007–T008: «Desfases» en «Ejercicios» (spec f5h-ejercicios-desfases; tableros 172–175) ----------
 
+const LG0 = require(path.join(ROOT, 'js', 'core', 'moodlelag.js'));
 const XG0 = new Proxy({}, { get: (o, k) => { require(path.join(ROOT, 'js', 'i18n-xgp.js')); return require(path.join(ROOT, 'js', 'ex-gpr.js'))[k]; } });
 const GRG0 = require(path.join(ROOT, 'js', 'core', 'gprgrade.js'));
 const NET0 = require(path.join(ROOT, 'js', 'views', 'gpr-net.js'));
@@ -17410,6 +17415,110 @@ check('F5h T011 · revisión: la red no revela tiempos ni críticas, tampoco tra
   assert.equal(await pk.locator('#xgScore').innerText(), XG0.scoreText(gk, 'es'));
   assert.equal(gk.cells[`${a0}.crit`].state, 'ok');
   await close(pk);
+});
+
+// ---------- F5i: las etapas 18 a 22 (desfases) en moodle.html (spec f5i-moodle-desfases; capturas aprobadas en T005) ----------
+
+const LAG = MQ0.STAGES_LAG;
+const gxFiles = /core\/gpr\.js|core\/gprgen\.js|core\/gprgrade\.js|views\/gpr-net\.js|core\/moodlelag\.js/;
+const gxLoads = (page) => page.evaluate((src) => performance.getEntriesByType('resource').filter((e) => new RegExp(src).test(e.name)).length, gxFiles.source);
+
+check('F5i AC1 y AC2 · moodle.html: la familia «Desfases» al final, sin marcar y sin cargar; marcar una etapa la carga y la vista previa es la del núcleo, con la tabla, la imagen y su alternativa (ES y EN)', async () => {
+  for (const [lang, nota] of [['es', 'es'], ['en', 'en']]) {
+    const p = await mqLab(lang);
+    await setCtl(p, '#selNota', nota);
+    const lag = await p.$$eval('#mqView details.mq-fam:nth-of-type(4) .mq-check', (ls) => ls.map((l) => ({ text: l.querySelector('span').firstChild.textContent, hint: l.querySelector('.mq-hint').textContent, on: l.querySelector('input').checked })));
+    assert.deepEqual(lag, LAG.map((s) => ({ text: IM0.tr(lang)(`stage.${s}`), hint: I0.t(lang, `mq.page.stageHint.${s}`), on: false })));
+    assert.equal(await p.locator('#mqLagNote').textContent(), I0.t(lang, 'mq.page.lagNote', nota === 'es' ? { fs: 'FC', ss: 'CC' } : { fs: 'FS', ss: 'SS' }));
+    await p.waitForLoadState('networkidle');
+    assert.equal(await gxLoads(p), 0, 'la familia de desfases no se carga al abrir');
+    const tr = IM0.tr(lang);
+    await mqSelect(p, [code(lang, 'lagEarly'), code(lang, 'lagCrit')], [tr('level.medium')]);
+    await p.waitForFunction(() => PNL.moodlePage.state().preview && PNL.moodlePage.state().preview.stage === 'lagEarly');
+    await p.waitForLoadState('networkidle');
+    assert.equal(await gxLoads(p), 5, 'la familia gx, una vez');
+    for (const stage of ['lagEarly', 'lagCrit']) {
+      if (stage === 'lagCrit') { await p.selectOption('#mqPvStage', stage); await p.waitForFunction((st) => PNL.moodlePage.state().preview.stage === st, stage); }
+      const q0 = mqPreviewSt(stage, 'medium', lang, nota);
+      const st = await mq(p);
+      assert.equal(st.preview.name, q0.name, stage);
+      assert.deepEqual(st.preview.answers, q0.answers);
+      const imgs = await p.$$eval('.mq-preview img', (is) => is.map((i) => ({ src: i.getAttribute('src').slice(0, 26), alt: i.alt, w: i.naturalWidth })));
+      assert.deepEqual(imgs.map((i) => [i.src, i.alt]), [['data:image/svg+xml;base64,', q0.text.find((b) => b.img).img.alt]]);
+      assert.ok(imgs[0].w > 0);
+      assert.deepEqual(await p.$$eval('.mq-accepted li', (ls) => ls.map((l) => l.textContent)), accLines(q0, lang));
+      // La tabla con las relaciones en la notación elegida.
+      const ex = LG0.exercise(stage, 'medium', q0.seed);
+      assert.ok(await p.locator('.mq-preview table').first().textContent().then((t) => ex.gp.rels.every((r) => t.includes(NET0.relText(r, nota, lang)))));
+    }
+    // La 21: las actividades en fila y las relaciones una por línea (P-A).
+    const q21 = mqPreviewSt('lagCrit', 'medium', lang, nota);
+    const ex21 = LG0.exercise('lagCrit', 'medium', q21.seed);
+    assert.deepEqual(await p.$$eval('.mq-preview .mq-mr', (xs) => xs.map((x) => [x.className, x.querySelectorAll('input[type=checkbox]').length])),
+      [['mq-mr', ex21.gp.activities.length], ['mq-mr mq-mr-v', ex21.gp.rels.length]]);
+    await axe(p, `moodle.html con la etapa 21 (${lang})`);
+    await shot(p, `f5i-moodle-${lang}`, true);
+    await close(p);
+  }
+});
+
+check('F5i AC3, AC7 y AC9 · el banco con las cinco etapas es el de Node con la misma semilla: categorías, una imagen por pregunta, XML bien formado y enlaces a la misma tabla (ES y EN)', async () => {
+  for (const [lang, nota, levels] of [['es', 'es', ['easy', 'medium', 'hard']], ['en', 'en', ['hard']]]) {
+    const p = await mqLab(lang);
+    await setCtl(p, '#selNota', nota);
+    const tr = IM0.tr(lang);
+    await mqSelect(p, LAG.map((s) => code(lang, s)), levels.map((l) => tr(`level.${l}`)), 2);
+    const { name, xml } = await mqDownloadLong(p);
+    const seed = Number(/-s(\d+)\.xml$/.exec(name)[1]);
+    const bank = MQ0.generate({ lang, nota, sf: false, labels: IM0.labels(nota), stages: LAG, levels, count: 2, seed, svg: NS0.render, chart: chart0 }, tr);
+    assert.equal(bank.questions.length, LAG.length * levels.length * 2);
+    assert.equal(xml, MQ0.toXml(bank, tr), 'el XML del navegador es el de Node');
+    assert.deepEqual(require('../xml-check.js').check(xml), { ok: true });
+    for (const s of LAG) for (const l of levels) assert.ok(xml.includes(`$course$/top/${tr('root')}/${tr(`stage.${s}`)}/${tr(`level.${l}`)}`), `${s} ${l}`);
+    assert.equal((xml.match(/<file name="pnl-lag-\w+-s\d+\.svg" path="\/" encoding="base64">/g) || []).length, bank.questions.length);
+    // AC3 y AC9: cada enlace al ejercicio abre su misma tabla en «Ejercicios».
+    for (const q of bank.questions) {
+      const st = U0.decode(q.links.ex.slice(MQ0.APP.length)).state;
+      assert.deepEqual(XG0.exercise(st).gen.rows, LG0.exercise(q.stage, q.level, q.seed).rows);
+    }
+    await close(p);
+  }
+  // El enlace abre de verdad «Ejercicios» con xk=lag y la misma tabla.
+  const q = MQ0.generate({ lang: 'es', nota: 'es', sf: false, labels: IM0.labels('es'), stages: ['lagCrit'], levels: ['hard'], count: 1, seed: 7 }, IM0.tr('es')).questions[0];
+  const page = await open(`cpm.html${q.links.ex.slice(MQ0.APP.length)}`);
+  await page.waitForFunction(() => PNL.exGpr && PNL.exGpr.state && PNL.exGpr.state() && PNL.exGpr.state().rows);
+  assert.deepEqual((await xgSt(page)).rows, LG0.exercise('lagCrit', 'hard', q.seed).rows);
+  await close(page);
+});
+
+check('F5i AC10 · moodle.html con todas las familias y la etapa 22 en la vista previa, por debajo de 1 MB; marcar con el teclado; a 360 px en oscuro sin desplazamiento horizontal; axe', async () => {
+  const p = await mqLab('es');
+  const boxes = p.locator('#mqView details.mq-fam .mq-check input');
+  const n = await boxes.count();
+  for (let i = 0; i < n; i++) if (!(await boxes.nth(i).isChecked())) await boxes.nth(i).click();
+  // La 22 con el teclado: Espacio la desmarca y la vuelve a marcar.
+  const c22 = p.locator('#mqView .mq-check', { hasText: code('es', 'lagClass') }).locator('input');
+  await c22.focus(); await p.keyboard.press('Space'); assert.equal(await c22.isChecked(), false);
+  await p.keyboard.press('Space'); assert.equal(await c22.isChecked(), true);
+  await p.selectOption('#mqPvStage', 'lagClass');
+  await p.waitForFunction(() => PNL.moodlePage.state().preview && PNL.moodlePage.state().preview.stage === 'lagClass', null, { timeout: 60000 });
+  await p.waitForLoadState('networkidle');
+  const bytes = await p.evaluate(() => [...performance.getEntriesByType('navigation'), ...performance.getEntriesByType('resource')].reduce((sum, e) => sum + (e.encodedBodySize || e.transferSize || 0), 0));
+  console.log(`    moodle.html con todas las familias y la etapa 22: ${(bytes / 1024).toFixed(0)} KB`);
+  assert.ok(bytes > 0 && bytes <= BUDGET, `${bytes} bytes`);
+  assert.equal(await p.locator('.mq-preview select.mq-hole').count(), Object.keys((await mq(p)).preview.answers).length, 'un desplegable por crítica con clase');
+  await axe(p, 'moodle.html con la etapa 22 (ES, claro)');
+  await close(p);
+  for (const lang of ['es', 'en']) {
+    const p2 = await mqLab(lang, { width: 360, height: 740, scheme: 'dark' });
+    await mqSelect(p2, [code(lang, 'lagCrit')], [IM0.tr(lang)('level.hard')]);
+    await p2.waitForFunction(() => PNL.moodlePage.state().preview && PNL.moodlePage.state().preview.stage === 'lagCrit');
+    const w = await p2.evaluate(() => document.documentElement.scrollWidth);
+    assert.ok(w <= 360, `${lang} a 360 px: ${w}`);
+    await axe(p2, `moodle.html con la etapa 21 a 360 px (${lang}, oscuro)`);
+    await shot(p2, `f5i-moodle-360-${lang}`, true);
+    await close(p2);
+  }
 });
 
 // ---------- Ejecución ----------

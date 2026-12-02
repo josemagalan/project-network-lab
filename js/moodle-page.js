@@ -41,6 +41,8 @@
   const req = (path, name) => (isNode ? require(path) : root.PNL[name]);
   const M = req('./core/moodle.js', 'moodle');
   const IM = req('./i18n-moodle.js', 'i18nMoodle');
+  // F5i (T008): los textos de esta página (mq.page) van aparte, en i18n-mqpage (moodle.html lo carga).
+  if (isNode) require('./i18n-mqpage.js');
   const I = req('./i18n.js', 'i18n');
   // core/series va en la base de moodle.html (no en cpm.html): se pide al usarla.
   const S = () => req('./core/series.js', 'series');
@@ -55,12 +57,14 @@
   const F3E_STAGES = M.STAGES_F3E;
   /** Las etapas que ofrece el formulario, en su orden: la 0 la primera, solo si está publicada (F3c, P6); las 7 a 10,
    *  solo si están publicadas (F3d, T014); las 11 a 17 al final (F3e, T016; desde T021, siempre: solo hay moodle.html). */
-  const stagesOf = (pub, lab) => [...(pub ? ['stmt'] : []), ...M.STAGES, ...(lab ? LAB_STAGES : []), ...F3E_STAGES];
+  /** F5i (plan P5): las de desfases (18 a 22), al final; su familia, «Desfases», sin marcar al abrir. */
+  const LAG_STAGES = M.STAGES_LAG;
+  const stagesOf = (pub, lab) => [...(pub ? ['stmt'] : []), ...M.STAGES, ...(lab ? LAB_STAGES : []), ...F3E_STAGES, ...LAG_STAGES];
   /** Las familias de la lista (tablero 100): cálculo (0–6), construir y detectar (7–10), probabilidad y Montecarlo (11–17). */
-  const FAMILY_GROUPS = [['calc', ['stmt', ...M.STAGES]], ['lab', LAB_STAGES], ['prob', F3E_STAGES]];
+  const FAMILY_GROUPS = [['calc', ['stmt', ...M.STAGES]], ['lab', LAB_STAGES], ['prob', F3E_STAGES], ['lag', LAG_STAGES]];
   const groupsOf = (shown) => FAMILY_GROUPS.map(([key, all]) => ({ key, stages: shown.filter((s) => all.includes(s)) })).filter((g) => g.stages.length);
   /** Marcadas al abrir: todas menos las 11 a 17 (su familia se carga al marcar una). */
-  const DEFAULT_STAGES = M.STAGES_ALL.filter((s) => !F3E_STAGES.includes(s));
+  const DEFAULT_STAGES = M.STAGES_ALL.filter((s) => !F3E_STAGES.includes(s) && !LAG_STAGES.includes(s));
   /** Las de una serie al abrir la pestaña (tablero 101). */
   const SERIES_DEFAULT = ['stmt', 'early', 'floats', 'tclMoments', 'tclPath', 'tclProb'];
   const seriesOk = (s) => S().ADMITTED.includes(s);
@@ -360,7 +364,9 @@
       const fams = groupsOf(shown()).map((g) => {
         const kids = g.key === 'calc' ? [h('div', { class: 'mq-stages' }, g.stages.map((s) => stageCheck(s)))]
           : g.key === 'lab' ? [h('div', { class: 'mq-stages mq-lab' }, g.stages.map((s) => stageCheck(s, hint(s)))), h('p', { class: 'mq-labnote' }, [t('labNote')])]
-            : [h('div', { class: 'mq-stages mq-prob' }, g.stages.map((s) => stageCheck(s, hint(s))))];
+            : g.key === 'lag' ? [h('div', { class: 'mq-stages mq-prob mq-lagfam' }, g.stages.map((s) => stageCheck(s, hint(s)))),
+              h('p', { class: 'mq-labnote', id: 'mqLagNote' }, [t('lagNote', { fs: nota() === 'es' ? 'FC' : 'FS', ss: nota() === 'es' ? 'CC' : 'SS' })])]
+              : [h('div', { class: 'mq-stages mq-prob' }, g.stages.map((s) => stageCheck(s, hint(s))))];
         return h('details', { class: 'mq-fam', open: openFam[g.key] !== false, ontoggle: (e) => { openFam[g.key] = e.target.open; } }, [
           h('summary', {}, [t(`fam.${g.key}`)]), h('div', { class: 'mq-fam-body' }, kids)]);
       });
@@ -466,7 +472,7 @@
     return { render, debug };
   }
 
-  const api = { stmtPublic: true, f3dPublic: true, LAB_STAGES, F3E_STAGES, FAMILY_GROUPS, DEFAULT_STAGES, SERIES_DEFAULT, stagesOf, groupsOf,
+  const api = { stmtPublic: true, f3dPublic: true, LAB_STAGES, F3E_STAGES, LAG_STAGES, FAMILY_GROUPS, DEFAULT_STAGES, SERIES_DEFAULT, stagesOf, groupsOf,
     seriesOk, seriesCategory, seriesSummaryText, summary, summaryText, fileName, missingText, create, CHUNK_MS };
   root.PNL = root.PNL || {};
   root.PNL.moodlePage = api;

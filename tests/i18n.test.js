@@ -5,6 +5,8 @@ const assert = require('node:assert/strict');
 const I = require('../js/i18n.js');
 // F3b: el catálogo del banco de Moodle se carga aparte (plan P5) y entra en las mismas comprobaciones.
 require('../js/i18n-moodle.js');
+// F5i (T008): los de la página del exportador (mq.page), aparte en i18n-mqpage.
+require('../js/i18n-mqpage.js');
 // F4a: los textos de «Duraciones inciertas» también se cargan aparte (plan P3).
 require('../js/i18n-unc.js');
 // F3f (T010): los textos del examen imprimible (i18n-exam) se cargan con examen.html y entran en las mismas comprobaciones.

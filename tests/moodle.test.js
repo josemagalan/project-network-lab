@@ -581,7 +581,10 @@ test('T016: textos del banco (i18n-moodle) aprobados en T006', () => {
     'sol.mcq.optimistic': ['T', 'o', 'pn', 'ps'], 'sol.mcq.pessimistic': ['T', 'o', 'pn', 'ps'], 'sol.mcq.promise': ['r'],
     'sol.mcDisc': ['T', 'mean', 'pT'], 'sol.crit': ['list'], 'sol.mcRepT': ['list'], 'sol.mcRep': ['T', 'k', 'n', 'p'],
     // F3e (T015): series.
-    'series.part': ['name'], 'series.ask.tclRoute': ['route'] };
+    'series.part': ['name'], 'series.ask.tclRoute': ['route'],
+    // F5i (T004): etapas 18 a 22.
+    'stem.lagEarly': ['fs'], 'stem.lagLate': ['dur'], 'stem.lagFloats': ['dur'], 'stem.lagCrit': ['dur'], 'stem.lagClass': ['dur'],
+    'lag.given': ['acts', 'rels'], 'alt.lagNet': ['m', 'n'] };
   const I = require('../js/i18n.js');
   const walk = (o, pre, out) => { for (const [k, v] of Object.entries(o)) { if (k === 'page') continue; if (typeof v === 'string') out[pre + k] = v; else walk(v, `${pre}${k}.`, out); } return out; };
   const keysOf = (s) => [...new Set([...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]))].sort();
@@ -938,6 +941,7 @@ test('F3d T012: el XML lleva la imagen como archivo (<file> y @@PLUGINFILE@@), <
 
 test('F3d T012: los textos de las etapas nuevas (bloque 3) están en los dos idiomas', () => {
   const IM = require('../js/i18n-moodle.js');
+  require('../js/i18n-mqpage.js'); // F5i (T008): page.* va en i18n-mqpage
   for (const lang of ['es', 'en']) {
     const t = IM.tr(lang);
     for (const st of NEW) { assert.notEqual(t(`stage.${st}`), `mq.stage.${st}`); assert.notEqual(t(`page.stageHint.${st}`), `mq.page.stageHint.${st}`); }
@@ -1034,12 +1038,12 @@ const r2 = (v) => Math.round(v * 100) / 100;
 
 test('F3e T014: las siete etapas van al final de STAGES_ALL; con todas marcadas, las doce de antes salen iguales', () => {
   assert.deepEqual(M.STAGES_F3E, F3E);
-  assert.deepEqual(M.STAGES_ALL, [...M.STAGES, 'stmt', ...NEW, ...F3E]);
+  assert.deepEqual(M.STAGES_ALL, [...M.STAGES, 'stmt', ...NEW, ...F3E, ...M.STAGES_LAG]);   // F5i: las 18 a 22, al final
   const IM = require('../js/i18n-moodle.js');
   const o = { lang: 'es', nota: 'en', sf: true, labels: IM.labels('en'), levels: ['easy', 'medium'], count: 1, seed: 7, svg: NS.render, chart };
   const old = M.generate(Object.assign({ stages: M.STAGES_ALL.slice(0, 12) }, o), IM.tr('es'));
   const all = M.generate(Object.assign({ stages: M.STAGES_ALL }, o), IM.tr('es'));
-  const before = all.questions.filter((q) => !F3E.includes(q.stage));
+  const before = all.questions.filter((q) => !F3E.includes(q.stage) && !M.STAGES_LAG.includes(q.stage));
   assert.deepEqual(before.map((q) => q.name), old.questions.map((q) => q.name));
   assert.equal(M.toXml({ seed: 7, questions: before }, IM.tr('es')), M.toXml(old, IM.tr('es')));
   assert.equal(all.questions.filter((q) => F3E.includes(q.stage)).length, F3E.length * 2);

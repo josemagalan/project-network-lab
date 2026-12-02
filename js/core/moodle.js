@@ -28,6 +28,9 @@
  * con esos datos (tolerancias de la spec; ±0,01 por actividad sumada en μ y σ²). En el banco, cada intento prueba una
  * semilla (probgen.candidate): la que vale abre el mismo ejercicio en el laboratorio; las etapas con pocas tablas
  * válidas tienen más intentos (TRIES_MULT).
+ * F5i (spec f5i-moodle-desfases; plan P1, P2, P-B y nota A5), al final de STAGES_ALL para no mover las semillas de las
+ * anteriores: las cinco etapas de precedencias generalizadas (STAGES_LAG, 18 a 22), que construye core/moodlelag (llega con
+ * su familia, gx); en una misma etapa y nivel, una tabla ya usada (dos semillas que llevan a la misma) se salta.
  * Los textos llegan con tr(key, params) (catálogo i18n-moodle) y los encabezados con ctx.labels (la notación).
  * Sin DOM ni azar.
  */
@@ -49,12 +52,15 @@
   const PG = () => (isNode ? require('./probgen.js') : root.PNL.probgen);
   const TL = () => (isNode ? require('./tcl.js') : root.PNL.tcl);
   const TH = () => (isNode ? require('./threept.js') : root.PNL.threept);
+  // F5i: core/moodlelag (con gpr, gprgen, gprgrade y views/gpr-net) llega con la familia gx; en Node, al pedirlo.
+  const LG = () => (isNode ? require('./moodlelag.js') : root.PNL.moodlelag);
 
   const STAGES = ['early', 'late', 'floats', 'critAct', 'critPath', 'evEarly', 'evLate'];
   // F3e: etapa → tipo de ejercicio de core/probgen.
   const STOCH = { tclMoments: 'tcl', tclPath: 'tcl', tclProb: 'tcl', tclRoute: 'tcl', mcRead: 'read', mcDisc: 'disc', mcRep: 'rep' };
   const STAGES_F3E = Object.keys(STOCH);
-  const STAGES_ALL = [...STAGES, 'stmt', 'minDummy', 'succ', 'immPred', 'detective', ...STAGES_F3E];
+  const STAGES_LAG = ['lagEarly', 'lagLate', 'lagFloats', 'lagCrit', 'lagClass'];
+  const STAGES_ALL = [...STAGES, 'stmt', 'minDummy', 'succ', 'immPred', 'detective', ...STAGES_F3E, ...STAGES_LAG];
   // Secuencias propias de las etapas nuevas, derivadas de la semilla del ejercicio (no tocan la del generador).
   const SALT = { graph: 71, distract: 73, immPred: 79, mcq: 83 };
   // Intentos por ejemplar (× TRIES_PER) de las etapas con pocas semillas válidas: la otra ruta sale en el 4–12 % de las
@@ -75,7 +81,8 @@
   // Fracciones de la lista de Moodle (100/k con k = 1…4); otra cualquiera no se importa.
   const FRACTIONS = { 1: '100', 2: '50', 3: '33.33333', 4: '25' };
   // Casillas de la etapa stmt: 100/c con c = 1…8 (más predecesoras inmediatas que 8 descartan el ejemplar).
-  const MR_FRACTIONS = { 1: '100', 2: '50', 3: '33.33333', 4: '25', 5: '20', 6: '16.66667', 7: '14.28571', 8: '12.5' };
+  // F5i: también 100/9 y 100/10 (la etapa 21 tiene hasta 10 actividades o relaciones críticas), de la lista de Moodle.
+  const MR_FRACTIONS = { 1: '100', 2: '50', 3: '33.33333', 4: '25', 5: '20', 6: '16.66667', 7: '14.28571', 8: '12.5', 9: '11.11111', 10: '10' };
   const ASK = { early: ['times'], late: ['times'], floats: ['floats'], critAct: ['critical'], critPath: ['critical'], evEarly: ['events'], evLate: ['events'] };
   const PATH_SEP = ' – ';
   const MAX_COUNT = 50;
@@ -126,6 +133,8 @@
 
   function question(stage, ex0, ctx, tr) {
     if (STOCH[stage]) return stochQuestion(stage, ex0, ctx, tr);
+    // F5i: las de desfases, con la tabla de core/gprgen del nivel y la semilla del ejercicio (la vista previa llama aquí).
+    if (STAGES_LAG.includes(stage)) return ex0 && ex0.level ? LG().question(stage, LG().exercise(stage, ex0.level, ex0.seed), ctx, tr, { APP, MR_FRACTIONS }) : null;
     let ex = ex0;
     if (stage === 'immPred') { ex = immPredExercise(ex0); if (!ex) return null; }
     const { cpm, events, net } = ex.sol;
@@ -837,11 +846,12 @@
     const total = cats.length * count;
     const rngs = {}; const used = {};
     for (const lv of levels) { rngs[lv] = R.mulberry32((opts.seed + LEVELS.indexOf(lv)) >>> 0); used[lv] = new Set(); }
+    let tables = new Set();   // F5i (P-B): las tablas de la categoría de desfases en curso
     const questions = []; const missing = [];
     let c = 0; let made = 0; let tries = 0;
     const closeCat = () => {
       if (made < count) missing.push({ stage: cats[c].stage, level: cats[c].level, made, wanted: count });
-      c++; made = 0; tries = 0;
+      c++; made = 0; tries = 0; tables = new Set();
     };
     function step(n) {
       for (let k = 0; k < n && c < cats.length; k++) {
@@ -850,7 +860,11 @@
         const sd = R.int(rngs[level], 1, seedMax);
         if (!used[level].has(sd)) {
           used[level].add(sd);
-          let q = STOCH[stage] ? stochQuestion(stage, stochExercise(stage, level, sd), ctx, tr) : question(stage, exercise(level, sd), ctx, tr);
+          const lag = STAGES_LAG.includes(stage);
+          let q = lag ? LG().question(stage, LG().exercise(stage, level, sd), ctx, tr, { APP, MR_FRACTIONS })
+            : STOCH[stage] ? stochQuestion(stage, stochExercise(stage, level, sd), ctx, tr) : question(stage, exercise(level, sd), ctx, tr);
+          // F5i (P-B, A5): en las etapas de desfases, una tabla ya usada en la categoría se salta.
+          if (q && lag) { if (tables.has(q.table)) q = null; else tables.add(q.table); }
           // immPred puede tomar la tabla de una semilla siguiente: si ya salió en el nivel, se descarta (sin repetir).
           if (q && q.seed !== sd) { if (used[level].has(q.seed)) q = null; else used[level].add(q.seed); }
           if (q) { questions.push(q); made++; }
@@ -969,7 +983,7 @@
     return `<?xml version="1.0" encoding="UTF-8"?>\n<!-- Project Network Lab · s=${bank.seed} · ${APP} -->\n<quiz>\n${out.join('\n')}\n</quiz>\n`;
   }
 
-  const api = { STAGES, STAGES_ALL, STAGES_F3E, LEVELS, APP, FRACTIONS, MR_FRACTIONS, MIN_DISTRACTORS, MAX_DISTRACTORS, MAX_COUNT, DEFAULT_COUNT, TRIES_PER,
+  const api = { STAGES, STAGES_ALL, STAGES_F3E, STAGES_LAG, LEVELS, APP, FRACTIONS, MR_FRACTIONS, MIN_DISTRACTORS, MAX_DISTRACTORS, MAX_COUNT, DEFAULT_COUNT, TRIES_PER,
     TRIES_MULT, TOL, fraction, exercise, fromRows, links, question, stochExercise, runner, generate, toXml, cdata, base64, claimHolds, transitive,
     // F3e (T015): piezas que usa core/series (la familia de las series de moodle.html); no son parte del contrato.
     _: { ASK, PATH_SEP, Z95, SEED_MAX, PATH_LIMIT, BUILD, tclData, numText, roundTo, clozeNum, stochLinks, natural, zpHoles, uniqNums } };
