@@ -17333,6 +17333,85 @@ check('F5h T007 AC12 y T008 · principio 27: Desfases difícil, corregido, con l
   await close(page);
 });
 
+check('F5h T011 · revisión: la red no revela tiempos ni críticas, tampoco tras comprobar (AC5, F7); el aviso de «Entregar» no delata las críticas (F6); «Personalizar» abierto en Cálculo no deja la barra sin nivel (F8); todo con el teclado (AC12, F14)', async () => {
+  // F7: lo que se le pasa a la vista de la red y lo que se ve.
+  const s = { sd: 12, lv: 'medium', lang: 'es', nota: 'es' };
+  const { ex, ga } = xgStudent(s, 2);
+  const page = await xgLab(Object.assign({ ga }, s));
+  await page.evaluate(() => {
+    const R = PNL.royView; const orig = R.render;
+    window.__xgNet = [];
+    R.render = (c, ctx) => { if (c.id === 'xgNet') window.__xgNet.push({ revealed: ctx.revealed.size, critOn: ctx.criticalOn, critEdges: ctx.critEdges ? ctx.critEdges.size : -1 }); return orig(c, ctx); };
+  });
+  const netNow = async () => {
+    await page.locator('#xgFold').click(); await page.locator('#xgFold').click();
+    return page.evaluate(() => ({ last: window.__xgNet[window.__xgNet.length - 1], crit: document.querySelectorAll('#xgNet svg .crit').length,
+      // Cada casilla de una caja es su cifra y su rótulo: «·tᵢ» sin revelar, «0tᵢ» revelada; la duración, «4d».
+      nums: [...document.querySelectorAll('#xgNet svg text')].map((x) => x.textContent).filter((x) => /^[-−]?\d/.test(x)) }));
+  };
+  const durs = ex.S.gp.activities.map((a) => `${a.d}d`).sort();
+  for (const when of ['antes', 'comprobado']) {
+    if (when === 'comprobado') await page.locator('#xgCheck').click();
+    const n = await netNow();
+    assert.deepEqual(n.last, { revealed: 0, critOn: false, critEdges: 0 }, when);
+    assert.equal(n.crit, 0, `${when}: ninguna flecha ni caja crítica`);
+    assert.deepEqual(n.nums.sort(), durs, `${when}: en la red, solo las duraciones`);
+  }
+  await close(page);
+  // F6: en Examen, el aviso cuenta lo mismo marque la actividad que marque (crítica de verdad o no).
+  const s6 = { sd: 5, lv: 'medium', lang: 'es', xm: 'exam' };
+  const e6 = XG0.exercise(s6);
+  const p6 = await xgLab(s6);
+  const empty = XG0.blanks(e6, null);
+  const counts = [];
+  for (const id of e6.S.gp.activities.map((a) => a.id)) {
+    await exCell(p6, `${id}.crit`).click();
+    await exCell(p6, `${id}.cls`).selectOption('normal');
+    await p6.locator('#xgDeliver').click();
+    counts.push(await p6.locator('#xgConfirmText').innerText());
+    await p6.locator('#xgConfirmNo').click();
+    await exCell(p6, `${id}.crit`).click();
+  }
+  assert.deepEqual([...new Set(counts)], [I0.t('es', 'ex.confirm', { n: empty })], 'el mismo número con cualquier actividad marcada');
+  await close(p6);
+  // F8: «Personalizar» abierto en Cálculo y después «Desfases».
+  const p8 = await exLab({ sd: 12, lv: 'medium', lang: 'es' });
+  await p8.locator('#exLv-custom').click();
+  await p8.locator('#exCustom').waitFor();
+  await p8.locator('#exKind-lag').click();
+  await p8.waitForFunction(() => PNL.exGpr && PNL.exGpr.state && PNL.exGpr.state() && PNL.exGpr.state().rows);
+  assert.equal(await p8.locator('#exLv-medium').getAttribute('aria-pressed'), 'true');
+  assert.equal(await p8.locator('#exCustom').count(), 0);
+  await close(p8);
+  // F14: marcar una crítica, elegir su clase, marcar una relación y entregar, solo con el teclado.
+  const sk = { sd: 7, lv: 'easy', lang: 'es', xm: 'exam' };
+  const ek = XG0.exercise(sk);
+  const pk = await xgLab(sk);
+  const a0 = ek.S.sol.critical[0];
+  await exCell(pk, `${a0}.FF`).focus();
+  await pk.keyboard.press('Tab');
+  assert.equal(await activeId(pk), exId(`${a0}.crit`));
+  await pk.keyboard.press('Space');
+  await pk.waitForFunction((a) => (PNL.app.state().ga || {}).crit && PNL.app.state().ga.crit.includes(a), a0);
+  assert.equal(await activeId(pk), exId(`${a0}.crit`), 'el foco sigue en la casilla');
+  await pk.keyboard.press('Tab');
+  assert.equal(await activeId(pk), exId(`${a0}.cls`), 'la clase, ya activa, es la siguiente');
+  await pk.keyboard.press('ArrowDown');
+  await pk.waitForFunction((a) => (PNL.app.state().ga || {})[`${a}.cls`] === '0', a0);
+  await exCell(pk, 'r0.crit').focus();
+  await pk.keyboard.press('Space');
+  await pk.waitForFunction(() => (PNL.app.state().ga || {}).rels);
+  await pk.locator('#xgDeliver').focus();
+  await pk.keyboard.press('Enter');
+  assert.equal(await activeId(pk), 'xgConfirmYes');
+  await pk.keyboard.press('Enter');
+  await pk.waitForFunction(() => PNL.app.state().xd === 1);
+  const gk = XG0.grade(ek, (await state(pk)).ga);
+  assert.equal(await pk.locator('#xgScore').innerText(), XG0.scoreText(gk, 'es'));
+  assert.equal(gk.cells[`${a0}.crit`].state, 'ok');
+  await close(pk);
+});
+
 // ---------- Ejecución ----------
 
 (async () => {

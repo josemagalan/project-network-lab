@@ -69,7 +69,7 @@
   /** ga → las respuestas de gprgrade: { act, dur, crit, rels, cls }. */
   function answers(ga) {
     const a = ga || {};
-    const out = { act: {}, dur: a.dur || '', crit: (a.crit || []).slice(), rels: (a.rels || []).map(Number).filter(Number.isInteger), cls: {} };
+    const out = { act: {}, dur: a.dur || '', crit: (a.crit || []).slice(), rels: (a.rels || []).filter((x) => /^\d+$/.test(String(x))).map(Number), cls: {} };
     for (const [k, v] of Object.entries(a)) {
       const m = /^([A-Z0-9]{1,4})\.(ES|EF|LS|LF|TF|FF|cls)$/.exec(k);
       if (!m) continue;
@@ -109,6 +109,15 @@
   }
 
   const grade = (ex, ga) => GR.grade(ex.S, answers(ga));
+  /**
+   * Las casillas vacías que dice el aviso de «Entregar» (revisión de T011, F6): sin las clases que corrige gprgrade, que solo
+   * existen en las críticas de verdad (contarlas delataría cuáles son); cada actividad marcada sin clase cuenta una.
+   */
+  function blanks(ex, ga) {
+    const a = answers(ga);
+    const g = grade(ex, ga);
+    return Object.keys(g.cells).filter((k) => !k.endsWith('.cls') && g.cells[k].state === 'blank').length + a.crit.filter((id) => !a.cls[id]).length;
+  }
 
   function counts(g) {
     const c = { ok: 0, carried: 0, wrong: 0, blank: 0, invalid: 0 };
@@ -416,8 +425,7 @@
       if (g) under.push(h('p', { class: 'muted small', id: 'xgClsNote' }, [t('xgp.clsX.note')]));
       if (stale) under.push(h('p', { class: 'banner small', role: 'status', id: 'xgStale' }, [t('ex.stale')]));
       if (confirmOpen && exam && !delivered) {
-        const blanks = Object.values(grade(ex, ga()).cells).filter((c) => c.state === 'blank').length;
-        under.push(h('div', { class: 'ex-confirm', role: 'alertdialog', 'aria-labelledby': 'xgConfirmText' }, [h('p', { id: 'xgConfirmText' }, [t('ex.confirm', { n: blanks })]),
+        under.push(h('div', { class: 'ex-confirm', role: 'alertdialog', 'aria-labelledby': 'xgConfirmText' }, [h('p', { id: 'xgConfirmText' }, [t('ex.confirm', { n: blanks(ex, ga()) })]),
           h('div', { class: 'ex-btns' }, [h('button', { type: 'button', class: 'ghost primary', id: 'xgConfirmYes', onclick: deliver }, [t('ex.confirmYes')]),
             h('button', { type: 'button', class: 'ghost', id: 'xgConfirmNo', onclick: () => { confirmOpen = false; focusAfter = 'xgDeliver'; redraw(); } }, [t('ex.confirmNo')])])]));
       }
@@ -514,7 +522,7 @@
     return { draw, reset, debug };
   }
 
-  const api = { LEVELS, EFF, levelOf, exercise, codes, relLabel, answers, setField, setCrit, setRel, setCls, grade, counts, scoreText, countText, label, levelText, movedText,
+  const api = { LEVELS, EFF, levelOf, exercise, codes, relLabel, answers, setField, setCrit, setRel, setCls, grade, blanks, counts, scoreText, countText, label, levelText, movedText,
     gprHash, origin, explain, explainText, create };
   root.PNL = root.PNL || {};
   root.PNL.exGpr = api;

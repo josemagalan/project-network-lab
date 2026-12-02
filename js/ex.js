@@ -452,6 +452,7 @@
       const prm = m.params;
       // F5h (P1): «Desfases» no tiene «Personalizar» (sus parámetros son los del nivel).
       const noCustom = kindOf(s) === 'lag';
+      if (noCustom) customOpen = false;   // revisión de T011 (F8): abierto en otro tipo, aquí no hay botón ni panel que lo cierre
       const levels = seg(['easy', 'medium', 'hard'].map((k) => [tt(`ex.levels.${k}`), s.lv === k && !customOpen, () => { customOpen = false; newExercise({ lv: k }); }, `exLv-${k}`])
         .concat(noCustom ? [] : [[tt('ex.levels.custom'), s.lv === 'custom' || customOpen, () => { customOpen = !customOpen; draft = draft || Object.assign({}, params(s)); draw(); if (customOpen) focus('exCustN0'); }, 'exLv-custom']]), tt('ex.level'));
       if (!noCustom) {

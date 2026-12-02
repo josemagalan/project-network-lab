@@ -267,3 +267,105 @@ test('F5h T008 · «Aprende más»: la sección «Desfases» de «Ejercicios» c
   assert.match(LG.es.after, /^Para practicar con proyectos nuevos, «Ejercicios» tiene el tipo «Desfases»/);
   assert.match(LG.en.after, /^To practise with new projects, «Exercises» has the «Lags» type/);
 });
+
+// ---------- Revisión de nivel 2 (T011): las pruebas que faltaban ----------
+
+test('F5h T011 (F6) · el aviso de «Entregar» no delata las críticas: las clases solo cuentan en las actividades marcadas sin clase', () => {
+  const ex = X.exercise({ lv: 'medium', sd: 5 });
+  const { gp, sol } = ex.S;
+  const empty = X.blanks(ex, null);
+  // Sin escribir nada: las casillas de tiempos y holguras y la duración (las marcas de críticas nunca están vacías).
+  assert.equal(empty, gp.activities.length * 6 + 1);
+  // Marcar una actividad (crítica de verdad o no) suma una casilla por llenar; elegir su clase la quita.
+  for (const id of gp.activities.map((a) => a.id)) {
+    const marked = X.setCrit(null, ex, id, true);
+    assert.equal(X.blanks(ex, marked), empty + 1, `${id} marcada`);
+    assert.equal(X.blanks(ex, X.setCls(marked, id, 'normal')), empty, `${id} con clase (crítica de verdad: ${sol.critical.includes(id)})`);
+  }
+});
+
+test('F5h T011 (F2, F3, F4, F9) · gprgrade a mano: una casilla vacía se sustituye por la correcta, el error consecuente en la HL, la nota exacta y la tolerancia', () => {
+  const ex = own(ROWS);
+  const ok = solvedGa(ex);
+  const st = (ga, k) => X.grade(ex, ga).cells[k].state;
+  // F2: fᵢ(A) vacía → para tᵢ(B) se usa la correcta (3): un 0 en tᵢ(B) no sale de ningún dato del alumno.
+  assert.equal(st(X.setField(X.setField(ok, 'A.EF', ''), 'B.ES', '0'), 'B.ES'), 'wrong');
+  assert.equal(st(X.setField(ok, 'A.EF', 'x'), 'B.ES'), 'ok', 'no numérica: también la correcta');
+  // T vacía → para tᵢ*(D) se usa la correcta (12).
+  assert.equal(st(X.setField(X.setField(ok, 'dur', ''), 'D.LS', '-4'), 'D.LS'), 'wrong');
+  // F3: la HL con los datos del alumno: su fᵢ(D) y su T.
+  const ef = X.setField(X.setField(ok, 'D.EF', '14'), 'D.FF', '-2');
+  assert.deepEqual([st(ef, 'D.EF'), st(ef, 'D.FF')], ['wrong', 'carried']);
+  const dur = X.setField(X.setField(ok, 'dur', '13'), 'D.FF', '1');
+  assert.deepEqual([st(dur, 'dur'), st(dur, 'D.FF')], ['wrong', 'carried']);
+  // F4: la nota exacta, con el error consecuente como acierto y un decimal.
+  const g = X.grade(ex, X.setField(X.setField(ok, 'C.EF', '9'), 'D.ES', '9'));
+  assert.deepEqual(g.score, { got: 41, total: 42, pct: 97.6 });
+  assert.equal(X.scoreText(g, 'es'), 'Nota: 97,6 % (41 de 42)');
+  assert.equal(X.scoreText(g, 'en'), 'Score: 97.6% (41 of 42)');
+  // F9: dos decimales: 0,4 no es 0; 0,004 sí.
+  assert.equal(st(X.setField(ok, 'A.ES', '0.4'), 'A.ES'), 'wrong');
+  assert.equal(st(X.setField(ok, 'A.ES', '0,004'), 'A.ES'), 'ok');
+  // La relación crítica se juzga con el tᵢ de la sucesora del alumno: con tᵢ(D) = 9, C → D no manda (da 8).
+  const rel = X.setRel(X.setField(ok, 'D.ES', '9'), 2, false);
+  assert.equal(st(rel, 'r2.crit'), 'carried');
+});
+
+test('F5h T011 (F1) · las clases poco frecuentes del tercio difícil son al revés, bicrítica y al revés decreciente (AC2)', () => {
+  assert.deepEqual(GG.RARE, ['reverse', 'bicritical', 'decReverse']);
+  const rare = new Set(['reverse', 'bicritical', 'decReverse']);
+  let seen = new Set();
+  for (let sd = 1; sd <= 300; sd++) {
+    if (sd % 3 !== 1) continue;
+    const S = GR.solve(GG.generate('hard', sd).rows);
+    const cls = Object.values(S.sol.classes).map((c) => c.cls).filter((c) => rare.has(c));
+    assert.ok(cls.length, `hard ${sd}`);
+    seen = new Set([...seen, ...cls]);
+  }
+  assert.ok(seen.has('reverse') && seen.has('decReverse'), [...seen].join());
+  // La semilla 46 (tercio «rara») usa la tabla de la 55, cuya única clase rara es al revés decreciente.
+  const g46 = GG.generate('hard', 46);
+  assert.equal(g46.sdUsed, 55);
+  assert.deepEqual(Object.values(GR.solve(g46.rows).sol.classes).map((c) => c.cls).filter((c) => rare.has(c)), ['decReverse']);
+});
+
+test('F5h T011 (F5) · la tabla de efectos de cada clase (ayuda y explicaciones) es la de core/gpr: qué pasa al alargar y al acortar', () => {
+  const sign = { '+': 'up', '-': 'down', '0': 'same' };
+  const seen = new Set();
+  for (const lv of ['easy', 'medium', 'hard']) {
+    for (let sd = 1; sd <= 200; sd++) {
+      const S = GR.solve(GG.generate(lv, sd).rows);
+      for (const c of Object.values(S.sol.classes)) {
+        if (!c.cls) continue;
+        assert.deepEqual(X.EFF[c.cls], [sign[c.up], sign[c.down]], `${lv} ${sd} ${c.cls}`);
+        seen.add(c.cls);
+      }
+    }
+  }
+  assert.ok(seen.size >= 4, [...seen].join());
+  // Las seis, como en la tabla de los textos aprobados (T004, §3).
+  assert.deepEqual(X.EFF, { normal: ['up', 'down'], reverse: ['down', 'up'], neutral: ['same', 'same'], bicritical: ['up', 'up'], incNormal: ['up', 'same'], decReverse: ['same', 'up'] });
+});
+
+test('F5h T011 (F10, F11) · ga completo de ida y vuelta por el enlace; una lista de relaciones con un hueco no marca la 0', () => {
+  for (const [lv, sd] of [['hard', 3], ['hard', 46], ['medium', 2026]]) {
+    const ex = X.exercise({ lv, sd });
+    const ga = solvedGa(ex);
+    const back = U.decode(U.encode(Object.assign(U.defaults(), { v: 'ex', xk: 'lag', lv, sd, ga })));
+    assert.equal(back.warning, undefined);
+    assert.deepEqual(back.state.ga, ga, `${lv} ${sd}`);
+    assert.equal(X.grade(ex, back.state.ga).score.pct, 100);
+  }
+  assert.deepEqual(X.answers({ rels: ['', ' ', '2', 'x'] }).rels, [2]);
+});
+
+test('F5h T011 (F12) · la duración marcada por una actividad no final, en la explicación; el aviso del inicio solo con relaciones por debajo de 0', () => {
+  const ex = X.exercise({ lv: 'hard', sd: 3 });
+  assert.deepEqual(ex.S.sol.notFinal, ['H']);
+  const text = X.explainText(ex, X.setField(solvedGa(ex), 'dur', '25'), X.grade(ex, X.setField(solvedGa(ex), 'dur', '25')), 'dur', 'es', 'es').split('\n');
+  assert.equal(text[2], 'Aquí la marca H, que no es una actividad final.');
+  // Con un término 0 (A CC sin desfase), no se dice que «las relaciones dan menos de 0».
+  const zero = own([{ id: 'A', duration: '3', links: '' }, { id: 'B', duration: '2', links: 'A SS' }]);
+  const ga = X.setField(solvedGa(zero), 'B.ES', '1');
+  assert.doesNotMatch(X.explainText(zero, ga, X.grade(zero, ga), 'B.ES', 'es', 'es'), /menos de 0/);
+});
