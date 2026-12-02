@@ -192,6 +192,26 @@ test('F5i AC8 · los bancos de las etapas 0–17 y las series salen como antes (
   assert.equal(h.digest('hex'), '89cadaf260b84497c1e219ccecc02e37cdbd04033e0a1fdb3dfdd99aedc01131');
 });
 
+test('F5i T010 · la imagen de la red se encoge al ancho de la pregunta solo en las etapas 18–22 (decisión del autor: las de 0–17, iguales)', () => {
+  const tr = T.tr('es');
+  const opts = { lang: 'es', nota: 'es', sf: false, labels: T.labels('es'), stages: M.STAGES_ALL, levels: ['easy', 'medium', 'hard'], count: 1, seed: 20261202,
+    svg: (m) => NS.render(m), chart: (m) => (m.kind === 'dist' ? CS.dist(m) : CS.indices(m)) };
+  const xml = M.toXml(M.generate(opts, tr), tr);
+  const imgs = [...xml.matchAll(/<img [^>]*>/g)].map((x) => x[0]);
+  const FIT = ' style="max-width:100%;height:auto">';
+  const lag = imgs.filter((i) => /src="@@PLUGINFILE@@\/pnl-lag-/.test(i));
+  const rest = imgs.filter((i) => !lag.includes(i));
+  assert.equal(lag.length, 5 * 3, 'una imagen por etapa 18–22 y nivel');
+  assert.ok(rest.length > 0, 'hay imágenes de las etapas de antes en el banco');
+  for (const i of lag) assert.ok(i.endsWith(FIT), i);
+  for (const i of rest) assert.ok(!i.includes('style='), i);
+  // El `alt` sigue delante y escapado; sin `fit`, el bloque da lo de antes.
+  for (const i of lag) assert.match(i, /^<img src="[^"]+" alt="[^"<>]+" style=/);
+  const block = (fit) => M.toXml({ questions: [{ name: 'x', category: ['c'], qtype: 'cloze', text: [{ img: { src: 'a.svg', alt: 'A "B"', fit } }], general: [], tags: [], files: [] }] }, tr);
+  assert.ok(!block(undefined).includes('style='));
+  assert.ok(block(true).includes('alt="A &quot;B&quot;" style="max-width:100%;height:auto"'));
+});
+
 test('F5i T008 · principio 27: los textos de la página del exportador (mq.page) van en i18n-mqpage, que solo carga moodle.html; i18n-moodle, el de las preguntas y la cabecera (mq.app), también lo carga examen.html', () => {
   const fs = require('node:fs');
   const path = require('node:path');
@@ -211,4 +231,196 @@ test('F5i T008 · principio 27: los textos de la página del exportador (mq.page
     assert.equal(typeof I.dict[lang].mq.app.docTitle, 'string');
     assert.equal(typeof I.dict[lang].mq.stem.lagEarly, 'string');
   }
+});
+
+// ---------- T010 · revisión de nivel 2 (hallazgos F1–F10; reviews/f5i-moodle-desfases) ----------
+
+// La verdad, sin pasar por core/moodlelag: la tabla de gprgen, leída y resuelta con core/gpr.
+const GN = require('../js/views/gpr-net.js');
+const truth = (level, seed) => { const gp = G.parse(GG.generate(level, seed).rows).project; return { gp, sol: G.solve(gp) }; };
+const tablesOf = (qq) => qq.text.filter((b) => b.table).map((b) => b.table);
+const cellVal = (c) => (c && typeof c === 'object' && 'num' in c ? c.num : c);
+
+test('F5i T010 (F1) · P-B: con pocas semillas, ninguna tabla se repite en una categoría de desfases (y sí habría repetidas)', () => {
+  // En difícil, semillas distintas dan a menudo la misma tabla (la siguiente que sirve): el caso existe en 1–40.
+  const seen = new Map(); let dup = 0;
+  for (let sd = 1; sd <= 40; sd++) { const k = JSON.stringify(GG.generate('hard', sd).rows); if (seen.has(k)) dup++; else seen.set(k, sd); }
+  assert.ok(dup > 0, 'hay semillas con la misma tabla');
+  const tr = T.tr('es');
+  const bank = M.generate({ lang: 'es', nota: 'es', sf: false, labels: T.labels('es'), stages: M.STAGES_LAG, levels: ['hard'], count: 8, seed: 20261202, seedMax: 40 }, tr);
+  const cats = new Map();
+  for (const qq of bank.questions) {
+    const k = qq.category.join('/');
+    if (!cats.has(k)) cats.set(k, new Set());
+    const rows = JSON.stringify(LG.exercise(qq.stage, qq.level, qq.seed).rows);
+    assert.ok(!cats.get(k).has(rows), `tabla repetida en ${k} (s=${qq.seed})`);
+    cats.get(k).add(rows);
+  }
+  assert.ok(cats.size >= 4 && bank.questions.length >= 20, `${cats.size} categorías, ${bank.questions.length} preguntas`);
+});
+
+test('F5i T010 (F2) · la notación elegida llega a la tabla, a las casillas de la etapa 21 y a la imagen', () => {
+  const ES = /\b(FC|CC|CF)\b/; const EN = /\b(FS|SS|SF)\b/;
+  for (const nota of ['es', 'en']) {
+    const [ok, bad] = nota === 'es' ? [ES, EN] : [EN, ES];
+    let seen = 0;
+    for (let sd = 1; sd <= 30; sd++) {
+      const qq = q('lagCrit', 'hard', sd, nota, nota);
+      const rel = qq.text.find((b) => b.hole && b.hole.key === 'critRels').hole.mr.map((o) => o.label).join(' ');
+      const tab = tablesOf(qq)[0].rows.map((r) => r[2]).join(' ');
+      const svg = qq.files[0].svg;
+      const labs = [...svg.matchAll(/font-weight="700">([^<]*)</g)].map((x) => x[1]).join(' ');
+      for (const s of [rel, tab, labs]) assert.doesNotMatch(s, bad, `${nota} ${sd}: ${s}`);
+      if (ok.test(rel) && ok.test(tab) && ok.test(labs)) seen++;
+    }
+    assert.ok(seen > 10, `${nota}: los códigos de la notación salen en los tres sitios`);
+  }
+});
+
+test('F5i T010 (F3) · 21 y 22 toman la PRIMERA semilla que sirve (todas las de en medio no sirven, juzgado con core/gpr)', () => {
+  const serves = (stage, level, s) => {
+    const g = GG.generate(level, s);
+    if (!g.ok) return false;
+    const { sol } = truth(level, s);
+    if (stage === 'lagCrit') return sol.critRels.length > 0 && sol.critRels.length <= 10 && sol.critical.length <= 10;
+    return sol.critical.some((a) => sol.classes[a] && sol.classes[a].cls && sol.classes[a].cls !== 'normal');
+  };
+  let jumps = 0;
+  for (const stage of ['lagCrit', 'lagClass']) {
+    for (const level of ['easy', 'medium', 'hard']) {
+      for (let sd = 1; sd <= 150; sd++) {
+        const ex = LG.exercise(stage, level, sd);
+        assert.ok(serves(stage, level, ex.seed), `${stage} ${level} ${sd}`);
+        for (let s = sd; s < ex.seed; s++) assert.ok(!serves(stage, level, s), `${stage} ${level} ${sd}: la ${s} ya servía`);
+        if (ex.seed > sd) jumps++;
+      }
+    }
+  }
+  assert.ok(jumps > 20, 'hay saltos que comprobar');
+});
+
+test('F5i T010 (F4) · los datos de la etapa anterior (duraciones, tiempos y duración del proyecto) son los de core/gpr', () => {
+  const tr = T.tr('es');
+  for (const level of ['easy', 'medium', 'hard']) {
+    for (let sd = 1; sd <= 25; sd++) {
+      for (const stage of M.STAGES_LAG) {
+        const qq = q(stage, level, sd);
+        const { gp, sol } = truth(level, qq.seed);
+        const d = Object.fromEntries(gp.activities.map((a) => [a.id, a.d]));
+        const [prec] = tablesOf(qq);
+        for (const r of prec.rows) assert.equal(r[1], d[r[0]], `${stage} ${level} ${sd}: duración de ${r[0]}`);
+        if (stage !== 'lagEarly') assert.equal(qq.text[0].p, tr(`stem.${stage}`, { dur: sol.duration }), 'la duración del enunciado');
+        if (stage === 'lagLate') for (const r of prec.rows) assert.deepEqual([r[3], r[4]], [sol.times[r[0]].ES, sol.times[r[0]].EF]);
+        if (['lagFloats', 'lagCrit', 'lagClass'].includes(stage)) {
+          for (const r of prec.rows) {
+            const t = sol.times[r[0]];
+            assert.deepEqual(r.slice(3, 7).map(cellVal), [t.ES, t.EF, t.LS, t.LF], `${stage} ${level} ${sd}: tiempos de ${r[0]}`);
+          }
+        }
+        if (stage === 'lagClass') {
+          const rels = sol.critRels.map((k) => `${gp.rels[k].from} → ${gp.rels[k].to} ${GN.relTag(gp.rels[k], 'es', 'es')}`).join(', ') || tr('none');
+          assert.ok(qq.text.some((b) => b.p === tr('lag.given', { acts: sol.critical.join(', ') || tr('none'), rels })), `${level} ${sd}: las críticas dadas`);
+        }
+      }
+    }
+  }
+});
+
+test('F5i T010 (F5) · la solución de la retroalimentación es la de core/gpr, y los efectos de las clases, los de «Ejercicios»', () => {
+  assert.deepEqual(LG.EFF, XG.EFF);
+  // Los efectos, también contra core/gpr: alargar y acortar un poco una crítica de cada clase.
+  const LIT = { normal: ['up', 'down'], reverse: ['down', 'up'], neutral: ['same', 'same'], bicritical: ['up', 'up'], incNormal: ['up', 'same'], decReverse: ['same', 'up'] };
+  assert.deepEqual(LG.EFF, LIT);
+  const tr = T.tr('es');
+  for (const level of ['easy', 'medium', 'hard']) {
+    for (let sd = 1; sd <= 25; sd++) {
+      for (const stage of M.STAGES_LAG) {
+        const qq = q(stage, level, sd);
+        const { gp, sol } = truth(level, qq.seed);
+        const tab = qq.general.find((b) => b.table);
+        const ids = gp.activities.map((a) => a.id);
+        if (stage === 'lagEarly') {
+          assert.deepEqual(tab.table.rows, ids.map((id) => [id, sol.times[id].ES, sol.times[id].EF]));
+          assert.ok(qq.general.some((b) => b.p === `${tr('projectDur')} ${sol.duration}`));
+        }
+        if (stage === 'lagLate') assert.deepEqual(tab.table.rows, ids.map((id) => [id, sol.times[id].LS, sol.times[id].LF]));
+        if (stage === 'lagFloats') assert.deepEqual(tab.table.rows, ids.map((id) => [id, sol.floats[id].TF, sol.floats[id].FF]));
+        if (stage === 'lagClass') {
+          const crit = sol.critical.filter((a) => sol.classes[a] && sol.classes[a].cls);
+          assert.deepEqual(tab.table.rows, crit.map((id) => { const c = sol.classes[id].cls; return [id, tr(`lag.cls.${c}`), tr(`lag.eff.${LIT[c][0]}`), tr(`lag.eff.${LIT[c][1]}`)]; }));
+        }
+      }
+    }
+  }
+});
+
+test('F5i T010 (F7) · la etapa 21 no pierde la semilla con más de 10 críticas: toma la siguiente que sirve', () => {
+  assert.equal(LG.MAX_MR, Math.max(...Object.keys(M.MR_FRACTIONS).map(Number)));
+  const { sol } = truth('hard', 15448);
+  assert.equal(sol.critRels.length, 11, 'la difícil 15448 tiene 11 relaciones críticas');
+  const ex = LG.exercise('lagCrit', 'hard', 15448);
+  assert.equal(ex.seed, 15449);
+  assert.ok(q('lagCrit', 'hard', 15448), 'sale la pregunta');
+  // Las demás etapas siguen con la semilla tal cual.
+  assert.equal(LG.exercise('lagEarly', 'hard', 15448).seed, 15448);
+});
+
+test('F5i T010 (F8, F9) · READY.gx pide sus tres globales; la alternativa de la imagen dice cuántas actividades y relaciones', () => {
+  const FL = require('../js/family-load.js');
+  assert.equal(FL.READY.gx({ moodlelag: {}, gprNet: {}, netSvg: {} }), true);
+  for (const miss of ['moodlelag', 'gprNet', 'netSvg']) {
+    const P = { moodlelag: {}, gprNet: {}, netSvg: {} }; delete P[miss];
+    assert.equal(FL.READY.gx(P), false, miss);
+  }
+  assert.equal(T.tr('es')('alt.lagNet', { n: 7, m: 9 }), 'Red ROY del proyecto: 7 actividades y 9 relaciones, con la relación en cada flecha. Su alternativa en texto es la tabla de datos.');
+  assert.equal(T.tr('en')('alt.lagNet', { n: 7, m: 9 }), 'AON network of the project: 7 activities and 9 relations, with the relation on each arrow. Its text alternative is the data table.');
+});
+
+test('F5i T010 (F6, F10) · las etiquetas de la red: dentro de la imagen, sin pisar cajas, cada una sobre su flecha y casi nunca una encima de otra', () => {
+  const rects = (svg) => [...svg.matchAll(/<rect x="([-\d.]+)" y="([-\d.]+)" width="([\d.]+)" height="([\d.]+)" rx="(\d)" fill="#fff" stroke="(#888|#222)"/g)]
+    .map((x) => ({ x0: +x[1], y0: +x[2], x1: +x[1] + +x[3], y1: +x[2] + +x[4], tag: x[6] === '#888' }));
+  const inter = (a, b) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
+  // ¿Pasa la flecha (una polilínea) por la caja de la etiqueta?
+  const crosses = (pts, r) => pts.slice(1).some((p, i) => {
+    const a = pts[i];
+    for (let k = 0; k <= 40; k++) { const x = a[0] + (p[0] - a[0]) * k / 40; const y = a[1] + (p[1] - a[1]) * k / 40; if (x >= r.x0 && x <= r.x1 && y >= r.y0 && y <= r.y1) return true; }
+    return false;
+  });
+  let imgs = 0; let touching = 0; let hidden = 0; let tags = 0;
+  for (const level of ['easy', 'medium', 'hard']) {
+    for (let sd = 1; sd <= 100; sd++) {
+      const ex = LG.exercise('lagEarly', level, sd);
+      const m = LG.netModel(ex, ctxOf('es', 'es'), T.tr('es'), 't', 'd');
+      const svg = NS.render(m); imgs++;
+      const [, W, H] = svg.match(/width="(\d+)" height="(\d+)"/).map(Number);
+      const r = rects(svg); const tg = r.filter((x) => x.tag); const bx = r.filter((x) => !x.tag);
+      // Una caja por línea de cada etiqueta, y cada etiqueta encima de su flecha (las polilíneas, en el orden de m.roy.arcs).
+      const lines = [...svg.matchAll(/<polyline points="([^"]+)"/g)].map((x) => x[1].split(' ').map((p) => p.split(',').map(Number)));
+      const withLab = m.roy.arcs.map((a, i) => [a, lines[i]]).filter(([a]) => m.labels.get(`${a.from}>${a.to}`));
+      assert.equal(tg.length, withLab.reduce((t, [a]) => t + m.labels.get(`${a.from}>${a.to}`).length, 0));
+      let k = 0;
+      for (const [a, pts] of withLab) {
+        const n = m.labels.get(`${a.from}>${a.to}`).length;
+        const mine = tg.slice(k, k + n); k += n;
+        // Las líneas de una etiqueta, como una sola caja (la flecha puede pasar entre dos líneas).
+        const all = { x0: Math.min(...mine.map((x) => x.x0)), y0: Math.min(...mine.map((x) => x.y0)), x1: Math.max(...mine.map((x) => x.x1)), y1: Math.max(...mine.map((x) => x.y1)) };
+        assert.ok(crosses(pts, all), `${level} ${sd}: la etiqueta de ${a.from}→${a.to} no está sobre su flecha`);
+      }
+      for (const x of tg) {
+        tags++;
+        assert.ok(x.x0 >= 0 && x.y0 >= 0 && x.x1 <= W && x.y1 <= H, `${level} ${sd}: dentro de la imagen`);
+        assert.ok(x.x1 - x.x0 > 19.99 && Math.abs(x.y1 - x.y0 - 14) < 1e-9, 'una caja con sitio para el texto');
+        assert.ok(!bx.some((b) => inter(x, b) > 0), `${level} ${sd}: una etiqueta sobre una caja`);
+      }
+      if (tg.some((x, i) => tg.slice(i + 1).some((y) => inter(x, y) > 0))) touching++;
+      // Ronda 2 (N-1): ninguna etiqueta con más de la mitad tapada por otra.
+      if (tg.some((x, i) => tg.slice(i + 1).some((y) => inter(x, y) > 0.5 * Math.min(inter(x, x), inter(y, y))))) hidden++;
+    }
+  }
+  assert.ok(tags > 1000);
+  assert.equal(hidden, 0, `${hidden} imágenes de ${imgs} con una etiqueta medio tapada`);
+  assert.ok(touching <= 2, `${touching} imágenes de ${imgs} con etiquetas que se tocan (sin el reparto de T010, 73; 4 medio tapadas)`);
+  // Las flechas de Inicio y de Fin, en el modelo y en la imagen.
+  const m = LG.netModel(LG.exercise('lagEarly', 'medium', 5), ctxOf('es', 'es'), T.tr('es'), 't', 'd');
+  assert.ok(m.roy.arcs.some((a) => a.from === '_S') && m.roy.arcs.some((a) => a.to === '_E'));
 });

@@ -81,7 +81,8 @@
   // Fracciones de la lista de Moodle (100/k con k = 1…4); otra cualquiera no se importa.
   const FRACTIONS = { 1: '100', 2: '50', 3: '33.33333', 4: '25' };
   // Casillas de la etapa stmt: 100/c con c = 1…8 (más predecesoras inmediatas que 8 descartan el ejemplar).
-  // F5i: también 100/9 y 100/10 (la etapa 21 tiene hasta 10 actividades o relaciones críticas), de la lista de Moodle.
+  // F5i: también 100/9 y 100/10, de la lista de Moodle (la etapa 21 toma solo tablas con 10 críticas como mucho de cada
+  // clase, moodlelag.MAX_MR; T010, F7).
   const MR_FRACTIONS = { 1: '100', 2: '50', 3: '33.33333', 4: '25', 5: '20', 6: '16.66667', 7: '14.28571', 8: '12.5', 9: '11.11111', 10: '10' };
   const ASK = { early: ['times'], late: ['times'], floats: ['floats'], critAct: ['critical'], critPath: ['critical'], evEarly: ['events'], evLate: ['events'] };
   const PATH_SEP = ' – ';
@@ -941,7 +942,8 @@
         const a = (href, key) => `<a href="${escAttr(href)}" target="_blank" rel="noopener">${escText(tr(key))}</a>`;
         return `<p>${[b.links.ex ? a(b.links.ex, b.links.exKey || 'link.ex') : null, a(b.links.step, b.links.stepKey || 'link.step')].filter(Boolean).join(' · ')}</p>`;
       }
-      if (b.img) return `<p><img src="@@PLUGINFILE@@/${escAttr(b.img.src)}" alt="${escAttr(b.img.alt)}"></p>`;
+      // F5i (T010): `fit` encoge la imagen al ancho de la pregunta; solo la llevan las etapas 18–22 (las de 0–17, iguales, AC8).
+      if (b.img) return `<p><img src="@@PLUGINFILE@@/${escAttr(b.img.src)}" alt="${escAttr(b.img.alt)}"${b.img.fit ? ' style="max-width:100%;height:auto"' : ''}></p>`;
       if (b.link) return `<p><a href="${escAttr(b.link.href)}" target="_blank" rel="noopener">${escText(tr(b.link.key))}</a></p>`;
       if (b.quote) return `<blockquote>${b.quote.map((x) => `<p>${escText(x)}</p>`).join('')}</blockquote>`;
       if (b.fold) return `<details><summary>${escText(b.fold.summary)}</summary>${blocksHtml(b.fold.blocks, tr)}</details>`;

@@ -17489,6 +17489,17 @@ check('F5i AC3, AC7 y AC9 · el banco con las cinco etapas es el de Node con la 
   await page.waitForFunction(() => PNL.exGpr && PNL.exGpr.state && PNL.exGpr.state() && PNL.exGpr.state().rows);
   assert.deepEqual((await xgSt(page)).rows, LG0.exercise('lagCrit', 'hard', q.seed).rows);
   await close(page);
+  // T010 (revisión, F11): el segundo enlace abre de verdad el paso a paso de «Desfases» con la tabla de la pregunta
+  // (la duración de core/gpr, sin errores), en las dos notaciones.
+  for (const [stage, level, seed, lang] of [['lagCrit', 'hard', 7, 'es'], ['lagClass', 'easy', 3, 'en'], ['lagEarly', 'medium', 12, 'es']]) {
+    const qq = MQ0.generate({ lang, nota: lang, sf: false, labels: IM0.labels(lang), stages: [stage], levels: [level], count: 1, seed }, IM0.tr(lang)).questions[0];
+    const ex = LG0.exercise(stage, level, qq.seed);
+    const pg = await open(`cpm.html${qq.links.step.slice(MQ0.APP.length)}`);
+    await pg.waitForFunction(() => PNL.gprTab && PNL.gprTab.state && PNL.gprTab.state() && PNL.gprTab.state().duration !== null);
+    const st = await pg.evaluate(() => PNL.gprTab.state());
+    assert.deepEqual({ src: st.src.id, errors: st.errors, duration: st.duration }, { src: 'own', errors: [], duration: ex.sol.duration }, `${stage} ${level} ${seed} ${lang}`);
+    await close(pg);
+  }
 });
 
 check('F5i AC10 · moodle.html con todas las familias y la etapa 22 en la vista previa, por debajo de 1 MB; marcar con el teclado; a 360 px en oscuro sin desplazamiento horizontal; axe', async () => {

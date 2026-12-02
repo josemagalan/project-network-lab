@@ -27,6 +27,9 @@
   const DX = 110; const DY = 64; const PAD = 30; const BW = 26; const BH = 14; const R = 15;
   const DX_MIN = 75;
   const NEAR = 30;   // F5i: distancia de la etiqueta de una relación a la punta de su flecha
+  const SLIDE = 4;   // T010 (F6): paso con el que una etiqueta que pisa algo se desliza por su flecha
+  const TAG_GAP = 1; // T010 (F6): margen alrededor de cada etiqueta al buscarle sitio
+  const END_GAP = 12; // T010 (F6): lo más cerca que una etiqueta queda de los extremos de su flecha
   // Ancho del dibujo sin las columnas: ROY, márgenes, una caja y 8 px; PERT, márgenes, un suceso y 2 px.
   const FIXED = { aon: PAD * 2 + 2 * BW + 8, aoa: PAD * 2 + 2 * R + 2 };
   /** El dx con el que se dibuja una red de cols columnas: m.dx (o DX) o, si pasaría de maxW, el mayor entero que cabe (≥ DX_MIN). */
@@ -72,8 +75,58 @@
       if (lab && lab.length) {
         const q = pts[pts.length - 1]; const p0 = pts[pts.length - 2];
         const len = Math.hypot(q[0] - p0[0], q[1] - p0[1]) || 1; const r = Math.min(0.5, NEAR / len);
-        tags.push({ x: q[0] + (p0[0] - q[0]) * r, y: q[1] + (p0[1] - q[1]) * r, lab });
+        tags.push({ x: q[0] + (p0[0] - q[0]) * r, y: q[1] + (p0[1] - q[1]) * r, lab, pts });
       }
+    }
+    // T010 (revisión, F6): una etiqueta que pisaría una caja u otra etiqueta ya puesta busca sitio libre y dentro de la imagen
+    // sobre su propia flecha: en su sitio, un poco más arriba o más abajo (la caja sigue encima de la flecha) y, si no,
+    // deslizándose a uno y otro lado (cada SLIDE px, sin llegar a END_GAP px de los extremos); si no hay sitio, se queda
+    // donde estaba. Así sigue claro de qué flecha es cada relación.
+    const boxes = m.roy.nodes.map((n) => lay.nodes[key(n.id)]).filter(Boolean)
+      .map((n) => { const [x, y] = xy(n); return [x - BW, y - BH, x + BW, y + BH]; });
+    const hits = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+    const extent = (tg, x, y) => {
+      const wd = Math.max(...tg.lab.map((l) => 7 * String(l.text).length + 6)); const ht = 15 * tg.lab.length - 1;
+      return [x - wd / 2 - TAG_GAP, y - ht / 2 - TAG_GAP, x + wd / 2 + TAG_GAP, y + ht / 2 + TAG_GAP];
+    };
+    const inside = (b) => b[0] >= -TAG_GAP && b[1] >= -TAG_GAP && b[2] <= w + TAG_GAP && b[3] <= h + TAG_GAP;
+    // Los puntos de la flecha a una distancia dada de la punta, recorriendo los tramos hacia atrás.
+    const along = (pts, dist) => {
+      for (let i = pts.length - 1; i > 0; i--) {
+        const a = pts[i]; const b = pts[i - 1]; const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        if (dist <= len) return [a[0] + (b[0] - a[0]) * (dist / (len || 1)), a[1] + (b[1] - a[1]) * (dist / (len || 1))];
+        dist -= len;
+      }
+      return null;
+    };
+    const total = (pts) => pts.slice(1).reduce((t, p, i) => t + Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]), 0);
+    // Los sitios de una etiqueta, en orden de preferencia: el suyo y, en cada punto de la flecha, el mismo, más arriba y más abajo.
+    const spots = (tg) => {
+      const L = total(tg.pts); const d0 = Math.min(NEAR, L / 2);
+      const off = (15 * tg.lab.length - 1) / 2 - 2;   // la caja, aun movida, sigue encima de su flecha
+      const ds = [];
+      for (let k = 1; d0 - k * SLIDE >= END_GAP || d0 + k * SLIDE <= L - END_GAP; k++) ds.push(d0 - k * SLIDE, d0 + k * SLIDE);
+      const pts = [[tg.x0, tg.y0], ...ds.filter((d) => d >= END_GAP && d <= L - END_GAP).map((d) => along(tg.pts, d)).filter(Boolean)];
+      return [[tg.x0, tg.y0], [tg.x0, tg.y0 - off], [tg.x0, tg.y0 + off], ...pts.slice(1).flatMap((q) => [q, [q[0], q[1] - off], [q[0], q[1] + off]])];
+    };
+    const ok = (tg, q, others) => { const b = extent(tg, q[0], q[1]); return inside(b) && !boxes.some((c) => hits(b, c)) && !others.some((o) => hits(b, extent(o, o.x, o.y))); };
+    const done = [];
+    for (const tg of tags) {
+      tg.x0 = tg.x; tg.y0 = tg.y;
+      const mine = spots(tg);
+      let at = mine.find((q) => ok(tg, q, done));
+      // Si no hay sitio y lo tapa una sola etiqueta ya puesta, se busca sitio para las dos a la vez.
+      for (let k = 0; !at && k < mine.length; k++) {
+        const q = mine[k];
+        if (!inside(extent(tg, q[0], q[1])) || boxes.some((c) => hits(extent(tg, q[0], q[1]), c))) continue;
+        const block = done.filter((o) => hits(extent(tg, q[0], q[1]), extent(o, o.x, o.y)));
+        if (block.length !== 1) continue;
+        const o = block[0]; const rest = done.filter((x) => x !== o);
+        const mv = spots(o).find((r) => ok(o, r, rest) && !hits(extent(o, r[0], r[1]), extent(tg, q[0], q[1])));
+        if (mv) { o.x = mv[0]; o.y = mv[1]; at = q; }
+      }
+      if (at) { tg.x = at[0]; tg.y = at[1]; }
+      done.push(tg);
     }
     // F5i: las relaciones, encima de las flechas (como la pestaña «Desfases»): una caja blanca por etiqueta, centradas en el tramo.
     for (const tg of tags) {

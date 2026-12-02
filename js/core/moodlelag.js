@@ -7,8 +7,8 @@
  *   lagFloats (20): TF y FF, con los cuatro tiempos;  lagCrit (21): casillas de actividades (en fila) y de relaciones
  *   (una por línea, P-A), +100/c cada acierto y −100/c cada falsa, con los cuatro tiempos;  lagClass (22): un desplegable
  *   con las seis clases por actividad crítica con clase, con las críticas como datos.
- * Las etapas 21 y 22 piden algo a la tabla (21: al menos una relación crítica; 22: al menos una crítica con clase que no
- * sea normal): si la de la semilla no lo cumple, la de la siguiente que sirve, hasta SEARCH semillas seguidas (A2). La
+ * Las etapas 21 y 22 piden algo a la tabla (21: al menos una relación crítica y no más de MAX_MR críticas de cada clase;
+ * 22: al menos una crítica con clase que no sea normal): si la de la semilla no lo cumple, la de la siguiente que sirve, hasta SEARCH semillas seguidas (A2). La
  * semilla de la pregunta es la que abre esa tabla en «Ejercicios». Cada pregunta lleva la tabla, la red ROY con la
  * relación en cada flecha como imagen (ctx.svg, la de views/net-svg; alternativa: alt.lagNet y la tabla) y los enlaces.
  * El modelo de pregunta es el de core/moodle (que la llama con kit = { APP, MR_FRACTIONS }). Sin DOM ni azar.
@@ -25,6 +25,9 @@
 
   const STAGES = ['lagEarly', 'lagLate', 'lagFloats', 'lagCrit', 'lagClass'];
   const SEARCH = 50;
+  // T010 (revisión, F7): la etapa 21 da +100/c con c ≤ MAX_MR (las fracciones de core/moodle que admite Moodle); una tabla
+  // con más críticas (actividades o relaciones; 11 relaciones en unas 14 de cada 100 000 difíciles) no sirve: la siguiente.
+  const MAX_MR = 10;
   const CLASSES = GR.CLASSES;
   // Qué le pasa al proyecto si la actividad se alarga o se acorta un poco (como en «Ejercicios», ex-gpr.EFF).
   const EFF = { normal: ['up', 'down'], reverse: ['down', 'up'], neutral: ['same', 'same'], bicritical: ['up', 'up'], incNormal: ['up', 'same'], decReverse: ['same', 'up'] };
@@ -33,9 +36,9 @@
   /** Las críticas con clase (las que corrige el ejercicio). */
   const classed = (sol) => sol.critical.filter((a) => sol.classes[a] && sol.classes[a].cls);
 
-  /** ¿Sirve la tabla para la etapa? (21: al menos una relación crítica; 22: al menos una crítica con clase no normal). */
+  /** ¿Sirve la tabla para la etapa? (21: al menos una relación crítica y, de cada lista, MAX_MR como mucho; 22: al menos una crítica con clase no normal). */
   function fits(stage, sol) {
-    if (stage === 'lagCrit') return sol.critRels.length > 0;
+    if (stage === 'lagCrit') return sol.critRels.length > 0 && sol.critRels.length <= MAX_MR && sol.critical.length <= MAX_MR;
     if (stage === 'lagClass') return classed(sol).some((a) => sol.classes[a].cls !== 'normal');
     return true;
   }
@@ -95,7 +98,7 @@
     if (ctx.svg) {
       const file = `pnl-lag-${ex.level}-s${ex.seed}.svg`;
       files.push({ name: file, svg: ctx.svg(netModel(ex, ctx, tr, stageName, alt)) });
-      img.push({ img: { src: file, alt } });
+      img.push({ img: { src: file, alt, fit: true } });   // T010: que se encoja en pantallas estrechas (solo 18–22)
     }
     const relText = (ks) => (ks.length ? ks.map((k) => relLabel(gp.rels[k], ctx.nota, ctx.lang)).join(', ') : tr('none'));
     const given = tr('lag.given', { acts: sol.critical.join(', ') || tr('none'), rels: relText(sol.critRels) });
@@ -157,7 +160,7 @@
     return q;
   }
 
-  const api = { STAGES, SEARCH, EFF, fits, classed, exercise, question, netModel, relLabel };
+  const api = { STAGES, SEARCH, MAX_MR, EFF, fits, classed, exercise, question, netModel, relLabel };
   root.PNL = root.PNL || {};
   root.PNL.moodlelag = api;
   if (isNode) module.exports = api;
