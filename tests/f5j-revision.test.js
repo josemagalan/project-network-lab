@@ -216,8 +216,11 @@ test('F5j revisión F5 · AC3 y AC14: la tabla de cada modelo, en el documento, 
 
 // ---------- F6: P-B y AC8 ----------
 
-test('F5j revisión F6 · P-B: la parte pesa como su número de apartados y los reparte a partes iguales (de cuarto en cuarto)', () => {
+// F6a (D2): el reparto de los apartados pasa a ser según su trabajo (E.WORK); la parte sigue pesando como su número de
+// apartados (P-B de la F5j).
+test('F5j revisión F6 · P-B: la parte pesa como su número de apartados y los reparte según su trabajo (F6a), de cuarto en cuarto', () => {
   const N = { times: 2, floats: 3, lag: 4 };
+  const WORK = { lagTimes: 4, lagFloats: 2, lagCrit: 2, lagCls: 1 };
   for (const [ep, eq] of [['times-lag', ''], ['times-floats-lag', ''], ['lag', ''], ['times-lag', 'lag.lagCls'], ['floats-lag', 'lag.lagTimes-lag.lagFloats']]) {
     const { docs } = docsOf(`ep=${ep}${eq ? `&eq=${eq}` : ''}&lv=easy&sd=3`, 'es', 'es');
     const pts = docs[0].points;
@@ -225,18 +228,17 @@ test('F5j revisión F6 · P-B: la parte pesa como su número de apartados y los 
     const total = Object.values(n).reduce((x, y) => x + y, 0);
     assert.equal(Object.values(pts).reduce((x, p) => x + p.pts, 0), 10, ep);
     for (const p of Object.keys(pts)) assert.ok(Math.abs(pts[p].pts - (10 * n[p]) / total) <= 0.125 + 1e-9, `${ep} ${eq}: ${p} ${pts[p].pts}`);
-    const its = Object.values(pts.lag.items);
-    assert.equal(its.reduce((x, y) => x + y, 0), pts.lag.pts, `${ep} ${eq}: suma de los apartados`);
-    // A partes iguales, en cuartos de punto (el reparto de las demás partes): ninguno a medio punto o más de su cuota.
-    for (const v of its) {
-      assert.equal(v * 4, Math.round(v * 4), `${ep} ${eq}: cuartos ${its}`);
-      assert.ok(Math.abs(v - pts.lag.pts / its.length) < 0.5, `${ep} ${eq}: a partes iguales ${its}`);
+    const its = Object.entries(pts.lag.items);
+    assert.equal(its.reduce((x, [, y]) => x + y, 0), pts.lag.pts, `${ep} ${eq}: suma de los apartados`);
+    const W = its.reduce((x, [k]) => x + WORK[k], 0);
+    for (const [k, v] of its) {
+      assert.equal(v * 4, Math.round(v * 4), `${ep} ${eq}: cuartos`);
+      assert.ok(Math.abs(v - (pts.lag.pts * WORK[k]) / W) < 0.25, `${ep} ${eq}: ${k} según su trabajo ${v}`);
     }
-    assert.ok(its.slice(1).every((v) => v === its[1]), `${ep} ${eq}: los que no reciben el resto, iguales ${its}`);
   }
   // Los valores de hoy, escritos a mano.
-  assert.deepEqual(docsOf('ep=times-lag&lv=easy&sd=3', 'es', 'es').docs[0].points.lag, { pts: 6.75, items: { lagTimes: 1.5, lagFloats: 1.75, lagCrit: 1.75, lagCls: 1.75 } });
-  assert.deepEqual(docsOf('ep=lag&lv=easy&sd=3', 'es', 'es').docs[0].points.lag, { pts: 10, items: { lagTimes: 2.5, lagFloats: 2.5, lagCrit: 2.5, lagCls: 2.5 } });
+  assert.deepEqual(docsOf('ep=times-lag&lv=easy&sd=3', 'es', 'es').docs[0].points.lag, { pts: 6.75, items: { lagTimes: 3, lagFloats: 1.5, lagCrit: 1.5, lagCls: 0.75 } });
+  assert.deepEqual(docsOf('ep=lag&lv=easy&sd=3', 'es', 'es').docs[0].points.lag, { pts: 10, items: { lagTimes: 4.5, lagFloats: 2.25, lagCrit: 2.25, lagCls: 1 } });
 });
 
 test('F5j revisión F6 · AC8: con cualquier combinación de apartados, lo de un apartado desmarcado no sale en enunciado, tabla en blanco, solución ni rúbrica, y lo de uno marcado sí', () => {

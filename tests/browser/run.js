@@ -57,7 +57,17 @@ let browser;
 let BASE;
 let errors = [];
 
-async function open(url, opts = {}) {
+// F6a (D1): examen.html sin semilla en el enlace elige una al azar. Las pruebas de antes cuentan con la 1: si la URL del
+// examen no lleva sd (ni opts.randomSeed), se añade sd=1.
+const withSeed = (url, opts) => {
+  if (opts.randomSeed || !/^examen\.html/.test(url)) return url;
+  const i = url.indexOf('#');
+  if (i < 0) return `${url}#sd=1`;
+  return /(^#|&)sd=/.test(url.slice(i)) ? url : `${url}${url.length > i + 1 ? '&' : ''}sd=1`;
+};
+
+async function open(url0, opts = {}) {
+  const url = withSeed(url0, opts);
   const ctx = await browser.newContext({
     viewport: { width: opts.width || 1280, height: opts.height || 720 },
     colorScheme: opts.scheme || 'light',
@@ -10325,7 +10335,8 @@ check('F3e T018 AC21 · «Aprende más» de «Ejercicios»: las seis secciones c
     if (href.startsWith('moodle.html')) await mqWait(page);
     else if (href.startsWith('examen.html')) {
       await exWait(page);
-      assert.equal((await exState(page)).hash, href.slice(href.indexOf('#')), href);
+      // F6a (D1): la página escribe la semilla en el «#» (la 1, que pone la prueba; desde el enlace, una al azar).
+      assert.equal((await exState(page)).hash, `${href.slice(href.indexOf('#'))}&sd=1`, href);
     } else await page.waitForFunction(() => window.PNL && PNL.app && PNL.app.state());
     const st = /^(moodle|examen)\.html/.test(href) ? null : await state(page);
     if (st) {
@@ -10776,7 +10787,7 @@ check('F3f T010 · examen.html: cabecera propia con el título, idioma, notació
     assert.equal(hd.h1, x.h1); assert.equal(hd.sub, x.sub); assert.equal(hd.title, x.title); assert.equal(hd.lang, lang);
     assert.deepEqual(hd.labels, x.labels); assert.deepEqual(hd.notas, x.notas); assert.equal(hd.notaVal, 'en');
     assert.equal(hd.backText, x.back);
-    assert.equal(hd.hash, `#lang=${lang}&nota=en`);
+    assert.equal(hd.hash, `#lang=${lang}&nota=en&sd=1`);   // F6a: la semilla, siempre en el enlace
     assert.equal(hd.back, `cpm.html#lang=${lang}&nota=en`);
     assert.equal(await page.locator('h1').count(), 1);
     await page.locator('#backLink').click();
@@ -10787,7 +10798,7 @@ check('F3f T010 · examen.html: cabecera propia con el título, idioma, notació
   }
   // Sin idioma en el «#», el de ?lang= o el del navegador.
   const q = await open('examen.html?lang=en'); await exWait(q);
-  assert.equal(await q.evaluate(() => location.hash), '#lang=en&nota=en');
+  assert.equal(await q.evaluate(() => location.hash), '#lang=en&nota=en&sd=1');   // F6a: la semilla, siempre en el enlace
   await close(q);
   const g = await exOpen('', { locale: 'en-GB' });
   assert.equal((await exHead(g)).lang, 'en');
@@ -10833,7 +10844,8 @@ check('F3f T010 AC9 · cada control escribe su clave en el «#»; al recargar se
   await page.locator('.xm-more > summary').click();
   await page.locator('#exExtra-g').uncheck();
   await page.selectOption('#exPaper', 'letter');
-  const want = '#lang=es&nota=en&ep=times-floats-tcl&lv=hard&sd=2026&em=3&eq=times.events-tcl.route&pt=tcl:2.5&ea=inq&pp=letter&dv=r&mi=2';
+  // F6a: el QR, desmarcado por defecto: sin las hojas para dibujar, ea=in.
+  const want = '#lang=es&nota=en&ep=times-floats-tcl&lv=hard&sd=2026&em=3&eq=times.events-tcl.route&pt=tcl:2.5&ea=in&pp=letter&dv=r&mi=2';
   assert.equal(await page.evaluate(() => location.hash), want);
   let c = await exChecked(page);
   assert.equal(c.pts.tcl, '2,5');
@@ -10876,7 +10888,7 @@ check('F3f T010 · sin partes, el aviso; con «Del enunciado a la tabla» o las 
   const page = await exOpen('lang=es');
   await page.locator('#exPart-times').uncheck();
   await page.locator('#exPart-floats').uncheck();
-  assert.equal(await page.evaluate(() => location.hash), '#lang=es&nota=en&ep=');
+  assert.equal(await page.evaluate(() => location.hash), '#lang=es&nota=en&ep=&sd=1');
   assert.equal(await page.locator('.xm-sum [role="status"]').textContent(), 'Marca al menos una parte.');
   await page.locator('#exPart-det').check();
   assert.equal(await page.locator('#exDetGraph').count(), 1);
@@ -10963,7 +10975,7 @@ check('F3f T010 · teclado: Tab llega a los controles en orden; las pestañas de
   const page = await exOpen('lang=es&em=2');
   await page.locator('#exDoc-s').focus();
   await page.keyboard.press('ArrowRight');
-  assert.equal(await page.evaluate(() => [document.activeElement.id, location.hash]).then((x) => x.join(' ')), 'exDoc-o #lang=es&nota=en&em=2&dv=o');
+  assert.equal(await page.evaluate(() => [document.activeElement.id, location.hash]).then((x) => x.join(' ')), 'exDoc-o #lang=es&nota=en&sd=1&em=2&dv=o');
   await page.keyboard.press('End');
   assert.equal(await page.evaluate(() => document.activeElement.id), 'exDoc-r');
   await page.keyboard.press('ArrowRight');
@@ -11066,7 +11078,8 @@ check('F3f T011 AC2 · la vista previa del enunciado, la solución y la rúbrica
   let pv = await exPreview(page);
   // Enunciado: la cabecera, los datos y las partes con sus puntos.
   assert.equal(await page.locator('#exPreview .xm-headbox').count(), 1);
-  assert.deepEqual(pv.h2, ['Parte 1 · Tiempos(4 puntos)', 'Parte 2 · Holguras y caminos críticos(6 puntos)', 'Hoja para dibujar']);
+  // F6a (D5): sin partes que dibujen, sin hoja para dibujar.
+  assert.deepEqual(pv.h2, ['Parte 1 · Tiempos(4 puntos)', 'Parte 2 · Holguras y caminos críticos(6 puntos)']);
   assert.match(pv.text, /Un proyecto tiene las actividades, las duraciones \(en días\) y las precedencias de esta tabla\./);
   assert.ok(await page.locator('#exPreview td.xm-blank').count() > 10, 'tablas para rellenar');
   // Solución.
@@ -11081,7 +11094,8 @@ check('F3f T011 AC2 · la vista previa del enunciado, la solución y la rúbrica
   st = await exDoc(page);
   pv = await exPreview(page);
   assert.equal(pv.h2[0], 'Rúbrica');
-  assert.deepEqual(pv.h3, ['Tiempos de las actividades · (2 puntos)', 'Tiempos de los sucesos · (2 puntos)', 'Holguras · (2 puntos)', 'Holgura de seguridad · (2 puntos)', 'Actividades y caminos críticos · (2 puntos)']);
+  // F6a (D2): los puntos de los apartados, según su trabajo.
+  assert.deepEqual(pv.h3, ['Tiempos de las actividades · (2,25 puntos)', 'Tiempos de los sucesos · (1,75 puntos)', 'Holguras · (3,5 puntos)', 'Holgura de seguridad · (1,25 puntos)', 'Actividades y caminos críticos · (1,25 puntos)']);
   assert.equal(await page.locator('#exPreview .xm-consequent').count(), 1);
   await close(page);
 });
@@ -11115,7 +11129,9 @@ check('F3f T011 AC6 AC7 AC23 · puntos propios y apartados quitados: la rúbrica
   let st = await exDoc(page);
   assert.equal(st.doc.points.tcl.pts, 3);
   let pv = await exPreview(page);
-  assert.ok(pv.h2.includes('Parte 3 · Probabilidad (TCL)(3 puntos)'), pv.h2.join(' | '));
+  // F6a (D3, P-A1): con «Tiempos», las medias delante; las dos piezas suman los 3 puntos de la parte.
+  assert.ok(pv.h2.includes('Parte 1 · Probabilidad (TCL): medias y varianzas(0,75 puntos)'), pv.h2.join(' | '));
+  assert.ok(pv.h2.includes('Parte 4 · Probabilidad (TCL), continuación(2,25 puntos)'), pv.h2.join(' | '));
   const tclItems = Object.values(st.doc.points.tcl.items);
   assert.equal(tclItems.reduce((s, x) => s + x, 0), 3);
   // Quitar «Plazo de una probabilidad»: fuera de la rúbrica y del enunciado.
@@ -11273,7 +11289,8 @@ check('F3f T012 AC13 AC25 AC26 · A4 y carta: los tres documentos de un modelo d
         assert.equal(await page.evaluate(() => document.getElementById('xmPage').textContent), EA0.pageCss(pp));
         await page.emulateMedia({ media: 'print' });
         const sheets = await exSheets(page);
-        exPaperOk(sheets, `${lv} ${pp} ${dv}`, new RegExp(`^Modelo A · semilla ${st.doc.meta.sdUsed} · ${DOC[dv]}$`));
+        // F6a (D1): el pie del enunciado, sin la semilla.
+        exPaperOk(sheets, `${lv} ${pp} ${dv}`, new RegExp(dv === 's' ? '^Modelo A · Enunciado$' : `^Modelo A · semilla ${st.doc.meta.sdUsed} · ${DOC[dv]}$`));
         if (dv === 's') assert.ok(sheets.some((s) => s.rot), `${lv} ${pp}: las rejillas de la ROY (más de 829 px) van en su hoja girada`);
         const pdf = pdfInfo(await page.pdf({ preferCSSPageSize: true }));
         assert.equal(pdf.pages, sheets.length, `${lv} ${pp} ${dv}: páginas del PDF`);
@@ -11341,7 +11358,9 @@ check('F3f T012 AC14 · «Imprimir todos los enunciados»: espera a los modelos 
       .observe(document, { subtree: true, childList: true, characterData: true });
     window.print = () => {
     const r = document.getElementById('exPrintOut');
-    window.__snap = { cls: document.documentElement.className, papers: [...r.querySelectorAll('.xm-paper')].map((p) => ({ foot: [...p.querySelectorAll('.xm-foot > span')].map((s) => s.textContent), head: !!p.querySelector('.xm-headbox') })) };
+    const txt = (p) => [...p.children].filter((n) => !n.classList.contains('xm-foot')).map((n) => n.textContent).join('');
+    window.__snap = { cls: document.documentElement.className, papers: [...r.querySelectorAll('.xm-paper')].map((p) => ({ foot: [...p.querySelectorAll('.xm-foot > span')].map((s) => s.textContent), head: !!p.querySelector('.xm-headbox'), txt: txt(p) })),
+      preview: [...document.querySelectorAll('#exView .xm-paper')].map(txt) };
     window.__printed = (window.__printed || 0) + 1;
   }; };
   const page = await exOpen(`lang=es&ep=${EX_ALL}&lv=hard&sd=8&em=3`, { init });
@@ -11354,19 +11373,24 @@ check('F3f T012 AC14 · «Imprimir todos los enunciados»: espera a los modelos 
   const snap = await page.evaluate(() => window.__snap);
   assert.match(snap.cls, /xm-print-all/);
   const byModel = {};
-  for (const p of snap.papers) { const l = /^Modelo ([A-C]) · semilla (\d+) · Enunciado$/.exec(p.foot[0]); assert.ok(l, p.foot[0]); (byModel[l[1]] = byModel[l[1]] || []).push(Object.assign({ sd: Number(l[2]) }, p)); }
+  // F6a (D1): el pie del enunciado, sin la semilla; cada modelo, el suyo: los tres enunciados son distintos y el del
+  // modelo A es el de la vista previa (revisión F6a, F11).
+  for (const p of snap.papers) { const l = /^Modelo ([A-C]) · Enunciado$/.exec(p.foot[0]); assert.ok(l, p.foot[0]); (byModel[l[1]] = byModel[l[1]] || []).push(p); }
   assert.deepEqual(Object.keys(byModel), ['A', 'B', 'C']);
   assert.deepEqual(snap.papers.map((p) => /^Modelo ([A-C])/.exec(p.foot[0])[1]).join(''), ['A', 'B', 'C'].map((l) => l.repeat(byModel[l].length)).join(''), 'los modelos, seguidos');
-  ['A', 'B', 'C'].forEach((l, k) => {
+  assert.equal(st.models.length, 3, 'tres modelos');
+  const firsts = ['A', 'B', 'C'].map((l) => byModel[l].map((p) => p.txt).join('|'));
+  assert.equal(new Set(firsts).size, 3, 'tres enunciados distintos');
+  assert.equal(firsts[0], snap.preview.join('|'), 'el modelo A, el de la vista previa');
+  ['A', 'B', 'C'].forEach((l) => {
     const ps = byModel[l];
-    assert.ok(ps.every((p) => p.sd === st.models[k].sdUsed), `${l}: semilla usada`);
     assert.deepEqual(ps.map((p) => p.head), ps.map((_, i) => i === 0), `${l}: la cabecera, en su primera hoja`);
     assert.deepEqual(ps.map((p) => p.foot[p.foot.length - 1]), ps.map((_, i) => `Página ${i + 1} de ${ps.length}`), `${l}: numeración propia`);
   });
   // En papel: solo los enunciados (la vista previa no), una página del PDF por hoja.
   await page.emulateMedia({ media: 'print' });
   assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('main')).display), 'none');
-  exPaperOk((await exSheets(page, '#exPrintOut')).filter((s) => /^Modelo A/.test(s.foot[0])), 'todos, modelo A', /^Modelo A · semilla \d+ · Enunciado$/);
+  exPaperOk((await exSheets(page, '#exPrintOut')).filter((s) => /^Modelo A/.test(s.foot[0])), 'todos, modelo A', /^Modelo A · Enunciado$/);
   assert.equal(pdfInfo(await page.pdf({ preferCSSPageSize: true })).pages, snap.papers.length);
   await page.emulateMedia({ media: 'screen' });
   await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
@@ -11392,7 +11416,7 @@ check('F3f T012 · la vista previa en hojas: blancas también en oscuro, a escal
     assert.ok(g.w <= g.pvw, `${width}: hoja de ${g.w} px en ${g.pvw}`);
     assert.ok(Math.abs(g.ratio - 11 / 8.5) < 0.01, `proporción ${g.ratio}`);
     assert.equal(g.bg, 'rgb(255, 255, 255)');
-    assert.equal(g.css, '@page { size: letter; margin: 15mm; }');
+    assert.equal(g.css, '@page { size: letter; margin: 0; }');
     assert.ok(await noHScroll(page));
     await close(page);
   }
@@ -11407,8 +11431,11 @@ const exReady = (page) => page.waitForFunction(() => PNL.examApp.state().sheets 
 
 check('F3f T013 AC10 AC12 · los anexos solo cuando tocan; el QR del enunciado es el de su enlace (core/qr, versión 7 como mucho, módulo de 0,5 mm o más en papel)', async () => {
   for (const [hash, want] of [
-    ['ep=times-floats-tcl&lv=medium&sd=3', { normal: true, grid: true, link: true }],
-    ['ep=times-floats&lv=medium&sd=3', { normal: false, grid: true, link: true }],
+    // F6a: por defecto, sin enlace ni QR; las hojas para dibujar, solo con una parte que dibuja.
+    ['ep=times-floats-tcl&lv=medium&sd=3', { normal: true, grid: false, link: false }],
+    ['ep=times-floats-tcl&lv=medium&sd=3&ea=ingq', { normal: true, grid: false, link: true }],
+    ['ep=roy-times-floats&lv=medium&sd=3&ea=ingq', { normal: false, grid: true, link: true }],
+    ['ep=times-floats&lv=medium&sd=3', { normal: false, grid: false, link: false }],
     ['ep=times-floats-tcl&lv=medium&sd=3&ea=i', { normal: false, grid: false, link: false }],
     ['ep=times-floats-tcl&lv=hard&sd=3&ea=nq', { normal: true, grid: false, link: true }],
   ]) {
@@ -11614,7 +11641,7 @@ check('F3f T015 AC16 · a 1280×720 se ven a la vez los controles, los botones y
 
 check('F3f T015 AC16 · cada red, gráfico, rejilla y QR de la vista previa tiene su alternativa en texto (la del QR, con su enlace)', async () => {
   for (const dv of ['s', 'o']) {
-    const page = await exOpen(`lang=es&ep=${EX_ALL}&lv=medium&sd=4&dv=${dv}`);
+    const page = await exOpen(`lang=es&ep=${EX_ALL}&lv=medium&sd=4&dv=${dv}&ea=ingq`);   // F6a: con el QR marcado
     await exReady(page);
     const imgs = await page.evaluate(() => [...document.querySelectorAll('#exPreview img')].map((i) => ({ alt: i.getAttribute('alt'), cls: i.className })));
     assert.ok(imgs.length >= (dv === 's' ? 5 : 2), `${dv}: ${imgs.length} imágenes`);
@@ -11699,7 +11726,8 @@ check('F3f T016 AC20 · la tarjeta «Examen imprimible» de la portada está dis
     await home.waitForURL(/\/examen\.html#/); await exWait(home);
     const s = await exState(home);
     assert.equal(s.state.lang, lang);
-    assert.equal(s.hash, `#lang=${lang}&nota=en`, 'el «#» canónico, con lo demás por defecto');
+    // F6a (D1): sin semilla en el enlace de la portada, una al azar, escrita en el «#».
+    assert.match(s.hash, new RegExp(`^#lang=${lang}&nota=en&sd=\\d+$`), 'el «#» canónico, con lo demás por defecto y una semilla al azar');
     assert.equal(await home.locator('#urlWarning').isVisible(), false, 'sin avisos');
     const hd = await exHead(home);
     assert.deepEqual([hd.h1, hd.lang], [EX_HEAD[lang].h1, lang]);
@@ -11720,7 +11748,7 @@ check('F3f T016 AC20 · «Aprende más» de «Ejercicios» abre examen.html con 
     assert.equal(await link.getAttribute('href'), `examen.html#lang=${lang}&nota=${nota}`);
     await link.click();
     await page.waitForURL(/\/examen\.html#/); await exWait(page);
-    assert.equal(await page.evaluate(() => location.hash), `#lang=${lang}&nota=${nota}`);
+    assert.match(await page.evaluate(() => location.hash), new RegExp(`^#lang=${lang}&nota=${nota}&sd=\\d+$`));   // F6a: semilla al azar
     assert.equal(await page.locator('#urlWarning').isVisible(), false, 'sin avisos');
     const hd = await exHead(page);
     assert.deepEqual([hd.h1, hd.lang, hd.notaVal], [EX_HEAD[lang].h1, lang, nota]);
@@ -11774,7 +11802,7 @@ check('F3f T017 AC13 AC25 · una tabla que no cabe en la hoja con lo que la pres
       assert.equal((await exState(page)).doc.meta.sdUsed, 510);
       await page.emulateMedia({ media: 'print' });
       const sheets = await exSheets(page);
-      exPaperOk(sheets, `510 ${pp} ${dv}`, new RegExp(`^Modelo A · semilla 510 · ${DOC[dv]}$`));
+      exPaperOk(sheets, `510 ${pp} ${dv}`, new RegExp(dv === 's' ? '^Modelo A · Enunciado$' : `^Modelo A · semilla 510 · ${DOC[dv]}$`));   // F6a: el enunciado, sin la semilla
       const combos = await page.evaluate(() => [...document.querySelectorAll('#exPreview .xm-paper table')]
         .filter((t) => { const th = t.querySelector('thead th'); return th && th.textContent === 'Combinación'; })
         .map((t) => ({ head: [...t.querySelectorAll('thead th')].map((x) => x.textContent).join('|'), rows: [...t.querySelectorAll('tbody tr')].map((r) => r.firstElementChild.textContent),
@@ -11787,7 +11815,8 @@ check('F3f T017 AC13 AC25 · una tabla que no cabe en la hoja con lo que la pres
         .filter((us) => us.length && us.every((u) => /^H[23]$/.test(u.tagName))).length);
       assert.equal(lonely, 0, `${pp} ${dv}: hojas con solo un título`);
       assert.equal(new Set(combos.map((c) => c.head)).size, 1, `${pp} ${dv}: la misma cabecera en cada trozo`);
-      assert.deepEqual(combos.map((c) => c.part), combos.map(() => '11'), `${pp} ${dv}: cada trozo, de la parte 11 (las discretas)`);
+      // F6a (D3, P-A1): con las medias delante, la probabilidad va en dos piezas: las discretas pasan a ser la parte 12.
+      assert.deepEqual(combos.map((c) => c.part), combos.map(() => '12'), `${pp} ${dv}: cada trozo, de la parte 12 (las discretas)`);
       assert.deepEqual(combos.flatMap((c) => c.rows), Array.from({ length: 36 }, (_, i) => String(i + 1)), `${pp} ${dv}: las 36 filas, en orden y una vez`);
       assert.equal(pdfInfo(await page.pdf({ preferCSSPageSize: true })).pages, sheets.length, `${pp} ${dv}: páginas del PDF`);
       await page.emulateMedia({ media: 'screen' });
@@ -11886,7 +11915,7 @@ check('F3f T019 ronda 2, F1 · una tabla que cabe en una hoja con lo que la pres
       await exGo(page, `lang=es&ep=${ep}&lv=hard&sd=${sd}&pp=letter&dv=s`, { pp: 'letter', dv: 's' });
       await page.emulateMedia({ media: 'print' });
       const sheets = await exSheets(page);
-      exPaperOk(sheets, `${ep} ${sd}`, new RegExp(`^Modelo A · semilla ${sd} · Enunciado$`));
+      exPaperOk(sheets, `${ep} ${sd}`, /^Modelo A · Enunciado$/);   // F6a (D1): sin la semilla
       const ts = await page.evaluate((hd) => [...document.querySelectorAll('#exPreview .xm-paper table')]
         .filter((t) => [...t.querySelectorAll('thead th')].map((x) => x.textContent).join('|') === hd)
         .map((t) => t.querySelectorAll('tbody tr').length), head);
@@ -16727,7 +16756,7 @@ check('F5g T007 · AC1 AC2 AC3 · «Tabla propia»: el editor con una fila «A»
   assert.equal(await page.evaluate(() => document.activeElement.id), 'exOwn-1-links');
   assert.match(await page.locator('#exStatus').textContent(), /^Modelo A · tabla del profesor · /);
   const st = await exState(page);
-  assert.equal(st.hash, '#lang=es&nota=en&em=2&ee=own&et=A,4;B,3,A');
+  assert.equal(st.hash, '#lang=es&nota=en&sd=1&em=2&ee=own&et=A,4;B,3,A');   // F6a: la semilla, siempre
   const nodeA = exNodeModels(st.hash)[0];
   assert.deepEqual(st.doc.values, JSON.parse(JSON.stringify(E0.document(nodeA, EA0.optsOf(EA0.load(st.hash, '', 'es').state), EA0.docCtx('es', 'en', { netSvg: NSx, chartSvg: CSx })).values)));
   // El modelo B es el mismo que con «Tabla generada».
@@ -16877,7 +16906,8 @@ check('F5g T007 · AC6 AC13 · el enlace: recarga igual en ES y EN; las partes q
 check('F5g T007 · AC14 AC19 · el detective sobre la tabla; el enlace del alumno abre la tabla en el taller (o, con a, m y b, en «Duraciones inciertas»); un enlace que no cabe en un QR va solo escrito, con aviso', async () => {
   // El detective con la red de la tabla (la de 16 actividades del tablero 171 los admite).
   const t16 = 'A,6;B,9;C,5;D,3,A;E,5,B%2C%20C;F,5,A%2C%20D;G,5,C%2C%20D;H,3,C%2C%20D%2C%20F;I,4,G;J,1,E%2C%20I;K,9,J;L,2,H;M,9,J%2C%20L;N,7,I;O,3,N;P,6,O';
-  let page = await xoOpen(`lang=es&ee=own&lv=hard&ep=times-floats-det&et=${t16}`);
+  // F6a: con el enlace y el QR marcados (desmarcados por defecto).
+  let page = await xoOpen(`lang=es&ee=own&lv=hard&ep=times-floats-det&et=${t16}&ea=ingq`);
   await xoStatus(page, /tabla del profesor/);
   assert.deepEqual(Object.keys(await xoWhy(page)), ['minDummy', 'tcl', 'read', 'disc', 'rep']);
   assert.equal((await xoWhy(page)).minDummy, 'No está demostrado cuál es el mínimo de ficticias de esta tabla.');
@@ -16892,7 +16922,7 @@ check('F5g T007 · AC14 AC19 · el detective sobre la tabla; el enlace del alumn
   assert.equal(await lab1.evaluate(() => PNL.app.state().v), 'route');
   await close(lab1);
   // Con a, m y b: «Duraciones inciertas» con la tabla propia.
-  page = await xoOpen(`lang=es&ee=own&et=${F5G_T2}`);
+  page = await xoOpen(`lang=es&ee=own&et=${F5G_T2}&ea=ingq`);
   st = await exDoc(page);
   // Su enlace (259 bytes) pasa de la versión 10 del QR: sale con QR y sin aviso (revisión F10).
   assert.ok(st.doc.link.length > 213 && st.doc.link.length <= 666, `${st.doc.link.length} bytes`);
@@ -16913,7 +16943,7 @@ check('F5g T007 · AC14 AC19 · el detective sobre la tabla; el enlace del alumn
   });
   const EOx = require('../../js/core/examown.js');
   assert.ok(EOx.studentLink(EOx.parse(rows), 'es', 'en').length > 666);
-  page = await xoOpen(`lang=es&ee=own&et=${EOx.encode(rows)}`);
+  page = await xoOpen(`lang=es&ee=own&et=${EOx.encode(rows)}&ea=ingq`);
   await xoStatus(page, /tabla del profesor/);
   await page.waitForSelector('#exQrLong');
   assert.equal(await page.locator('#exQrLong').textContent(), 'El enlace de tu tabla no cabe en un código QR: el enunciado lleva solo el enlace escrito.');
@@ -17002,7 +17032,7 @@ check('F5g T008 · AC15 · una tabla propia de 16 actividades con a, m y b (dif�
       await exGo(page, `lang=es&nota=en&ep=${parts}&lv=hard&ee=own&et=${et}&pp=${pp}&dv=${dv}`, { pp, dv });
       await page.emulateMedia({ media: 'print' });
       const sheets = await exSheets(page);
-      exPaperOk(sheets, `16 ${pp} ${dv}`, new RegExp(`^Modelo A · tabla del profesor · ${DOC[dv]}$`));
+      exPaperOk(sheets, `16 ${pp} ${dv}`, new RegExp(dv === 's' ? '^Modelo A · Enunciado$' : `^Modelo A · tabla del profesor · ${DOC[dv]}$`));   // F6a: el enunciado, solo el modelo
       const pdf = pdfInfo(await page.pdf({ preferCSSPageSize: true }));
       assert.equal(pdf.pages, sheets.length, `${pp} ${dv}: páginas del PDF`);
       assert.ok(Math.abs(pdf.box[0] - PAPER_PT[pp][0]) < 2 && Math.abs(pdf.box[1] - PAPER_PT[pp][1]) < 2, `${pp} ${dv}: ${pdf.box}`);
@@ -17016,7 +17046,7 @@ check('F5g T008 · AC15 · una tabla propia de 16 actividades con a, m y b (dif�
 check('F5g T011 · revisión: con el enunciado, el enlace va en la solución (F2); las redes que no caben en papel, sin marcar y el detective aparte (F11, F16); la caja cambia de idioma (F17); la tabla en blanco no avisa (F15)', async () => {
   const chainEt = (n) => Array.from({ length: n }, (_, i) => `${String.fromCharCode(65 + i)},3${i ? `,${String.fromCharCode(64 + i)}` : ''}`).join(';');
   // F2: con «Del enunciado a la tabla», sin enlace ni QR en el enunciado; en la solución, sí.
-  let page = await xoOpen('lang=es&ee=own&ep=stmt-times&et=A,2;B,3;C,4,A%2C%20B');
+  let page = await xoOpen('lang=es&ee=own&ep=stmt-times&et=A,2;B,3;C,4,A%2C%20B&ea=ingq');   // F6a: con el QR marcado
   await xoStatus(page, /tabla del profesor/);
   assert.equal(await page.locator('#exOwnNoLink').textContent(), 'Con «Del enunciado a la tabla», el enunciado no lleva el enlace ni el código QR (llevarían la tabla): van en la solución.');
   assert.equal(await page.locator('#exPreview .xm-qr').count(), 0);
@@ -17072,7 +17102,7 @@ check('F5g T011 · AC15 (revisión F11): una cadena de 12 y 13 actividades suelt
       for (const dv of ['s', 'o']) {
         await exGo(page, `lang=es&nota=en&ep=${parts}&lv=hard&ee=own&et=${et}&pp=${pp}&dv=${dv}`, { pp, dv });
         await page.emulateMedia({ media: 'print' });
-        exPaperOk(await exSheets(page), `${name} ${pp} ${dv}`, new RegExp(`^Modelo A · tabla del profesor · ${DOC[dv]}$`));
+        exPaperOk(await exSheets(page), `${name} ${pp} ${dv}`, new RegExp(dv === 's' ? '^Modelo A · Enunciado$' : `^Modelo A · tabla del profesor · ${DOC[dv]}$`));   // F6a
         await page.emulateMedia({ media: 'screen' });
       }
     }
@@ -17597,7 +17627,7 @@ check('F5j T008 · AC1 y AC2: «Desfases», la última parte, sin marcar y sin c
 
 check('F5j T008 · AC9 y AC10: el segundo enlace abre en «Ejercicios» la misma tabla, en el idioma y la notación del examen; la recarga da el mismo examen', async () => {
   for (const [lang, nota] of [['es', 'es'], ['en', 'en']]) {
-    const hash = `lang=${lang}&nota=${nota}&ep=times-lag&lv=medium&sd=5&em=2`;
+    const hash = `lang=${lang}&nota=${nota}&ep=times-lag&lv=medium&sd=5&em=2&ea=ingq`;   // F6a: con el QR marcado
     const page = await exOpen(hash);
     await lagReady(page);
     const st = await exState(page);
@@ -17630,7 +17660,7 @@ check('F5j T008 · AC11: un examen difícil con todas las partes y «Desfases»,
       await exGo(page, `lang=es&nota=es&ep=${ep}&lv=hard&em=4&pp=${pp}&dv=${dv}`, { pp, dv });
       await page.emulateMedia({ media: 'print' });
       const sheets = await exSheets(page);
-      exPaperOk(sheets, `F5j ${pp} ${dv}`, new RegExp(`^Modelo A · semilla \\d+ · ${DOC[dv]}$`));
+      exPaperOk(sheets, `F5j ${pp} ${dv}`, new RegExp(dv === 's' ? '^Modelo A · Enunciado$' : `^Modelo A · semilla \\d+ · ${DOC[dv]}$`));   // F6a
       const pdf = pdfInfo(await page.pdf({ preferCSSPageSize: true }));
       assert.equal(pdf.pages, sheets.length, `${pp} ${dv}: páginas del PDF`);
       await page.emulateMedia({ media: 'screen' });
@@ -17651,6 +17681,68 @@ check('F5j revisión H1 · con solo «Desfases», la línea de estado y el pie d
     assert.equal(st.doc.meta.lag.seed, 81);
     assert.match(await page.locator('#exStatus').innerText(), re, `${hash}: estado`);
     assert.doesNotMatch(await page.locator('#exPreview').innerText(), /Klastorin/, `${hash}: sin el ejemplo`);
+    await close(page);
+  }
+});
+
+check('F6a A1 · sin semilla en el enlace, una al azar escrita en el «#»; dos aperturas, dos exámenes; con ese enlace, el mismo examen', async () => {
+  const seeds = [];
+  let first = null;
+  for (let k = 0; k < 2; k++) {
+    // El enlace de la portada (solo el idioma): uno de antes de la F6a con claves del examen es el de la semilla 1 (F7).
+    const page = await open('examen.html#lang=es', { randomSeed: true });
+    await exWait(page); await exReady(page);
+    const st = await exState(page);
+    const m = /&sd=(\d+)/.exec(st.hash);
+    assert.ok(m, st.hash);
+    assert.equal(st.state.sd, Number(m[1]));
+    seeds.push(st.state.sd);
+    if (!first) first = { hash: st.hash, values: st.doc.values };
+    await close(page);
+  }
+  assert.notEqual(seeds[0], seeds[1], `dos semillas al azar: ${seeds}`);
+  // Con el enlace (con su semilla), el mismo examen.
+  const again = await open(`examen.html${first.hash}`, { randomSeed: true });
+  await exWait(again); await exReady(again);
+  const st2 = await exState(again);
+  assert.equal(st2.hash, first.hash);
+  assert.deepEqual(st2.doc.values, first.values);
+  await close(again);
+  // Revisión F7: un enlace guardado antes de la F6a (sin sd, con ep) abre su examen, el de la semilla 1.
+  const old = await open('examen.html#lang=es&ep=times-floats', { randomSeed: true });
+  await exWait(old); await exReady(old);
+  const st3 = await exState(old);
+  assert.equal(st3.state.sd, 1);
+  assert.match(st3.hash, /&sd=1(&|$)/);
+  await close(old);
+});
+
+check('F6a A2 · por defecto, el enunciado sin enlace ni QR; marcado, el QR va en la última hoja con contenido, sin una hoja solo para él', async () => {
+  const page = await exOpen('lang=es&ep=times-floats&sd=4');
+  await exReady(page);
+  assert.equal(await page.locator('#exPreview .xm-qr').count(), 0);
+  assert.equal(await page.locator('#exExtra-q').isChecked(), false);
+  const plain = (await exSheets(page)).length;
+  await close(page);
+  const withQr = await exOpen('lang=es&ep=times-floats&sd=4&ea=ingq');
+  await exReady(withQr);
+  const sheets = await exSheets(withQr);
+  // El QR, en la última hoja; aquí cabe con lo de antes (revisión F4: la última hoja tenía unos 400 px libres y el
+  // bloque del enlace mide unos 150): sin una hoja de más.
+  const last = await withQr.evaluate(() => { const ps = [...document.querySelectorAll('#exPreview .xm-paper')]; return ps.indexOf(document.querySelector('#exPreview .xm-qr').closest('.xm-paper')) === ps.length - 1; });
+  assert.ok(last, 'el QR, en la última hoja');
+  const alone = await withQr.evaluate(() => { const p = document.querySelector('#exPreview .xm-qr').closest('.xm-paper'); return [...p.querySelectorAll('h2, h3, table, .xm-box')].length === 0; });
+  assert.ok(!alone, 'no va solo en su hoja');
+  assert.equal(sheets.length, plain, `sin una hoja de más (${plain} → ${sheets.length})`);
+  await close(withQr);
+});
+
+check('F6a A8 · el aviso de la red PERT del alumno y los sucesos, solo con las dos casillas', async () => {
+  for (const [hash, want] of [['ep=pert-times', true], ['ep=pert-times&eq=times.events', false], ['ep=roy-times', false], ['ep=pert-floats', false]]) {
+    const page = await exOpen(`lang=es&${hash}&sd=4`);
+    await exReady(page);
+    assert.equal(await page.locator('#exPertEvents').count(), want ? 1 : 0, hash);
+    if (want) assert.equal(await page.locator('#exPertEvents').textContent(), 'Con «Construir la red PERT» y «Tiempos de los sucesos», cada alumno numera su propia red: sus sucesos se corrigen con su red, examen a examen.');
     await close(page);
   }
 });

@@ -1,7 +1,12 @@
 'use strict';
 // F5g · AC17 (revisión de nivel 2, F1): los exámenes de hoy no cambian. Huella (sha-256 de los documentos) de los nueve
 // ejemplos con todas sus partes y de dos tablas generadas (determinista y probabilidad), en ES y EN, fácil y difícil, con
-// todos los extras: tests/fixtures/f5g-ac17-huella.json se sacó con el código de cb4980e, antes de la F5g.
+// todos los extras: tests/fixtures/f5g-ac17-huella.json se sacó con el código de cb4980e, antes de la F5g. F6a: renovada
+// con el QR marcado (ea=ingq; desde la F6a va desmarcado por defecto); comparada por partes con b842290, solo cambian
+// las hojas para dibujar de los exámenes sin partes que dibujen (spec f6a, D5), el orden de las partes con TCL y
+// tiempos u holguras (las medias delante, D3; 12 claves) y la rúbrica con números y reparto. Renovada otra vez en la
+// revisión de la F6a: comparada por partes con 3ca2143, solo cambia la rúbrica (las reglas ROY y PERT y las líneas de
+// la red del alumno).
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
@@ -19,7 +24,7 @@ test('F5g AC17 · los documentos de los ejemplos y de las tablas generadas son l
   assert.equal(keys.length, 44);
   for (const k of keys) {
     const [lang, h] = k.split('|');
-    const o = EA.optsOf(EA.load(`#lang=${lang}&${h}`, '', lang).state);
+    const o = EA.optsOf(EA.load(`#lang=${lang}&${h}&ea=ingq`, '', lang).state);
     const ctx = EA.docCtx(lang, 'en', { netSvg: NS, chartSvg: CS });
     const docs = E.models(o, ctx).map((m) => (m.ok === false ? m : E.document(Object.assign({ letter: m.letter }, m), o, ctx)));
     assert.equal(crypto.createHash('sha256').update(JSON.stringify(docs)).digest('hex').slice(0, 16), WANT[k], k);

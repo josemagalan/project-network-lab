@@ -21,11 +21,11 @@ const html = fs.readFileSync(path.join(ROOT, 'examen.html'), 'utf8');
 const scriptsOf = (page) => [...page.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/g)].map((m) => m[1]);
 const DEF = '#lang=es&nota=en';
 
-test('F3f T010 · el estado por defecto: partes «Tiempos» y «Holguras», nivel medio, semilla 1, un modelo, extras ingq, A4, el enunciado del modelo A', () => {
+test('F3f T010 · el estado por defecto: partes «Tiempos» y «Holguras», nivel medio, semilla 1, un modelo, extras ing (F6a: sin el QR), A4, el enunciado del modelo A', () => {
   const { state, warning } = EA.load('', '', 'es-ES');
   assert.equal(warning, undefined);
   assert.deepEqual(state, {
-    lang: 'es', nota: 'en', ep: ['times', 'floats'], lv: 'medium', sd: 1, em: 1, eq: [], pt: {}, ee: '', et: null, ed: 'aon', ea: 'ingq',
+    lang: 'es', nota: 'en', ep: ['times', 'floats'], lv: 'medium', sd: 1, em: 1, eq: [], pt: {}, ee: '', et: null, ed: 'aon', ea: 'ing',
     eh: { subject: '', call: '', date: '', duration: '', instructions: '' }, pp: 'a4', dv: 's', mi: 0,
   });
   assert.equal(EA.encode(state), DEF);
@@ -107,7 +107,7 @@ test('F3f T010 · optsOf da a core/exam las opciones del estado; con los valores
   assert.deepEqual(o.parts, ['times', 'floats']);
   assert.equal(o.level, 'medium'); assert.equal(o.seed, 1); assert.equal(o.models, 1);
   assert.equal(o.points, null); assert.equal(o.example, null); assert.equal(o.det, 'aon'); assert.equal(o.paper, 'a4');
-  assert.deepEqual(o.extras, { id: true, normal: true, grid: true, qr: true });
+  assert.deepEqual(o.extras, { id: true, normal: true, grid: true, qr: false });   // F6a (D1): el QR, desmarcado
   const c = E.check(o);
   assert.equal(c.ok, true);
   assert.deepEqual(c.items, { times: ['times', 'events'], floats: ['floats', 'sf', 'critical'] });
@@ -322,15 +322,21 @@ test('F3f T011 · el documento a la vista: la cabecera del enunciado delante (co
 
 // ---------- T012: el papel ----------
 
-test('F3f T012 · pageCss: la regla @page del papel elegido (A4 o carta), con márgenes de 15 mm', () => {
-  assert.equal(EA.pageCss('a4'), '@page { size: A4; margin: 15mm; }');
-  assert.equal(EA.pageCss('letter'), '@page { size: letter; margin: 15mm; }');
-  assert.equal(EA.pageCss('otro'), '@page { size: A4; margin: 15mm; }');
+test('F3f T012 · pageCss: la regla @page del papel elegido (A4 o carta), sin márgenes (F6a, revisión F3: sin el pie del navegador con la URL)', () => {
+  assert.equal(EA.pageCss('a4'), '@page { size: A4; margin: 0; }');
+  assert.equal(EA.pageCss('letter'), '@page { size: letter; margin: 0; }');
+  assert.equal(EA.pageCss('otro'), '@page { size: A4; margin: 0; }');
+  // Los 15 mm, en la hoja al imprimir.
+  assert.match(require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'css', 'exam.css'), 'utf8'), /@media print \{[^]*\.xm-paper \{[^}]*padding: 15mm 15mm 0;/);
 });
 
 test('F3f T012 · el pie de página (modelo, semilla usada y documento) y la línea de estado de la vista previa, con «1 página» en singular (ES y EN)', () => {
   const t = (lang) => (k, p) => I.t(lang, k, p);
-  assert.equal(EA.footOf({ letter: 'A', sdUsed: 7 }, 's', t('es')), 'Modelo A · semilla 7 · Enunciado');
+  // F6a (D1): el pie del enunciado, sin la semilla; con full (el título de una figura exportada), con ella.
+  assert.equal(EA.footOf({ letter: 'A', sdUsed: 7 }, 's', t('es')), 'Modelo A · Enunciado');
+  assert.equal(EA.footOf({ letter: 'A', sdUsed: 7 }, 's', t('en')), 'Version A · Statement');
+  assert.equal(EA.footOf({ letter: 'A', sdUsed: 7 }, 's', t('es'), true), 'Modelo A · semilla 7 · Enunciado');
+  assert.equal(EA.footOf({ letter: 'A', sdUsed: 7 }, 'o', t('es')), 'Modelo A · semilla 7 · Solución');
   assert.equal(EA.footOf({ letter: 'B', sdUsed: 1234 }, 'r', t('en')), 'Version B · seed 1234 · Marking guide');
   assert.equal(EA.statusOf({ letter: 'A', seed: 7, sdUsed: 7 }, 3, 'a4', t('es')), 'Modelo A · semilla 7 · 3 páginas en A4');
   assert.equal(EA.statusOf({ letter: 'B', seed: 7926, sdUsed: 7930 }, 1, 'letter', t('es')), 'Modelo B · semilla 7926 (usada: 7930) · 1 página en Carta');
@@ -366,7 +372,8 @@ test('F3f T013 · los nombres de los ejemplos (exam.ex.<id>) son los títulos de
 test('F3f T013 · el pie y la línea de estado del modelo de un ejemplo llevan su nombre en vez de la semilla (ES y EN)', () => {
   const t = (lang) => (k, p) => I.t(lang, k, p);
   const ex = { letter: 'A', example: 'kl', seed: null, sdUsed: null };
-  assert.equal(EA.footOf(ex, 's', t('es')), 'Modelo A · Proyecto informático de 6 tareas (Klastorin) · Enunciado');
+  assert.equal(EA.footOf(ex, 's', t('es')), 'Modelo A · Enunciado');   // F6a (D1): el enunciado no nombra el ejemplo
+  assert.equal(EA.footOf(ex, 's', t('es'), true), 'Modelo A · Proyecto informático de 6 tareas (Klastorin) · Enunciado');
   assert.equal(EA.footOf(ex, 'o', t('en')), 'Version A · 6-task IT project (Klastorin) · Solution');
   assert.equal(EA.statusOf(ex, 4, 'a4', t('es')), 'Modelo A · Proyecto informático de 6 tareas (Klastorin) · 4 páginas en A4');
   assert.equal(EA.statusOf({ letter: 'B', example: null, seed: 7920, sdUsed: 7920 }, 2, 'a4', t('es')), 'Modelo B · semilla 7920 · 2 páginas en A4');
@@ -442,4 +449,10 @@ test('F3f T019 ronda 2, F5 · con un ejemplo, el TCL que solo tenía la otra rut
   // Sin dejar el TCL vacío, lo demás que se cambió se queda (solo se va la otra ruta).
   const k = EA.withExample(EA.load('#lang=es&ep=times-tcl&eq=tcl.moments-tcl.route', '', 'es').state, 'kl');
   assert.deepEqual(k.eq, ['tcl.moments']);
+});
+
+test('F6a (revisión F7) · legacyLink: un enlace de antes de la F6a (sin sd y con claves del examen) es el de la semilla 1', () => {
+  for (const h of ['#lang=es&nota=en&ep=roy-pert-times', '#ep=times&lv=hard', 'lang=en&eq=times.events']) assert.equal(EA.legacyLink(h), true, h);
+  // La portada y «Aprende más» (solo lang y nota), un enlace con sd y un «#» vacío: al azar o con su semilla.
+  for (const h of ['', '#', '#lang=es', '#lang=en&nota=es', '#lang=es&ep=times&sd=7', '#sd=1', '#lang=es&xx=1']) assert.equal(EA.legacyLink(h), false, h);
 });

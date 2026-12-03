@@ -339,14 +339,40 @@
     const c = check(o);
     return proposal(c.parts, c.items);
   }
-  /** Los puntos de una parte repartidos entre sus apartados, a partes iguales (el resto, al primero). */
+  // F6a (D2): el trabajo de cada apartado, las columnas (o casillas por fila) que hay que rellenar; 1 si no está aquí.
+  const WORK = {
+    times: { times: 4, events: 3 },
+    floats: { floats: 3, sf: 1, critical: 1 },
+    tcl: { moments: 2, path: 1, project: 2, prob: 2, deadline: 2, route: 4 },
+    lag: { lagTimes: 4, lagFloats: 2, lagCrit: 2, lagCls: 1 },
+  };
+  /** Los puntos de una parte repartidos entre sus apartados según su trabajo (WORK), en cuartos de punto, por restos
+   *  mayores. F6a (D2): antes, a partes iguales (el resto, al primero). */
   function itemPoints(part, pts, items) {
     if (!items || !items.length) return { [part]: pts };
-    return share(items, Object.fromEntries(items.map((x, i) => [x, i ? 1 : 1 + 1e-9])), pts);
+    const W = WORK[part] || {};
+    const w = items.map((x) => W[x] || 1);
+    const tot = w.reduce((a, b) => a + b, 0);
+    // Por restos mayores en cuartos: cada apartado, su parte entera de cuartos; los que sobran, a los de mayor resto (a
+    // igualdad, al de más peso y luego al primero).
+    const U = Math.round(pts * 4);
+    const exact = w.map((x) => (U * x) / tot);
+    const units = exact.map((x) => Math.floor(x + 1e-9));
+    let left = U - units.reduce((a, b) => a + b, 0);
+    const order = items.map((x, i) => i).sort((i, j) => (exact[j] - units[j]) - (exact[i] - units[i]) || w[j] - w[i] || i - j);
+    for (const i of order) { if (left <= 0) break; units[i]++; left--; }
+    return Object.fromEntries(items.map((x, i) => [x, units[i] / 4]));
   }
 
   // ---------- documentos (plan §0, §3, P2 y P3; análisis H2, H3 y H7) ----------
   const APP = 'https://josemagalan.github.io/project-network-lab/cpm.html';
+  // Qué casillas de core/probgrade pide cada apartado de probabilidad (los ejemplos y los números de la rúbrica, F6a).
+  const PROB_WANT = {
+    tcl: { moments: (f) => /\.(te|var)$/.test(f) && !f.startsWith('r.'), path: (f) => f === 'path', project: (f) => f === 'mu' || f === 'var', prob: (f) => f === 'z' || f === 'p', deadline: (f) => f === 'zp' || f === 'Tp', route: (f) => f.startsWith('r.') || f === 'both' },
+    disc: { combos: (f) => /^c\d+\./.test(f), mean: (f) => f === 'mean', pT: (f) => f === 'pT', crit: (f) => /^[^c].*\.crit$|^c[^\d].*\.crit$/.test(f) || (/\.crit$/.test(f) && !/^c\d+\./.test(f)) },
+    rep: { reps: (f) => /^r\d+\.T$/.test(f), marks: (f) => /^r\d+\.crit$/.test(f), pT: (f) => f === 'pT', crit: (f) => /\.crit$/.test(f) && !/^r\d+\./.test(f) },
+  };
+  const DRAWS = ['roy', 'pert', 'det'];   // las partes que piden dibujar o marcar sobre una red (F6a, hojas para dibujar)
   const PAPER_DX = 95;                 // dibujo compacto de las redes en papel (T001)
   const WIDE = 829;                    // ancho (px) por encima del cual una red va en su página girada (P2)
   const PAPER_MAX = 1120;              // ancho máximo de una red: 8 pt en la página girada de carta (T012; net-svg baja dx lo justo)
@@ -738,6 +764,7 @@
         for (const x of X.rows) { v[`${x.id}.te`] = t.mom[x.id].te; v[`${x.id}.var`] = t.mom[x.id].var; }
         r.moments = [{ p: tr('exam.rub.moments') }];
       }
+      const mEnd = { s: s.length, o: o2.length };   // F6a (D3, P-A1): hasta aquí, «Medias y varianzas»
       if (ti.includes('path')) { s.push({ p: tr('ask.path') }, { box: 1 }); v.path = t.path.slice(); r.path = [{ p: tr('exam.rub.path') }]; }
       if (ti.includes('project')) { s.push({ p: tr('ask.mu') }, { box: 1 }, { p: tr('ask.var') }, { box: 1 }); v.mu = t.mu; v.var = t.var; r.project = [{ p: tr('exam.rub.project') }]; }
       if (ti.includes('path') || ti.includes('project')) o2.push({ p: tr('sol.tclPath', { path: t.path.join(SEP), mu: n2(t.mu), var: n2(t.var) }) });
@@ -761,7 +788,7 @@
         Object.assign(v, { 'r.mu': R0.mu, 'r.var': R0.var, 'r.z': R0.z, 'r.p': R0.p, both: R0.both });
         r.route = [{ p: tr('exam.rub.route') }];
       }
-      return { s, o: o2, r, v };
+      return { s, o: o2, r, v, mEnd };
     };
     P.read = () => {
       const X = model.read; const so = PG().solve('read', X); const ri = it.read;
@@ -927,9 +954,7 @@
     function probExampleOf(kind) {
       const X = model[kind];
       const so = PG().solve(kind, X);
-      const want = { tcl: { moments: (f) => /\.(te|var)$/.test(f) && !f.startsWith('r.'), path: (f) => f === 'path', project: (f) => f === 'mu' || f === 'var', prob: (f) => f === 'z' || f === 'p', deadline: (f) => f === 'zp' || f === 'Tp', route: (f) => f.startsWith('r.') || f === 'both' },
-        disc: { combos: (f) => /^c\d+\./.test(f), mean: (f) => f === 'mean', pT: (f) => f === 'pT', crit: (f) => /^[^c].*\.crit$|^c[^\d].*\.crit$/.test(f) || (/\.crit$/.test(f) && !/^c\d+\./.test(f)) },
-        rep: { reps: (f) => /^r\d+\.T$/.test(f), marks: (f) => /^r\d+\.crit$/.test(f), pT: (f) => f === 'pT', crit: (f) => /\.crit$/.test(f) && !/^r\d+\./.test(f) } }[kind];
+      const want = PROB_WANT[kind];
       const fields = PGR().fields(kind, X).filter((f) => it[kind].some((x) => want[x] && want[x](f)));
       const fmt = (x) => (Array.isArray(x) ? x.join(', ') : String(x));
       const right = {};
@@ -978,18 +1003,83 @@
       P.lag = () => XL().part(lagT, it.lag, ctx, { dx: PAPER_DX, maxW: PAPER_MAX, wide: (svg) => widthOf(svg) > WIDE });
     }
 
+    // ---------- F6a (D2): los números de cada criterio de la rúbrica ----------
+    // Cuántas casillas, actividades, sucesos o valores tiene cada apartado (de los valores de la solución) y lo que vale
+    // cada uno con los puntos del apartado; ROY y PERT, con las reglas de core/roycheck; el detective y las críticas, por
+    // mitades. null si el apartado no lleva línea.
+    // Hasta tres decimales; «≈» si no es exacto (0,5 entre 37 casillas: ≈ 0,014).
+    const pv = (x) => { const r = Math.round(x * 1000) / 1000; return `${Math.abs(r - x) > 1e-9 ? '≈ ' : ''}${I.numText(lang, r, 3)}`; };
+    const cnt = (V, re) => Object.keys(V || {}).filter((k) => re.test(k)).length;
+    const probN = (kind, x) => PGR().fields(kind, model[kind]).filter((f) => PROB_WANT[kind][x] && PROB_WANT[kind][x](f)).length;
+    function numLine(p, x, V, pts) {
+      const line = (k, prm) => ({ p: tr(`exam.rub.num.${k}`, prm) });
+      const each = (k, n) => (n ? line(n === 1 ? 'one' : k, { v: pv(pts / n), n, pts: pv(pts) }) : null);
+      const half = pts / 2;
+      if (p === 'stmt') return each('acts', cnt(V, /\.preds$/));
+      if (p === 'roy') return line('roy', { pts: pv(pts), n: V.arcs.length, half: pv(half) });
+      if (p === 'pert') {
+        // Las precedencias inmediatas, como las cuenta core/roycheck.pertHits (sin las redundantes de la tabla; revisión F1).
+        const m = RC().pertHits({ events: [], arcs: [], dummies: [] }, sol.project).total;
+        return line('pert', { pts: pv(pts), n: V.dummies, d: pv(pts * 0.05), dmax: pv(pts * 0.2), m, max: pv(pts * 0.6) });
+      }
+      if (p === 'det') { const n = V.errors.length; return line('det', { v: pv(pts / n), n, h: pv(pts / n / 2), pts: pv(pts) }); }
+      // Con la red PERT del alumno, sus sucesos son los de su red: la línea da lo de la red de la solución como referencia
+      // (revisión F2).
+      if (p === 'times' && x === 'events') { const n = cnt(V, /^e\d+\.(TE|TL|slack)$/); return n && ownNet ? line('cellsOwn', { v: pv(pts / n), n, pts: pv(pts) }) : each('cells', n); }
+      if (p === 'times') return each('cells', cnt(V, /^(?!e\d+\.).*\.(ES|EF|LS|LF)$/) + ('dur' in V ? 1 : 0));
+      if (p === 'floats') {
+        if (x === 'floats') return each('cells', cnt(V, /\.(TF|FF|IF)$/));
+        if (x === 'sf') return each('cells', cnt(V, /\.SF$/));
+        const acts = sol.project.activities.length;
+        return line('crit', { half: pv(half), v: pv(half / acts), n: acts, w: pv(half / Math.max(1, V.paths.length)) });
+      }
+      if (p === 'minDummy') return line('all', { v: pv(pts) });
+      if (p === 'succ') { const n = cnt(V, /\.succ$/); return n && ownNet ? line('eventsOwn', { v: pv(pts / n), n, pts: pv(pts) }) : each('events', n); }
+      if (p === 'tcl' || p === 'disc' || p === 'rep') return each('values', probN(p, x));
+      if (p === 'read') return each('values', x === 'questions' ? cnt(V, /^q\./) : 1);
+      if (p === 'lag') {
+        if (x === 'lagTimes') return each('cells', cnt(V, /\.(ES|EF|LS|LF)$/) + ('dur' in V ? 1 : 0));
+        if (x === 'lagFloats') return each('cells', cnt(V, /\.(TF|FF)$/));
+        if (x === 'lagCls') return each('acts', Object.keys(V.classes || {}).length);
+        const acts = lagT.rows.length;
+        return line('lagCrit', { half: pv(half), v: pv(half / acts), n: acts, w: pv(half / Math.max(1, V.critRels.length)) });
+      }
+      return null;
+    }
+
     // ---------- montaje ----------
-    for (const p of c.parts) {
-      const part = P[p]();
-      values[p] = part.v;
-      const title = tr(`exam.part.${p}`);
-      const mark = () => ({ part: p, title, pts: points[p].pts });
+    // F6a (D3, P-A1): con «Probabilidad» (con sus medias) y «Tiempos» u «Holguras», «Medias y varianzas» va delante, como
+    // una pieza aparte de la parte de probabilidad; el resto de la parte sigue en su sitio. Los puntos son los de hoy.
+    const splitT = has('tcl') && it.tcl.includes('moments') && (has('times') || has('floats'));
+    let tclDone = null;
+    const pieceOf = (p) => {
+      if (!splitT || p !== 'tcl' && p !== 'tclM') return null;
+      if (!tclDone) tclDone = P.tcl();
+      const { s: S, o: O, r: R, v: V, mEnd } = tclDone;
+      const mPts = points.tcl.items.moments;
+      return p === 'tclM'
+        ? { part: { s: S.slice(0, mEnd.s), o: O.slice(0, mEnd.o), r: { moments: R.moments }, v: V }, title: tr(tclRestOn ? 'exam.part.tclMoments' : 'exam.part.tcl'), pts: mPts, items: ['moments'], piece: tclRestOn ? 1 : undefined }
+        : { part: { s: S.slice(mEnd.s), o: O.slice(mEnd.o), r: R, v: V }, title: tr('exam.part.tclRest'), pts: Math.round((points.tcl.pts - mPts) * 4) / 4, items: it.tcl.filter((x) => x !== 'moments'), piece: 2 };
+    };
+    // Sin más apartados de probabilidad que las medias, la parte entera va delante (no hay resto).
+    const tclRestOn = splitT && it.tcl.some((x) => x !== 'moments');
+    // Las medias, tras «Del enunciado a la tabla» si lo hay (sus datos están ahí; revisión F5), y si no, delante.
+    const order = splitT ? c.parts.filter((x) => x !== 'tcl' || tclRestOn) : c.parts;
+    if (splitT) order.splice(order[0] === 'stmt' ? 1 : 0, 0, 'tclM');
+    for (const p of order) {
+      const piece = pieceOf(p);
+      const part = piece ? piece.part : P[p]();
+      const key = piece ? 'tcl' : p;
+      values[key] = part.v;
+      const title = piece ? piece.title : tr(`exam.part.${p}`);
+      const mark = () => (piece ? Object.assign({ part: 'tcl', title, pts: piece.pts }, piece.piece ? { piece: piece.piece } : {}) : { part: p, title, pts: points[p].pts });
       student.push(mark(), ...part.s);
       solution.push(mark(), ...part.o);
       rubric.push(mark());
-      const items = it[p] || [p];
+      const items = piece ? piece.items : it[p] || [p];
       for (const x of items) {
-        rubric.push({ item: x, part: p, pts: points[p].items[x] }, ...((part.r && part.r[x]) || [{ p: tr(`exam.rub.${p}`) }]));
+        const num = numLine(key, x, part.v, points[key].items[x]);
+        rubric.push({ item: x, part: key, pts: points[key].items[x] }, ...((part.r && part.r[x]) || [{ p: tr(`exam.rub.${key}`) }]), ...(num ? [num] : []));
       }
       if (((p === 'times' && withT()) || (p === 'floats' && !withT())) && !calcExample) {
         calcExample = true;
@@ -997,7 +1087,7 @@
         if (ex) rubric.push(ex);
       }
       if (p === 'lag' && part.ex) rubric.push(part.ex);
-      if (['tcl', 'disc', 'rep'].includes(p)) {
+      if (['tcl', 'disc', 'rep'].includes(p)) {   // con la pieza aparte, el ejemplo va con el resto de la parte
         const ex = probExampleOf(p);
         if (ex) rubric.push(ex);
       }
@@ -1012,7 +1102,10 @@
     // El de «Desfases», aparte y siempre en el enunciado (su tabla no es la respuesta de nada; notas A1 y A6).
     if (lagLink && extras.qr) student.push({ link: lagLink, lag: true, alone: !student.some((b) => 'link' in b) });
     if (has('tcl') && extras.normal) student.push({ annex: 'normal' });
-    if (extras.grid) student.push({ annex: 'grid', w: GRID.aon[gridLv][0], h: GRID.aon[gridLv][1] });
+    // F6a (D5, P-B): las hojas para dibujar, solo si alguna parte dibuja (ROY, PERT o Detective).
+    // También cuando el alumno trabaja «Sobre tu red PERT» sin la parte que la construye (revisión F6).
+    const ownDraw = stmtOn && !has('pert') && ((has('times') && it.times.includes('events')) || has('succ'));
+    if (extras.grid && (c.parts.some((p) => DRAWS.includes(p)) || ownDraw)) student.push({ annex: 'grid', w: GRID.aon[gridLv][0], h: GRID.aon[gridLv][1] });
     const meta = { letter: model.letter || 'A', seed: model.seed, sdUsed: model.sdUsed, example: model.example || null, level: o.level };
     const out = { ok: true, meta, student, solution, rubric, values, points, link };
     if (lagT) { out.lagLink = lagLink; out.meta.lag = { level: lagT.level, seed: lagT.seed }; }
@@ -1064,7 +1157,7 @@
 
   const api = { PARTS, ITEMS, LEVELS, MAX_MODELS, TRIES_EXAM, MODEL_STEP, SEED_MAX, EXAMPLES, STRUCT_ONLY, partsOf, detOwnEx, check, stagesOf,
     modelSeed, start, step, result, project, models, APP, PAPER_DX, PAPER_MAX, WIDE, GRID, OWN, gridLevel, points, itemPoints, document,
-    PAPER_BODY, fitsPaper, paperFit };
+    PAPER_BODY, fitsPaper, paperFit, WORK, DRAWS };
   root.PNL = root.PNL || {};
   root.PNL.exam = api;
   if (isNode) module.exports = api;

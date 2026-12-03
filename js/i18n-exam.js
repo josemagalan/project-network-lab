@@ -22,6 +22,7 @@
       lead: 'Genera con una semilla un examen en papel sobre un solo proyecto: el enunciado del alumno, la solución completa y la rúbrica, con los puntos y cómo aplicar el error consecuente. Se imprime o se guarda como PDF desde el navegador.',
       level: 'Nivel', seed: 'Semilla', models: 'Modelos',
       parts: 'Partes, apartados y puntos', partsHint: 'En el orden del recorrido; cada parte usa lo que el alumno hizo antes. Desmarca un apartado para quitarlo.',
+      pertEvents: 'Con «Construir la red PERT» y «Tiempos de los sucesos», cada alumno numera su propia red: sus sucesos se corrigen con su red, examen a examen.',
       group: { calc: 'Lo determinista', build: 'Construir las redes', det: 'Detective', prob: 'Probabilidad y Montecarlo', lag: 'Precedencias generalizadas' },
       itemsOf: 'Apartados de «{part}»', pointsOf: 'Puntos de «{part}»',
       total: 'Total: {n} puntos', sumWarn: 'Los puntos suman {n}, no 10. Puedes imprimir igual.', reset: 'Volver a la propuesta',
@@ -107,7 +108,7 @@
       },
     },
     head: {
-      name: 'Nombre y apellidos', id: 'Identificación', page: 'Página {p} de {n}', foot: 'Modelo {l} · semilla {s}', footEx: 'Modelo {l} · {name}',
+      name: 'Nombre y apellidos', id: 'Identificación', page: 'Página {p} de {n}', foot: 'Modelo {l} · semilla {s}', footEx: 'Modelo {l} · {name}', footStudent: 'Modelo {l}',
       instructions: 'Responde en el propio examen y justifica los resultados. Puedes usar calculadora.',
       points: '({n} puntos)', point: '(1 punto)', partTitle: 'Parte {i} · {t}',
       link: 'Después del examen, repasa este mismo proyecto en el laboratorio, con la solución paso a paso:',
@@ -124,6 +125,7 @@
     part: {
       stmt: 'Del enunciado a la tabla', roy: 'Construir la red ROY', pert: 'Construir la red PERT', det: 'Detective', times: 'Tiempos',
       floats: 'Holguras y caminos críticos', minDummy: 'Mínimo de ficticias', succ: 'Sucesores de cada suceso', tcl: 'Probabilidad (TCL)',
+      tclMoments: 'Probabilidad (TCL): medias y varianzas', tclRest: 'Probabilidad (TCL), continuación',
       read: 'Leer una simulación', disc: 'Discretas a mano', rep: 'Réplicas a mano',
       // F5j (T005): la parte de desfases y sus apartados (el resto de sus textos, en i18n-examlag, con su familia).
       lag: 'Desfases',
@@ -190,7 +192,19 @@
       detErr: 'Error {i}: {text}', mcq: '{q} {a}.',
     },
     rub: {
-      intro: 'Puntos de cada apartado y criterios de corrección. Los puntos de una parte se reparten a partes iguales entre sus apartados.',
+      intro: 'Puntos de cada apartado y criterios de corrección. Los puntos de una parte se reparten entre sus apartados según el trabajo de cada uno (las columnas que hay que rellenar), en cuartos de punto; dentro de cada apartado, como dice su criterio.',
+      // F6a (D2): los números de cada criterio ({v}: lo que vale cada casilla, actividad, suceso o valor; sin unidades).
+      num: {
+        cells: 'Cada casilla vale {v} ({pts} entre {n} casillas).', acts: 'Cada actividad vale {v} ({pts} entre {n} actividades).', events: 'Cada suceso vale {v} ({pts} entre {n} sucesos).',
+        values: 'Cada valor pedido vale {v} ({pts} entre {n} valores).', one: 'Vale {v}.', all: 'Todo o nada: {v}.',
+        roy: 'Nota: {pts} × máx(0, aciertos − arcos falsos) / {n}. Los {n} son las precedencias inmediatas y las uniones con Inicio y Fin; un acierto, una precedencia que la red da (por un camino) o una unión dibujada con su propia flecha. Un arco al revés cuenta solo como la precedencia que falta. Con un ciclo, {half} como mucho.',
+        cellsOwn: 'Cada casilla de la red del alumno vale lo mismo: {pts} entre sus casillas, tres por suceso. Con la red de referencia de la solución, {n} casillas: {v} cada una.',
+        eventsOwn: 'Cada suceso de la red del alumno del que sale algo vale lo mismo: {pts} entre ellos. Con la red de referencia de la solución, {n} sucesos: {v} cada uno.',
+        pert: 'Correcta: {pts} con {n} ficticias como mucho; cada ficticia de más resta {d} (hasta {dmax}). Incorrecta: {pts} × las precedencias inmediatas que representa / {m}, con un tope de {max}.',
+        det: 'Cada error vale {v} ({pts} entre {n} errores): entero, o la mitad ({h}); cada falsa alarma resta {h} (mínimo 0).',
+        crit: 'Actividades: {half}, {v} por cada marca bien ({n} actividades). Caminos: {half}; cada camino crítico que falta o sobra resta {w} (mínimo 0).',
+        lagCrit: 'Actividades: {half}, {v} por cada marca bien ({n} actividades). Relaciones: {half}; cada relación crítica repasada vale {w} y cada relación falsa resta {w} (mínimo 0).',
+      },
       carriedRule: 'Error consecuente: un valor que usa un dato equivocado del propio alumno, pero está bien calculado con ese dato, cuenta como bueno. Se comprueba con los datos del alumno, no con los de la solución; el dato equivocado sí se penaliza.',
       stmt: 'Por actividad: sus predecesoras inmediatas. Una precedencia redundante (que ya se deduce de otras) no resta; una que el enunciado no da, sí.',
       roy: 'Se compara con la tabla de precedencias: cada arco que falta o sobra resta; uno redundante (otro camino ya implica su precedencia) no resta. Inicio va a las actividades sin predecesoras y llegan a Fin las que no tienen sucesoras.',
@@ -233,6 +247,7 @@
       lead: 'Generate from a seed a paper exam on a single project: the student’s statement, the full solution and the marking guide, with the points and how to apply carried errors. Print it or save it as PDF from the browser.',
       level: 'Level', seed: 'Seed', models: 'Versions',
       parts: 'Parts, items and points', partsHint: 'In course order; each part uses what the student did before. Untick an item to leave it out.',
+      pertEvents: 'With “Build the AOA network” and “Event times”, each student numbers their own network: their events are marked against it, exam by exam.',
       group: { calc: 'Deterministic', build: 'Build the networks', det: 'Detective', prob: 'Probability and Monte Carlo', lag: 'Generalised precedences' },
       itemsOf: 'Items of “{part}”', pointsOf: 'Points for “{part}”',
       total: 'Total: {n} points', sumWarn: 'The points add up to {n}, not 10. You can still print.', reset: 'Back to the proposal',
@@ -318,7 +333,7 @@
       },
     },
     head: {
-      name: 'Full name', id: 'ID', page: 'Page {p} of {n}', foot: 'Version {l} · seed {s}', footEx: 'Version {l} · {name}',
+      name: 'Full name', id: 'ID', page: 'Page {p} of {n}', foot: 'Version {l} · seed {s}', footEx: 'Version {l} · {name}', footStudent: 'Version {l}',
       instructions: 'Answer on the exam itself and show your working. You may use a calculator.',
       points: '({n} points)', point: '(1 point)', partTitle: 'Part {i} · {t}',
       link: 'After the exam, review this same project in the lab, with the step-by-step solution:',
@@ -335,6 +350,7 @@
     part: {
       stmt: 'From statement to table', roy: 'Build the AON network', pert: 'Build the AOA network', det: 'Detective', times: 'Times',
       floats: 'Floats and critical paths', minDummy: 'Fewest dummies', succ: 'What leaves each event', tcl: 'Probability (CLT)',
+      tclMoments: 'Probability (CLT): means and variances', tclRest: 'Probability (CLT), continued',
       read: 'Read a simulation', disc: 'Discrete by hand', rep: 'Runs by hand',
       lag: 'Lags',
     },
@@ -399,7 +415,18 @@
       detErr: 'Error {i}: {text}', mcq: '{q} {a}.',
     },
     rub: {
-      intro: 'Points of each item and marking criteria. A part’s points are shared equally among its items.',
+      intro: 'Points of each item and marking criteria. A part’s points are shared among its items according to the work in each (the columns to fill in), in quarter points; within each item, as its criterion says.',
+      num: {
+        cells: 'Each cell is worth {v} ({pts} over {n} cells).', acts: 'Each activity is worth {v} ({pts} over {n} activities).', events: 'Each event is worth {v} ({pts} over {n} events).',
+        values: 'Each value asked for is worth {v} ({pts} over {n} values).', one: 'Worth {v}.', all: 'All or nothing: {v}.',
+        roy: 'Mark: {pts} × max(0, hits − false arcs) / {n}. The {n} are the immediate precedences and the links to Start and End; a hit is a precedence the network gives (through a path) or a link drawn with its own arc. A reversed arc counts only as the missing precedence. With a cycle, {half} at most.',
+        cellsOwn: 'Each cell of the student’s network is worth the same: {pts} over its cells, three per event. With the solution’s reference network, {n} cells: {v} each.',
+        eventsOwn: 'Each event of the student’s network that something leaves is worth the same: {pts} over them. With the solution’s reference network, {n} events: {v} each.',
+        pert: 'Correct: {pts} with {n} dummies at most; each extra dummy loses {d} (up to {dmax}). Incorrect: {pts} × the immediate precedences it represents / {m}, capped at {max}.',
+        det: 'Each error is worth {v} ({pts} over {n} errors): in full, or half ({h}); each false alarm loses {h} (minimum 0).',
+        crit: 'Activities: {half}, {v} for each right mark ({n} activities). Paths: {half}; each missing or extra critical path loses {w} (minimum 0).',
+        lagCrit: 'Activities: {half}, {v} for each right mark ({n} activities). Relations: {half}; each traced critical relation is worth {w} and each false relation loses {w} (minimum 0).',
+      },
       carriedRule: 'Carried error: a value that uses a wrong figure of the student’s own, but is correctly worked out from it, counts as right. Check it with the student’s figures, not the solution’s; the wrong figure itself loses its marks.',
       stmt: 'Per activity: its immediate predecessors. A redundant precedence (implied by others) does not lose marks; one the statement does not give does.',
       roy: 'Compare with the precedence table: each missing or extra arc loses marks; a redundant one (already implied by another path) does not. Start goes to the activities with no predecessors and those with no successors go to End.',

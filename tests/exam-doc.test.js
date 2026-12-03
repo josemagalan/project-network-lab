@@ -64,12 +64,28 @@ function make(o, c) {
   return { m, d: E.document(Object.assign({ letter: 'A' }, m), o, cc) };
 }
 /** Los bloques de una parte en un documento: de su marca a la siguiente marca o anexo. */
+// F6a (D3, P-A1): una parte puede ir en dos piezas (la de probabilidad, con sus medias delante): sus bloques, juntos.
 function partOf(blocks, p) {
-  const i = blocks.findIndex((b) => b.part === p);
-  if (i < 0) return null;
-  const j = blocks.findIndex((b, k) => k > i && (kind(b) === 'part' || kind(b) === 'annex'));
-  return blocks.slice(i + 1, j < 0 ? blocks.length : j);
+  const out = [];
+  let found = false;
+  blocks.forEach((b, i) => {
+    if (b.part !== p || kind(b) !== 'part') return;
+    found = true;
+    const j = blocks.findIndex((x, k) => k > i && (kind(x) === 'part' || kind(x) === 'annex'));
+    out.push(...blocks.slice(i + 1, j < 0 ? blocks.length : j));
+  });
+  return found ? out : null;
 }
+// El orden de las piezas: con «Probabilidad» (con sus medias) y «Tiempos» u «Holguras», las medias delante, o tras el
+// enunciado si lo hay (F6a, P-A1).
+const pieceOrder = (c) => {
+  const split = c.parts.includes('tcl') && c.items.tcl.includes('moments') && (c.parts.includes('times') || c.parts.includes('floats'));
+  if (!split) return c.parts;
+  const rest = c.items.tcl.some((x) => x !== 'moments');
+  const out = c.parts.filter((p) => p !== 'tcl' || rest);
+  out.splice(out[0] === 'stmt' ? 1 : 0, 0, 'tcl');   // tras «Del enunciado a la tabla», que da sus datos (revisión F6a, F5)
+  return out;
+};
 const beforeParts = (blocks) => blocks.slice(0, Math.max(0, blocks.findIndex((b) => kind(b) === 'part')));
 const tables = (blocks) => blocks.filter((b) => kind(b) === 'table').map((b) => b.table);
 const svgs = (blocks) => blocks.filter((b) => kind(b) === 'svg');
@@ -205,8 +221,9 @@ test('exam-doc · document: tres documentos en bloques, las partes en orden en l
     assert.ok(Array.isArray(d[doc]) && d[doc].length, doc);
     for (const b of d[doc]) assert.ok(kind(b), `${doc}: bloque sin tipo ${JSON.stringify(b).slice(0, 80)}`);
     const marks = d[doc].filter((b) => kind(b) === 'part');
-    assert.deepEqual(marks.map((b) => b.part), c.parts, doc);
-    for (const b of marks) assert.equal(b.pts, d.points[b.part].pts, `${doc} ${b.part}`);
+    assert.deepEqual(marks.map((b) => b.part), pieceOrder(c), doc);
+    // Los puntos de cada parte, los de su marca (o la suma de sus dos piezas).
+    for (const p of c.parts) assert.ok(Math.abs(marks.filter((b) => b.part === p).reduce((t, b) => t + b.pts, 0) - d.points[p].pts) < 1e-9, `${doc} ${p}`);
     for (const t of tables(d[doc])) for (const row of t.rows) assert.equal(row.length, t.head.length, `${doc}: fila de otro ancho`);
   }
   // Las celdas en blanco solo en el enunciado, y la tabla las anuncia.
@@ -400,9 +417,10 @@ test('exam-doc · points: la propuesta suma 10, de 0,25 en 0,25, con los pesos d
   }
 });
 
-test('exam-doc · itemPoints: a partes iguales, de 0,25 en 0,25, el resto al primero; suman los de la parte', () => {
-  assert.deepEqual(E.itemPoints('floats', 2.5, ['floats', 'sf', 'critical']), { floats: 1, sf: 0.75, critical: 0.75 });
-  assert.deepEqual(E.itemPoints('times', 4, ['times', 'events']), { times: 2, events: 2 });
+// F6a (D2): según el trabajo de cada apartado (E.WORK), en cuartos por restos mayores (antes, a partes iguales).
+test('exam-doc · itemPoints: según el trabajo de cada apartado, de 0,25 en 0,25 por restos mayores; suman los de la parte', () => {
+  assert.deepEqual(E.itemPoints('floats', 2.5, ['floats', 'sf', 'critical']), { floats: 1.5, sf: 0.5, critical: 0.5 });
+  assert.deepEqual(E.itemPoints('times', 4, ['times', 'events']), { times: 2.25, events: 1.75 });
   assert.deepEqual(E.itemPoints('roy', 1.75, null), { roy: 1.75 });
   for (const pts of [0, 0.25, 0.5, 1, 1.75, 3.25, 10]) {
     for (const items of [['a'], ['a', 'b'], ['a', 'b', 'c'], ['a', 'b', 'c', 'd', 'e', 'f']]) {
@@ -546,13 +564,17 @@ test('exam-doc · el ejemplo de error consecuente arrastra pocas casillas y las 
 
 // ---------- anexos, enlace y QR (AC10, AC11; P3, H3) ----------
 
-test('exam-doc · anexos: la tabla de la normal solo con el TCL y marcada; las hojas para dibujar y el enlace, si se marcan', () => {
+// F6a (D5, P-B): las hojas para dibujar, marcadas y solo con una parte que dibuja (ROY, PERT o Detective).
+test('exam-doc · anexos: la tabla de la normal solo con el TCL y marcada; las hojas para dibujar, marcadas y con una parte que dibuja; el enlace, si se marca', () => {
   const cases = [
-    [['times', 'tcl'], { id: true, normal: true, grid: true, qr: true }, { normal: 1, grid: 1, link: 1 }],
+    [['times', 'tcl'], { id: true, normal: true, grid: true, qr: true }, { normal: 1, grid: 0, link: 1 }],
     [['times', 'tcl'], { id: true, normal: false, grid: false, qr: false }, { normal: 0, grid: 0, link: 0 }],
-    [['times', 'floats', 'rep'], { id: true, normal: true, grid: true, qr: true }, { normal: 0, grid: 1, link: 1 }],
+    [['times', 'floats', 'rep'], { id: true, normal: true, grid: true, qr: true }, { normal: 0, grid: 0, link: 1 }],
     [['roy', 'read'], undefined, { normal: 0, grid: 1, link: 1 }],
-    [['tcl'], undefined, { normal: 1, grid: 1, link: 1 }],
+    [['roy', 'read'], { id: true, normal: true, grid: false, qr: true }, { normal: 0, grid: 0, link: 1 }],
+    [['pert', 'tcl'], undefined, { normal: 1, grid: 1, link: 1 }],
+    [['det'], undefined, { normal: 0, grid: 1, link: 1 }],
+    [['tcl'], undefined, { normal: 1, grid: 0, link: 1 }],
   ];
   for (const [parts, extras, want] of cases) {
     const { d } = make(opts({ level: 'easy', seed: 14, parts, extras }));

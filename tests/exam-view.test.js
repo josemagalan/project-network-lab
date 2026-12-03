@@ -190,7 +190,7 @@ test('F3f T012 · units: la clase de cada pieza, lo ancho (más de 829 px) y lo 
     { page: true }, { link: 'https://x.test/#a' }, { annex: 'normal' }, { annex: 'grid', w: 1000, h: 640 },
   ];
   const us = EV.units(blocks, ctx);
-  assert.deepEqual(us.map((u) => u.kind), ['pre', 'pre', 'pre', 'part', 'in', 'in', 'part', 'in', 'in', 'in', 'in', 'part', 'in', 'in', 'in', 'in', 'in', 'in', 'break', 'tail', 'tail', 'tail']);
+  assert.deepEqual(us.map((u) => u.kind), ['pre', 'pre', 'pre', 'part', 'in', 'in', 'part', 'in', 'in', 'in', 'in', 'part', 'in', 'in', 'in', 'in', 'in', 'in', 'break', 'end', 'tail', 'tail']);   // el enlace, 'end' (F6a, revisión F4)
   assert.deepEqual(us.map((u) => !!u.wide), [false, false, false, false, false, true, false, false, true, false, false, false, false, false, false, false, false, false, false, false, false, true]);
   assert.deepEqual(us.map((u) => !!u.keep), [false, true, false, true, true, false, true, true, false, false, false, true, true, true, false, true, false, false, false, false, false, false]);
   // Cada pieza, un solo elemento (el anexo: su título y su tabla juntos), con su número; las de una parte, con su parte.
@@ -248,6 +248,18 @@ test('F3f T012 · layout: los anexos empiezan en una página nueva (el ancho, en
   const O = { gap: 0, noteH: 20 };
   const items = [it(10, 'break'), it(50, 'part', { keep: true }), it(100), it(10, 'break'), it(10, 'break'), it(50, 'part', { keep: true }), it(100), it(80, 'tail'), it(600, 'tail'), it(700, 'tail', { wide: true }), it(300, 'tail')];
   assert.deepEqual(shape(EV.layout(items, 1000, O)), ['1 2', '5 6', '7 8', 'R9', '10']);
+});
+
+test('F6a A2 (revisión F4) · layout: el enlace va al final de la última hoja con contenido si cabe, y si no en una nueva; los anexos, en hoja nueva', () => {
+  const O = { gap: 0, noteH: 20 };
+  // Cabe (300 + 100 ≤ 1000): en la misma hoja; los dos enlaces seguidos, también; el anexo, aparte.
+  assert.deepEqual(shape(EV.layout([it(100, 'pre'), it(100, 'part', { keep: true }), it(100), it(100, 'end'), it(100, 'end'), it(300, 'tail')], 1000, O)), ['0 1 2 3 4', '5']);
+  // No cabe (900 + 150 > 1000): en una hoja nueva, sola.
+  assert.deepEqual(shape(EV.layout([it(100, 'part', { keep: true }), it(800), it(150, 'end')], 1000, O)), ['0 1', '2']);
+  // El caso del refutador: 1000 de alto, 100 + 100 + 50 y el enlace de 50 → una sola hoja.
+  assert.deepEqual(shape(EV.layout([it(100, 'pre'), it(100, 'part'), it(50, 'in'), it(50, 'end')], 1000, O)), ['0 1 2 3']);
+  // Con una hoja girada pendiente (el aviso en la última hoja), el enlace va tras ella, en una nueva: no cambia el orden.
+  assert.deepEqual(shape(EV.layout([it(100, 'part', { keep: true }), it(400, 'in', { wide: true }), it(100), it(50, 'end')], 1000, O)), ['0 n1 2', 'R1', '3']);
 });
 
 test('F3f T012 · layout: una pieza más alta que la página va sola en la suya y se marca (over)', () => {

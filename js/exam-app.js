@@ -39,8 +39,9 @@
   const HEAD_FIELDS = ['subject', 'call', 'date', 'duration', 'instructions'];
   const HEADER_MAX = 600;
   const EXTRAS = 'ingq';
+  // F6a (D1): ea por defecto sin «q» (el enlace y el QR del enunciado, desmarcados).
   const DEFAULTS = {
-    lang: 'es', nota: 'en', ep: ['times', 'floats'], lv: 'medium', sd: 1, em: 1, eq: [], pt: {}, ee: '', et: null, ed: 'aon', ea: EXTRAS,
+    lang: 'es', nota: 'en', ep: ['times', 'floats'], lv: 'medium', sd: 1, em: 1, eq: [], pt: {}, ee: '', et: null, ed: 'aon', ea: 'ing',
     eh: { subject: '', call: '', date: '', duration: '', instructions: '' }, pp: 'a4', dv: 's', mi: 0,
   };
   /** Los grupos de la tabla de partes (tablero 107). */
@@ -127,6 +128,16 @@
     return { state: s, warning };
   }
 
+  /** F6a (revisión F7): un enlace de antes de la F6a, sin sd y con alguna clave del examen además de lang y nota: era el
+   *  examen de la semilla 1 (encode no la escribía), y se lee así. La página escribe siempre sd desde la F6a. */
+  const legacyLink = (hash) => {
+    const hs = String(hash || '');
+    const keys = hs.replace(/^#/, '').split('&').map((p) => p.split('=')[0]);
+    return !/(^#|&)sd=/.test(hs) && keys.some((k) => KEYS.includes(k) && k !== 'lang' && k !== 'nota');
+  };
+  /** Una semilla al azar para un examen nuevo (F6a, D1): crypto.getRandomValues, de 1 a SEED_MAX. */
+  const randomSeed = () => 1 + (root.crypto.getRandomValues(new Uint32Array(1))[0] % E.SEED_MAX);
+
   /** El estado de un enlace: el idioma del «#», si no el de ?lang= y si no el del navegador (como moodle.html). */
   function load(hash, search, navLang) {
     const r = decode(hash);
@@ -144,11 +155,12 @@
   }
 
   /** El «#» canónico: idioma y notación siempre; lo demás, solo si no es el valor por defecto, en el orden de §3. */
-  function encode(s) {
+  function encode(s, o) {
     const out = [`lang=${s.lang}`, `nota=${s.nota}`];
     if (!sameList(s.ep, DEFAULTS.ep)) out.push(`ep=${s.ep.join('-')}`);
     if (s.lv !== DEFAULTS.lv) out.push(`lv=${s.lv}`);
-    if (s.sd !== DEFAULTS.sd) out.push(`sd=${s.sd}`);
+    // F6a (D1): la página escribe siempre la semilla (o.seed), también la 1: sin ella en el enlace, se elige otra al azar.
+    if (s.sd !== DEFAULTS.sd || (o && o.seed)) out.push(`sd=${s.sd}`);
     if (s.em !== DEFAULTS.em) out.push(`em=${s.em}`);
     if (s.eq.length) out.push(`eq=${s.eq.join('-')}`);
     const pt = E.PARTS.filter((p) => p in s.pt);
@@ -275,12 +287,16 @@
   }
 
   // ---------- el papel (T012) ----------
-  /** La regla @page del papel elegido: A4 o carta, con márgenes de 15 mm (plan P2). */
-  const pageCss = (pp) => `@page { size: ${pp === 'letter' ? 'letter' : 'A4'}; margin: 15mm; }`;
+  /** La regla @page del papel elegido: A4 o carta (plan P2). Sin márgenes: así el navegador no imprime su cabecera ni su pie,
+   *  que llevan la URL con la semilla (F6a, revisión F3); los 15 mm los pone css/exam.css en cada hoja. */
+  const pageCss = (pp) => `@page { size: ${pp === 'letter' ? 'letter' : 'A4'}; margin: 0; }`;
   const seedText = (v) => (v == null ? '—' : v);
   /** El pie de cada hoja: el modelo, la semilla usada y el documento. */
-  const footOf = (meta, dv, t) => `${meta.example ? t('exam.head.footEx', { l: meta.letter, name: t(`exam.ex.${meta.example}`) })
-    : t('exam.head.foot', { l: meta.letter, s: seedText(meta.sdUsed) })} · ${t(`exam.page.docs.${dv}`)}`;
+  // F6a (D1): el pie del enunciado solo lleva el modelo (ni la semilla ni el ejemplo, que dan el proyecto en el laboratorio).
+  // full: con la semilla también en el enunciado (el título de las figuras que exporta el docente, que no va en la hoja).
+  const footOf = (meta, dv, t, full) => `${dv === 's' && !full ? t('exam.head.footStudent', { l: meta.letter })
+    : meta.example ? t('exam.head.footEx', { l: meta.letter, name: t(`exam.ex.${meta.example}`) })
+      : t('exam.head.foot', { l: meta.letter, s: seedText(meta.sdUsed) })} · ${t(`exam.page.docs.${dv}`)}`;
   /** El modelo que describe la línea de estado: con solo «Desfases», la semilla de su tabla y sin el ejemplo (F5j, F7). */
   const statusModel = (model, d) => (d && d.meta && d.meta.lagOnly ? Object.assign({}, model, { example: null, seed: d.meta.seed, sdUsed: d.meta.sdUsed }) : model);
   /** La línea de estado de la vista previa: modelo, semilla (y la usada, si es otra), páginas y papel. */
@@ -354,7 +370,7 @@
     }
 
     function writeHash() {
-      const hash = encode(state);
+      const hash = encode(state, { seed: true });
       if (root.location.hash !== hash) root.history.replaceState(null, '', hash);
     }
     function set(patch) {
@@ -365,6 +381,8 @@
     }
     function read() {
       const { state: s, warning } = load(root.location.hash, root.location.search, root.navigator.language);
+      // F6a (D1): sin semilla en el enlace, una al azar (fuera del núcleo, que sigue siendo determinista); writeHash la escribe.
+      if (!/(^#|&)sd=/.test(root.location.hash) && !legacyLink(root.location.hash)) s.sd = randomSeed();
       state = s;
       const banner = $('urlWarning');
       banner.hidden = !warning;
@@ -457,6 +475,10 @@
       if (own) out.push(ready ? ownEditor().el : h('section', { class: 'xo', id: 'exOwnBox', 'aria-busy': 'true' }, [h('h2', {}, [t('exam.page.own.title')])]));
       else if (state.ee) out.push(h('p', { id: 'exExampleNote', class: 'xm-hint', role: 'status' }, [t('exam.page.exampleNote')]));
       out.push(parts);
+      // F6a (D4): con la red PERT del alumno y los tiempos de los sucesos, cada examen se corrige con su propia red.
+      if (c.parts && c.parts.includes('pert') && c.parts.includes('times') && c.items.times.includes('events')) {
+        out.push(h('p', { class: 'xm-hint', id: 'exPertEvents', role: 'status' }, [t('exam.page.pertEvents')]));
+      }
       for (const k of ['detOwn', 'detOwnEx', 'detOwnTable', 'detOwnPaper']) if (c.warnings.some((x) => x.key === k)) out.push(h('p', { class: 'xm-warn', role: 'status' }, [t(`exam.page.${k}`)]));
       // F5g (AC19): el enlace de la tabla que no cabe en un QR de la versión 20 va solo escrito, y se avisa.
       // Con «Del enunciado a la tabla», el enlace de la tabla va en la solución, no en el enunciado (revisión F2).
@@ -622,7 +644,7 @@
         // y el mismo título que la ROY del proyecto común; F5k, revisión M2).
         const lag = fig.hasAttribute('data-lag') && d.meta.lag;
         const project = lag ? `s${d.meta.lag.seed}${d.meta.letter}-${t('exam.part.lag').toLowerCase()}` : `${d.meta.sdUsed == null ? d.meta.example : `s${d.meta.sdUsed}`}${d.meta.letter}`;
-        if (!root.PNL.figButton(holder, { kind, project, title: `${t(kind === 'pert' ? 'view.graphAoa' : 'view.graphAon')} · ${lag ? `${t('exam.part.lag')} · ` : ''}${footOf(lag ? Object.assign({}, d.meta, { sdUsed: d.meta.lag.seed, example: null }) : d.meta, state.dv, t)}`,
+        if (!root.PNL.figButton(holder, { kind, project, title: `${t(kind === 'pert' ? 'view.graphAoa' : 'view.graphAon')} · ${lag ? `${t('exam.part.lag')} · ` : ''}${footOf(lag ? Object.assign({}, d.meta, { sdUsed: d.meta.lag.seed, example: null }) : d.meta, state.dv, t, true)}`,
           lang: state.lang, states: [blank ? 'blank' : 'solved'], note: 'exam', ctx: 'exam', blank: el, solved: el })) return;
         holder.fxFig = fig;
         box.appendChild(holder);
@@ -771,7 +793,7 @@
     $('selLang').addEventListener('change', (e) => set({ lang: e.target.value }));
     $('selNota').addEventListener('change', (e) => set({ nota: e.target.value }));
     root.addEventListener('hashchange', () => {
-      if (root.location.hash === encode(state)) return;
+      if (root.location.hash === encode(state, { seed: true })) return;
       fromLink = true;
       if (editor) editor.reset();
       read();
@@ -785,7 +807,7 @@
     });
   }
 
-  const api = { KEYS, DEFAULTS, HEADER_MAX, GROUPS, headerLength, clipText, decode, load, encode, optsOf, familiesOf, backHref, docCtx, searchKey, viewBlocks, pageCss, footOf, statusOf, statusModel, withExample,
+  const api = { legacyLink, KEYS, DEFAULTS, HEADER_MAX, GROUPS, headerLength, clipText, decode, load, encode, optsOf, familiesOf, backHref, docCtx, searchKey, viewBlocks, pageCss, footOf, statusOf, statusModel, withExample,
     withOwn, ownStatic, ownRows, whyKey };
   root.PNL = root.PNL || {};
   root.PNL.examApp = api;

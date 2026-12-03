@@ -42,8 +42,8 @@
 
   /**
    * Los bloques como piezas para paginar (T012): { el, kind, type, wide, keep, part, label }. kind: 'pre' (antes de la
-   * primera parte: cabecera, título, introducción), 'part' (la marca de parte), 'in' (lo de una parte), 'tail' (enlace y
-   * anexos) o 'break' (salto). wide: va en su página girada (dibujo o rejilla de más de 829 px). keep: no se queda solo al
+   * primera parte: cabecera, título, introducción), 'part' (la marca de parte), 'in' (lo de una parte), 'end' (el enlace:
+   * al final, donde quepa), 'tail' (anexos) o 'break' (salto). wide: va en su página girada (dibujo o rejilla de más de 829 px). keep: no se queda solo al
    * pie de una página (el título, la marca de parte, el apartado, el encabezado y el párrafo que presenta su tabla, su
    * recuadro, su rejilla o su dibujo). part: el número de la parte (0 fuera de ellas); label: «Parte i · título» de lo
    * ancho. Cada pieza es un solo elemento, con data-u (su número) y data-part.
@@ -113,7 +113,8 @@
           wide = b.w > WIDE;
         }
       } else if (k === 'link') {
-        kind = 'tail'; tail = true;
+        // F6a (A2; revisión F4): el enlace sigue en la última hoja con contenido si cabe ('end'); los anexos, en hoja nueva.
+        kind = 'end';
         const qr = ctx.qr ? ctx.qr(b.link) : null;
         el = h('div', { class: 'xm-link' }, [
           qr ? h('img', { class: 'xm-qr', src: dataUri(qr), alt: t('exam.view.qr', { url: b.link }) }) : null,
@@ -172,9 +173,9 @@
    * H: el alto útil de la página; o = { gap (hueco entre piezas), noteH (alto del aviso de lo girado) }.
    * Reglas: cada parte empieza donde cabe entera y, si no cabe, en una página nueva (aunque deje hueco); una parte más
    * alta que una página empieza en una nueva (o tras la cabecera o el título, si solo hay eso) y sigue pieza a pieza, sin
-   * dejar al pie una pieza keep sin la siguiente; lo
-   * ancho deja un aviso en su sitio y va en su página girada justo después de la página del aviso; los anexos empiezan en
-   * una página nueva (el ancho, en su página girada, sin aviso y sin cambiar el orden); un salto empieza página; nunca hay
+   * dejar al pie una pieza keep sin la siguiente; lo ancho deja un aviso en su sitio y va en su página girada justo
+   * después de la página del aviso; el enlace ('end') sigue en la última página si cabe; los anexos empiezan en una
+   * página nueva (el ancho, en su página girada, sin aviso y sin cambiar el orden); un salto empieza página; nunca hay
    * páginas vacías; una pieza más alta que la página va sola en la suya (over).
    * Da [{ rot: false, items: [{ i } | { note: i }], over? } | { rot: true, i }].
    */
@@ -216,6 +217,8 @@
     for (let i = 0; i < items.length;) {
       const it = items[i];
       if (it.kind === 'break') { close(); i++; continue; }
+      // Con una hoja girada pendiente, el enlace va tras ella (no cambia el orden).
+      if (it.kind === 'end') { if (later.length) close(); flow([i]); i++; continue; }
       if (it.kind === 'tail') {
         if (!tail) { close(); tail = true; }
         if (it.wide) { close(); pages.push({ rot: true, i }); } else flow([i]);

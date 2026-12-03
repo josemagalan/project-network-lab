@@ -116,7 +116,10 @@ test('F5k K6 · sin la parte «Holguras», o con «Tiempos» y «Holguras» comp
   for (const lang of ['es', 'en']) for (const h of hashes) {
     for (const d of docsOf(h, lang).docs) H.update(JSON.stringify([d.student, d.solution, d.rubric, d.points, d.values]));
   }
-  assert.equal(H.digest('hex'), '715b75476f2696b3597fe938f250c466e218382d2c5876cbecf7b21f611938dd');
+  // F6a: huella renovada (rúbrica con números y reparto, hojas para dibujar, enlace y QR desmarcados por defecto, medias
+  // delante con TCL); lo demás, igual que con b842290 (comprobado por partes). Renovada en la revisión de la F6a: frente a
+  // 3ca2143, solo las reglas ROY de la rúbrica, las líneas de la red del alumno y las hojas «Sobre tu red PERT».
+  assert.equal(H.digest('hex'), '4541b80ef82f6cac9d0b6b35ffcb771313ee2ac9a2d27f4846564aedd73f9e4b');
 });
 
 test('F5k K6 · core/grade sin la opción del examen corrige como siempre (Ejercicios y Moodle): sin «floats», las marcas contra la solución', () => {

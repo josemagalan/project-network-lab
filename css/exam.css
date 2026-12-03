@@ -2,7 +2,7 @@
    página (como moodle.html), los controles y la vista previa en pantalla. Solo la carga examen.html, después de
    styles.css; los colores son los de styles.css. Las clases llevan el prefijo xm-: ex- es de «Ejercicios» en styles.css,
    que también se carga. T012 (plan P2; tableros 110–113): las hojas de papel, las mismas en la vista previa (a escala,
-   --xm-s) y al imprimir (@page lo pone exam-app con el papel elegido: A4 o carta, márgenes de 15 mm). */
+   --xm-s) y al imprimir (@page lo pone exam-app con el papel elegido, A4 o carta, sin márgenes: los 15 mm van en .xm-paper). */
 
 /* ---------- cabecera (como la de moodle.html) ---------- */
 .xm-head-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-left: auto; font-size: 14px; }
@@ -134,7 +134,9 @@ button.ghost.primary:disabled { color: var(--accent-ink); opacity: 0.55; }
   .xm-layout, .xm-side, .xm-preview { display: block; margin: 0; padding: 0; border: 0; background: none; min-height: 0; overflow: visible; }
   .xm-pagebox { width: auto; height: auto; break-after: page; break-inside: avoid; }
   .xm-pagebox:last-child { break-after: auto; }
-  .xm-paper { width: auto; height: auto; padding: 0; transform: none; box-shadow: none; }
+  /* F6a (revisión F3): @page sin márgenes, para que el navegador no imprima su pie con la URL (lleva la semilla); los
+     15 mm van en la hoja. */
+  .xm-paper { width: auto; height: auto; padding: 15mm 15mm 0; transform: none; box-shadow: none; }
   html.xm-print-all main { display: none !important; }
   html.xm-print-all #exPrintOut { display: block; }
 }

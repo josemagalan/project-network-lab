@@ -41,7 +41,8 @@ function examPrint() {
   const h = crypto.createHash('sha256');
   for (const hash of EXAMS) {
     for (const [lang, nota] of [['es', 'es'], ['en', 'en'], ['es', 'en']]) {
-      const o = EA.optsOf(EA.load(`#${hash}`, '', lang).state);
+      // F6a: con el enlace y el QR marcados (ea=ingq), como entonces eran por defecto.
+      const o = EA.optsOf(EA.load(`#${hash}&ea=ingq`, '', lang).state);
       const c = docCtx(lang, nota);
       for (const m of E.models(o, c)) {
         const d = E.document(m, o, c);
@@ -53,8 +54,13 @@ function examPrint() {
   return h.digest('hex');
 }
 
-test('F5j T001 · AC12: los exámenes sin la parte «Desfases» salen como antes (huella tomada con f602375)', () => {
-  assert.equal(examPrint(), '73d3546fbfe0c6fc71c90d512b1fcb5dd0ed5545317b395b5f9bcc06a22e8e65');
+// F6a: huella nueva. Con el código de antes (b842290), enunciado sin hojas para dibujar, solución, valores, puntos de
+// cada parte y apartados, iguales en estos exámenes (comprobado); cambian, por la spec f6a, la rúbrica (números y reparto),
+// los puntos de los apartados, las hojas para dibujar sin partes que dibujen y el orden con las medias delante.
+// Renovada en la revisión de la F6a; frente a 3ca2143 cambian solo las reglas ROY y PERT de la rúbrica, las líneas de
+// la red del alumno, las medias tras el enunciado y las hojas para dibujar «Sobre tu red PERT» (comprobado).
+test('F5j T001 · AC12: los exámenes sin la parte «Desfases» salen como antes (huella tomada con f602375; renovada en la F6a)', () => {
+  assert.equal(examPrint(), '38dc913bc707a01a1ebd753bf6cbfd07d1cd8ecbea4a83c9da2b7cf26457e80b');
 });
 
 test('F5j T001 · AC12: los bancos de Moodle de las etapas 18–22 y el ejercicio de «Desfases» salen como antes (huella tomada con f602375)', () => {
@@ -314,7 +320,8 @@ test('F5j T006 · AC1, AC2 y AC12: la parte es la última y sin marcar; con ella
     assert.equal(withLag.docs[k].link, without.docs[k].link);
     assert.deepEqual(withLag.docs[k].values.times, without.docs[k].values.times);
     const marks = withLag.docs[k].student.filter((b) => b.part).map((b) => b.part);
-    assert.deepEqual(marks, ['times', 'floats', 'tcl', 'lag'], 'la última');
+    // F6a (D3, P-A1): con TCL y «Tiempos», las medias van delante, como una pieza aparte de la parte de probabilidad.
+    assert.deepEqual(marks, ['tcl', 'times', 'floats', 'tcl', 'lag'], 'la última');
   }
 });
 
@@ -362,16 +369,17 @@ test('F5j T006 · AC8: un apartado desmarcado no sale en ningún documento', () 
 });
 
 test('F5j T006 · A1, A2 y A6: el enlace de desfases va aparte y en el enunciado; sin ctx.clash, no se genera; solo «Desfases», sin el proyecto común', () => {
-  const both = docsOf('ep=times-lag&lv=medium&sd=4').docs[0];
+  // F6a (D1): el enlace y el QR van desmarcados por defecto: aquí, marcados (ea=ingq).
+  const both = docsOf('ep=times-lag&lv=medium&sd=4&ea=ingq').docs[0];
   const links = both.student.filter((b) => 'link' in b);
   assert.deepEqual(links.map((b) => [b.link, !!b.lag]), [[both.link, false], [both.lagLink, true]]);
   assert.equal(typeof both.link, 'string');
   // Con la tabla propia y el enunciado, el del proyecto va a la solución; el de desfases sigue en el enunciado.
-  const own = docsOf(`ep=stmt-times-lag&ee=own&et=${OWN}&lv=easy&sd=12`).docs[0];
+  const own = docsOf(`ep=stmt-times-lag&ee=own&et=${OWN}&lv=easy&sd=12&ea=ingq`).docs[0];
   assert.ok(own.solution.some((b) => b.link === own.link && !b.lag));
   assert.ok(own.student.some((b) => b.link === own.lagLink && b.lag));
   // Sin el extra del QR, ninguno de los dos.
-  const base = docsOf('ep=times-lag&lv=medium&sd=4');
+  const base = docsOf('ep=times-lag&lv=medium&sd=4&ea=ingq');
   const o = Object.assign({}, base.o, { extras: Object.assign({}, base.o.extras, { qr: false }) });
   assert.equal(E.document(E.models(o, base.c)[0], o, base.c).student.some((b) => 'link' in b), false);
   // Sin clash (A2).
@@ -379,7 +387,7 @@ test('F5j T006 · A1, A2 y A6: el enlace de desfases va aparte y en el enunciado
   assert.equal(bare.docs[0].ok, false);
   assert.equal(bare.docs[0].reason, 'lagSvg');
   // Solo «Desfases»: ni los datos del proyecto común ni su enlace.
-  const only = docsOf('ep=lag&lv=easy&sd=1').docs[0];
+  const only = docsOf('ep=lag&lv=easy&sd=1&ea=ingq').docs[0];
   assert.equal(only.link, null);
   assert.equal(only.student.filter((b) => 'link' in b).length, 1);
   assert.equal(only.student.some((b) => b.p === EA.docCtx('es', 'es', {}).tr('exam.data')), false);
