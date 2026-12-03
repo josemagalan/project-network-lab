@@ -4212,7 +4212,7 @@ check('F3b AC12 · axe sin violaciones en claro y oscuro, ES y EN; sin desplazam
 });
 
 check('F3b · «Cómo usarlo en Moodle» y la nota de la semilla, plegados bajo el formulario (ES y EN)', async () => {
-  for (const [lang, title, first] of [['es', 'Cómo usarlo en Moodle', 'En el curso: Banco de preguntas'], ['en', 'How to use it in Moodle', 'In the course: Question bank']]) {
+  for (const [lang, title, first] of [['es', 'Cómo usarlo en Moodle', 'En Moodle 5: en el curso, Más → Bancos de preguntas'], ['en', 'How to use it in Moodle', 'In Moodle 5: in the course, More → Question banks']]) {
     const page = await mqOpen(lang);
     assert.equal(await page.locator('.mq-how summary').textContent(), title);
     assert.equal(await page.locator('.mq-how ol li').first().isVisible(), false);
