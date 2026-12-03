@@ -281,6 +281,8 @@
   /** El pie de cada hoja: el modelo, la semilla usada y el documento. */
   const footOf = (meta, dv, t) => `${meta.example ? t('exam.head.footEx', { l: meta.letter, name: t(`exam.ex.${meta.example}`) })
     : t('exam.head.foot', { l: meta.letter, s: seedText(meta.sdUsed) })} · ${t(`exam.page.docs.${dv}`)}`;
+  /** El modelo que describe la línea de estado: con solo «Desfases», la semilla de su tabla y sin el ejemplo (F5j, F7). */
+  const statusModel = (model, d) => (d && d.meta && d.meta.lagOnly ? Object.assign({}, model, { example: null, seed: d.meta.seed, sdUsed: d.meta.sdUsed }) : model);
   /** La línea de estado de la vista previa: modelo, semilla (y la usada, si es otra), páginas y papel. */
   function statusOf(m, n, pp, t) {
     const paper = t(pp === 'letter' ? 'exam.page.paperLetter' : 'exam.page.paperA4');
@@ -658,7 +660,7 @@
       fit();
       fxNets(d);
       $('exPrint').disabled = false;
-      $('exStatus').textContent = statusOf(model, sheets, state.pp, t);
+      $('exStatus').textContent = statusOf(statusModel(model, d), sheets, state.pp, t);
     }
 
     // ---------- «Imprimir todos los enunciados» (T012, AC14) ----------
@@ -779,7 +781,7 @@
     });
   }
 
-  const api = { KEYS, DEFAULTS, HEADER_MAX, GROUPS, headerLength, clipText, decode, load, encode, optsOf, familiesOf, backHref, docCtx, searchKey, viewBlocks, pageCss, footOf, statusOf, withExample,
+  const api = { KEYS, DEFAULTS, HEADER_MAX, GROUPS, headerLength, clipText, decode, load, encode, optsOf, familiesOf, backHref, docCtx, searchKey, viewBlocks, pageCss, footOf, statusOf, statusModel, withExample,
     withOwn, ownStatic, ownRows, whyKey };
   root.PNL = root.PNL || {};
   root.PNL.examApp = api;

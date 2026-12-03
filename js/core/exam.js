@@ -495,9 +495,14 @@
         student.push({ p: tr('exam.data') }, table([tr('col.act'), tr('col.dur'), tr('col.preds')], acts.map((id) => [id, dur[id], none(preds[id])])));
       }
     }
-    // Con un ejemplo citado (T013), su nombre en vez de la semilla.
-    solution.push({ p: model.example ? tr('exam.sol.introEx', { letter: model.letter || 'A', name: tr(`exam.ex.${model.example}`) })
-      : tr('exam.sol.intro', { letter: model.letter || 'A', sd: model.sdUsed == null ? '—' : model.sdUsed }) });
+    // Con un ejemplo citado (T013), su nombre en vez de la semilla. Con solo «Desfases», el proyecto común no sale: la
+    // semilla es la de su tabla, que se sabe más abajo (F7 de la revisión de la F5j).
+    const lagOnly = c.parts.every((p) => p === 'lag');
+    const introAt = solution.length;
+    if (!lagOnly) {
+      solution.push({ p: model.example ? tr('exam.sol.introEx', { letter: model.letter || 'A', name: tr(`exam.ex.${model.example}`) })
+        : tr('exam.sol.intro', { letter: model.letter || 'A', sd: model.sdUsed == null ? '—' : model.sdUsed }) });
+    }
     if (D0.scale !== 1) solution.push({ p: tr('exam.sol.means') });
     rubric.push({ p: tr('exam.rub.intro') }, { p: tr('exam.rub.carriedRule') });
 
@@ -940,6 +945,7 @@
     if (has('lag')) {
       lagT = lagTable(o, LETTERS.indexOf(model.letter || 'A'), it.lag, ctx);
       if (!lagT) return { ok: false, reason: 'lag' };
+      if (lagOnly) solution.splice(introAt, 0, { p: tr('exam.sol.intro', { letter: model.letter || 'A', sd: lagT.seed }) });
       P.lag = () => XL().part(lagT, it.lag, ctx, { dx: PAPER_DX, maxW: PAPER_MAX, wide: (svg) => widthOf(svg) > WIDE });
     }
 
@@ -981,6 +987,8 @@
     const meta = { letter: model.letter || 'A', seed: model.seed, sdUsed: model.sdUsed, example: model.example || null, level: o.level };
     const out = { ok: true, meta, student, solution, rubric, values, points, link };
     if (lagT) { out.lagLink = lagLink; out.meta.lag = { level: lagT.level, seed: lagT.seed }; }
+    // Con solo «Desfases», el pie y la línea de estado dan la semilla de su tabla, sin el ejemplo del proyecto común (F7).
+    if (lagT && lagOnly) Object.assign(out.meta, { seed: meta.seed == null ? modelSeed(o.seed, LETTERS.indexOf(meta.letter)) : meta.seed, sdUsed: lagT.seed, example: null, lagOnly: true });
     return out;
   }
 

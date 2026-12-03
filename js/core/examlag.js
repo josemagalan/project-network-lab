@@ -92,7 +92,11 @@
     if (items.includes('lagTimes')) ask.push('ES', 'EF', 'LS', 'LF');
     if (items.includes('lagFloats')) ask.push('TF', 'FF');
     const withTimes = items.includes('lagTimes');
-    if (!withTimes && !items.includes('lagCrit')) return null;
+    // Sin «tiempos», el error va en una holgura total que el alumno escriba: hace falta «holguras» (y «críticas»).
+    if (!withTimes && !(items.includes('lagFloats') && items.includes('lagCrit'))) return null;
+    // F3 de la revisión (decisión del autor): con «tiempos» y sin «holguras», las marcas se juzgan con la holgura total que
+    // dan los tiempos del alumno (tᵢ* − tᵢ), que no escribe; se rellena antes de cada corrección.
+    const hiddenTF = withTimes && !items.includes('lagFloats') && items.includes('lagCrit');
     const field = withTimes ? 'EF' : 'TF';
     const right = (a, f) => (f in sol.times[a] ? sol.times[a][f] : sol.floats[a][f]);
     const base = () => ({
@@ -128,6 +132,7 @@
         return false;
       };
       for (let i = 0; i < 200; i++) {
+        if (hiddenTF) for (const x of ids) sheet.act[x].TF = String(Number(sheet.act[x].LS) - Number(sheet.act[x].ES));
         cells = GR.grade(S, sheet).cells;
         let changed = false;
         for (const k of fields) {
@@ -212,7 +217,9 @@
     if (has('lagCrit')) { v.critical = sol.critical.slice(); v.critRels = sol.critRels.map(relLabel); }
     if (has('lagCls')) v.classes = Object.fromEntries(classed(sol).map((a) => [a, sol.classes[a].cls]));
     // La rúbrica.
-    for (const x of ITEMS) if (has(x)) r[x] = [{ p: tr(`exam.lag.rub.${x}`) }];
+    // «Críticas» sin «holguras» (F3): con los tiempos del alumno, o solo con la solución si tampoco hay «tiempos».
+    const rubKey = (x) => (x !== 'lagCrit' || has('lagFloats') ? x : has('lagTimes') ? 'lagCritT' : 'lagCritS');
+    for (const x of ITEMS) if (has(x)) r[x] = [{ p: tr(`exam.lag.rub.${rubKey(x)}`) }];
     const ex = example(t, items, ctx);
     return { s, o, r, v, ex };
   }

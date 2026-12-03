@@ -260,11 +260,16 @@ test('F5j T004 · AC7: el ejemplo de error consecuente sale de la tabla del mode
     for (let sd = 1; sd <= 12; sd++) {
       const t = XL.table('medium', sd, { items, clash, dx: 95, maxW: 1120 });
       const ex = XL.part(t, items, ctx, PAPER).ex;
-      const can = items.includes('lagTimes') || items.includes('lagCrit');
+      // Revisión F3: sin «tiempos», el error va en una HT que el alumno escriba (hacen falta «holguras» y «críticas»).
+      const can = items.includes('lagTimes') || (items.includes('lagFloats') && items.includes('lagCrit'));
       assert.equal(!!ex, can, `${items} ${sd}`);
       if (!ex) continue;
       made++;
       const { answers, sown, carried } = ex.consequent;
+      // Con «tiempos» y «críticas» sin «holguras», las marcas se juzgan con la HT de los tiempos del alumno (tᵢ* − tᵢ).
+      if (items.includes('lagTimes') && items.includes('lagCrit') && !items.includes('lagFloats')) {
+        for (const a of Object.keys(answers.act)) assert.equal(Number(answers.act[a].TF), Number(answers.act[a].LS) - Number(answers.act[a].ES), `${items} ${sd} ${a}`);
+      }
       const cells = GR.grade({ gp: t.gp, sol: t.sol }, answers).cells;
       assert.equal(cells[sown].state, 'wrong');
       assert.ok(carried.length > 0);

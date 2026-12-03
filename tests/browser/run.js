@@ -17640,6 +17640,21 @@ check('F5j T008 · AC11: un examen difícil con todas las partes y «Desfases»,
   await close(page);
 });
 
+check('F5j revisión H1 · con solo «Desfases», la línea de estado y el pie de la página dan la semilla de su tabla, sin el ejemplo del proyecto común', async () => {
+  for (const [hash, re] of [
+    ['lang=es&ep=lag&ee=kl&lv=hard&sd=79', /^Modelo A · semilla 79 \(usada: 81\) · /],
+    ['lang=en&ep=lag&lv=hard&sd=79', /^Version A · seed 79 \(used: 81\) · /],
+  ]) {
+    const page = await exOpen(hash);
+    await lagReady(page);
+    const st = await exState(page);
+    assert.equal(st.doc.meta.lag.seed, 81);
+    assert.match(await page.locator('#exStatus').innerText(), re, `${hash}: estado`);
+    assert.doesNotMatch(await page.locator('#exPreview').innerText(), /Klastorin/, `${hash}: sin el ejemplo`);
+    await close(page);
+  }
+});
+
 check('F5j T008 · AC13: axe en claro y oscuro, la parte con el teclado, 1280×720 y 360 px sin desplazamiento horizontal, y por debajo de 1 MB en los tres usos más pesados', async () => {
   for (const scheme of ['light', 'dark']) {
     const page = await exOpen('lang=es&ep=times-lag&lv=hard&sd=12', { scheme });
