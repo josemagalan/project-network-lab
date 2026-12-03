@@ -217,8 +217,11 @@
     if (has('lagCrit')) { v.critical = sol.critical.slice(); v.critRels = sol.critRels.map(relLabel); }
     if (has('lagCls')) v.classes = Object.fromEntries(classed(sol).map((a) => [a, sol.classes[a].cls]));
     // La rúbrica.
-    // «Críticas» sin «holguras» (F3): con los tiempos del alumno, o solo con la solución si tampoco hay «tiempos».
-    const rubKey = (x) => (x !== 'lagCrit' || has('lagFloats') ? x : has('lagTimes') ? 'lagCritT' : 'lagCritS');
+    // «Críticas» (F3 de la revisión de la F5j y F5k): con «holguras», la HT escrita (y sin «tiempos», las relaciones con los
+    // de la solución: lagCritF); sin «holguras», la HT de los tiempos del alumno, o solo la solución si tampoco hay «tiempos».
+    const critKey = () => (has('lagFloats') ? (has('lagTimes') ? 'lagCrit' : 'lagCritF') : has('lagTimes') ? 'lagCritT' : 'lagCritS');
+    // «Holguras» sin «tiempos»: contra la solución (no hay tiempos del alumno con los que arrastrar; F5k, revisión M1).
+    const rubKey = (x) => (x === 'lagCrit' ? critKey() : x === 'lagFloats' && !has('lagTimes') ? 'lagFloatsS' : x);
     for (const x of ITEMS) if (has(x)) r[x] = [{ p: tr(`exam.lag.rub.${rubKey(x)}`) }];
     const ex = example(t, items, ctx);
     return { s, o, r, v, ex };

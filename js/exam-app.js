@@ -618,7 +618,11 @@
           root.PNL.figExport.offscreen().appendChild(sv);
           return sv;
         };
-        if (!root.PNL.figButton(holder, { kind, project: `${d.meta.sdUsed == null ? d.meta.example : `s${d.meta.sdUsed}`}${d.meta.letter}`, title: `${t(kind === 'pert' ? 'view.graphAoa' : 'view.graphAon')} · ${footOf(d.meta, state.dv, t)}`,
+        // La red de «Desfases» lleva la semilla de su tabla y el nombre de la parte (si no, se descargaría con el mismo nombre
+        // y el mismo título que la ROY del proyecto común; F5k, revisión M2).
+        const lag = fig.hasAttribute('data-lag') && d.meta.lag;
+        const project = lag ? `s${d.meta.lag.seed}${d.meta.letter}-${t('exam.part.lag').toLowerCase()}` : `${d.meta.sdUsed == null ? d.meta.example : `s${d.meta.sdUsed}`}${d.meta.letter}`;
+        if (!root.PNL.figButton(holder, { kind, project, title: `${t(kind === 'pert' ? 'view.graphAoa' : 'view.graphAon')} · ${lag ? `${t('exam.part.lag')} · ` : ''}${footOf(lag ? Object.assign({}, d.meta, { sdUsed: d.meta.lag.seed, example: null }) : d.meta, state.dv, t)}`,
           lang: state.lang, states: [blank ? 'blank' : 'solved'], note: 'exam', ctx: 'exam', blank: el, solved: el })) return;
         holder.fxFig = fig;
         box.appendChild(holder);

@@ -17655,6 +17655,49 @@ check('F5j revisión H1 · con solo «Desfases», la línea de estado y el pie d
   }
 });
 
+check('F5k K3 · la red de «Desfases» del examen tiene «Exportar», en el enunciado y en la solución, y su TikZ es el de la red del documento, con las etiquetas de las relaciones', async () => {
+  const page = await xmFx('lang=es&nota=es&ep=lag&lv=medium&sd=3');
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin: BASE });
+  await lagReady(page);
+  await page.waitForSelector('#exPreview .fx-holder > details.fx');
+  for (const [dv, state, re] of [['s', 'blank', /· Enunciado · Project Network Lab/], ['o', 'solved', /· Solución · Project Network Lab/]]) {
+    if (dv === 'o') { await page.locator('#exDoc-o').click(); await page.waitForSelector('#exPreview .fx-holder > details.fx'); }
+    const nets = await page.locator('#exPreview .xm-fig[data-net]').count();
+    assert.equal(nets, 1, `${dv}: la red de desfases, con su tipo`);
+    assert.equal(await page.locator('#exPreview .fx-holder > details.fx').count(), 1);
+    await page.evaluate(() => { document.querySelectorAll('#exPreview .fx-holder').forEach((x, i) => { x.id = `xmFx${i}`; }); });
+    const tex = await fxCopy(page, '#xmFx0', state);
+    const want = await page.evaluate((sv) => PNL.figTikz.toTikz(PNL.figTikz.parse(sv), { title: '__' }), await xmNetSvg(page, 0));
+    assert.ok(sameBody(tex, want), `${dv}: el TikZ es el de la red del documento`);
+    assert.match(tex, re);
+    assert.match(tex, /\\node\[draw, pnl line, fill=white, [^\]]*\] at \([-\d.]+,[-\d.]+\) \{/, `${dv}: etiquetas en su caja`);
+    assert.match(tex, /\{(FC|CC|CF)[^}]*\};/, `${dv}: etiquetas en la notación española`);
+    assert.doesNotMatch(tex, /\{(FS|SS|SF)[^}]*\};/, `${dv}: ninguna en la inglesa`);
+    if (dv === 'o') assert.match(tex, /\\draw\[pnl thick, -\{Stealth/, 'flechas críticas, gruesas y con punta');
+  }
+  await close(page);
+  // Con la ROY del proyecto común y la de «Desfases» (revisión M2): cada una con su título y su nombre de archivo.
+  const two = await xmFx('lang=es&ep=roy-lag&lv=easy&sd=5');
+  await two.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin: BASE });
+  await lagReady(two);
+  await two.locator('#exDoc-o').click();
+  await two.waitForSelector('#exPreview .fx-holder > details.fx');
+  assert.equal(await two.locator('#exPreview .xm-fig[data-net]').count(), 2);
+  await two.evaluate(() => { document.querySelectorAll('#exPreview .fx-holder').forEach((x, i) => { x.id = `xmFx${i}`; }); });
+  const names = []; const titles = [];
+  for (const H of ['#xmFx0', '#xmFx1']) {
+    titles.push((await fxCopy(two, H, 'solved')).split('\n')[0]);
+    await two.locator(`${H} > details.fx > summary`).click();
+    const [dl] = await Promise.all([two.waitForEvent('download'), two.locator(`${H} .fx-act[data-act="svg"]`).click()]);
+    names.push(dl.suggestedFilename());
+  }
+  const lagSeed = (await exState(two)).doc.lagLink.match(/sd=(\d+)/)[1];
+  assert.deepEqual(names, ['pnl-roy-s5A-resuelta.svg', `pnl-roy-s${lagSeed}A-desfases-resuelta.svg`]);
+  assert.match(titles[0], /^% Red ROY · Modelo A · semilla 5 · Solución/);
+  assert.match(titles[1], new RegExp(`^% Red ROY · Desfases · Modelo A · semilla ${lagSeed} · Solución`));
+  await close(two);
+});
+
 check('F5j T008 · AC13: axe en claro y oscuro, la parte con el teclado, 1280×720 y 360 px sin desplazamiento horizontal, y por debajo de 1 MB en los tres usos más pesados', async () => {
   for (const scheme of ['light', 'dark']) {
     const page = await exOpen('lang=es&ep=times-lag&lv=hard&sd=12', { scheme });
@@ -17713,8 +17756,8 @@ check('F5j T008 · AC13: axe en claro y oscuro, la parte con el teclado, 1280×7
   bytes = await weigh(p);
   console.log(`    todo, «Desfases» y «Exportar»: ${(bytes / 1024).toFixed(0)} KB`);
   assert.ok(bytes <= BUDGET, `${bytes}`);
-  // La red de «Desfases» no lleva «Exportar» (TikZ no dibuja las relaciones).
-  assert.equal(await p.locator('#exPreview img[alt^="Red ROY del proyecto"]').evaluateAll((xs) => xs.filter((x) => x.closest('[data-net]')).length), 0);
+  // F5k: la red de «Desfases» lleva «Exportar», como las demás (TikZ dibuja las relaciones).
+  assert.ok(await p.locator('#exPreview img[alt^="Red ROY del proyecto:"]').evaluateAll((xs) => xs.filter((x) => x.closest('[data-net]')).length) >= 1);
   await close(p);
 });
 

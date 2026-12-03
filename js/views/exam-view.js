@@ -127,8 +127,10 @@
       } else if (k === 'svg') {
         el = b.svg ? fig(img(b.svg, b.alt, svgSize(b.svg)), !!b.wide) : h('p', { class: 'xm-alt' }, [b.alt]);
         // F5d (T008, P5): las redes (no los gráficos) llevan su tipo, para el botón «Exportar» de examen.html.
-        // F5j: la red de «Desfases» (con relaciones en las flechas) no se exporta: TikZ no las dibuja.
-        if (b.svg && b.model && !b.model.labels && (b.model.graph === 'aon' || b.model.graph === 'aoa')) el.setAttribute('data-net', b.model.graph === 'aoa' ? 'pert' : 'roy');
+        // F5k: también la red de «Desfases»: TikZ dibuja las etiquetas de las relaciones sobre su caja blanca.
+        if (b.svg && b.model && (b.model.graph === 'aon' || b.model.graph === 'aoa')) el.setAttribute('data-net', b.model.graph === 'aoa' ? 'pert' : 'roy');
+        // La de «Desfases» (con etiquetas en las flechas) se marca: tiene su propio nombre de archivo y su título (F5k, revisión M2).
+        if (b.svg && b.model && b.model.labels) el.setAttribute('data-lag', '');
         wide = !!(b.svg && b.wide);
       } else if (k === 'table') {
         el = table(b.table.head, b.table.rows, b.fill ? 'xm-table xm-fill' : 'xm-table');

@@ -37,7 +37,10 @@
 
   const splitPath = (w) => String(w == null ? '' : w).toUpperCase().split(/[\s,;\-–>→]+/).filter(Boolean);
 
-  function grade(sol, answers, ask) {
+  /** opts.tfFromTimes (F5k, solo el examen): con «times» y sin «floats», una marca de crítica se juzga con la holgura total de
+   *  los tiempos del alumno (tᵢ* − tᵢ); sin la opción, con las críticas de la solución (N-F4), como en «Ejercicios» y Moodle. */
+  function grade(sol, answers, ask, opts) {
+    const o = opts || {};
     const want = new Set((ask || []).filter((x) => ASK.includes(x)));
     if (!want.has('floats')) want.delete('sf');
     const p = sol.project;
@@ -115,10 +118,11 @@
         const isCrit = same(F[a].TF, 0);
         const tf = parse(raw(a, 'TF'));
         const usesTF = want.has('floats') && isNum(tf);
-        const exp = usesTF ? same(tf, 0) : isCrit;
+        const usesT = !want.has('floats') && want.has('times') && !!o.tfFromTimes;
+        const exp = usesTF ? same(tf, 0) : usesT ? same(val(a, 'LS') - val(a, 'ES'), 0) : isCrit;
         const m = marked.has(a);
         cells[`${a}.crit`] = { state: m === isCrit ? 'ok' : m === exp ? 'carried' : 'wrong', value: m, right: isCrit, expect: exp,
-          formula: 'crit', uses: usesTF ? [`${a}.TF`] : [] };
+          formula: 'crit', uses: usesTF ? [`${a}.TF`] : usesT ? [`${a}.LS`, `${a}.ES`] : [] };
       }
       paths.right = sol.cpm.criticalPaths.map((x) => x.acts.slice());
       // caminos de inicio a fin solo por actividades marcadas y con la duración del alumno

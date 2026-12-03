@@ -6,9 +6,10 @@
  *   parse(svgString) → árbol { tag, attrs, cls, style, text, children }
  *   toTikz(árbol, { title, scale, standalone }) → texto TikZ
  * style: { hidden, anchor, size, weight, dashed, fill, stroke } (fill y stroke: si se pinta o no; los colores no cuentan).
- * En blanco y negro: el grosor y los trazos salen de las clases (THICK, DASHED, GRID…), no de los colores, así que la figura
- * sale igual con la página en claro o en oscuro. Cada grupo con translate (una caja, un suceso) va en un scope con su shift:
- * se mueve editando una línea. La escala de la primera línea cambia el dibujo y no la letra (T001).
+ * En blanco y negro: el grosor y los trazos salen de las clases (THICK, DASHED, GRID…) o de un trazo de 3 px o más escrito en
+ * el elemento (F5k), no de los colores, así que la figura sale igual con la página en claro o en oscuro. Un rectángulo con relleno
+ * blanco escrito se rellena, y la etiqueta de una relación de net-svg (caja de 3 px de esquina y su texto) es un solo nodo (F5k).
+ * Cada grupo con translate (una caja, un suceso) va en un scope con su shift: se mueve editando una línea. La escala de la primera línea cambia el dibujo y no la letra (T001).
  */
 (function (root) {
   'use strict';
@@ -82,6 +83,9 @@
   const tex = (s) => String(s).replace(/[\\{}&%#_$^~]/g, (c) => SPECIAL[c]).replace(/[★✓✗½−→←≤≥×…–—]/g, (c) => SYM[c]);
   const f1 = (v) => { const r = Math.round(v * 10) / 10; return (Object.is(r, -0) ? 0 : r).toString(); };
   const has = (el, list) => el.cls.some((c) => list.includes(c));
+  const WHITE = /^\s*(#fff|#ffffff|white)\s*$/i;
+  /** ¿Lleva el elemento un relleno blanco escrito (atributo fill o style="fill:…")? Los colores de las hojas de estilos no cuentan. */
+  const whiteFill = (el) => WHITE.test(el.attrs.fill || '') || String(el.attrs.style || '').split(';').some((d) => /^\s*fill\s*:/.test(d) && WHITE.test(d.split(':')[1]));
   const num = (el, k) => parseFloat(el.attrs[k]) || 0;
   const CM = 0.035;   // 1 px de la figura = 0,035 cm (plan §0)
 
@@ -94,6 +98,9 @@
     if (v.length === 4 && v.every(Number.isFinite)) return { x: v[0], y: v[1], w: v[2], h: v[3] };
     return { x: 0, y: 0, w: num(svg, 'width') || 100, h: num(svg, 'height') || 100 };
   };
+  /** ¿Es next el texto de la etiqueta de la caja (x, y, w, h)? Un <text> centrado en la caja, con la base dentro de ella. */
+  const labelText = (rect, next, x, y, w, h) => !!next && next.tag === 'text' && !next.style.hidden && next.style.anchor === 'middle'
+    && Math.abs((parseFloat(next.attrs.x) || 0) - (x + w / 2)) < 1 && (parseFloat(next.attrs.y) || 0) > y && (parseFloat(next.attrs.y) || 0) <= y + h;
   /** El texto propio de un elemento <text> (con sus <tspan>, sin <title>). */
   const textOf = (el) => (el.text || '') + el.children.filter((c) => c.tag === 'tspan').map(textOf).join('');
   const translateOf = (el) => {
@@ -135,7 +142,8 @@
     // El suceso activo de la ruta guiada (.ev.active circle), igual (T012, C-F8).
     const outlineOfCrit = (el, parent) => !!parent && has(parent, ['crit', 'active']) && (el.tag === 'circle' || has(el, ['frame']));
     const styleOfEl = (el, arrow, parent) => {
-      const s = [has(el, THICK) || outlineOfCrit(el, parent) ? 'pnl thick' : has(el, GRID) ? 'pnl grid' : has(el, THIN) ? 'pnl sep' : 'pnl line'];
+      // También un trazo de 3 px o más escrito en el elemento: la flecha crítica de la red de desfases (net-svg, bold; F5k).
+      const s = [has(el, THICK) || outlineOfCrit(el, parent) || parseFloat(el.attrs['stroke-width']) >= 3 ? 'pnl thick' : has(el, GRID) ? 'pnl grid' : has(el, THIN) ? 'pnl sep' : 'pnl line'];
       if (has(el, DASHED) || el.style.dashed) s.push('dashed');
       if (arrow) s.push(arrow);
       return s.join(', ');
@@ -152,8 +160,11 @@
     };
 
     function walk(el, depth, ox, oy) {
-      for (const c of el.children) {
+      const kids = el.children;
+      for (let ci = 0; ci < kids.length; ci++) {
+        const c = kids[ci];
         if (c.style.hidden || SKIP.includes(c.tag)) continue;
+        const next = kids[ci + 1];
         const P = (x, y) => `(${f1(ox + x)},${f1(oy + y)})`;
         if (c.tag === 'g' || c.tag === 'a') {
           const t = translateOf(c);
@@ -176,6 +187,17 @@
           // escala, las esquinas se comerían las cajas (T012, C-F2).
           const round = rx > 0 ? `, rounded corners=\\pnlsc*${f1(rx * CM * 10)}mm` : '';
           if (bar) out(`\\filldraw[${styleOfEl(c)}, fill=black!${has(c, ['bar-c']) ? 75 : 20}${round}] ${P(x, y)} rectangle ${P(x + w, y + h)};`, depth);
+          // La etiqueta de una relación (net-svg: caja blanca de esquinas de 3 px y, justo detrás, su texto centrado): un solo
+          // nodo con borde y relleno, al menos del tamaño de la caja; si la letra (que no escala) es más ancha, la caja crece con
+          // ella y el texto nunca se sale (F5k, revisión H1).
+          else if (whiteFill(c) && rx > 0 && rx <= 3 && labelText(c, next, x, y, w, h)) {
+            const ts = next.style;
+            out(`\\node[draw, ${styleOfEl(c, null, el)}, fill=white, rounded corners=\\pnlsc*${f1(rx * CM * 10)}mm, inner sep=1pt, minimum width=\\pnlsc*${f1(w * CM * 10)}mm, minimum height=\\pnlsc*${f1(h * CM * 10)}mm, font=${fontOf(ts)}] at ${P(x + w / 2, y + h / 2)} {${tex(textOf(next).replace(/\s+/g, ' ').trim())}};`, depth);
+            ci++;
+          }
+          // Con relleno blanco escrito en el propio elemento (las cajas de net-svg), se rellena: tapa la flecha que pasa por
+          // debajo, como en pantalla (F5k).
+          else if (whiteFill(c)) out(`\\filldraw[${styleOfEl(c, null, el)}, fill=white${round}] ${P(x, y)} rectangle ${P(x + w, y + h)};`, depth);
           else out(`\\draw[${styleOfEl(c, null, el)}${round}] ${P(x, y)} rectangle ${P(x + w, y + h)};`, depth);
         } else if (c.tag === 'line') {
           if (!st.stroke && !has(c, [...THICK, ...DASHED, ...GRID, ...THIN])) continue;
@@ -184,7 +206,12 @@
           const v = String(c.attrs.points || '').trim().split(/[\s,]+/).map(Number);
           const pts = [];
           for (let k = 0; k + 1 < v.length; k += 2) if (Number.isFinite(v[k]) && Number.isFinite(v[k + 1])) pts.push(P(v[k], v[k + 1]));
-          if (pts.length > 1) out(`\\draw[${styleOfEl(c, arrowOf(c))}] ${pts.join(' -- ')}${c.tag === 'polygon' ? ' -- cycle' : ''};`, depth);
+          // La flecha crítica de net-svg (bold): un trazo ancho sin punta y, detrás, la misma flecha con punta. Van juntas en un
+          // solo trazo grueso con punta: separadas, el trazo ancho llega al vértice y tapa la punta (F5k, revisión H2).
+          const merged = !arrowOf(c) && parseFloat(c.attrs['stroke-width']) >= 3 && next && next.tag === c.tag && !next.style.hidden
+            && next.attrs.points === c.attrs.points && arrowOf(next);
+          if (merged) ci++;
+          if (pts.length > 1) out(`\\draw[${styleOfEl(c, merged ? arrowOf(next) : arrowOf(c))}] ${pts.join(' -- ')}${c.tag === 'polygon' ? ' -- cycle' : ''};`, depth);
         } else if (c.tag === 'path') {
           // Puntas de flecha y rellenos (las flechas salen de marker-end) y trazos sin pintar, como la zona para pulsar de una
           // flecha del detective, que saldría continua bajo la flecha a trazos (T010).

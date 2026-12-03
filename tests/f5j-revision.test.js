@@ -119,7 +119,9 @@ test('F5j revisión F3 · la rúbrica de «críticas»: con «holguras», la HT 
   const T = I.dict;
   const CASES = [
     [ALL, 'lagCrit', true],
-    [['lagFloats', 'lagCrit'], 'lagCrit', true],
+    [['lagFloats', 'lagCrit'], 'lagCritF', true],
+    [['lagFloats', 'lagCrit', 'lagCls'], 'lagCritF', true],
+    [['lagTimes', 'lagFloats', 'lagCrit'], 'lagCrit', true],
     [['lagTimes', 'lagCrit'], 'lagCritT', true],
     [['lagTimes', 'lagCrit', 'lagCls'], 'lagCritT', true],
     [['lagCrit'], 'lagCritS', false],
@@ -134,9 +136,14 @@ test('F5j revisión F3 · la rúbrica de «críticas»: con «holguras», la HT 
           const { docs } = docsOf(`ep=lag${eq ? `&eq=${eq}` : ''}&lv=${lv}&sd=${sd}`, lang, lang);
           const rub = lagBlocks(docs[0].rubric).filter((b) => b.p).map((b) => b.p);
           const at = `${items} ${lv} ${sd} ${lang}`;
-          for (const k of ['lagCrit', 'lagCritT', 'lagCritS']) assert.equal(rub.includes(T[lang].exam.lag.rub[k]), k === key, `${at}: ${k}`);
+          for (const k of ['lagCrit', 'lagCritT', 'lagCritS', 'lagCritF']) assert.equal(rub.includes(T[lang].exam.lag.rub[k]), k === key, `${at}: ${k}`);
           const ex = rub.find((p) => /^(Ejemplo de este modelo|Example from this version)/.test(p));
           assert.equal(!!ex, example, `${at}: ejemplo`);
+          // «Holguras» sin «tiempos»: contra la solución (F5k, revisión M1).
+          if (items.includes('lagFloats')) {
+            assert.equal(rub.includes(T[lang].exam.lag.rub.lagFloatsS), !items.includes('lagTimes'), `${at}: lagFloatsS`);
+            assert.equal(rub.includes(T[lang].exam.lag.rub.lagFloats), items.includes('lagTimes'), `${at}: lagFloats`);
+          }
           // Sin «holguras», el ejemplo nunca siembra el error en una HT que el alumno no escribe.
           if (ex && !items.includes('lagFloats')) assert.doesNotMatch(ex, lang === 'es' ? / en HT de / : / in TF of /, at);
         }

@@ -449,6 +449,8 @@
     const n4 = (v) => I.numText(lang, v, 4);
     const none = (xs) => (xs.length ? xs.join(', ') : tr('none'));
     const has = (p) => c.parts.includes(p);
+    // ¿Escribe el alumno los tiempos de las actividades? (F5k: lo que decide la rúbrica y el ejemplo de «Holguras»).
+    const withT = () => has('times') && c.items.times.includes('times');
     const it = c.items;
     const level = LEVELS.includes(o.level) ? o.level : 'medium';
     const base = model.base;
@@ -689,8 +691,9 @@
         s.push({ p: tr('exam.ask.floats') }, table([tr('col.act'), ...fs.map((x) => L[x])], acts.map((id) => [id, ...fs.map(() => null)])));
         o2.push(table([tr('col.act'), ...fs.map((x) => L[x])], acts.map((id) => [id, ...fs.map((x) => show(F()[id][x]))])));
         for (const id of acts) for (const x of fs) v[`${id}.${x}`] = val(F()[id][x]);
-        if (it.floats.includes('floats')) r.floats = [{ p: tr('exam.rub.floats') }];
-        if (it.floats.includes('sf')) r.sf = [{ p: tr('exam.rub.sf') }];
+        // Sin los tiempos de las actividades en el examen, contra la solución (F5k).
+        if (it.floats.includes('floats')) r.floats = [{ p: tr(withT() ? 'exam.rub.floats' : 'exam.rub.floatsS') }];
+        if (it.floats.includes('sf')) r.sf = [{ p: tr(withT() ? 'exam.rub.sf' : 'exam.rub.sfS') }];
       }
       if (it.floats.includes('critical')) {
         const paths = sol.cpm.criticalPaths.map((x) => x.acts.join(SEP)).sort(natural);
@@ -698,7 +701,8 @@
         o2.push({ p: tr('sol.critical', { acts: sol.cpm.critical.join(', ') }) }, { p: tr('sol.paths', { paths: paths.join('; '), dur: show(sol.cpm.duration) }) });
         v.critical = sol.cpm.critical.slice();
         v.paths = paths;
-        r.critical = [{ p: tr('exam.rub.critical') }];
+        // Con tiempos, según los del alumno; sin ellos, según las HT que escribe, o la solución si tampoco hay holguras (F5k).
+        r.critical = [{ p: tr(withT() ? 'exam.rub.critical' : it.floats.includes('floats') ? 'exam.rub.criticalF' : 'exam.rub.criticalS') }];
       }
       return { s, o: o2, r, v };
     };
@@ -871,29 +875,54 @@
           if (ef !== sheet.dur) { sheet.dur = ef; changed = true; }
           if (!changed) break;
         }
-        // Marca como críticas las de holgura total 0 con sus datos (si no se piden holguras, las de verdad), como el
-        // alumno coherente que corrige grade (N-F4).
-        sheet.crit = ask.includes('floats') ? acts.filter((id) => Math.abs(Number(sheet.act[id].TF)) < 1e-9) : gs.cpm.critical.slice();
-        const cl = GRD().grade(gs, sheet, ask).cells;
-        return { a, sown, sheet, wrong: Number(sheet.act[a].EF), carried: Object.keys(cl).filter((k) => cl[k].state === 'carried'), ok: !cl[sown] || cl[sown].state === 'wrong' };
+        markCrit(sheet);
+        const cl = gradeAsk(sheet);
+        return { a, sown, sheet, wrong: Number(sheet.act[a].EF), right: gs.cpm.times[a].EF, carried: Object.keys(cl).filter((k) => cl[k].state === 'carried'), ok: !cl[sown] || cl[sown].state === 'wrong' };
       };
+      // Marca como críticas las de holgura total 0 con sus datos, como el alumno coherente que corrige grade: con
+      // «holguras», la HT que escribe; si no, la de sus tiempos (F5k); sin los dos, las de verdad (N-F4).
+      const markCrit = (sheet) => {
+        sheet.crit = ask.includes('floats') ? acts.filter((id) => Math.abs(Number(sheet.act[id].TF)) < 1e-9)
+          : ask.includes('times') && ask.includes('critical') ? acts.filter((id) => Math.abs(Number(sheet.act[id].LS) - Number(sheet.act[id].ES)) < 1e-9) : gs.cpm.critical.slice();
+      };
+      // Sin los tiempos (F5k), el error va en una HT que el alumno escribe (hacen falta «holguras» y «críticas»): solo arrastra
+      // las marcas de crítica. Las demás holguras no dependen de la HT.
+      const tryTF = (a, delta) => {
+        const sheet = sheetOf();
+        const sown = `${a}.TF`;
+        sheet.act[a].TF = shown(gs.cpm.floats[a].TF + delta);
+        markCrit(sheet);
+        const cl = gradeAsk(sheet);
+        return { a, sown, sheet, wrong: Number(sheet.act[a].TF), right: gs.cpm.floats[a].TF, carried: Object.keys(cl).filter((k) => cl[k].state === 'carried'), ok: !cl[sown] || cl[sown].state === 'wrong' };
+      };
+      // Corrige lo que pide el examen. core/grade solo corrige la HS con «floats» (grade.js, want.delete('sf')): si se pide la
+      // HS sin las demás holguras, se corrige con ellas y luego se quitan HT, HL y HI, que el alumno no escribe (F5k, revisión).
+      const gradeAsk = (sheet) => {
+        const extra = ask.includes('sf') && !ask.includes('floats');
+        const cl = GRD().grade(gs, sheet, extra ? [...ask, 'floats'] : ask, { tfFromTimes: true }).cells;
+        if (extra) for (const k of Object.keys(cl)) if (/\.(TF|FF|IF)$/.test(k)) delete cl[k];
+        return cl;
+      };
+      const withTimes = ask.includes('times');
+      if (!withTimes && !(ask.includes('floats') && ask.includes('critical'))) return null;
       // El ejemplo: de 3 a 15 casillas arrastradas, mejor si el error pasa a las posteriores; si no, el más corto de al
       // menos 3; si no, el que más arrastre. Primero las actividades no críticas; δ de 1 a 5 o su holgura total.
       const crit = new Set(gs.cpm.critical);
-      const cands = acts.slice().sort((x, y) => Number(crit.has(x)) - Number(crit.has(y)));
+      // Con los tiempos, primero las no críticas; sin ellos, las críticas (su HT de más quita su marca).
+      const cands = acts.slice().sort((x, y) => (withTimes ? 1 : -1) * (Number(crit.has(x)) - Number(crit.has(y))));
       const tier = (t) => { const n = t.carried.length; const mid = n >= 3 && n <= 15; return [mid && gs.project.succs[t.a].length ? 0 : mid ? 1 : n >= 3 ? 2 : 3, n >= 3 ? n : -n]; };
       let best = null;
       for (const a of cands) for (const delta of [...new Set([1, 2, 3, 4, 5, r2(gs.cpm.floats[a].TF)])].filter((x) => x > 0)) {
-        const t = tryOne(a, delta);
+        const t = withTimes ? tryOne(a, delta) : tryTF(a, delta);
         if (!t.ok || !t.carried.length) continue;
         const [k1, k2] = tier(t);
         if (!best || k1 < best.k1 || (k1 === best.k1 && k2 < best.k2)) best = Object.assign(t, { k1, k2 });
       }
       if (!best) return null;
       const { sown, sheet, carried } = best;
-      const a = best.a; const wrong = best.wrong;
+      const wrong = best.wrong;
       return { consequent: { kind: 'calc', ask, answers: sheet, sown, carried },
-        p: tr('exam.rub.example', { cell: cellName('calc', sown), wrong: I.numText(lang, wrong, 2), right: I.numText(lang, gs.cpm.times[a].EF, 2), list: carried.map((k) => cellName('calc', k)).join(', ') }) };
+        p: tr('exam.rub.example', { cell: cellName('calc', sown), wrong: I.numText(lang, wrong, 2), right: I.numText(lang, best.right, 2), list: carried.map((k) => cellName('calc', k)).join(', ') }) };
     }
     function probExampleOf(kind) {
       const X = model[kind];
@@ -962,7 +991,7 @@
       for (const x of items) {
         rubric.push({ item: x, part: p, pts: points[p].items[x] }, ...((part.r && part.r[x]) || [{ p: tr(`exam.rub.${p}`) }]));
       }
-      if ((p === 'times' || (p === 'floats' && !has('times'))) && !calcExample) {
+      if (((p === 'times' && withT()) || (p === 'floats' && !withT())) && !calcExample) {
         calcExample = true;
         const ex = calcExampleOf();
         if (ex) rubric.push(ex);

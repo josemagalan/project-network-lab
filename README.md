@@ -210,6 +210,11 @@ Libro complementario, en preparación / Companion book, in progress (Spanish): [
 - **En papel**, las relaciones de la red van a 13 px, para no bajar nunca de 8 pt; si dos etiquetas se tocarían, se toma la tabla de la semilla siguiente. Un segundo enlace con su código QR abre ese mismo ejercicio en «Ejercicios».
 - Los exámenes sin la parte salen iguales que antes. `examen.html` y `moodle.html` cargan unos 100 KB menos: los textos de las vistas del laboratorio van aparte (`js/i18n-lab.js`) y solo los carga `cpm.html`.
 
+### Fase 5k: detalles del examen
+
+- **La red de «Desfases» se exporta** como las demás redes del examen (SVG, PNG y TikZ). En TikZ, cada relación va sobre su caja blanca y las flechas críticas de la solución salen gruesas.
+- **La rúbrica dice con qué se corrige** cada apartado de «Holguras y caminos críticos» y de «Desfases» cuando el examen no pide los tiempos o las holguras, y el ejemplo de error consecuente parte siempre de una casilla que el alumno escribe. Con los tiempos y sin las holguras, las críticas se juzgan con la holgura que dan los tiempos del alumno.
+
 La portada (`index.html`) presenta los ocho módulos del itinerario, ya todos disponibles: M0 (del enunciado a la tabla, con la ruta paso a paso, el enunciado propio y el enunciado al azar), M1 (red ROY), M2 (red PERT y ficticias, con el comparador de métodos y el reto), M3 (cálculo de tiempos), M4 (holguras y caminos críticos), M5 (tres tiempos), M6 (el TCL y sus trampas) y M7 (Montecarlo e índices), además del taller (con el reto ROY), los ejercicios generados (de cálculo, de construir la red ROY o la PERT, de detective, de probabilidad con el TCL, de Montecarlo y de desfases), los bancos de Moodle (por etapas y en series encadenadas) y, para el profesorado, el examen imprimible. Debajo de los módulos, el grupo de las extensiones tiene las precedencias generalizadas (F5a), coste–tiempo (F5b) y recursos (F5c, con los colchones de la F5e).
 
 ### Usarlo sin conexión
@@ -428,6 +433,11 @@ Las pruebas de navegador necesitan `npm i --no-save playwright axe-core` y `npx 
 - **Four items**: times and duration, total and free floats, critical activities and relations, and the class of each critical activity (the statement names the six). With “critical”, the table has at least one critical relation; with “classes”, at least one critical activity that is not normal. The solution is the one of the “Lags” tab and the rubric explains carried errors with an example from that version.
 - **On paper**, the relations on the network are 13 px, so they never go below 8 pt; if two labels would touch, the table of the next seed is used. A second link with its QR code opens that same exercise in “Exercises”.
 - Exams without the part come out as before. `examen.html` and `moodle.html` load about 100 KB less: the texts of the lab views are now separate (`js/i18n-lab.js`) and only `cpm.html` loads them.
+
+### Phase 5k: exam details
+
+- **The “Lags” network can be exported** like the other networks in the exam (SVG, PNG and TikZ). In TikZ, each relation sits on its white box and the critical arrows of the solution are thick.
+- **The marking guide says what each item is marked against** in “Floats and critical paths” and “Lags” when the exam does not ask for the times or the floats, and the carried-error example always starts from a cell the student writes. With the times and without the floats, critical activities are judged by the float the student’s times give.
 
 The home page (`index.html`) presents the eight modules of the learning path, all available now: M0 (from statement to table, with the step-by-step tour, your own statement and the random statement), M1 (activity-on-node network), M2 (activity-on-arrow network and dummies, with the method comparison and the dummy challenge), M3 (scheduling), M4 (slack and critical paths), M5 (three-point estimates), M6 (the CLT and its pitfalls) and M7 (Monte Carlo and indices), together with the workshop (with the AON challenge), the generated exercises (calculation, building the AON or AOA network, detective, probability with the CLT, Monte Carlo and lags), the Moodle banks (by stage and in chained series) and, for teachers, the printable exam. Below the modules, the extensions group has generalized precedences (F5a), time–cost (F5b) and resources (F5c, with the F5e buffers).
 
