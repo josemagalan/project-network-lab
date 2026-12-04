@@ -466,6 +466,10 @@
     document.title = t('app.docTitle');
     document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.getAttribute('data-i18n')); });
     document.querySelectorAll('[data-i18n-label]').forEach((el) => { el.setAttribute('aria-label', t(el.getAttribute('data-i18n-label'))); });
+    // F6b (D8): los enlaces del pie a las herramientas del profesorado, con el idioma y la notación (siempre, como los de vuelta).
+    const notaQ = `&nota=${state.nota}`;
+    if ($('footMoodle')) $('footMoodle').href = `moodle.html#v=moodle&lang=${lang()}${notaQ}`;
+    if ($('footExam')) $('footExam').href = `examen.html#lang=${lang()}${notaQ}`;
     $('selLang').value = lang();
     $('selNota').value = state.nota;
     $('selBox').value = state.box;
@@ -682,7 +686,10 @@
     else if (!hide) {
       n.lines.forEach((line) => {
         const parts = line.split(' = ');
-        f.appendChild(h('div', {}, parts.map((p, i) => h('span', { class: 'seg' }, [i < parts.length - 1 ? `${p} = ` : p]))));
+        // F6b (T5): un tramo que no cabe se parte solo tras «, », «+ » o «− » (trozos .ch); el « = » va con lo de delante.
+        const chunks = (x) => x.match(/[^,+−]*(?:[,+−] |$)|[^]+$/g).filter(Boolean);
+        f.appendChild(h('div', {}, parts.map((p, i) => h('span', { class: 'seg' },
+          chunks(i < parts.length - 1 ? `${p} = ` : p).map((c) => h('span', { class: 'ch' }, [c]))))));
       });
     }
     // Si alguna línea no cabe, la fórmula se desplaza en horizontal: entonces también se alcanza con el teclado

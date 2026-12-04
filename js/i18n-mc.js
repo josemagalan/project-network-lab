@@ -134,7 +134,7 @@
       promise: 'The answer is {r}: with 90% confidence you promise the 90th percentile of the simulation, where the distribution function reaches 0.9.',
       discT: 'You wrote {v}. With {vals}, the project takes {r}; the critical activities are {crit}.',
       discP: 'You wrote {v}. The durations are independent: p = {prod} = {r}.',
-      discCrit: 'You wrote {v}. {a} is critical in {k} of the {n} combinations (ties count); the sum of their p is {r}.',
+      discCrit: 'You wrote {v}. Activity {a} is critical in {k} of the {n} combinations (ties count); the sum of their p is {r}.',
       repT: 'You wrote {v}. With the durations of run {k}, the longest path takes {r}; the critical activities are {crit}.',
       repCrit: 'The critical activities of run {k} are {r} (zero slack, ties included).',
       miss: ' {x} is missing.', missN: ' {x} are missing.', extra: ' {x} should not be there.', extraN: ' {x} should not be there.',

@@ -112,11 +112,16 @@
         : h('li', {}, [`${x.label == null ? opts.accepted.option : x.label}: ${x.value}`])))),
     ])] : [];
     clear(container);
-    container.appendChild(h('p', { class: 'mq-qname' }, [q.name]));
+    container.appendChild(h('p', { class: 'mq-qname' }, [displayName(q.name)]));
     for (const el of [...blocks(q.text), ...options, feedback, ...acc]) container.appendChild(el);
   }
 
-  const api = { render, accepted };
+  /** F6b (D7): el nombre de la pregunta sin los códigos internos («n=9 · s=1 · gv=1…»); el XML los conserva. */
+  function displayName(name) {
+    return String(name).split(' · ').filter((x) => !/^(n|s|gv|sv|pg|lgv)=\S*$/.test(x)).join(' · ');
+  }
+
+  const api = { render, accepted, displayName };
   root.PNL = root.PNL || {};
   root.PNL.questionView = api;
   if (isNode) module.exports = api;

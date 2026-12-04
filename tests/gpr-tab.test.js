@@ -198,7 +198,7 @@ test('F5a T012 (AC13): la tabla del Gantt (su alternativa en texto): comienzo, f
 
 test('F5a T012: la nota del Gantt dice qué relación que no es FS sin desfase fija el comienzo de las primeras críticas (como el tablero 118)', () => {
   assert.deepEqual(T.ganttNote(T.model(st({ qe: 'rb' }), 'es'), 'en', 'es'), ['Y empieza en 14: manda V → Y FF+6.', 'W empieza en 21: manda Y → W FF.']);
-  assert.deepEqual(T.ganttNote(T.model(st({ qe: 'rb' }), 'en'), 'es', 'en'), ['Y starts at 14: V → Y FF+6 governs.', 'W starts at 21: Y → W FF governs.']);
+  assert.deepEqual(T.ganttNote(T.model(st({ qe: 'rb' }), 'en'), 'es', 'en'), ['Activity Y starts at 14: V → Y FF+6 governs.', 'Activity W starts at 21: Y → W FF governs.']);
   assert.deepEqual(T.ganttNote(T.model(st({ qe: 'fc' }), 'es'), 'es', 'es'), ['B empieza en 11: manda A → B FC+3.']);
   // Con relaciones FS sin desfase no hay nada que contar.
   assert.deepEqual(T.ganttNote(T.model(st({ qe: 'own', qt: [{ id: 'A', duration: '4', links: '' }, { id: 'B', duration: '2', links: 'A' }] }), 'es'), 'en', 'es'), []);

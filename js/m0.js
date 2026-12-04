@@ -798,7 +798,26 @@
       diagBody.appendChild(h('p', { class: `m0-head-line ${d.ok ? 'ok' : 'bad'}`, role: 'status', tabindex: '-1', id: 'm0DiagLine' }, [h('strong', {}, [d.head]), d.okWarn ? ` · ${d.okWarn}` : '']));
       if (d.items.length) diagBody.appendChild(h('ul', {}, d.items.map((i) => h('li', {}, [i.text]))));
       if (d.warnings.length) diagBody.appendChild(h('ul', { class: 'muted' }, d.warnings.map((w) => h('li', {}, [w.text]))));
-      if (focus) diagBody.querySelector('#m0DiagLine').focus();
+      if (focus) {
+        // F6b (E6): la corrección, arriba en su panel (no solo su primera línea pegada al borde), y con el foco.
+        const line = diagBody.querySelector('#m0DiagLine');
+        line.focus({ preventScroll: true });
+        reveal(diagCard, true, null, line);
+      }
+    }
+
+    /** F6b (E6): lleva el elemento a la vista dentro del panel derecho (arriba si top; hasta last, si se da) y, si hace
+     *  falta, en la página, por pageEl (por defecto, el propio elemento). */
+    function reveal(el, top, last, pageEl) {
+      const box = el.closest('.m0-right');
+      if (box && box.scrollHeight > box.clientHeight) {
+        const b = box.getBoundingClientRect();
+        const r = { top: el.getBoundingClientRect().top, bottom: (last || el).getBoundingClientRect().bottom };
+        if (top) box.scrollTop = Math.max(0, r.top - b.top + box.scrollTop - 8);
+        else if (r.bottom > b.bottom) box.scrollTop += Math.min(r.bottom - b.bottom + 8, r.top - b.top - 8);
+      }
+      const pe = pageEl || el;
+      if (pe.scrollIntoView) pe.scrollIntoView({ block: 'nearest' });
     }
 
     function drawOpen() {
@@ -812,7 +831,7 @@
         h('button', { type: 'button', class: 'ghost', id: 'm0OpenM1', disabled: !ok || noM1, onclick: () => go('m1') }, [t('m0.open.m1')]),
         h('button', { type: 'button', class: 'ghost', id: 'm0OpenM2', disabled: !ok, onclick: () => go('m2') }, [t('m0.open.m2')]),
         h('button', { type: 'button', class: 'ghost', id: 'm0OpenWork', disabled: !ok, onclick: () => go('work') }, [t('m0.open.work')]),
-        h('button', { type: 'button', class: 'linklike', disabled: !ok, 'aria-expanded': String(ok && cleanOpen), 'data-fk': 'clean', onclick: () => { cleanOpen = !cleanOpen; draw({ keepFocus: true }); } },
+        h('button', { type: 'button', class: 'linklike', disabled: !ok, 'aria-expanded': String(ok && cleanOpen), 'data-fk': 'clean', onclick: () => { cleanOpen = !cleanOpen; draw({ keepFocus: true }); const tb = cleanOpen && openBox.querySelector('.m0-clean'); if (tb) reveal(tb, false, openBox.lastElementChild); } },
           [t(cleanOpen && ok ? 'm0.open.hide' : 'm0.open.show')])]));
       if (!ok && (m.rows.length || cyc)) openBox.appendChild(h('p', { class: 'muted small' }, [t('m0.open.disabled')]));
       else if (noM1) openBox.appendChild(h('p', { class: 'muted small' }, [t('m0.open.noM1')]));
@@ -1072,6 +1091,8 @@
       const s = hooks.state();
       const v = validation(lang(), m);
       const d = curDiag();
+      // F6b (E6): con la corrección a la vista, sobra «La tabla se compara con el enunciado solo cuando pulses "Comprobar"».
+      if (d) v.note = null;
       pick = Math.min(pick, Math.max(0, v.redundant.length - 1));
       drawBar();
       drawText(o);
@@ -1094,7 +1115,7 @@
       if (prep) { v.note = null; tableHead.textContent = t('m0.prep.table'); }
       drawValidation(v);
       // Preparar con la tabla vacía no tiene nada que validar: lo dice «Compartir».
-      valCard.hidden = prep && !valBody.childElementCount;
+      valCard.hidden = (prep || !!d) && !valBody.childElementCount;   // F6b (E6): con la corrección, sin nota no queda nada que decir
       drawDiag(prep ? null : d, o && o.focusDiag);
       openBox.hidden = prep;
       if (!prep) drawOpen();

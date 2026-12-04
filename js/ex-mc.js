@@ -176,10 +176,11 @@
     const c = (k, p) => tt(lang, `mx.chart.${k}`, p);
     const dist = { title: c('dist'), desc: c('distDesc') };
     dist.svg = C.dist({ durations: sol.sorted, deadline: ex.ask.deadline, title: dist.title, desc: dist.desc, dec,
-      labels: { deadline: c('deadline', { d: num(lang, ex.ask.deadline) }), x: c('x'), hist: c('hist'), cdf: c('cdf') } });
+      labels: { deadline: c('deadline', { d: num(lang, ex.ask.deadline) }), x: c('x'), hist: c('hist'), cdf: c('cdf') }, histTicks: true });
     const rows = ex.tcl.rows.map((r) => ({ id: r.id, crit: sol.crit[r.id], cruc: sol.cruc[r.id] }));
     const idx = { title: c('idx'), desc: c('idxDesc') };
-    idx.svg = C.indices({ rows, title: idx.title, desc: idx.desc, dec, labels: { crit: c('crit'), cruc: c('cruc') } });
+    // F6b (E10): el tornado, al ancho de su columna (350 px), para que sus letras se lean; el histograma, con números.
+    idx.svg = C.indices({ rows, title: idx.title, desc: idx.desc, dec, labels: { crit: c('crit'), cruc: c('cruc') }, w: 350 });
     return { dist, idx, table: C.table(sol.sorted), itable: C.indexTable(rows) };
   }
 

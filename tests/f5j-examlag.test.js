@@ -60,7 +60,8 @@ function examPrint() {
 // Renovada en la revisión de la F6a; frente a 3ca2143 cambian solo las reglas ROY y PERT de la rúbrica, las líneas de
 // la red del alumno, las medias tras el enunciado y las hojas para dibujar «Sobre tu red PERT» (comprobado).
 test('F5j T001 · AC12: los exámenes sin la parte «Desfases» salen como antes (huella tomada con f602375; renovada en la F6a)', () => {
-  assert.equal(examPrint(), '38dc913bc707a01a1ebd753bf6cbfd07d1cd8ecbea4a83c9da2b7cf26457e80b');
+  // F6b (E9): renovada; solo cambian dos explicaciones del detective en inglés («Activity G…», «Activities I and G…»), comprobado
+  assert.equal(examPrint(), '58129c6e8988a34268470d0869c85413d37f7707acbcfb32ada898b34a6c43c6');
 });
 
 test('F5j T001 · AC12: los bancos de Moodle de las etapas 18–22 y el ejercicio de «Desfases» salen como antes (huella tomada con f602375)', () => {

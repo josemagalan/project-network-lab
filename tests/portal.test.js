@@ -66,11 +66,13 @@ test('todos los destinos conservan el idioma, y el HTML ya los trae en español'
   assert.throws(() => labHref('m1', 'fr'));
 });
 
-test('ocho módulos y tres extensiones, todos disponibles; ids únicos y anclas que existen', () => {
+test('ocho módulos y tres extensiones (E1–E3, F6b T2), sin etiquetas «Disponible»; ids únicos y anclas que existen', () => {
   assert.equal((html.match(/class="module-card tone-/g) || []).length, 11);
-  for (const m of ['M0', 'M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'F5a', 'F5b', 'F5c']) assert.ok(html.includes(`<span class="card-num">${m}</span>`), m);
-  // F3f (T016): y el examen imprimible; F5a (T015): y las precedencias generalizadas; F5b (T015): y coste–tiempo; F5c (T014): y recursos.
-  assert.equal((html.match(/class="ok" data-i18n="available"/g) || []).length, 15, 'M0–M7, F5a, F5b, F5c, el taller, los ejercicios generados, el banco de Moodle y el examen imprimible');
+  for (const m of ['M0', 'M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'E1', 'E2', 'E3']) assert.ok(html.includes(`<span class="card-num">${m}</span>`), m);
+  // Las extensiones (precedencias generalizadas, coste–tiempo y recursos) se numeran E1–E3 desde la F6b (T2).
+  // F6b (T2): sin las etiquetas «Disponible» ni códigos de fase en las tarjetas.
+  assert.doesNotMatch(html, /data-i18n="available"|>F5[abc]<|Disponible/);
+  for (const l of ['es', 'en']) for (const k of ['available', 'soonPhase3', 'soonPhase4']) assert.equal(messages[l][k], undefined, `${l}.${k}`);
   assert.equal((html.match(/data-i18n="soonPhase2"/g) || []).length, 0, 'la fase 2 ya no tiene nada en preparación');
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
   assert.equal(ids.length, new Set(ids).size);
@@ -85,7 +87,6 @@ test('F4a T013 y F4b T013: M5, M6 y M7 disponibles abren su apartado en ambos id
       assert.deepEqual([state.v, state.um, state.lang], ['unc', target, lang]);
     }
     const card = [...html.matchAll(/<article\b[\s\S]*?<\/article>/g)].map((m) => m[0]).find((s) => s.includes(`>${target.toUpperCase()}</span>`));
-    assert.match(card, /data-i18n="available"/);
     assert.ok(card.includes(`data-lab="${target}"`));
     assert.doesNotMatch(card, /tone-soon|soonPhase4/);
   }
@@ -140,16 +141,24 @@ test('AC14: M2 abre la construcción de la red PERT del Ejercicio 6 (paso 0) en 
   for (const lang of ['es', 'en']) assert.ok(messages[lang].m2Open, lang);
 });
 
-test('T020 · AC20: M0 abre practicar con Electrona en el idioma elegido, sin avisos', () => {
+test('T020 · AC20 y F6b (E1, E5): M0 abre Electrona en la ruta paso a paso y, con el segundo botón, en practicar, en el idioma elegido, sin avisos', () => {
   for (const lang of ['es', 'en']) {
-    const { state, warning } = U.decode('#' + labHref('m0', lang).split('#')[1]);
-    assert.equal(warning, undefined);
-    assert.deepEqual([state.v, state.st, state.mm, state.lang, state.t, state.mk], ['m0', 'ej5', 'practice', lang, null, null]);
+    for (const [target, mm] of [['m0', 'route'], ['m0p', 'practice']]) {
+      const { state, warning } = U.decode('#' + labHref(target, lang).split('#')[1]);
+      assert.equal(warning, undefined);
+      assert.deepEqual([state.v, state.st, state.mm, state.lang, state.t, state.mk], ['m0', 'ej5', mm, lang, null, null]);
+    }
   }
   const card = html.slice(html.indexOf('<span class="card-num">M0</span>') - 200, html.indexOf('<span class="card-num">M1</span>'));
   assert.match(card, /class="module-card tone-blue"/);
-  assert.match(card, /data-lab="m0"><span data-i18n="m0Open">Practicar con un enunciado<\/span>/);
-  assert.equal(messages.en.m0Open, 'Practise with a statement');
+  assert.match(card, /<a class="button" href="cpm\.html#v=m0&amp;st=ej5&amp;mm=route&amp;lang=es" data-lab="m0"><span data-i18n="m0Open">Empezar paso a paso<\/span>/);
+  assert.match(card, /<a class="button secondary" href="cpm\.html#v=m0&amp;st=ej5&amp;lang=es" data-lab="m0p"><span data-i18n="m0Practice">Practicar con un enunciado<\/span>/);
+  assert.equal(messages.en.m0Open, 'Start step by step');
+  assert.equal(messages.en.m0Practice, 'Practise with a statement');
+  assert.ok(card.includes(`<p data-i18n="m0Desc">${messages.es.m0Desc}</p>`), 'index.html lleva el texto en español');
+  assert.match(messages.es.m0Desc, /Electrona.*Mecánicas del Sureste/);
+  assert.ok(html.includes(`<p data-i18n="fitNote">${messages.es.fitNote}</p>`));
+  assert.deepEqual([messages.es.fitNote, messages.en.fitNote], ['Una misma red de M1 a M7', 'One network from M1 to M7']);
 });
 
 test('F3a T017 · AC17: «Ejercicios generados» está disponible y abre «Ejercicios» en el idioma elegido, con semilla nueva', () => {
@@ -163,8 +172,6 @@ test('F3a T017 · AC17: «Ejercicios generados» está disponible y abre «Ejerc
   const start = html.indexOf('data-i18n="practiceEyebrow"');
   const card = html.slice(start, html.indexOf('</article>', start));
   assert.match(card, /data-lab="ex"><span data-i18n="practiceOpen">Generar un ejercicio<\/span>/);
-  assert.match(card, /class="ok" data-i18n="available"/);
-  assert.doesNotMatch(card, /soonPhase3/);
   assert.equal(messages.en.practiceOpen, 'Generate an exercise');
   // El texto describe lo que hay: desde la F3e (T018, texto aprobado), los seis tipos de «Ejercicios».
   assert.match(messages.es.practiceDesc, /tiempos y holguras.*ROY y PERT.*detective.*TCL.*Montecarlo.*Practicar o Examen/);
@@ -178,7 +185,6 @@ test('F3a T017 · AC17: «Ejercicios generados» está disponible y abre «Ejerc
   const mStart = html.indexOf('data-i18n="moodleEyebrow"');
   const mCard = html.slice(mStart, html.indexOf('</article>', mStart));
   assert.match(mCard, /data-lab="moodle"><span data-i18n="moodleOpen">Para profesorado: bancos de preguntas para Moodle<\/span>/);
-  assert.match(mCard, /class="ok" data-i18n="available"/);
   // F3e (T017, P2; tablero 106): la tarjeta abre la página del exportador, moodle.html, y nombra lo nuevo.
   assert.equal(labHref('moodle', 'en'), 'moodle.html#v=moodle&lang=en');
   assert.equal(labHref('moodle', 'es'), 'moodle.html#v=moodle&lang=es');
@@ -215,7 +221,6 @@ test('F3f T016 · AC20: «Examen imprimible» está disponible y abre examen.htm
   const card = html.slice(start, html.indexOf('</article>', start));
   assert.match(card, /<h3 data-i18n="examTitle">Examen imprimible<\/h3>/);
   assert.match(card, /<a class="button" href="examen\.html#lang=es" data-lab="exam"><span data-i18n="examOpen">/);
-  assert.match(card, /class="ok" data-i18n="available"/);
   // El título es el de la página (i18n-exam, aprobado en T010).
   const I = require('../js/i18n.js');
   require('../js/i18n-exam.js'); // fusiona dict.es.exam y dict.en.exam
@@ -271,7 +276,7 @@ test('F5a T015 · AC15: la tarjeta «Precedencias generalizadas» va en un grupo
   const group = modules.indexOf('data-i18n="groupExt"');
   assert.ok(group > modules.indexOf('<span class="card-num">M7</span>'), 'después de M5–M7');
   const card = modules.slice(group);
-  assert.match(card, /<span class="card-num">F5a<\/span>/);
+  assert.match(card, /<span class="card-num">E1<\/span>/);
   assert.match(card, /data-lab="gpr"><span data-i18n="gprOpen">Abrir precedencias generalizadas<\/span>/);
   for (const k of ['groupExt', 'gprQuestion', 'gprTitle', 'gprDesc', 'gprTopics', 'gprOpen']) {
     assert.ok(card.includes(`data-i18n="${k}"`), k);
@@ -288,7 +293,7 @@ test('F5b T015 · la tarjeta «Coste–tiempo» va en el grupo de extensiones, d
   }
   const modules = html.slice(html.indexOf('id="modules-title"'), html.indexOf('class="fit-section"'));
   const group = modules.slice(modules.indexOf('data-i18n="groupExt"'));
-  assert.ok(group.indexOf('<span class="card-num">F5b</span>') > group.indexOf('<span class="card-num">F5a</span>'));
+  assert.ok(group.indexOf('<span class="card-num">E2</span>') > group.indexOf('<span class="card-num">E1</span>'));
   assert.match(group, /data-lab="ct"><span data-i18n="ctOpen">Abrir coste–tiempo<\/span>/);
   for (const k of ['ctQuestion', 'ctTitle', 'ctDesc', 'ctTopics', 'ctOpen']) {
     assert.ok(group.includes(`data-i18n="${k}"`), k);
@@ -306,7 +311,7 @@ test('F5c T014 · la tarjeta «Recursos» va en el grupo de extensiones, despué
   }
   const modules = html.slice(html.indexOf('id="modules-title"'), html.indexOf('class="fit-section"'));
   const group = modules.slice(modules.indexOf('data-i18n="groupExt"'));
-  assert.ok(group.indexOf('<span class="card-num">F5c</span>') > group.indexOf('<span class="card-num">F5b</span>'));
+  assert.ok(group.indexOf('<span class="card-num">E3</span>') > group.indexOf('<span class="card-num">E2</span>'));
   assert.match(group, /data-lab="rs"><span data-i18n="rsOpen">Abrir recursos<\/span>/);
   for (const k of ['rsQuestion', 'rsTitle', 'rsDesc', 'rsTopics', 'rsOpen']) {
     assert.ok(group.includes(`data-i18n="${k}"`), k);

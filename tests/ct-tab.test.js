@@ -174,7 +174,7 @@ test('F5b T012 · AC7: los mensajes de la predicción: acierto, no crítica, en 
   assert.match(fb(4, ['C'], '10')[0].text, /^C ya está en su duración urgente/);
   assert.match(fb(2, ['C'], '')[1].text, /no ha escrito el coste del paso; es 10/i);
   for (const x of fb(2, ['D', 'B'], '9', 'en')) assert.ok(x.text && !/[{}]/.test(x.text), x.text);
-  assert.match(fb(2, ['D', 'B'], '9', 'en')[0].text, /^D is not critical/);
+  assert.match(fb(2, ['D', 'B'], '9', 'en')[0].text, /^Activity D is not critical/);
 });
 
 test('F5b T012 · las redes del paso: antes de comprobar, las duraciones de partida sin marcas; después, las nuevas con −1 y «mín.»', () => {

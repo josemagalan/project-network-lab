@@ -112,7 +112,9 @@
     const x0 = i0 * step; const x1 = i1 * step;
     const minor = minorOf(step, h.width);
 
-    const L = 46; const R = 18; const HT = 30; const HB = 176; const CT = 214; const CB = 374; const H = 418;
+    // F6b (E10): con histTicks, el histograma lleva también los números del eje de tiempos (y la función baja 18).
+    const off = o.histTicks ? 18 : 0;
+    const L = 46; const R = 18; const HT = 30; const HB = 176; const CT = 214 + off; const CB = 374 + off; const H = 418 + off;
     const X = (v) => L + ((v - x0) / (x1 - x0)) * (W - L - R);
     const Y = (p) => CB - p * (CB - CT);
     let s = head(W, H, o.title, o.desc);
@@ -159,6 +161,8 @@
         s += text('dlab', right ? xd - 5 : xd + 5, HT + 8, labels.deadline, right ? 'end' : null, `fill="#8b1a1a" ${HALO}`);
       }
     }
+    // F6b (E10): los números bajo el histograma, después del plazo y con halo, para que su línea no los tache.
+    if (o.histTicks) for (let i = i0; i <= i1; i++) s += text('tx', X(i * step), HB + 16, fmt(i * step, dg, dec), 'middle', HALO);
     return `${s}</g></svg>`;
   }
 
@@ -173,13 +177,15 @@
     const RH = 22; const TOP = 34; const n = rows.length;
     const bottom = TOP + n * RH;
     const H = bottom + 30;
-    let s = head(W, H, o.title, o.desc);
+    // F6b (E10): o.w da un ancho menor (el de su sitio en la página), para que las letras no se encojan al mostrarlo.
+    const w = Number.isFinite(o.w) && o.w >= 320 && o.w < W ? o.w : W;   // por debajo de 320, las etiquetas se pisan
+    let s = head(w, H, o.title, o.desc);
     const lab = (v) => (v === 0 ? '0' : v === 1 ? '1' : fmt(v, 1, dec));
     const sides = both
-      ? [{ cls: 'crit', zero: W / 2 - 20, dir: -1, room: 270, every: 4, fill: '#e3a64a', key: 'crit', label: labels.crit },
-        { cls: 'cruc', zero: W / 2 + 20, dir: 1, room: 270, every: 4, fill: '#7aa6d6', key: 'cruc', label: labels.cruc }]
-      : [{ cls: 'crit', zero: 64, dir: 1, room: 546, every: 2, fill: '#e3a64a', key: 'crit', label: labels.crit }];
-    const idX = both ? W / 2 : 32;
+      ? [{ cls: 'crit', zero: w / 2 - 20, dir: -1, room: w / 2 - 50, every: 4, fill: '#e3a64a', key: 'crit', label: labels.crit },
+        { cls: 'cruc', zero: w / 2 + 20, dir: 1, room: w / 2 - 50, every: 4, fill: '#7aa6d6', key: 'cruc', label: labels.cruc }]
+      : [{ cls: 'crit', zero: 64, dir: 1, room: w - 94, every: 2, fill: '#e3a64a', key: 'crit', label: labels.crit }];
+    const idX = both ? w / 2 : 32;
     for (const sd of sides) {
       const XS = (v) => sd.zero + sd.dir * v * sd.room;
       for (let k = 0; k <= 20; k++) {

@@ -189,7 +189,8 @@ test('F5i AC8 · los bancos de las etapas 0–17 y las series salen como antes (
     h.update(M.toXml(M.generate(opts, tr), tr));
     for (const level of ['easy', 'medium', 'hard']) h.update(JSON.stringify(S.generate({ lang, nota, sf: false, labels: T.labels(nota), stages: S.ADMITTED, level, count: 1, seed: 20261202 }, tr)));
   }
-  assert.equal(h.digest('hex'), '89cadaf260b84497c1e219ccecc02e37cdbd04033e0a1fdb3dfdd99aedc01131');
+  // F6b (E9): renovada; solo cambia «Activities … go from the same event…» en inglés (comprobado)
+  assert.equal(h.digest('hex'), '90aefbad00e5df7a30abbdae171c9f38cc0f2769e108873ea133b3289567163d');
 });
 
 test('F5i T010 · la imagen de la red se encoge al ancho de la pregunta solo en las etapas 18–22 (decisión del autor: las de 0–17, iguales)', () => {

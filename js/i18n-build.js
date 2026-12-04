@@ -107,7 +107,7 @@
     bad: {
       same: 'An arc cannot go from a node to itself: choose another target.', toStart: 'No arc can enter Start.',
       fromEnd: 'No arc can leave End.', dup: 'That arc is already there.', fixed: 'Start and End cannot be deleted.',
-      unknown: '«{v}» is not an activity of the table.', self: '{x} cannot be its own predecessor.', end: 'End cannot be a predecessor of anything.',
+      unknown: '«{v}» is not an activity of the table.', self: 'Activity {x} cannot be its own predecessor.', end: 'End cannot be a predecessor of anything.',
       start: 'Start has no predecessors.',
     },
     see: 'See the correct network', hide: 'Hide the correct network', correct: 'The correct network (the one in the guided tour)', correctName: 'The correct AON network',
@@ -120,10 +120,10 @@
     issue: {
       missingNode: 'Activity {a} is missing.', cycle: 'Cycle: {list} end up waiting for themselves.',
       inverted: 'Reversed arc: the table puts {a} before {b}, but your arc goes from {b} to {a}.',
-      missingPrecedence: 'Missing precedence: {a} comes before {b}, but no path joins them.',
+      missingPrecedence: 'Missing precedence: activity {a} comes before {b}, but no path joins them.',
       falsePrecedence: 'False precedence: the arc {a} → {b} makes {b} wait for {a}, which the table does not ask for.',
-      startIn: '{a} has no predecessors: it starts from Start.', startOut: '{a} has predecessors: it does not start from Start.',
-      endIn: '{a} has no successors: it leads to End.', endOut: '{a} has successors: it does not lead to End.',
+      startIn: 'Activity {a} has no predecessors: it starts from Start.', startOut: 'Activity {a} has predecessors: it does not start from Start.',
+      endIn: 'Activity {a} has no successors: it leads to End.', endOut: 'Activity {a} has successors: it does not lead to End.',
       startMissing: 'Start is not joined to anything.', endMissing: 'Nothing leads to End.', invalidArc: 'Impossible arc: {a} → {b}.',
       redundant: 'The arc {a} → {b} is already implied by {path}: it is redundant, but costs nothing.',
     },

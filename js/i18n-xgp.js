@@ -89,7 +89,7 @@
     critCol: 'Critical', clsCol: 'Class',
     dur: 'Project duration (T)',
     help: 'Numbers with a comma or a point. Tick «Critical» to choose the class.',
-    critOf: '{a} is critical', clsOf: 'Class of {a}', clsOff: 'Tick {a} as critical to choose its class.', pick: '— choose —',
+    critOf: 'Activity {a} is critical', clsOf: 'Class of {a}', clsOff: 'Tick {a} as critical to choose its class.', pick: '— choose —',
     cls: { normal: 'normal', reverse: 'reverse', neutral: 'neutral', bicritical: 'bicritical', incNormal: 'increasing normal', decReverse: 'decreasing reverse' },
     clsHelp: 'What each class means (Valls & Lino, 2001)',
     clsHead: { cls: 'Class', up: 'If it is lengthened a little', down: 'If it is shortened a little' },
@@ -120,10 +120,10 @@
       carried: 'Your tick on {rel} fits your times and your floats. It differs from the solution because it carries an earlier error{origin}: not penalised.',
     },
     clsX: {
-      ok: '{a} is {cls}: if it is lengthened a little, {up}; if it is shortened a little, {down}.',
+      ok: 'Activity {a} is {cls}: if it is lengthened a little, {up}; if it is shortened a little, {down}.',
       wrong: 'You chose {got}, but {a} is {cls}: if it is lengthened a little, {up}; if it is shortened a little, {down}.',
-      blank: 'No class. {a} is {cls}: if it is lengthened a little, {up}; if it is shortened a little, {down}.',
-      unmarked: 'You did not tick {a} as critical, so its class counts as not answered. {a} is {cls}: if it is lengthened a little, {up}; if it is shortened a little, {down}.',
+      blank: 'No class. Activity {a} is {cls}: if it is lengthened a little, {up}; if it is shortened a little, {down}.',
+      unmarked: 'You did not tick {a} as critical, so its class counts as not answered. Activity {a} is {cls}: if it is lengthened a little, {up}; if it is shortened a little, {down}.',
       note: 'The class is judged with the solution, not with your data, and only on the activities that really are critical.',
     },
   };

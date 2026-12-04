@@ -65,7 +65,9 @@ td.mx-cst { text-align: left; white-space: nowrap; padding-left: 6px; }
 /* A 1280×720 todo cabe sin desplazar la página: las tablas largas se desplazan en su caja. */
 @media (min-width: 961px) and (min-height: 600px) {
   .mx-read .mx-chart img { max-height: calc(100vh - 360px); }
-  .mx-read .mx-rgrid > .mx-chart img { max-height: calc(100vh - 540px); }
+  /* F6b (E10): el tornado no se encoge (sus letras se leerían a 6–8 px): si no cabe en alto, se desplaza en su caja. */
+  .mx-read .mx-rgrid > .mx-chart { max-height: calc(100vh - 540px); overflow-y: auto; }
+  .mx-read .mx-rgrid > .mx-chart img { max-height: none; }
   .mx-box { max-height: calc(100vh - 360px); overflow-y: auto; }
   .mx-reps .mx-box { max-height: calc(100vh - 440px); }
   .mx-qs { max-height: calc(100vh - 540px); overflow-y: auto; }

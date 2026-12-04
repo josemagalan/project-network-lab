@@ -86,6 +86,8 @@ async function open(url0, opts = {}) {
   return page;
 }
 const close = (page) => page.context().close();
+// F6b (D7): la vista previa de Moodle enseña el nombre de la pregunta sin los códigos internos.
+const plainName = (name) => String(name).split(' · ').filter((x) => !/^(n|s|gv|sv|pg|lgv)=\S*$/.test(x)).join(' · ');
 const lab = (hash, opts) => open(`cpm.html#${hash}`, opts);
 const state = (page) => page.evaluate(() => PNL.app.state());
 const step = (page) => page.evaluate(() => PNL.app.step());
@@ -2808,16 +2810,17 @@ check('F2c T020 · P10: la pestaña «Del enunciado a la tabla» va la primera d
   }
 });
 
-check('F2c T020 · AC20: la tarjeta M0 de la portada está disponible y abre practicar en el idioma elegido', async () => {
+check('F2c T020 · AC20 (y F6b E5): la tarjeta M0 de la portada abre la ruta paso a paso, y su segundo botón, practicar, en el idioma elegido', async () => {
   const noJs = await open('index.html', { js: false });
-  assert.equal(await noJs.locator('a[data-lab="m0"]').getAttribute('href'), 'cpm.html#v=m0&st=ej5&lang=es');
+  assert.equal(await noJs.locator('a[data-lab="m0"]').getAttribute('href'), 'cpm.html#v=m0&st=ej5&mm=route&lang=es');
+  assert.equal(await noJs.locator('a[data-lab="m0p"]').getAttribute('href'), 'cpm.html#v=m0&st=ej5&lang=es');
   await close(noJs);
   const portal = await open('index.html?lang=en');
   const card = portal.locator('article.module-card').filter({ has: portal.locator('.card-num', { hasText: 'M0' }) });
-  assert.match(await card.innerText(), /Practise with a statement[\s\S]*Available/);
-  await card.locator('a[data-lab="m0"]').click();
+  assert.match(await card.innerText(), /Start step by step[\s\S]*Practise with a statement/);
+  await card.locator('a[data-lab="m0p"]').click();
   await portal.waitForFunction(() => window.PNL && PNL.m0 && PNL.m0.state && PNL.m0.state() && PNL.m0.state().st === 'ej5');
-  assert.equal((await state(portal)).lang, 'en');
+  assert.deepEqual([(await state(portal)).lang, (await state(portal)).mm], ['en', 'practice']);
   await close(portal);
   for (const [scheme, width] of [['light', 1280], ['dark', 360]]) {
     const home = await open('index.html?lang=es', { scheme, width, height: 800 });
@@ -4049,7 +4052,7 @@ check('F3a T017 · AC17: la tarjeta «Ejercicios generados» de la portada está
   await close(noJs);
   const portal = await open('index.html?lang=en');
   const card = portal.locator('article.module-card').filter({ has: portal.locator('a[data-lab="ex"]') });
-  assert.match(await card.innerText(), /Generated exercises[\s\S]*Generate an exercise[\s\S]*Available/);
+  assert.match(await card.innerText(), /Generated exercises[\s\S]*Generate an exercise/);
   await card.locator('a[data-lab="ex"]').click();
   await portal.waitForFunction(() => window.PNL && PNL.ex && PNL.ex.state && PNL.ex.state() && PNL.ex.state().rows);
   const s = await state(portal);
@@ -4156,7 +4159,7 @@ check('F3b AC8 · v=moodle: título, resumen y vista previa igual al modelo del 
     assert.equal(await page.locator('.mq-summary').textContent(), sum);
     const st = await mq(page);
     assert.equal(st.preview.stage, 'early'); assert.equal(st.preview.level, 'medium'); assert.equal(st.preview.seed, 1);
-    assert.equal(await page.locator('.mq-qname').textContent(), st.preview.name);
+    assert.equal(await page.locator('.mq-qname').textContent(), plainName(st.preview.name));
     assert.equal(await page.locator('.mq-preview input.mq-hole').count(), Object.keys(st.preview.answers).length);
     // F3e (T013): moodle.html no trae el laboratorio (ni su escenario ni la caja del nodo).
     assert.equal(await page.locator('#stage').count(), 0);
@@ -4702,7 +4705,7 @@ check('F3c AC10 · con la etapa 0 publicada: la primera y marcada; la vista prev
     assert.equal(await p.locator('.mq-summary').textContent(), sum);
     const q = (await mq(p)).preview;
     assert.deepEqual([q.stage, q.level, q.seed], ['stmt', 'medium', 1]);
-    assert.equal(await p.locator('.mq-qname').textContent(), q.name);
+    assert.equal(await p.locator('.mq-qname').textContent(), plainName(q.name));
     assert.deepEqual(await p.$$eval('.mq-preview blockquote p', (ps) => ps.map((x) => x.textContent)), q.text.find((b) => b.quote).quote);
     // Una fila de casillas por actividad: las demás actividades y «ninguna», todas desactivadas.
     assert.equal(await p.locator('.mq-preview .mq-mr').count(), q.n);
@@ -5546,7 +5549,7 @@ check('F4a T013 · portada y pestaña abren M5 y M6 en ES y EN (y M7 desde F4b T
     for (const um of ['m5', 'm6', 'm7']) {
       const p = await open(`index.html?lang=${lang}`);
       const card = p.locator('article').filter({ has: p.locator(`a[data-lab="${um}"]`) });
-      assert.equal(await card.locator('.ok').innerText(), lang === 'es' ? 'Disponible' : 'Available');
+      assert.equal(await card.locator('.ok').count(), 0, 'sin «Disponible» (F6b T2)');
       await card.locator('a').click();
       await p.waitForFunction(() => window.PNL && PNL.unc && PNL.unc.state && PNL.unc.state());
       assert.deepEqual([(await state(p)).v, (await state(p)).um, (await state(p)).lang], ['unc', um, lang]);
@@ -7961,7 +7964,7 @@ check('F3d T013 AC14 y AC16 · la vista previa de cada etapa nueva es la pregunt
       await p.waitForFunction((s) => PNL.moodlePage.state().preview.stage === s, stage);
       const q = (await mq(p)).preview;
       assert.deepEqual(q, mqPreview0(stage, level, lang, nota), `${stage} ${lang}: el modelo del núcleo`);
-      assert.equal(await p.locator('.mq-qname').textContent(), q.name);
+      assert.equal(await p.locator('.mq-qname').textContent(), plainName(q.name));
       if (stage === 'minDummy') {
         assert.equal(await p.locator('.mq-preview input.mq-hole').count(), 1);
         const link = q.text.find((b) => b.link).link;
@@ -9409,7 +9412,9 @@ check('F3e T011 AC9, AC13 y AC19 · Examen de «Leer» a 360 px (EN, oscuro; tab
   await narrow('al abrir');
   for (const id of ['#mxDist', '#mxIdx']) {
     const box = await page.locator(id).evaluate((e) => ({ sw: e.scrollWidth, cw: e.clientWidth, tab: e.tabIndex, role: e.getAttribute('role'), w: e.querySelector('img').getBoundingClientRect().width }));
-    assert.ok(box.sw > box.cw && box.tab === 0 && box.role === 'region' && box.w === 640, `${id}: ${JSON.stringify(box)}`);
+    // F6b (E10): el tornado se dibuja a 350 px (su columna en el escritorio); la distribución, a 640, se desplaza.
+    if (id === '#mxIdx') assert.ok(box.w === 350 && box.tab === 0 && box.role === 'region', `${id}: ${JSON.stringify(box)}`);
+    else assert.ok(box.sw > box.cw && box.tab === 0 && box.role === 'region' && box.w === 640, `${id}: ${JSON.stringify(box)}`);
   }
   await page.locator('#mxAlt summary').click();
   await narrow('con la tabla');
@@ -11715,7 +11720,7 @@ check('F3f T016 AC20 · la tarjeta «Examen imprimible» de la portada está dis
   assert.equal(await noJs.locator('a[data-lab="exam"]').getAttribute('href'), 'examen.html#lang=es');
   await close(noJs);
   // El idioma del sistema es el otro: manda el que se elige en la portada.
-  for (const [lang, locale, re] of [['es', 'en-US', /^Profesorado\s+Examen imprimible\s[\s\S]*Disponible$/i], ['en', 'es-ES', /^For teachers\s+Printable exam\s[\s\S]*Available$/i]]) {
+  for (const [lang, locale, re] of [['es', 'en-US', /^Profesorado\s+Examen imprimible\s[\s\S]*imprimible con solución y rúbrica\s*↗?$/i], ['en', 'es-ES', /^For teachers\s+Printable exam\s[\s\S]*with solution and marking guide\s*↗?$/i]]) {
     const home = await open('index.html', { locale });
     await home.locator(`[data-lang="${lang}"]`).click();
     const card = home.locator('article.module-card').filter({ has: home.locator('a[data-lab="exam"]') });
@@ -12842,7 +12847,7 @@ check('F5a T015 · AC15: la pestaña de las precedencias generalizadas («Extens
     const home = await open('index.html', { locale: lang === 'es' ? 'en-US' : 'es-ES' });
     await home.locator(`[data-lang="${lang}"]`).click();
     const card = home.locator('article.module-card').filter({ has: home.locator('a[data-lab="gpr"]') });
-    assert.equal(await card.locator('.card-num').innerText(), 'F5a');
+    assert.equal(await card.locator('.card-num').innerText(), 'E1');
     assert.equal(await card.locator('h4').innerText(), lang === 'es' ? 'Precedencias generalizadas' : 'Generalized precedences');
     const href = await card.locator('a[data-lab="gpr"]').getAttribute('href');
     assert.equal(href, `cpm.html#v=gpr&lang=${lang}`);
@@ -13677,10 +13682,10 @@ check('F5b T015 · la tarjeta «Coste–tiempo» de la portada (F5b) va junto a 
     const home = await open('index.html', { locale: lang === 'es' ? 'en-US' : 'es-ES' });
     await home.locator(`[data-lang="${lang}"]`).click();
     const card = home.locator('article.module-card').filter({ has: home.locator('a[data-lab="ct"]') });
-    assert.equal(await card.locator('.card-num').innerText(), 'F5b');
+    assert.equal(await card.locator('.card-num').innerText(), 'E2');
     assert.equal(await card.locator('h4').innerText(), lang === 'es' ? 'Coste–tiempo' : 'Time–cost');
     const nums = await home.locator('article.module-card .card-num').allInnerTexts();
-    assert.equal(nums.indexOf('F5b'), nums.indexOf('F5a') + 1);
+    assert.equal(nums.indexOf('E2'), nums.indexOf('E1') + 1);
     const href = await card.locator('a[data-lab="ct"]').getAttribute('href');
     assert.equal(href, `cpm.html#v=ct&lang=${lang}`);
     await close(home);
@@ -14489,7 +14494,7 @@ check('F5c T012 · AC5: Burgess con predicción (EN, tablero 133): fuera de la v
   assert.equal((await rsWalkSt(page)).k, 2, 'la flecha no salta la predicción');
   await page.locator('#rsPredCheck').click();
   assert.equal(await page.locator('#rsPredEmpty').isVisible(), true);
-  assert.match(await rsStartCheck(page, 12), /Out of its window: F can only start between 2 and 11\./);
+  assert.match(await rsStartCheck(page, 12), /Out of its window: activity F can only start between 2 and 11\./);
   assert.equal(await page.locator('#rsNext').isDisabled(), false);
   assert.equal(await page.locator('#rsOpts tr.yours').count(), 0);
   await rsStepTo(page, 1); await page.locator('#rsPredShow').click(); await rsStepTo(page, 2);
@@ -14563,10 +14568,10 @@ check('F5c T012 · AC5: esquema paralelo con predicción (Nicholas 7.23, EN, tab
   await page.locator('#rsPredCheck').click();
   assert.equal(await page.locator('#rsPredEmpty').isVisible(), true);
   assert.match(await setCheck(['F', 'D']), /Not all of them fit: with F and D, period 5 would need 15 workers and there are 10\./);
-  assert.match(await again(['F']), /One more fits: E also fits at 4\./);
-  assert.match(await again(['D']), /The rule goes first: F \(total float: 0\) comes before D \(7\)\./);
-  assert.match(await again(['F', 'E']), /Right: F and E start\./);
-  assert.match(await page.locator('#rsStepText').innerText(), /D waits: period 5 would need 20 workers and there are 10; it starts at 10\./);
+  assert.match(await again(['F']), /One more fits: activity E also fits at 4\./);
+  assert.match(await again(['D']), /The rule goes first: activity F \(total float: 0\) comes before D \(7\)\./);
+  assert.match(await again(['F', 'E']), /Right: activities F and E start\./);
+  assert.match(await page.locator('#rsStepText').innerText(), /Activity D waits: period 5 would need 20 workers and there are 10; it starts at 10\./);
   assert.equal(await page.locator('#rsGantt .rsg-bar[data-act="F"]').count(), 1);
   // Un instante sin ninguna que empiece no se pregunta.
   await rsStepTo(page, 5);
@@ -14709,10 +14714,10 @@ check('F5c T014 · la tarjeta «Recursos» de la portada (F5c) va después de «
     const home = await open('index.html', { locale: lang === 'es' ? 'en-US' : 'es-ES', scheme });
     await home.locator(`[data-lang="${lang}"]`).click();
     const card = home.locator('article.module-card').filter({ has: home.locator('a[data-lab="rs"]') });
-    assert.equal(await card.locator('.card-num').innerText(), 'F5c');
+    assert.equal(await card.locator('.card-num').innerText(), 'E3');
     assert.equal(await card.locator('h4').innerText(), lang === 'es' ? 'Recursos' : 'Resources');
     const nums = await home.locator('article.module-card .card-num').allInnerTexts();
-    assert.equal(nums.indexOf('F5c'), nums.indexOf('F5b') + 1);
+    assert.equal(nums.indexOf('E3'), nums.indexOf('E2') + 1);
     const href = await card.locator('a[data-lab="rs"]').getAttribute('href');
     assert.equal(href, `cpm.html#v=rs&lang=${lang}`);
     await axe(home, `F5c T014 · portada · ${lang} · ${scheme}`);
@@ -17854,6 +17859,139 @@ check('F5j T008 · AC13: axe en claro y oscuro, la parte con el teclado, 1280×7
 });
 
 // ---------- Ejecución ----------
+
+// ---------- F6b: arreglos rápidos tras la evaluación externa (spec f6b-arreglos-rapidos) ----------
+
+const F6B_M0_TABLE = 't=A%2C3%2C%2C%3BB%2C1%2C%2C%3BC%2C2%2C%2C%3BD%2C7%2CA%252C%2520B%2C%3BE%2C5%2CC%2C%3BF%2C6%2CA%252C%2520B%2C%3BG%2C1%2CF%2C%3BH%2C2%2CD%252C%2520E%2C%3BI%2C1%2CH%2C%3BJ%2C3%2CG%252C%2520I%252C%2520A%2C%3BK%2C1%2CJ%2C';
+/** Lo que se ve de un elemento dentro de la ventana y de su panel desplazable: [arriba, abajo] visibles, o null. */
+const f6bSeen = (page, sel) => page.evaluate((s) => {
+  const el = document.querySelector(s); if (!el) return null;
+  const r = el.getBoundingClientRect(); const box = el.closest('.m0-right'); const b = box ? box.getBoundingClientRect() : { top: 0, bottom: innerHeight };
+  const top = Math.max(r.top, b.top, 0); const bottom = Math.min(r.bottom, b.bottom, innerHeight);
+  return bottom > top ? [Math.round(r.top - top), Math.round(r.bottom - bottom)] : null;
+}, sel);
+
+check('F6b K1 · la tarjeta M0 de la portada: «Empezar paso a paso» abre la ruta de Electrona y «Practicar» enlaza a practicar (lo abre F2c T020); «Así encajan» con la nota nueva; sin «Disponible» ni F5a–F5c', async () => {
+  for (const lang of ['es', 'en']) {
+    const page = await open(`index.html?lang=${lang}`);
+    const card = page.locator('article.module-card').filter({ has: page.locator('.card-num', { hasText: /^M0$/ }) });
+    assert.equal(await card.locator('a.button').count(), 2);
+    assert.equal((await card.locator('a.button').first().innerText()).replace('↗', '').trim(), lang === 'es' ? 'Empezar paso a paso' : 'Start step by step');
+    assert.equal(await card.locator('a.button').first().getAttribute('href'), `cpm.html#v=m0&st=ej5&mm=route&lang=${lang}`);
+    assert.equal(await card.locator('a.button.secondary').getAttribute('href'), `cpm.html#v=m0&st=ej5&lang=${lang}`);
+    const body = await page.locator('body').innerText();
+    assert.doesNotMatch(body, /Disponible|Available|\bF5[abc]\b/);
+    assert.match(body, lang === 'es' ? /Una misma red de M1 a M7/ : /One network from M1 to M7/);
+    assert.deepEqual(await page.locator('.card-num').filter({ hasText: /^E\d$/ }).allInnerTexts(), ['E1', 'E2', 'E3']);
+    await card.locator('a.button').first().click();
+    await page.waitForFunction(() => window.PNL && PNL.app && PNL.app.state() && PNL.app.state().v === 'm0');
+    const s = await state(page);
+    assert.deepEqual([s.v, s.st, s.mm, s.lang], ['m0', 'ej5', 'route', lang]);
+    await close(page);
+  }
+});
+
+check('F6b K2 · M0: tras «Comprobar», la corrección arriba en su panel y con el foco, sin la nota de «Comprobar»; al cambiar la tabla, la nota vuelve; la tabla depurada se ve al abrirla', async () => {
+  for (const [hash, label] of [[`v=m0&st=ej5&lang=es`, 'vacía'], [`v=m0&${F6B_M0_TABLE}&lang=es&st=ej5`, 'con un error']]) {
+    const page = await lab(hash, { height: 800 });
+    const note = 'La tabla se compara con el enunciado solo cuando pulses «Comprobar».';
+    assert.match(await page.locator('#m0View').innerText(), /solo cuando pulses «Comprobar»/, `${label}: la nota, antes`);
+    await page.click('#m0Check');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'm0DiagLine', label);
+    const seen = await f6bSeen(page, '#m0DiagLine');
+    assert.ok(seen && seen[0] === 0 && seen[1] === 0, `${label}: la cabecera, entera a la vista (${seen})`);
+    const top = await page.evaluate(() => { const c = document.querySelector('.m0-diag'); const box = c.closest('.m0-right'); return [c.getBoundingClientRect().top - box.getBoundingClientRect().top, box.scrollHeight - box.clientHeight - box.scrollTop]; });
+    assert.ok(top[0] <= 12 || top[1] <= 1, `${label}: la corrección, arriba en el panel o el panel al final (${top})`);
+    assert.ok(!(await page.locator('#m0View').innerText()).includes(note), `${label}: sin la nota`);
+    await close(page);
+  }
+  const page = await lab(`v=m0&${F6B_M0_TABLE}&lang=es&st=ej5`, { height: 800 });
+  await page.click('#m0Check');
+  await page.evaluate(() => { const r = document.querySelector('#m0View .m0-right'); r.scrollTop = 0; });
+  await page.locator('#m0View .linklike[data-fk="clean"]').click();
+  const seen = await f6bSeen(page, '#m0View .m0-clean');
+  assert.ok(seen && seen[1] === 0, `la tabla depurada, hasta abajo a la vista (${seen})`);
+  // Cambiar la tabla (borrar la última fila) quita la corrección y devuelve la nota.
+  await page.locator('#m0View button.ghost', { hasText: /^×$/ }).last().click();
+  assert.equal(await page.locator('.m0-diag').isHidden(), true);
+  assert.match(await page.locator('#m0View').innerText(), /solo cuando pulses «Comprobar»/);
+  await close(page);
+});
+
+check('F6b K4 · la vista previa de Moodle, sin códigos internos (n=, s=, gv=, sv=, pg=, lgv=), en ES y EN', async () => {
+  for (const lang of ['es', 'en']) {
+    const p = await mqOpen(lang);
+    const name = await p.locator('.mq-qname').textContent();
+    assert.doesNotMatch(name, /\b(n|s|gv|sv|pg|lgv)=/, name);
+    assert.equal(name, plainName((await mq(p)).preview.name));
+    assert.match((await mq(p)).preview.name, /gv=/, 'el nombre del XML conserva los códigos');
+    await close(p);
+  }
+});
+
+check('F6b K5 · el pie del laboratorio lleva al banco de Moodle y al examen, con el idioma y la notación', async () => {
+  const page = await lab('v=route&ex=ej6&step=0&lang=es');
+  assert.equal(await page.locator('#footMoodle').getAttribute('href'), 'moodle.html#v=moodle&lang=es&nota=en');
+  assert.equal(await page.locator('#footExam').getAttribute('href'), 'examen.html#lang=es&nota=en');
+  assert.equal(await page.locator('.site-foot .foot-teach').innerText(), 'Para el profesorado: bancos de Moodle · examen imprimible');
+  await setCtl(page, '#selLang', 'en');
+  await setCtl(page, '#selNota', 'es');
+  assert.equal(await page.locator('#footMoodle').getAttribute('href'), 'moodle.html#v=moodle&lang=en&nota=es');
+  assert.equal(await page.locator('#footExam').getAttribute('href'), 'examen.html#lang=en&nota=es');
+  assert.equal(await page.locator('.site-foot .foot-teach').innerText(), 'For teachers: Moodle question banks · printable exam');
+  await page.locator('#footMoodle').click();
+  await page.waitForFunction(() => window.PNL && PNL.moodlePage && PNL.moodlePage.state());
+  assert.match(page.url(), /moodle\.html#v=moodle&lang=en&nota=es$/);
+  await close(page);
+});
+
+check('F6b K8 · ninguna fórmula de la ruta desborda su caja: ROY y PERT, notaciones en y es, Ejercicio 6 y Electrona (su tabla), a 1280 y 853 px', async () => {
+  // Electrona no es un ejemplo de la ruta: se abre con su tabla de referencia en la dirección (t=).
+  const ej5 = require(path.join(ROOT, 'js', 'core', 'statements.js')).get('ej5').ref.rows.map((r) => ({ id: r.id, duration: r.duration, links: r.links }));
+  const ej5t = U0.encode(Object.assign(U0.defaults(), { v: 'route', t: ej5 })).match(/[#&](t=[^&]+)/)[1];
+  for (const width of [1280, 853]) {
+    for (const [src, graph] of [['ex=ej6', 'aon'], ['ex=ej6', 'aoa'], [ej5t, 'aon'], [ej5t, 'aoa']]) {
+      for (const nota of ['en', 'es']) {
+        const page = await lab(`v=route&${src}&step=0&graph=${graph}&lang=es&nota=${nota}`, { width });
+        const n = graph === 'aoa' ? (await pertTrace(page)).length : (await trace(page)).length;
+        assert.ok(n > 10, `${src.slice(0, 12)} ${graph}: ${n} pasos`);
+        if (src !== 'ex=ej6') assert.equal(await page.evaluate(() => PNL.app.model().project.activities.length), 11, 'Electrona');
+        for (let i = 0; i < n; i++) {
+          await go(page, i);
+          const bad = await page.evaluate(() => { const f = document.getElementById('formula'); return f.scrollWidth > f.clientWidth + 1 ? f.textContent : null; });
+          assert.equal(bad, null, `${src.slice(0, 12)} ${graph} ${nota} ${width}px, paso ${i}`);
+        }
+        await close(page);
+      }
+    }
+  }
+});
+
+check('F6b K9 · «Leer una simulación»: el tornado a su tamaño (letras de 12 px, sin encoger a lo alto: se desplaza en su caja) y el histograma con los números del eje', async () => {
+  for (const [height, lv] of [[720, 'medium'], [800, 'medium'], [900, 'medium'], [720, 'hard'], [800, 'hard']]) {
+    const page = await lab(`v=ex&xk=mc&lang=es&sd=771201&lv=${lv}`, { height });
+    await page.waitForSelector('#mxIdx img');
+    const r = await page.evaluate(() => { const i = document.querySelector('#mxIdx img'); const b = i.parentElement;
+      return { k: Math.min(i.clientWidth / i.naturalWidth, i.clientHeight / i.naturalHeight), sh: b.scrollHeight, ch: b.clientHeight, tab: b.tabIndex, sw: document.documentElement.scrollHeight, vh: innerHeight }; });
+    assert.ok(12 * r.k >= 11, `${height} ${lv}: escala ${r.k}`);
+    if (r.sh > r.ch + 1) assert.equal(r.tab, 0, `${height} ${lv}: la caja que se desplaza, con el teclado`);
+    // Que todo quepa a 1280×720 lo vigila F3e T018 AC20 (con esta semilla, el aviso de semilla cambiada ya lo impedía antes).
+    if (height === 900 && lv === 'medium') {
+      const svg = await page.evaluate(() => new TextDecoder().decode(Uint8Array.from(atob(document.querySelector('#mxDist img').src.split(',')[1]), (c) => c.charCodeAt(0))));
+      const ys = [...svg.matchAll(/<text class="tx" x="[\d.]+" y="([\d.]+)"/g)].map((m) => Number(m[1]));
+      assert.equal(new Set(ys).size, 2, 'números bajo el histograma y bajo la función');
+      await axe(page, 'F6b leer una simulación');
+    }
+    await close(page);
+  }
+});
+
+check('F6b K10 · axe en la portada, M0 con la corrección y el pie del laboratorio', async () => {
+  const p1 = await open('index.html?lang=es'); await axe(p1, 'F6b portada'); await close(p1);
+  const p2 = await lab('v=m0&st=ej5&lang=es'); await p2.click('#m0Check'); await axe(p2, 'F6b M0 corregido'); await close(p2);
+  const p3 = await lab(`v=m0&${F6B_M0_TABLE}&lang=es&st=ej5`); await p3.click('#m0Check'); await axe(p3, 'F6b M0 con un error'); await close(p3);
+  const p4 = await open('index.html?lang=en', { scheme: 'dark' }); await axe(p4, 'F6b portada EN oscura'); await close(p4);
+});
 
 (async () => {
   const { child, base } = await serve();

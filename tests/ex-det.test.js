@@ -147,5 +147,5 @@ test('T018 · I-F3: explicaciones de royInverted, royCycle, pertFalseDummy y per
   assert.equal(XD.explainText(fd, ctxOf(ej6, 'aoa', pe, 'es')), 'Sobra la ficticia F9, del suceso 4 al 5: hace esperar lo que sale del suceso 5 a lo que acaba en el 4, y la tabla no lo pide.');
   assert.equal(XD.explainText(fd, ctxOf(ej6, 'aoa', pe, 'en')), 'Dummy F9, from event 4 to 5, is not needed: it makes what leaves event 5 wait for what ends at event 4, which the table does not ask for.');
   assert.equal(XD.explainText(par, ctxOf(ej6, 'aoa', pe, 'es')), 'B y C van las dos del suceso 1 al 3: falta un suceso para B y la ficticia F1, para que cada actividad tenga sus propios sucesos.');
-  assert.equal(XD.explainText(par, ctxOf(ej6, 'aoa', pe, 'en')), 'B and C both go from event 1 to 3: B needs an event of its own and the dummy F1, so that each activity has its own events.');
+  assert.equal(XD.explainText(par, ctxOf(ej6, 'aoa', pe, 'en')), 'Activities B and C both go from event 1 to 3: activity B needs an event of its own and the dummy F1, so that each activity has its own events.');
 });

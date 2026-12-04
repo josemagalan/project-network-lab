@@ -131,7 +131,7 @@
       royMissing: 'The arc {a} → {b} is missing.', royFalse: 'The arc {a} → {b} is false: the table does not put {a} before {b}.',
       royInverted: 'The arc {a} → {b} is reversed.', royCycle: 'The arc {a} → {b} closes a cycle.',
       pertFalseDummy: 'The dummy from event {a} to {b} should not be there.', pertMissingDummy: 'A dummy from event {a} to {b} is missing.',
-      pertInvertedDummy: 'The dummy from event {a} to {b} is reversed.', pertParallel: '{a} and {b} go from the same event to the same event: a dummy is missing.',
+      pertInvertedDummy: 'The dummy from event {a} to {b} is reversed.', pertParallel: 'Activities {a} and {b} go from the same event to the same event: a dummy is missing.',
       calcES: 'The {f} of {a} is wrongly computed.', calcLF: 'The {f} of {a} is wrongly computed.', calcFloat: 'The total float ({f}) of {a} is wrongly computed.',
       calcCrit: 'The critical mark of {a} is wrong.', calcTE: 'The {f} of event {a} is wrongly computed.', calcTL: 'The {f} of event {a} is wrongly computed.',
       calcSlack: 'The slack of event {a} is wrongly computed.',

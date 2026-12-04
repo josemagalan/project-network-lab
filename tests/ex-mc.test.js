@@ -230,9 +230,9 @@ test('T011 · «Leer»: los gráficos de chart-svg con los datos de la simulaci�
     const dec = lang === 'es' ? ',' : '.';
     const L = (k, p) => I.t(lang, `mx.chart.${k}`, p);
     assert.equal(c.dist.svg, CS.dist({ durations: sol.sorted, deadline: 42, dec, title: L('dist'), desc: L('distDesc'),
-      labels: { deadline: L('deadline', { d: '42' }), x: L('x'), hist: L('hist'), cdf: L('cdf') } }));
+      labels: { deadline: L('deadline', { d: '42' }), x: L('x'), hist: L('hist'), cdf: L('cdf') }, histTicks: true }));
     const rows = ex.tcl.rows.map((r) => ({ id: r.id, crit: sol.crit[r.id], cruc: sol.cruc[r.id] }));
-    assert.equal(c.idx.svg, CS.indices({ rows, dec, title: L('idx'), desc: L('idxDesc'), labels: { crit: L('crit'), cruc: L('cruc') } }));
+    assert.equal(c.idx.svg, CS.indices({ rows, dec, title: L('idx'), desc: L('idxDesc'), labels: { crit: L('crit'), cruc: L('cruc') }, w: 350 }));   // F6b (E10): al ancho de su columna
     assert.deepEqual(c.table, CS.table(sol.sorted));
     assert.deepEqual(c.itable, CS.indexTable(rows));
     assert.equal(c.dist.title, L('dist'));

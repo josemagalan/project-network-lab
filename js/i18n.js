@@ -28,6 +28,8 @@
         urlWarning: 'El enlace estaba incompleto o dañado: se ha abierto lo que se ha podido recuperar.',
         structureOnlyWarning: 'Este ejemplo solo tiene precedencias, sin duraciones: se abre en la red PERT, donde se recorre su construcción.',
         footer: 'Código con licencia MIT · contenido docente CC BY 4.0 · Universidad de Burgos',
+        // F6b (D8): el pie del laboratorio lleva a las herramientas del profesorado.
+        footerTeach: 'Para el profesorado:', footerMoodle: 'bancos de Moodle', footerExam: 'examen imprimible',
       },
       ctl: {
         lang: 'Idioma', nota: 'Notación', notaEn: 'ES · EF · LS · LF', notaEs: 'tᵢ · fᵢ · tᵢ* · fᵢ*',
@@ -67,6 +69,7 @@
         urlWarning: 'The link was incomplete or damaged: what could be recovered has been opened.',
         structureOnlyWarning: 'This example only has precedences, no durations: it opens in the activity-on-arrow network, where you can follow its construction.',
         footer: 'Code under the MIT licence · teaching content CC BY 4.0 · University of Burgos',
+        footerTeach: 'For teachers:', footerMoodle: 'Moodle question banks', footerExam: 'printable exam',
       },
       ctl: {
         lang: 'Language', nota: 'Notation', notaEn: 'ES · EF · LS · LF', notaEs: 'tᵢ · fᵢ · tᵢ* · fᵢ*',
@@ -96,7 +99,7 @@
         badId: 'Row {row}: the identifier must have 1 to 4 letters or digits.',
         reservedId: 'Row {row}: {ids} is reserved for the start and end nodes.',
         tooMany: 'At most 30 activities.',
-        redundant: 'Row {row} · {a} → {b} is redundant: {a} already precedes {b} through another path. It does not change the results.',
+        redundant: 'Row {row} · {a} → {b} is redundant: activity {a} already precedes {b} through another path. It does not change the results.',
       },
     },
   };

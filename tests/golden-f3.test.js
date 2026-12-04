@@ -27,7 +27,8 @@ const HUELLA = {
   statements: '7190d9a12295655c063f3a16e3d88886b7f40f845b50c486450d7839200e183a',
   detective: 'a89c2e1b9d4d5cd2de6dc27cd43210cca1a81d4b95ab1a5dd3530220d274f39b',
   'moodle|es': 'b0e0cde9d0f9ebc5009ab4be0c0e53774cd72ac0495065999bb7ca4b1e20f892',
-  'moodle|en': 'decdae6c49a95842b7c914e5b1573645ab7d2c9bcb11f97a6799f61371f630a9',
+  // F6b (E9): renovada; solo cambia la opción «Activities A and F go from the same event…» (mq.opt.pertParallel, comprobado).
+  'moodle|en': 'e729aadda7404ed9df0c82ff85f4a0b050d92d4510d66d470a9e339cc26fac13',
   probgen: 'bb9eb14b58d91a133531f45fd979e8899ea9828878ab6f93525b71d26cfc64b6',
   'stoch|es': 'a8a06ec1b5b55f09cad56887a7d380903fa12b355694a8e908a5f1c3b123c19f',
   'stoch|en': '56b938083c3f742572dec683a617396ac6905727b3738876f009ce61f9259f69',
