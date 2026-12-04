@@ -4170,7 +4170,7 @@ check('F3a T020 · un valor largo se corta en el campo y no borra lo escrito; di
 const mq = (page) => page.evaluate(() => PNL.moodlePage.state());
 // F3e (T013, P2): las pruebas del exportador de la F3b a la F3d van contra su página propia, moodle.html, con el mismo
 // estado en el «#»; desde la publicación (T017), cpm.html#v=moodle lleva a moodle.html (mqRedirect).
-const mqWait = (p) => p.waitForFunction(() => window.PNL && PNL.moodlePage && PNL.moodlePage.state && PNL.moodlePage.state().preview);
+const mqWait = (p) => p.waitForFunction(() => window.PNL && PNL.moodlePage && typeof PNL.moodlePage.state === 'function' && PNL.moodlePage.state().preview);
 const mqOpen = async (lang, opts) => { const p = await open(`moodle.html#v=moodle&lang=${lang}`, opts); await mqWait(p); return p; };
 // Abre un enlace sin esperar al laboratorio y espera al exportador en moodle.html (F3e, T017).
 const mqRedirect = async (url, opts) => { const p = await open(url, Object.assign({ wait: false }, opts)); await p.waitForURL(/\/moodle\.html/); await mqWait(p); return p; };
@@ -18021,7 +18021,9 @@ check('F6b K5 · el pie del laboratorio lleva al banco de Moodle y al examen, co
   assert.equal(await page.locator('#footExam').getAttribute('href'), 'examen.html#lang=en&nota=es');
   assert.equal(await page.locator('.site-foot .foot-teach').innerText(), 'For teachers: Moodle question banks · printable exam');
   await page.locator('#footMoodle').click();
-  await page.waitForFunction(() => window.PNL && PNL.moodlePage && PNL.moodlePage.state());
+  // Mientras moodle.html carga, PNL.moodlePage ya existe y state() aún no: se espera a la página y a mqWait.
+  await page.waitForURL(/\/moodle\.html/);
+  await mqWait(page);
   assert.match(page.url(), /moodle\.html#v=moodle&lang=en&nota=es$/);
   await close(page);
 });
