@@ -75,6 +75,23 @@
       examEyebrow: 'Profesorado', examTitle: 'Examen imprimible',
       examDesc: 'Un examen en papel sobre un solo proyecto: de la tabla a las redes ROY y PERT, tiempos, holguras, detective, probabilidad con el TCL y Montecarlo. Con el enunciado del alumno, la solución completa y la rúbrica con el error consecuente, en varios modelos, y un QR para repasarlo en el laboratorio.',
       examTopics: 'Enunciado · Solución · Rúbrica · A4 o carta', examOpen: 'Para profesorado: examen imprimible con solución y rúbrica',
+      // F6e (T1): la tarjeta y la página «Para el profesorado» (profesorado.html, con portal.js).
+      teachEyebrow: 'Profesorado', teachTitle: '10 cosas que puedes hacer',
+      teachDesc: 'Proyectar en clase, preparar enunciados y exámenes, bancos de Moodle, exportar las redes y más, con un enlace a cada cosa.',
+      teachTopics: 'Proyectar · Enunciados · Exámenes · Moodle · Exportar', teachOpen: 'Para el profesorado: 10 cosas que puedes hacer',
+      tDocTitle: 'Para el profesorado · Laboratorio de redes de proyectos',
+      tDescription: 'Diez cosas que el profesorado puede hacer con el laboratorio de redes de proyectos, con un enlace a cada una.',
+      tSkip: 'Ir a la lista', tHome: 'Portada', tTitle: 'Para el profesorado: 10 cosas que puedes hacer', tNote: 'Cada una con un enlace que la abre',
+      t1Title: 'Proyectar la ruta en clase', t1Desc: '«Proyectar» amplía la red a toda la pantalla y pone la explicación del paso debajo, en grande. Las flechas avanzan; Esc sale.', t1Open: 'Abrir la ruta guiada',
+      t2Title: 'Preguntar antes de enseñar', t2Desc: 'Con el modo predicción, la clase dice el resultado de cada paso antes de verlo. «¿Y si…?» cambia una duración y enseña qué cambia.', t2Open: 'Abrir con predicción',
+      t3Title: 'Un enunciado tuyo, con dos enlaces', t3Desc: 'En «Del enunciado a la tabla», «Preparar un enunciado» da un enlace para el alumnado, con la tabla vacía, y otro con la solución, para proyectarla.', t3Open: 'Preparar un enunciado',
+      t4Title: 'Un examen en papel', t4Desc: 'Enunciado, solución y rúbrica con el error consecuente, con varios modelos y en A4 o carta. Cada examen sale de una semilla nueva.', t4Open: 'Preparar un examen',
+      t5Title: 'Bancos de preguntas para Moodle', t5Desc: 'Preguntas por etapas en Moodle XML, en tres niveles, con la retroalimentación enlazada a la solución paso a paso.', t5Open: 'Generar un banco',
+      t6Title: 'Ejercicios nuevos, en práctica o en examen', t6Desc: 'Proyectos generados en tres niveles. En modo Examen no hay pistas ni solución hasta entregar; la corrección aplica el error consecuente.', t6Open: 'Generar un ejercicio',
+      t7Title: 'Las redes, en tus apuntes', t7Desc: '«Exportar», junto a cada red, da el dibujo en TikZ, SVG o PNG, con la misma caja y la misma notación.', t7Open: 'Ver una red para exportar',
+      t8Title: 'ROY y PERT, y siete métodos', t8Desc: '«Lado a lado» enseña las dos redes del mismo paso; «Comparar métodos» dibuja la red PERT con siete métodos de construcción.', t8Open: 'Comparar métodos',
+      t9Title: 'Tu propia tabla, también desde MS Project', t9Desc: 'En el taller, escribe o pega una tabla de hasta 30 actividades, o ábrela desde MS Project o ProjectLibre (.xml), y resuélvela paso a paso.', t9Open: 'Abrir el taller',
+      t10Title: 'Todo cabe en un enlace', t10Desc: 'El enlace guarda el ejercicio, el paso, las respuestas, el idioma y la notación: compartirlo es copiarlo. La herramienta funciona sin conexión.',
       learnEyebrow: 'En clase o por tu cuenta', learnTitle: 'Aprende haciendo.',
       learnLead: 'Todos los módulos comparten la misma forma de trabajar. Elige un ejemplo y sigue cada decisión del cálculo.',
       featStepTitle: 'Sigue cada paso', featStepDesc: 'Cada valor aparece con su explicación, su fórmula y la línea del pseudocódigo que lo calcula.',
@@ -166,6 +183,22 @@
       examEyebrow: 'For teachers', examTitle: 'Printable exam',
       examDesc: 'A paper exam on a single project: from the table to the AON and AOA networks, times, floats, detective, probability with the CLT and Monte Carlo. With the student’s statement, the full solution and the marking guide with carried errors, in several versions, and a QR code to review it in the lab.',
       examTopics: 'Statement · Solution · Marking guide · A4 or Letter', examOpen: 'For teachers: printable exam with solution and marking guide',
+      teachEyebrow: 'For teachers', teachTitle: '10 things you can do',
+      teachDesc: 'Presenting in class, preparing statements and exams, Moodle banks, exporting the networks and more, with a link to each.',
+      teachTopics: 'Presenting · Statements · Exams · Moodle · Export', teachOpen: 'For teachers: 10 things you can do',
+      tDocTitle: 'For teachers · Project Network Lab',
+      tDescription: 'Ten things teachers can do with the project network lab, with a link to each.',
+      tSkip: 'Skip to the list', tHome: 'Home', tTitle: 'For teachers: 10 things you can do', tNote: 'Each one with a link that opens it',
+      t1Title: 'Present the guided tour in class', t1Desc: '“Present” enlarges the network to the whole screen and puts the step’s explanation below it, in large type. The arrow keys move on; Esc exits.', t1Open: 'Open the guided tour',
+      t2Title: 'Ask before you show', t2Desc: 'With prediction mode, the class gives each step’s result before seeing it. “What if…?” changes a duration and shows what changes.', t2Open: 'Open with prediction',
+      t3Title: 'Your own statement, with two links', t3Desc: 'In “From statement to table”, “Prepare a statement” gives a link for students, with an empty table, and another with the solution, to project it.', t3Open: 'Prepare a statement',
+      t4Title: 'A paper exam', t4Desc: 'Statement, solution and rubric with follow-through marking, with several versions, on A4 or letter. Each exam comes from a new seed.', t4Open: 'Prepare an exam',
+      t5Title: 'Question banks for Moodle', t5Desc: 'Step-by-step questions in Moodle XML, at three levels, with feedback linked to the step-by-step solution.', t5Open: 'Generate a bank',
+      t6Title: 'New exercises, for practice or as a test', t6Desc: 'Generated projects at three levels. In Exam mode there are no hints or solution until submitting; marking applies follow-through.', t6Open: 'Generate an exercise',
+      t7Title: 'The networks, in your notes', t7Desc: '“Export”, next to each network, gives the drawing in TikZ, SVG or PNG, with the same box and the same notation.', t7Open: 'See a network to export',
+      t8Title: 'AON and AOA, and seven methods', t8Desc: '“Side by side” shows both networks at the same step; “Compare methods” draws the AOA network with seven construction methods.', t8Open: 'Compare methods',
+      t9Title: 'Your own table, also from MS Project', t9Desc: 'In the workshop, type or paste a table of up to 30 activities, or open it from MS Project or ProjectLibre (.xml), and solve it step by step.', t9Open: 'Open the workshop',
+      t10Title: 'Everything fits in a link', t10Desc: 'The link stores the exercise, the step, the answers, the language and the notation: sharing it is copying it. The tool works offline.',
       learnEyebrow: 'In class or on your own', learnTitle: 'Learn by doing.',
       learnLead: 'Every module works the same way. Pick an example and follow each decision of the calculation.',
       featStepTitle: 'Follow every step', featStepDesc: 'Each value appears with its explanation, its formula and the line of pseudocode that computes it.',
@@ -208,13 +241,18 @@
   const TARGETS = {
     m0: 'v=m0&st=ej5&mm=route', m0p: 'v=m0&st=ej5', route: 'v=route&ex=ej6&step=0', m1: 'v=route&ex=ej6&step=1&rl=1', m2: 'v=route&ex=ej6&step=0&graph=aoa', cmp: 'v=route&ex=ej6&step=0&graph=aoa&view=cmp', reto: 'v=route&ex=ej6&step=0&graph=aoa&view=reto', m3: 'v=route&ex=ej6&step=7&rl=1',
     m4: 'v=route&ex=ej6&step=31&rl=1', m5: 'v=unc&um=m5', m6: 'v=unc&um=m6', m7: 'v=unc&um=m7', gpr: 'v=gpr', ct: 'v=ct', rs: 'v=rs', work: 'v=work', ex: 'v=ex', moodle: 'v=moodle', exam: '',
+    // F6e (T1): la página del profesorado y sus enlaces al laboratorio (sin nota: la del idioma).
+    teach: '', home: '', tPred: 'v=route&ex=ej6&step=7&rl=1&pred=1', tPrep: 'v=m0&st=ej5&mm=prepare', tExport: 'v=route&ex=ej6&step=36&rl=1',
   };
   // F3e (T017, P2) y F3f (T016, P5): el exportador y el examen imprimible tienen su página; examen.html solo necesita el idioma.
-  const PAGES = { moodle: 'moodle.html', exam: 'examen.html' };
+  const PAGES = { moodle: 'moodle.html', exam: 'examen.html', teach: 'profesorado.html', home: 'index.html' };
+  // La página del profesorado, como la portada, lee el idioma de la consulta (?lang=).
+  const QUERY = { teach: true, home: true };
 
   function labHref(target, lang) {
     if (!Object.prototype.hasOwnProperty.call(TARGETS, target)) throw new Error('unknown target: ' + target);
     if (!LANGS.includes(lang)) throw new Error('unknown language: ' + lang);
+    if (QUERY[target]) return `${PAGES[target]}?lang=${lang}`;
     return `${PAGES[target] || 'cpm.html'}#${[TARGETS[target], `lang=${lang}`].filter(Boolean).join('&')}`;
   }
 

@@ -24,8 +24,9 @@
   function render(language) {
     const text = messages[language];
     document.documentElement.lang = language;
-    document.title = text.docTitle;
-    document.querySelector('meta[name="description"]').content = text.description;
+    // F6e (T1): profesorado.html usa el mismo guion con su título y su descripción (data-title y data-description).
+    document.title = text[document.body.dataset.title || 'docTitle'];
+    document.querySelector('meta[name="description"]').content = text[document.body.dataset.description || 'description'];
     document.querySelectorAll('[data-i18n]').forEach((node) => { node.textContent = text[node.dataset.i18n]; });
     document.querySelectorAll('[data-i18n-aria]').forEach((node) => { node.setAttribute('aria-label', text[node.dataset.i18nAria]); });
     document.querySelectorAll('[data-lang]').forEach((button) => {
@@ -53,7 +54,7 @@
     button.addEventListener('click', () => setLanguage(button.dataset.lang, false));
   });
   // Sin conexión, desde file:// o con un bloqueador, el contador no aparece y nada más cambia.
-  if (window.fetch && location.protocol !== 'file:') {
+  if (window.fetch && location.protocol !== 'file:' && document.getElementById('visitCount')) {
     fetch(COUNTER.url).then((r) => (r.ok ? r.json() : null)).then((data) => {
       if (data && data.count) { visits = data.count; renderVisits(document.documentElement.lang); }
     }).catch(() => {});

@@ -741,3 +741,91 @@ table.data.ex-ans .d { text-align: right; padding-right: 8px; color: var(--muted
 .xch-notice { margin: 8px 0; display: flex; flex-direction: column; gap: 6px; }
 .xch-notice ul { margin: 0; padding-left: 20px; }
 .xch-err { color: var(--critical-text); margin: 6px 0; }
+
+/* F6e (D6): proyectar. La red (o, en M0, el texto y la tabla) ocupa la pantalla y el paso va en una franja abajo, en
+   letra grande; se ocultan la cabecera, el pie, las pestañas, la leyenda y lo que no sirve para explicar en clase. */
+.pj-exit { display: none; }
+body.projecting .skip, body.projecting .site-head, body.projecting .site-foot, body.projecting #urlWarning, body.projecting .m0-barcard, body.projecting #m0GenOld,
+body.projecting #panelMain > .panel-head, body.projecting #panelMain > p.muted, body.projecting #altTable, body.projecting #selInfo,
+body.projecting #resultsView, body.projecting #dummyCounter, body.projecting.pj-gantt #netView, body.projecting .legend, body.projecting #tramos,
+body.projecting #phaseCounter, body.projecting .player .bar, body.projecting .player > span.muted, body.projecting #btnLearn,
+body.projecting .narration > .row-wrap, body.projecting #whatIfBox, body.projecting #endM2, body.projecting #nextPert, body.projecting #nextUnc,
+body.projecting .m0-player-info .bar, body.projecting .m0-player-info .check, body.projecting .m0-player > span.muted { display: none !important; }
+body.projecting { overflow: hidden; }
+body.projecting main { max-width: none; padding: 0; }
+/* Fijas a la ventana: nada de la página queda por encima ni por debajo. */
+body.projecting #stage, body.projecting .m0-grid { position: fixed; inset: 0; z-index: 20; height: auto; min-height: 0; background: var(--bg); }
+body.projecting .pj-exit { display: inline-flex; justify-content: center; }
+/* La ruta: la red arriba, todo el ancho; la franja abajo (el paso, la fórmula o la predicción, y el reproductor). */
+body.projecting #stage { display: flex; flex-direction: column; flex-wrap: nowrap; gap: 0; }
+body.projecting #panelMain { flex: 1 1 0; min-height: 0; width: 100%; margin: 0; padding: 12px 16px 4px; border: 0; border-radius: 0; box-shadow: none; overflow: auto; }
+/* La red llena el espacio (la tabla de resultados no: las holguras ya van en las cajas; ronda 2, N1). En el paso del
+   Gantt, el Gantt en su lugar (revisión F3). Una tabla más alta que el espacio (precedencias, posteriores; F4) se
+   desplaza dentro de la red. */
+body.projecting #netView { flex: 1 1 0; min-height: 0; overflow: auto; border: 0; }
+body.projecting #ganttView { flex: 1 1 0; min-height: 0; overflow: auto; }
+body.projecting #ganttView > div > svg { width: 100% !important; height: auto !important; max-width: none !important; }
+/* La red PERT lleva su ancho máximo en línea (pert-view): aquí manda el espacio libre. */
+body.projecting #netView svg.net { width: 100% !important; height: 100% !important; max-width: none !important; min-width: 0 !important; max-height: none !important; }
+body.projecting .prec-wrap:not(.prec-step) { height: 100%; align-items: stretch; }
+body.projecting .prec-wrap:not(.prec-step) > .prec-table { flex: none; max-height: 100%; overflow: auto; }
+body.projecting .prec-wrap > .prec-net { height: 100%; overflow: hidden; }
+body.projecting .prec-wrap table { font-size: 20px; }
+body.projecting #side { flex: 0 0 auto; max-width: none; width: 100%; max-height: 34vh; overflow: auto; scroll-padding-bottom: 56px; display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 24px; align-items: start; padding: 10px 20px 12px; border-top: 2px solid var(--line); background: var(--card); }
+body.projecting #side > .card { border: 0; border-radius: 0; box-shadow: none; padding: 0; background: transparent; }
+body.projecting .narration { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 24px; align-items: start; }
+body.projecting .narration > .step-head { grid-column: 1 / -1; }
+body.projecting #stepTitle { font-size: 18px; }
+body.projecting #stepText { font-size: 24px; line-height: 1.35; }
+body.projecting #formula { font-size: 24px; line-height: 1.45; }
+body.projecting #predictBox { font-size: 20px; }
+body.projecting .player { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+body.projecting .player-line { font-size: 18px; justify-content: center; }
+body.projecting .player-buttons button { min-width: 64px; height: 64px; font-size: 26px; }
+/* M0: el texto y la tabla arriba; el paso y el reproductor en la franja de abajo (la columna derecha se deshace). */
+body.projecting .m0-grid { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas: "text table" "step player"; gap: 12px 16px; padding: 12px 16px 0; align-items: stretch; }
+body.projecting .m0-right { display: contents; }
+body.projecting .m0-grid > .card:first-child { grid-area: text; overflow: auto; }
+body.projecting .m0-textbody, body.projecting .m0-textbody * { font-size: 21px; line-height: 1.55; }
+body.projecting .m0-right > .m0-table:not([hidden]) { grid-area: table; overflow: auto; }
+body.projecting .m0-table th, body.projecting .m0-table td { font-size: 20px; }
+body.projecting .m0-right > .m0-step { grid-area: step; max-height: 34vh; scroll-padding-bottom: 56px; overflow: auto; margin: 0 -16px; padding: 10px 20px 12px; border: 0; border-top: 2px solid var(--line); border-radius: 0; }
+body.projecting .m0-step .eyebrow { font-size: 18px; }
+body.projecting .m0-step-text { font-size: 24px; line-height: 1.35; }
+body.projecting .m0-right > .m0-player { grid-area: player; margin: 0 -16px 0 0; padding: 10px 20px 12px; border: 0; border-top: 2px solid var(--line); border-radius: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+body.projecting .m0-player-info { flex: 0 0 auto; text-align: center; }
+body.projecting .m0-player-info .small, body.projecting .player-line.small { font-size: 18px; }
+body.projecting .m0-player .player-buttons button { min-width: 64px; height: 64px; font-size: 26px; }
+
+/* F6e (E7): «Más opciones», un <details> cerrado por defecto con lo que usa sobre todo el profesorado. */
+.more-opts > summary { cursor: pointer; width: fit-content; font-size: 13px; font-weight: 600; color: var(--accent); padding: 4px 2px; min-height: 24px; }
+.more-opts[open] > summary { margin-bottom: 4px; }
+.more-opts > .ex-row, .more-opts > .row-wrap { margin: 2px 0 4px; }
+.ex-row > .ex-more { flex: 0 1 auto; margin-left: auto; }
+.ex-row > .ex-more[open] { flex-basis: 100%; margin-left: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+.ex-row > .ex-more[open] > summary { margin: 0; }
+.ex-row > .ex-more[open] > .ex-row { display: contents; }
+.ex-row > .ex-more[open]::details-content { display: contents; }
+.cmp-more { display: inline-block; vertical-align: top; }
+.cmp-more[open] { display: block; flex-basis: 100%; }
+.cmp-more > .row-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+/* Revisión (security, 2): en pantallas estrechas o bajas (360 px, zoom del 200 %), el modo no se fija a la ventana: la red,
+   el paso y el reproductor van uno debajo de otro y la página se desplaza (WCAG 1.4.10). */
+@media (max-width: 760px), (max-height: 520px) {
+  body.projecting { overflow: auto; }
+  body.projecting #stage, body.projecting .m0-grid { position: static; }
+  body.projecting #panelMain { flex: none; height: 70vh; }
+  body.projecting #side { max-height: none; overflow: visible; grid-template-columns: minmax(0, 1fr); }
+  body.projecting .narration { grid-template-columns: minmax(0, 1fr); }
+  body.projecting .m0-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "text" "table" "step" "player"; }
+  body.projecting .m0-grid > .card:first-child, body.projecting .m0-right > .m0-table:not([hidden]) { max-height: 60vh; }
+  body.projecting .m0-right > .m0-step { max-height: none; margin: 0; }
+  body.projecting .m0-right > .m0-player { margin: 0; }
+}
+/* Revisión F6 y F7: con una predicción grande, «Comprobar» y «Mostrar la solución» siguen a la vista al pie de la franja. */
+body.projecting #predictBox > .row-wrap, body.projecting .m0-predict > .row-wrap { position: sticky; bottom: 0; z-index: 1; background: var(--card); padding: 4px 0; }
+/* F6e (D6): «Proyectar», en la línea del nombre del proyecto: de su alto (24 px, el mínimo de WCAG 2.5.8) para no empujar la red. */
+.panel-head .proj-btn { min-height: 24px; height: 24px; padding: 0 10px; font-size: 13px; display: inline-flex; align-items: center; gap: 4px; margin-left: auto; }

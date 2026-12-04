@@ -63,7 +63,7 @@ test('F6b K5 · el pie del laboratorio lleva a las herramientas del profesorado,
   const html = fs.readFileSync(path.join(ROOT, 'cpm.html'), 'utf8');
   assert.match(html, /<a id="footMoodle" href="moodle\.html#v=moodle&amp;lang=es" data-i18n="app\.footerMoodle">bancos de Moodle<\/a>/);
   assert.match(html, /<a id="footExam" href="examen\.html#lang=es" data-i18n="app\.footerExam">examen imprimible<\/a>/);
-  assert.deepEqual(['footerTeach', 'footerMoodle', 'footerExam'].map((k) => I.t('en', `app.${k}`)), ['For teachers:', 'Moodle question banks', 'printable exam']);
+  assert.deepEqual(['footerTeach', 'footerMoodle', 'footerExam'].map((k) => I.t('en', `app.${k}`)), ['For teachers', 'Moodle question banks', 'printable exam']);
   for (const f of ['moodle.html', 'examen.html']) assert.doesNotMatch(fs.readFileSync(path.join(ROOT, f), 'utf8'), /footTeach|foot-teach/, `${f}: su pie no cambia`);
 });
 

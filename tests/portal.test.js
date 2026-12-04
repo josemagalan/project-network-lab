@@ -59,10 +59,20 @@ test('M1, M3 y M4 abren la ruta del Ejercicio 6 en el paso de su tipo, y el esta
 });
 
 test('todos los destinos conservan el idioma, y el HTML ya los trae en español', () => {
+  // F6e (T1): la portada y la página del profesorado (profesorado.html) llevan los destinos; esa página y la portada
+  // leen el idioma de la consulta (?lang=), el resto de páginas, del «#».
+  const teach = fs.readFileSync(path.join(ROOT, 'profesorado.html'), 'utf8');
   for (const target of Object.keys(TARGETS)) {
-    for (const lang of ['es', 'en']) assert.equal(U.decode('#' + labHref(target, lang).split('#')[1]).state.lang, lang);
-    assert.ok(html.includes(`href="${amp(labHref(target, 'es'))}" data-lab="${target}"`), target);
+    for (const lang of ['es', 'en']) {
+      const href = labHref(target, lang);
+      if (href.includes('#')) assert.equal(U.decode('#' + href.split('#')[1]).state.lang, lang);
+      else assert.equal(new URL(href, 'https://x/').searchParams.get('lang'), lang, target);
+    }
+    const tag = `href="${amp(labHref(target, 'es'))}" data-lab="${target}"`;
+    assert.ok(html.includes(tag) || teach.includes(tag), target);
   }
+  assert.equal(labHref('teach', 'en'), 'profesorado.html?lang=en');
+  assert.equal(labHref('home', 'es'), 'index.html?lang=es');
   assert.throws(() => labHref('m9', 'es'));
   assert.throws(() => labHref('m1', 'fr'));
 });
@@ -220,7 +230,9 @@ test('F3f T016 · AC20: «Examen imprimible» está disponible y abre examen.htm
   assert.ok(mStart > 0 && start > mStart, 'después del banco de Moodle');
   const section = html.slice(html.indexOf('id="workshop"'), html.indexOf('</section>', html.indexOf('id="workshop"')));
   assert.ok(section.includes('data-i18n="examEyebrow"'), 'en «Para todos los módulos»');
-  assert.equal(section.lastIndexOf('<article class="module-card">'), section.indexOf('<article class="module-card">', section.indexOf('data-i18n="moodleEyebrow"')), 'la última tarjeta');
+  // F6e (T1): tras el examen, la tarjeta del profesorado, la última.
+  assert.equal(section.lastIndexOf('<article class="module-card">'), section.indexOf('<article class="module-card">', section.indexOf('data-i18n="examEyebrow"')), 'la última tarjeta');
+  assert.ok(section.lastIndexOf('data-i18n="teachEyebrow"') > section.indexOf('data-i18n="examEyebrow"'));
   const card = html.slice(start, html.indexOf('</article>', start));
   assert.match(card, /<h3 data-i18n="examTitle">Examen imprimible<\/h3>/);
   assert.match(card, /<a class="button" href="examen\.html#lang=es" data-lab="exam"><span data-i18n="examOpen">/);

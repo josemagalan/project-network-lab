@@ -69,6 +69,7 @@
     let randLevel = 'medium';     // nivel de «Tabla al azar» (solo en la página)
     // F5f (T005): «Exportar a MS Project o ProjectLibre (.xml)» y «Abrir .xml» (dom.xchTools), con el último modelo pintado.
     let lastCtx = null; let xt = null;
+    let moreOpen = false;         // F6e (E7): «Más opciones» del taller, abierto o cerrado mientras dure la página
     const xchSpec = {
       view: 'work', lang: () => hooks.lang(), state: () => hooks.state(), dispatch: (a, o) => hooks.dispatch(a, o),
       source: () => {
@@ -150,6 +151,9 @@
           otherHead, h('th', { scope: 'col' }, [h('span', { class: 'sr-only' }, [t('work.remove')])])])]),
         tbody,
       ]);
+      // El evento toggle llega después: si se rehace antes, manda el pliegue que estaba (revisión F10).
+      const shownMore = container.querySelector('#workMore');
+      if (shownMore) moreOpen = shownMore.open;
       clear(container);
       // M0 (F2c, P3): la misma tabla, sin las herramientas ni los mensajes del taller.
       if (hooks.compact) {
@@ -164,19 +168,26 @@
       }
       const side = h('div', { class: 'work-side', 'aria-live': 'polite' });
       xt = G.dom.xchTools(xchSpec);
+      // F6e (E7, tablero 187): pegar, exportar a MS Project o ProjectLibre y abrir un .xml, plegados en «Más opciones»
+      // (cerrado por defecto; abierto si el cuadro de pegar lo está). Lo demás, a la vista.
+      const more = h('details', { class: 'more-opts work-more', id: 'workMore', open: moreOpen || !pasteBox.hidden || null, ontoggle: (e) => { moreOpen = e.target.open; } }, [
+        h('summary', {}, [t('work.more')]),
+        h('div', { class: 'row-wrap' }, [
+          h('button', { type: 'button', class: 'ghost', onclick: () => { pasteBox.hidden = !pasteBox.hidden; if (!pasteBox.hidden) pasteArea.focus(); } }, [t('work.paste')]),
+          ...xt.buttons]),
+        xt.extra,
+        pasteBox,
+      ]);
       container.appendChild(h('div', { class: 'work-main' }, [
         h('div', { class: 'work-tools' }, [
           h('label', { class: 'small' }, [t('work.example'), ' ', exSelect]),
-          h('button', { type: 'button', class: 'ghost', onclick: () => { pasteBox.hidden = !pasteBox.hidden; if (!pasteBox.hidden) pasteArea.focus(); } }, [t('work.paste')]),
-          ...xt.buttons,
           h('button', { type: 'button', class: 'ghost', onclick: () => hooks.dispatch({ type: 'table', rows: [] }, {}) }, [t('work.clear')]),
           // F2c, T020: entrada a M0 (practicar desde un enunciado), con su propia tabla; «Atrás» vuelve al taller.
           hooks.toM0 ? h('button', { type: 'button', class: 'ghost', onclick: () => hooks.toM0() }, [t('work.toM0')]) : null,
         ]),
-        xt.extra,
         hooks.random ? randomGroup() : null,
         randomNoticeEl(ctx),
-        pasteBox,
+        more,
         h('fieldset', { class: 'mode' }, [h('legend', {}, [t('work.modeLegend')]), radio('pred', t('work.modePred')), radio('succ', t('work.modeSucc')),
           h('label', { style: 'margin-left:auto' }, [showComputed, ' ', t('work.showComputed')])]),
         h('div', { class: 'scroll-box' }, [table]),

@@ -89,6 +89,7 @@
       apply: 'Aplicar', reset: 'Volver a los datos originales', note: 'Duración del proyecto: {d} {unit} (antes {d0}).',
     },
     cmp: {
+      more: 'Métodos de la literatura ({n})',   // F6e (E7)
       names: { prog: 'Dibujo progresivo', rules: 'Reglas de los conjuntos', cs: 'Agrupar por precedentes', kim: 'Kim (2008)', spinrad: 'Spinrad (1986)', cgl: 'Corneil, Gotlieb y Lee (1973)', min: 'Mínimo exacto' },
       kinds: { prog: 'De aula', rules: 'De aula', cs: 'Cohen y Sadeh (2007)', kim: 'Publicado', spinrad: 'Publicado', cgl: 'Contraejemplo histórico', min: 'Exacto' },
       unitN: 'ficticias · {e} sucesos', unitOne: 'ficticia · {e} sucesos', unitPending: 'ficticias',
@@ -239,6 +240,7 @@
     work: {
       toM0: 'Practicar desde un enunciado (M0)',
       example: 'Cargar un ejemplo', choose: '— Elige un ejemplo —', paste: 'Pegar desde una hoja de cálculo',
+      more: 'Más opciones: pegar, MS Project y ProjectLibre',   // F6e (E7)
       pasteHint: 'Pega aquí las filas (actividad, nombre, duración, precedencias) y pulsa Añadir.',
       pasteApply: 'Añadir', clear: 'Vaciar', add: '+ Añadir actividad', remove: 'Quitar la fila', modeLegend: 'Escribe las precedencias como',
       modePred: 'Predecesoras (B va después de A)', modeSucc: 'Posteriores (A precede a D, E y G)', showComputed: 'Mostrar la columna calculada',
@@ -270,6 +272,8 @@
       m3: 'Seguir con M3 →', times: 'Ya he hecho M4: los tiempos de los sucesos →',
     },
     // F6c (E4): la barra de itinerario.
+    // F6e (D6): proyectar en clase.
+    proj: { button: 'Proyectar', label: 'Proyectar a pantalla completa', exit: 'Salir (Esc)', live: 'Modo proyección. Esc para salir.' },
     it: { label: 'Itinerario', home: 'Portada', pertTimes: 'Tras M4 · Tiempos en la red PERT', pertTimesShort: 'Tras M4',
       prev: 'Módulo anterior: {m}', next: 'Módulo siguiente: {m}',
       // Los títulos de las tarjetas de la portada (portal-content, m0Title…m7Title; una prueba vigila que coincidan).
@@ -434,6 +438,7 @@
       apply: 'Apply', reset: 'Back to the original data', note: 'Project duration: {d} {unit} (was {d0}).',
     },
     cmp: {
+      more: 'Methods from the literature ({n})',
       names: { prog: 'Progressive drawing', rules: 'Set rules', cs: 'Grouping by predecessors', kim: 'Kim (2008)', spinrad: 'Spinrad (1986)', cgl: 'Corneil, Gotlieb & Lee (1973)', min: 'Exact minimum' },
       kinds: { prog: 'Classroom', rules: 'Classroom', cs: 'Cohen & Sadeh (2007)', kim: 'Published', spinrad: 'Published', cgl: 'Historical counterexample', min: 'Exact' },
       unitN: 'dummies · {e} events', unitOne: 'dummy · {e} events', unitPending: 'dummies',
@@ -581,6 +586,7 @@
     work: {
       toM0: 'Practise from a statement (M0)',
       example: 'Load an example', choose: '— Choose an example —', paste: 'Paste from a spreadsheet',
+      more: 'More options: paste, MS Project and ProjectLibre',
       pasteHint: 'Paste the rows here (activity, name, duration, precedences) and press Add.',
       pasteApply: 'Add', clear: 'Clear', add: '+ Add activity', remove: 'Remove row', modeLegend: 'Write the precedences as',
       modePred: 'Predecessors (B comes after A)', modeSucc: 'Successors (A precedes D, E and G)', showComputed: 'Show the computed column',
@@ -609,6 +615,7 @@
       text: 'The activity-on-arrow network is drawn and numbered. Its times are computed as in the activity-on-node network: carry on with M3 and M4, then come back to do it on the events.',
       m3: 'Carry on with M3 →', times: 'I have done M4: the event times →',
     },
+    proj: { button: 'Present', label: 'Present full screen', exit: 'Exit (Esc)', live: 'Presentation mode. Esc to exit.' },
     it: { label: 'Itinerary', home: 'Home', pertTimes: 'After M4 · Times on the activity-on-arrow network', pertTimesShort: 'After M4',
       prev: 'Previous module: {m}', next: 'Next module: {m}',
       titles: { m0: 'From statement to table', m1: 'Activity-on-node network', m2: 'Activity-on-arrow network and dummies', m3: 'Computing times', m4: 'Floats and critical paths', m5: 'Three-point PERT', m6: 'The CLT and its pitfalls', m7: 'Monte Carlo and indices' } },
@@ -975,6 +982,7 @@
   dict.en.nav.ex = 'Exercises';
   dict.es.ex = {
     region: 'Ejercicios', level: 'Nivel', seed: 'Semilla', another: 'Otro ejercicio',
+    more: 'Más opciones: semilla, Personalizar, qué se pide y enunciado',   // F6e (E7)
     mode: 'Modo', practice: 'Practicar', exam: 'Examen',
     levels: { easy: 'Fácil', medium: 'Media', hard: 'Difícil', custom: 'Personalizar' },
     sum: { acts: '{lo}–{hi} actividades', actsOne: '{n} actividades', pred: '{p} predecesoras de media', dummies: '{lo}–{hi} ficticias', dummiesOne: '{n} ficticias', dummyOne: '1 ficticia',
@@ -1031,6 +1039,7 @@
   };
   dict.en.ex = {
     region: 'Exercises', level: 'Level', seed: 'Seed', another: 'New exercise',
+    more: 'More options: seed, Customise, what to find and statement',
     mode: 'Mode', practice: 'Practice', exam: 'Exam',
     levels: { easy: 'Easy', medium: 'Medium', hard: 'Hard', custom: 'Customise' },
     sum: { acts: '{lo}–{hi} activities', actsOne: '{n} activities', pred: '{p} predecessors on average', dummies: '{lo}–{hi} dummies', dummiesOne: '{n} dummies', dummyOne: '1 dummy',

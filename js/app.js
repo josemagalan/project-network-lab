@@ -489,6 +489,8 @@
     document.querySelectorAll('[data-i18n-label]').forEach((el) => { el.setAttribute('aria-label', t(el.getAttribute('data-i18n-label'))); });
     // F6b (D8): los enlaces del pie a las herramientas del profesorado, con el idioma y la notación (siempre, como los de vuelta).
     const notaQ = `&nota=${state.nota}`;
+    // F6e (T1): «Para el profesorado» lleva a la página de las diez cosas, en el idioma del laboratorio.
+    if ($('footTeach')) $('footTeach').href = `profesorado.html?lang=${lang()}`;
     if ($('footMoodle')) $('footMoodle').href = `moodle.html#v=moodle&lang=${lang()}${notaQ}`;
     if ($('footExam')) $('footExam').href = `examen.html#lang=${lang()}${notaQ}`;
     $('selLang').value = lang();
@@ -574,6 +576,62 @@
     return U.encode(Object.assign({}, U.defaults(), { v: 'route', ex: state.ex, t: state.t, mode: state.mode, graph: m === 'm2' || m === 'pt' ? 'aoa' : 'aon',
       step, lang: lang(), nota: state.nota, box: state.box, pred: state.pred, wi: state.wi }));
   }
+  // ---------- F6e (D6): proyectar ----------
+  // La ruta guiada (red ROY o PERT, vista «Red») y M0 en «Ruta paso a paso». No va en el enlace: es una forma de ver.
+  let projecting = false;
+  let projKey = '';
+  // Revisión F9: solo sale por fullscreenchange la pantalla completa de esta entrada (exitFullscreen es asíncrono y el
+  // cambio de una salida anterior puede llegar después de entrar otra vez).
+  let projFs = false;
+  const projKeyOf = () => `${state.v}|${state.view}|${state.graph}|${state.mm}`;
+  const projOk = () => (state.v === 'route' && state.view === 'net') || (state.v === 'm0' && state.mm === 'route');
+  const projBtn = () => (state.v === 'm0' ? document.getElementById('m0Project') : $('btnProject'));
+  const projNext = () => (state.v === 'm0' ? document.querySelector('.m0-player .player-buttons button:last-child') : $('btnNext'));
+  function enterProject() {
+    if (projecting || !projOk()) return;
+    projecting = true;
+    projFs = false;
+    projKey = projKeyOf();
+    document.body.classList.add('projecting');
+    const el = document.documentElement;
+    // Sin pantalla completa (el navegador no la da o no la deja), el modo funciona igual dentro de la ventana.
+    if (el.requestFullscreen && !document.fullscreenElement) { try { el.requestFullscreen().catch(noop); } catch { /* sin pantalla completa */ } }
+    render();
+    $('live').textContent = t('proj.live'); lastAnnounced = t('proj.live');
+    // El foco, en «Siguiente»; si está desactivado (se predice), en la primera casilla de la predicción o en «Reproducir».
+    const next = projNext();
+    const box = state.v === 'm0' ? document.querySelector('.m0-predict') : $('predictBox');
+    const first = box && !box.hidden ? box.querySelector('input:not([disabled]), button:not([disabled])') : null;
+    const target = next && !next.disabled ? next : first || (state.v === 'm0' ? document.querySelector('.m0-player .primary') : $('btnPlay'));
+    // Ronda 2 (F5): en pantallas estrechas el modo se desplaza: el foco lleva «Siguiente» a la vista.
+    if (target) target.focus();
+  }
+  function exitProject(opts) {
+    if (!projecting) return;
+    projecting = false;
+    document.body.classList.remove('projecting', 'pj-gantt');
+    if (document.fullscreenElement && document.exitFullscreen) { try { document.exitFullscreen().catch(noop); } catch { /* ya fuera */ } }
+    if (opts && opts.silent) return;
+    render();
+    const b = projBtn();
+    if (b && !b.hidden) b.focus({ preventScroll: true });
+  }
+  function renderProject() {
+    // Fuera de las vistas que se proyectan (un enlace, otra pestaña), se sale sin más.
+    // Otra vista, otra red u otro modo de M0 (un enlace, «Atrás»), también.
+    if (projecting && (!projOk() || projKeyOf() !== projKey)) exitProject({ silent: true });
+    const route = state.v === 'route' && state.view === 'net';
+    $('btnProject').hidden = !route || projecting;
+    $('btnProjExit').hidden = !projecting || state.v === 'm0';
+    // El título de la página va en la cabecera, que se oculta: al proyectar, uno solo para los lectores de pantalla (se crea
+    // y se quita aquí, para que la página tenga siempre un único <h1>).
+    let pjTitle = document.getElementById('pjTitle');
+    if (projecting && !pjTitle) { pjTitle = h('h1', { id: 'pjTitle', class: 'sr-only' }); $('main').prepend(pjTitle); }
+    if (pjTitle) { if (projecting) pjTitle.textContent = t('app.title'); else pjTitle.remove(); }
+    // Revisión (security, 1): la franja se desplaza si no cabe; con el teclado se llega a ella (axe, scrollable-region-focusable).
+    if (projecting && state.v !== 'm0') $('side').setAttribute('tabindex', '0'); else $('side').removeAttribute('tabindex');
+  }
+
   let navFocus = false;
   function renderItinerary() {
     const bar = $('itBar');
@@ -602,6 +660,7 @@
     if (needsDt(state) && !READY.dt()) { need('dt').then(() => render(opts), noop); return; }
     if (missingU7(state)) { needU7(state).then(() => { compute(); render(opts); }, noop); return; }
     renderTexts();
+    renderProject();
     renderItinerary();
     // F3d (T009): el reto ROY se vacía al salir (un solo lienzo con sus ids).
     $('royRetoBad').hidden = true;
@@ -773,6 +832,8 @@
       if (criticalOn) { const pv = h('div', { class: 'paths-box' }); rv.appendChild(pv); G.results.paths(pv, rctx); }
     }
     $('ganttView').hidden = step.kind !== 'gantt';
+    // F6e (revisión F3 y ronda 2, N1): al proyectar, en el paso del Gantt se ve el Gantt en el lugar de la red.
+    document.body.classList.toggle('pj-gantt', projecting && step.kind === 'gantt');
     if (step.kind === 'gantt') {
       const gv = clear($('ganttView'));
       gv.appendChild(h('p', { class: 'row-wrap small' }, [h('strong', {}, [t(ganttLate ? 'results.late' : 'results.early')]),
@@ -905,7 +966,8 @@
   }
   function precBuild(rc) {
     const acts = new Set(model.project.activities.map((a) => a.id));
-    const tb = h('div', { class: 'prec-table' });
+    // Revisión F4: al proyectar, la tabla se desplaza en su caja si no cabe: con foco, para el teclado.
+    const tb = h('div', { class: 'prec-table', tabindex: projecting ? '0' : null });
     // La red se desplaza en su caja cuando no cabe: con foco y nombre, como las demás cajas que se desplazan.
     const net = h('div', { class: 'prec-net scroll-box', tabindex: '0', role: 'region', 'aria-label': t('view.graphAon') });
     clear($('netView')).appendChild(h('div', { class: 'prec-wrap' }, [tb, net]));
@@ -1591,6 +1653,16 @@
       settings.querySelector('summary').focus();
     });
     document.addEventListener('pointerdown', (e) => { if (settings.open && !settings.contains(e.target)) settings.open = false; });
+    // F6e (D6): Esc sale del modo proyección; salir de la pantalla completa del navegador, también.
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && projecting && !$('learnDialog').open) { e.preventDefault(); exitProject(); }
+    });
+    document.addEventListener('fullscreenchange', () => {
+      if (document.fullscreenElement) { if (projecting) projFs = true; else if (document.exitFullscreen) document.exitFullscreen().catch(noop); return; }
+      if (projecting && projFs) exitProject();
+    });
+    $('btnProject').addEventListener('click', () => enterProject());
+    $('btnProjExit').addEventListener('click', () => exitProject());
     document.addEventListener('keydown', (e) => {
       const tag = (e.target.tagName || '').toLowerCase();
       const m0Route = state.v === 'm0' && state.mm === 'route';
@@ -1763,6 +1835,8 @@
       togglePlay, playing: () => !!timer, stop: stopPlay,
       announce: (text) => { if (text !== lastAnnounced) { $('live').textContent = text; lastAnnounced = text; } },
       learn: openM0Learn,
+      // F6e (D6): proyectar M0 en «Ruta paso a paso».
+      project: () => enterProject(), unproject: () => exitProject(), projecting: () => projecting,
     });
     G.m0.state = () => m0.debug();
   }

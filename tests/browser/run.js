@@ -1081,7 +1081,9 @@ check('Taller · AC5: una redundancia se avisa en su campo y se calcula igual', 
 
 check('Taller · AC13: el botón de pegar añade las filas de una hoja de cálculo', async () => {
   const page = await workshop([R('A', 2)]);
-  await page.locator('#workshop .work-tools button').first().click();
+  // F6e (E7): pegar va en «Más opciones».
+  await page.locator('#workMore > summary').click();
+  await page.locator('#workMore button', { hasText: 'Pegar desde una hoja de cálculo' }).click();
   await page.locator('#workshop textarea.paste').fill('B\tSegunda\t3\tA\nC\tTercera\t4\tB');
   await page.locator('#workshop textarea.paste + button').click();
   await page.waitForFunction(() => PNL.app.state().t.length === 3);
@@ -1480,6 +1482,19 @@ const cmpCard = (page, m) => page.locator(`#cmpView .cmp-card[data-method="${m}"
 const cmpPick = (page, m, x) => cmpCard(page, m).locator('.cmp-net text.elabel').filter({ hasText: new RegExp(`^${x}$`) }).click();
 // Textos de las etiquetas de flecha de un SVG (los elementos SVG no tienen innerText).
 const svgTexts = (page, sel) => page.locator(sel).evaluateAll((els) => els.map((e) => e.textContent));
+// F6e (E7): la semilla, «Personalizar», «Qué se pide» y el enunciado de «Ejercicios» van en «Más opciones» (cerrado por
+// defecto). Las pruebas de antes lo abren antes de usarlos; abierto, sigue abierto al redibujar.
+async function exMore(page) {
+  await page.waitForSelector('#exMore', { state: 'attached' });
+  await page.evaluate(() => { const d = document.getElementById('exMore'); if (d && !d.open) d.open = true; });
+}
+
+// F6e (E7): pegar, exportar y abrir .xml del taller van en «Más opciones» (cerrado por defecto).
+async function workMore(page) {
+  await page.waitForSelector('#workMore', { state: 'attached' });
+  await page.evaluate(() => { const d = document.getElementById('workMore'); if (d && !d.open) d.open = true; });
+}
+
 const noHScroll = (page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 
 // Cifras de la spec F2b para el Ejercicio 6: ficticias, sucesos y, en Spinrad, las de su modelo.
@@ -3491,19 +3506,23 @@ check('F3a AC8, AC13 · caminos críticos, lo que se pide y la notación españo
   assert.deepEqual(await fl.locator('#exView table.ex-ans thead th').allInnerTexts(), ['Act.', 'd', 'TF', 'FF', 'IF']);
   assert.equal(await fl.locator(`#${exId('dur')}`).count(), 0);
   assert.equal(await fl.locator('#exView .ex-paths').count(), 0);
+  await exMore(fl);
   assert.ok(await fl.locator('#exAsk-sf').isEnabled());
   await fl.locator('#exCheck').click();
   const gf = GR0.grade(m.sol, X0.empty(), ['floats']);
   assert.equal(gf.score.total, 14 * 3);
   assert.equal(await exScore(fl), X0.scoreText(gf, 'en'));
   // Pedir otra cosa es otro ejercicio con la misma semilla: la tabla no cambia.
+  await exMore(fl);
   await fl.locator('#exAsk-sf').check();
   await fl.waitForFunction(() => PNL.app.state().ask.join() === 'floats,sf');
   assert.deepEqual(await fl.locator('#exView table.ex-ans thead th').allInnerTexts(), ['Act.', 'd', 'TF', 'FF', 'IF', 'SF']);
   assert.deepEqual((await exSt(fl)).rows, m.rows);
   assert.equal((await state(fl)).sd, 92846);
   // La holgura de seguridad sola no se puede pedir: quitar las holguras no hace nada.
+  await exMore(fl);
   await fl.locator('#exAsk-floats').click();
+  await exMore(fl);
   assert.equal(await fl.locator('#exAsk-floats').isChecked(), true);
   assert.equal((await state(fl)).ask.join(), 'floats,sf');
   await close(fl);
@@ -3511,7 +3530,9 @@ check('F3a AC8, AC13 · caminos críticos, lo que se pide y la notación españo
 
 check('F3a AC14 · «Personalizar»: los parámetros imposibles se dicen antes de generar; un caso sin tabla lo dice sin bloquear la página', async () => {
   const page = await exLab({ sd: 14844, lv: 'medium', lang: 'es' });
+  await exMore(page);
   await page.locator('#exLv-custom').click();
+  await exMore(page);
   assert.equal(await page.locator('#exLv-custom').getAttribute('aria-expanded'), 'true');
   assert.ok(await visible(page, '#exCustom'));
   assert.equal(await activeId(page), 'exCustN0');
@@ -3651,13 +3672,15 @@ check('F3a · aviso antes de perder respuestas: otro nivel, otro ejercicio, otra
   assert.equal(await lose.count(), 0);
   assert.equal(await activeId(page), 'exAnother');
   assert.deepEqual((await state(page)).ans, before.ans);
+  await exMore(page);
   for (const act of [() => page.locator('#exAnother').click(), () => page.locator('#exAsk-events').click(),
-    async () => { await page.locator('#exSeed').fill('777'); await page.locator('#exSeed').press('Tab'); }]) {
+    async () => { await exMore(page); await page.locator('#exSeed').fill('777'); await page.locator('#exSeed').press('Tab'); }]) {
     await act();
     assert.ok(await lose.isVisible());
     assert.equal((await state(page)).sd, 14844);
     await page.locator('#exLoseNo').click();
   }
+  await exMore(page);
   assert.equal(await page.locator('#exAsk-events').isChecked(), false);
   await page.locator('#exLv-hard').click();
   await page.locator('#exLoseYes').click();
@@ -3834,8 +3857,10 @@ check('F3a AC15 · solo con el teclado: escribir, marcar una crítica, comprobar
   await page.waitForFunction(() => !!PNL.app.state().xd);
   assert.equal(await activeId(page), 'exStep', 'tras entregar, el foco va a la solución paso a paso');
   assert.ok(await focusVisible(page));
-  // «Personalizar» se abre y se recorre con el teclado.
-  await tabTo(page, 'exLv-custom', 'Shift+Tab');
+  // «Personalizar» se abre y se recorre con el teclado (F6e: dentro de «Más opciones», que se abre con Intro).
+  await tabTo(page, 'exMoreSum', 'Shift+Tab');
+  await page.keyboard.press('Enter');
+  await tabTo(page, 'exLv-custom');
   await page.keyboard.press('Enter');
   assert.equal(await activeId(page), 'exCustN0');
   assert.ok(await focusVisible(page));
@@ -3859,6 +3884,7 @@ check('F3a AC15 · axe sin violaciones en «Ejercicios» (Practicar, corrección
     await axe(page, `ex sucesos ${scheme}`);
     await page.locator('#exArcs').click();
     await axe(page, `ex arcos ${scheme}`);
+    await exMore(page);
     await page.locator('#exLv-custom').click();
     await page.locator('#exCustD').fill('40'); await page.locator('#exCustD').press('Tab');
     await axe(page, `ex personalizar ${scheme}`);
@@ -3929,6 +3955,7 @@ check('F3a AC16 · a 1280×720 «Ejercicios» cabe sin desplazar la página (tam
     await narrow('arcos');
     // La tabla de arcos es más ancha que su caja: la caja se alcanza con el teclado (T018, scrollable-region-focusable).
     await axe(page, `ex arcos a 360 px (${lang})`);
+    await exMore(page);
     await page.locator('#exLv-custom').click();
     await narrow('personalizar');
     await page.locator('#exLv-medium').click();
@@ -4123,7 +4150,9 @@ check('F3a T020 · un valor largo se corta en el campo y no borra lo escrito; di
   assert.deepEqual(pst, [null, g.paths.written[0].state]);
   assert.equal(await exScore(page), X0.scoreText(g, 'es'));
   // La semilla fuera de 1–999 999 no se acepta y no pide confirmación.
+  await exMore(page);
   await page.locator('#exSeed').fill('1000000'); await page.locator('#exSeed').press('Tab');
+  await exMore(page);
   assert.equal(await page.locator('#exSeed').inputValue(), '14844');
   assert.equal(await page.locator('#exLoseYes').count(), 0);
   assert.equal((await exSt(page)).seed, 14844);
@@ -4611,6 +4640,7 @@ check('F3c AC9 · «Ejercicios» con el proyecto como enunciado: el texto de esa
     const p = await exLab(s);
     await exText(p);
     const def = await p.evaluate(() => PNL.stmtgen.make(14844, 'medium').def);
+    await exMore(p);
     assert.match(await p.locator('#exTextHead').innerText(), new RegExp(def.title.es));
     assert.ok((await p.locator('#exView .ex-text-body').innerText()).includes(def.text.es[0]));
     assert.equal(await p.locator('#exView .ex-showtable').evaluate((d) => d.open), false, 'la tabla, plegada');
@@ -4627,11 +4657,13 @@ check('F3c AC9 · «Ejercicios» con el proyecto como enunciado: el texto de esa
     }
     // Quitar el enunciado: vuelve la tabla y las respuestas siguen.
     const before = (await exSt(p)).ans;
+    await exMore(p);
     await p.locator('#exText').uncheck();
     await p.waitForFunction(() => PNL.app.state().xt === 0);
     assert.deepEqual((await exSt(p)).ans, before);
     assert.ok(await p.locator('#exView .ex-given-card').first().isVisible());
     assert.ok(await p.locator('#exView .ex-text-card').count() === 0);
+    await exMore(p);
     assert.equal(await p.locator('#exText').isChecked(), false, 'la casilla sigue, desmarcada (T013)');
     await close(p);
   }
@@ -4639,7 +4671,9 @@ check('F3c AC9 · «Ejercicios» con el proyecto como enunciado: el texto de esa
 
 check('F3c P8 y T013 · «Ejercicios» ofrece el enunciado (marcarlo lo pone); con «Personalizar», la casilla está desactivada y lleva su nota', async () => {
   const p = await exLab({ sd: 14844, lv: 'medium' });
+  await exMore(p);
   assert.equal(await p.locator('#exText').isChecked(), false);
+  await exMore(p);
   await p.locator('#exText').check();
   await p.waitForFunction(() => PNL.app.state().xt === 1);
   await exText(p);
@@ -4648,8 +4682,11 @@ check('F3c P8 y T013 · «Ejercicios» ofrece el enunciado (marcarlo lo pone); c
   const c = await exLab({ sd: 14844, lv: 'custom', gp: { n: [12, 16], pred: 2, dummies: [3, 5], critical: [2, 3], dmax: 15 } });
   await setCtl(c, '#selLang', 'en');
   await c.waitForFunction(() => document.getElementById('exText'));
+  await exMore(c);
   assert.equal(await c.locator('#exText').isDisabled(), true);
+  await exMore(c);
   assert.match(await c.locator('#exTextOff').innerText(), /Customise/);
+  await exMore(c);
   assert.equal(await c.locator('#exText').getAttribute('aria-describedby'), 'exTextOff');
   await close(c);
 });
@@ -4797,6 +4834,9 @@ check('F3c T014 AC12 · M0 con el teclado: «Enunciado al azar» en el selector,
 
 check('F3c T014 AC12 · «Ejercicios» con el teclado: Espacio en la casilla pone el enunciado y Enter en «Ver la tabla» la abre', async () => {
   const p = await exLab({ sd: 14844, lv: 'medium' });
+  // F6e (E7): la casilla va en «Más opciones», que se abre con Intro.
+  await tabTo(p, 'exMoreSum');
+  await p.keyboard.press('Enter');
   await tabTo(p, 'exText');
   await p.keyboard.press('Space');
   await p.waitForFunction(() => PNL.app.state().xt === 1);
@@ -5000,14 +5040,17 @@ check('F3c revisión r2 F2 · «Ejercicios» con enunciado: el enlace guarda sv 
   const msg = I0.t('es', 'm0.gen.oldVersion');
   // Poner el enunciado: el enlace lleva la versión actual y no hay aviso.
   const a = await exLab({ sd: 7, lv: 'medium' });
+  await exMore(a);
   await a.locator('#exText').check();
   await exText(a);
   assert.equal(await a.evaluate(sv), String(U0.STMT_VERSION));
+  await exMore(a);
   assert.equal(await a.locator('#exTextOld').count(), 0);
   await close(a);
   // Un enlace de antes (xt=1 sin sv, versión 1): el texto de la versión actual, con el aviso, y el enlace sigue diciendo 1.
   const b = await open('cpm.html#v=ex&sd=7&xt=1&lang=es');
   await exText(b);
+  await exMore(b);
   assert.equal(await b.locator('#exTextOld').innerText(), msg);
   assert.equal(await b.evaluate(sv), '1');
   assert.equal(await b.locator('#urlWarning').isVisible(), false, 'no es un enlace mal formado');
@@ -5015,12 +5058,14 @@ check('F3c revisión r2 F2 · «Ejercicios» con enunciado: el enlace guarda sv 
   await b.locator('#exAnother').click();
   await b.waitForFunction(() => PNL.app.state().sd !== 7);
   await exText(b);
+  await exMore(b);
   assert.equal(await b.locator('#exTextOld').count(), 0);
   assert.equal(await b.evaluate(sv), String(U0.STMT_VERSION));
   await close(b);
   // Con la versión actual en el enlace, sin aviso.
   const c = await open(`cpm.html#v=ex&sd=7&xt=1&sv=${U0.STMT_VERSION}&lang=es`);
   await exText(c);
+  await exMore(c);
   assert.equal(await c.locator('#exTextOld').count(), 0);
   await close(c);
 });
@@ -8820,6 +8865,7 @@ check('F3e T010 AC2, AC5, AC10 y AC11 · TCL en Practicar (ES, media, con la otr
   const st = await pbSt(page);
   assert.deepEqual(st.ex, ex, 'AC11: la misma semilla da el mismo ejercicio en el navegador y en Node');
   assert.equal(await page.locator('#exKind-tcl').getAttribute('aria-pressed'), 'true');
+  await exMore(page);
   assert.equal(await page.locator('#exRoute').isChecked(), true);
   assert.equal(await page.locator('#pbStmt').innerText(), XP0.statement(ex, 'es').map((x) => (typeof x === 'string' ? x : x.b)).join(''));
   assert.equal(await page.locator('#pbGiven tbody tr').count(), ex.rows.length);
@@ -8881,6 +8927,7 @@ check('F3e T010 AC9 y AC13 · Examen (EN, difícil, oscuro; tablero 94): sin mar
   const page = await pbLab(s, { scheme: 'dark' });
   for (const id of ['#pbCheck', '#pbScore', '#pbSol']) assert.equal(await page.locator(id).count(), 0, `Examen sin ${id}`);
   assert.equal(await page.locator('#pbNote').innerText(), I0.t('en', 'ex.examNote'));
+  await exMore(page);
   assert.equal(await page.locator('#exRoute').isChecked(), false, 'sin la otra ruta por defecto');
   await pbType(page, ans, 'en');
   await page.waitForFunction((n) => PNL.app.state().pa && (PNL.app.state().pa.path || []).length === n, ans.path.length);
@@ -8939,13 +8986,16 @@ check('F3e T010 AC4 y AC25 · el 95 %: z = 1,645 y su plazo, correctos; con la n
 check('F3e T010 · la otra ruta (xo): la casilla de «Qué se pide», sin marcar por defecto; con respuestas, cambiarla pide confirmación; el enunciado nombra la ruta y salen sus casillas; en difícil se busca a trozos con aviso', async () => {
   const s = { sd: 2026, lv: 'medium', lang: 'es' };
   const page = await pbLab(s);
+  await exMore(page);
   assert.equal(await page.locator('#exRoute').isChecked(), false);
   assert.equal(await page.locator('#exc-r_mu').count(), 0);
   assert.equal((await pbSt(page)).ex.route, null);
   await exCell(page, 'A.te').fill('9,5');
   await page.waitForFunction(() => PNL.app.state().pa);
+  await exMore(page);
   await page.locator('#exRoute').click();
   assert.equal(await page.locator('#exLoseText').innerText(), I0.t('es', 'ex.loseWork'));
+  await exMore(page);
   assert.equal(await page.locator('#exRoute').isChecked(), false, 'hasta confirmar, sin la otra ruta');
   await page.locator('#exLoseYes').click();
   await page.waitForFunction(() => PNL.app.state().xo === 1 && PNL.exProb.state().ex && PNL.exProb.state().ex.route);
@@ -8956,6 +9006,7 @@ check('F3e T010 · la otra ruta (xo): la casilla de «Qué se pide», sin marcar
   assert.match(await page.locator('#pbStmt').innerText(), /La otra ruta: A–C–D–E\./);
   for (const k of ['r.mu', 'r.var', 'r.z', 'r.p', 'both']) assert.equal(await exCell(page, k).count(), 1, k);
   assert.equal(await activeId(page), 'exRoute', 'el foco vuelve a la casilla');
+  await exMore(page);
   await page.locator('#exRoute').click();
   await page.waitForFunction(() => PNL.app.state().xo === 0 && PNL.exProb.state().ex && !PNL.exProb.state().ex.route);
   await close(page);
@@ -10085,6 +10136,7 @@ check('F3e T017 AC13 · «Ejercicios» desde la pestaña: los seis tipos en la b
     await page.waitForFunction(() => PNL.app.state().xk === 'tcl' && PNL.exProb && PNL.exProb.state && PNL.exProb.state() && PNL.exProb.state().ex);
     assert.equal(await page.locator('#exKind-tcl').getAttribute('aria-pressed'), 'true');
     assert.equal((await state(page)).sd, sd, 'la misma semilla');
+    await exMore(page);
     assert.equal(await page.locator('#exRoute').isChecked(), false, '«La otra ruta», sin marcar');
     assert.ok(await visible(page, '#pbLearn'));
     assert.equal(await mxCount(page, /core\/sim\.js|core\/mc\.js|i18n-mc\.js|\/ex-mc\.js|css\/mc\.css/), 0, 'TCL no carga lo propio de Montecarlo');
@@ -16416,8 +16468,10 @@ const F5F_SMALL = '<?xml version="1.0"?><Project xmlns="http://schemas.microsoft
 
 check('F5f T005 · taller: «Exportar…» y «Abrir .xml» tras «Pegar»; el panel con la fecha (el lunes siguiente) descarga ej6-taller.xml, que vuelve a dar la tabla', async () => {
   const page = await lab('v=work&ex=ej6&lang=es');
+  await workMore(page);
   await page.waitForSelector('#workXchExport');
-  const tools = await page.locator('.work-tools > *').evaluateAll((els) => els.map((e) => e.id || e.textContent.trim()));
+  // F6e (E7): en «Más opciones», en el mismo orden.
+  const tools = await page.locator('#workMore .row-wrap > *').evaluateAll((els) => els.map((e) => e.id || e.textContent.trim()));
   const k = tools.indexOf('Pegar desde una hoja de cálculo');
   assert.deepEqual(tools.slice(k, k + 3), ['Pegar desde una hoja de cálculo', 'workXchExport', 'workXchOpen'], tools.join(' | '));
   assert.equal(await page.locator('#workXchExport').innerText(), 'Exportar a MS Project o ProjectLibre (.xml)');
@@ -16454,6 +16508,7 @@ check('F5f T005 · taller: «Exportar…» y «Abrir .xml» tras «Pegar»; el p
 
 check('F5f T005 · taller: «Exportar…» desactivado, con su explicación, con la tabla vacía, con errores o sin duraciones', async () => {
   const page = await lab('v=work&ex=ej6&lang=es');
+  await workMore(page);
   await page.waitForSelector('#workXchExport');
   assert.ok(!(await page.locator('#workXchExport').isDisabled()));
   assert.ok(await page.locator('#workXchWhy').isHidden());
@@ -16463,6 +16518,7 @@ check('F5f T005 · taller: «Exportar…» desactivado, con su explicación, con
   assert.equal(await page.locator('#workXchExport').getAttribute('aria-describedby'), 'workXchWhy');
   await close(page);
   const bad = await workshop([{ id: 'A', duration: '2', links: '' }, { id: 'B', duration: 'x', links: 'A' }]);
+  await workMore(bad);
   await bad.waitForFunction(() => document.getElementById('workXchExport').disabled);
   assert.equal(await bad.locator('#workXchWhy').innerText(), 'Corrige los errores de la tabla para poder exportarla.');
   // Al corregir la duración, sin rehacer la tabla, se activa.
@@ -16470,6 +16526,7 @@ check('F5f T005 · taller: «Exportar…» desactivado, con su explicación, con
   await bad.waitForFunction(() => !document.getElementById('workXchExport').disabled);
   await close(bad);
   const st = await lab('v=work&ex=ej1&lang=es');
+  await workMore(st);
   await st.waitForSelector('#workXchExport');
   assert.ok(await st.locator('#workXchExport').isDisabled());
   assert.equal(await st.locator('#workXchWhy').innerText(), 'Escribe todas las duraciones para poder exportar.');
@@ -16523,6 +16580,7 @@ check('F5f T005 · abrir: con la tabla propia de destino con datos, la confirmac
   await close(g);
   // Desde el taller con su tabla propia: la de generalizadas está vacía, no se pregunta.
   const page = await workshop([{ id: 'A', duration: '2', links: '' }]);
+  await workMore(page);
   await page.waitForSelector('#workXchOpen');
   await page.locator('#workXchFile').setInputFiles(path.join(F5F_FIX, 'pl', 'f5f-prueba-2-tipos.xml'));
   await page.waitForSelector('#gprXchNotice');
@@ -16550,6 +16608,7 @@ check('F5f T005 · abrir: con la tabla propia de destino con datos, la confirmac
 
 check('F5f T005 · abrir: los avisos, uno por clase (resumen, identificadores, restricciones) en el taller; un .mpp no se abre y la tabla no cambia', async () => {
   const page = await lab('v=work&ex=ej6&lang=es');
+  await workMore(page);
   await page.waitForSelector('#workXchOpen');
   await xchFile(page, 'work', 'obra.xml', F5F_SMALL);
   await page.waitForSelector('#workXchNotice');
@@ -16633,6 +16692,7 @@ check('F5f T005 · en inglés y a 360 px (oscuro): textos, nombre del archivo y 
 check('F5f T005 · principio 27: generalizadas y recursos con el intercambio cargado, por debajo de 1 MB; sin pulsar, no se carga', async () => {
   for (const [hash, v] of [['v=gpr&qe=rb&lang=es', 'gpr'], ['v=rs&we=mec6&lang=es', 'rs'], ['v=work&ex=ej6&lang=es', 'work']]) {
     const page = await lab(hash);
+    if (v === 'work') await workMore(page);
     await page.waitForSelector(`#${v}XchExport`);
     assert.equal(await page.evaluate(() => !!PNL.mspdi), false, `${v}: sin pulsar no se carga`);
     await page.locator(`#${v}XchExport`).click();
@@ -16677,6 +16737,7 @@ check('F5f T006 · «Aprende más»: «Del laboratorio a MS Project y ProjectLib
 // ---------- F5f T010: lo que encontró la revisión de nivel 2 ----------
 check('F5f T010 · taller: «Cargar un ejemplo» exporta con el nombre del ejemplo mientras la tabla sea la suya; la fecha fuera de 1984–2149 avisa y no descarga', async () => {
   const page = await lab('v=work&lang=es');
+  await workMore(page);
   await page.waitForSelector('#workXchExport');
   await page.locator('.work-tools select').selectOption('ej6');
   await page.waitForFunction(() => (PNL.app.state().t || []).length === 11);
@@ -17182,6 +17243,7 @@ check('F5h T007 AC1, AC5, AC6, AC7 y AC10 · Desfases en Practicar (ES, media): 
   assert.deepEqual(st.rows, ex.gen.rows, 'AC3: la misma semilla, la misma tabla que en Node');
   assert.equal(await page.locator('#exKind-lag').getAttribute('aria-pressed'), 'true');
   assert.equal(await page.locator('#exKind-lag').innerText(), 'Desfases');
+  await exMore(page);
   assert.equal(await page.locator('#exLv-custom').count(), 0, 'sin «Personalizar»');
   assert.equal(await page.locator('.ex-sum').innerText(), XG0.levelText('medium', 'es', 'es'));
   // AC5: la tabla, con las relaciones como en «Desfases» y la notación elegida; la red, con la relación en cada flecha.
@@ -17432,6 +17494,7 @@ check('F5h T011 · revisión: la red no revela tiempos ni críticas, tampoco tra
   await close(p6);
   // F8: «Personalizar» abierto en Cálculo y después «Desfases».
   const p8 = await exLab({ sd: 12, lv: 'medium', lang: 'es' });
+  await exMore(p8);
   await p8.locator('#exLv-custom').click();
   await p8.locator('#exCustom').waitFor();
   await p8.locator('#exKind-lag').click();
@@ -18365,6 +18428,361 @@ check('F6d D4 · axe en claro y oscuro: aviso de sucesos, fórmulas con j y k, l
     const d = await dtLab({ sd: EX_CASES.hard.sd, lv: 'hard', lang: 'es', dg: 'aoa', dk: 'all', nota: 'es' }, { scheme });
     await axe(d, `F6d detective PERT (${scheme})`);
     await close(d);
+  }
+});
+
+// ---------- F6e: clase y profesorado (spec f6e-clase-profesorado) ----------
+
+const PRT0 = require(path.join(ROOT, 'js', 'portal-content.js'));
+
+// La altura de los números de las cajas de la red (el primer texto de una caja ROY o el número de un suceso PERT).
+const pjNum = (page) => page.evaluate(() => {
+  const t = [...document.querySelectorAll('#netView svg.net text')].find((x) => /^\d/.test(x.textContent.trim()));
+  return t ? t.getBoundingClientRect().height : 0;
+});
+const pjFits = (page) => page.evaluate(() => {
+  const inside = (el) => { if (!el) return true; const r = el.getBoundingClientRect(); return r.top >= -1 && r.bottom <= innerHeight + 1 && r.left >= -1 && r.right <= innerWidth + 1; };
+  return document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight
+    && inside(document.getElementById('side')) && inside(document.getElementById('netView'));
+});
+const pjOn = (page) => page.evaluate(() => document.body.classList.contains('projecting'));
+
+check('F6e E1 · Proyectar en las rutas ROY y PERT (1024×768, 1280×720 y 1920×1080): todo cabe; los números de la ROY, 1,3 veces desde 1280 px; el foco, las flechas y Esc', async () => {
+  const q = await lab('v=route&ex=ej6&graph=aoa&step=0&lang=es');
+  const ev = await q.evaluate(() => PNL.app.model().net.trace.findIndex((x) => x.kind === 'eventForward') + 4);
+  await close(q);
+  const pjSizes = [];
+  for (const [w, h] of [[1024, 768], [1280, 720], [1920, 1080]]) {
+    for (const hash of ['v=route&ex=ej6&step=12&rl=1&lang=es', `v=route&ex=ej6&graph=aoa&step=${ev}&lang=es`, 'v=route&ex=ej5&step=10&rl=1&lang=es&nota=en']) {
+      const p = await lab(hash, { width: w, height: h });
+      const before = await pjNum(p);
+      assert.ok(await p.locator('#btnProject').isVisible(), `${hash}: el botón`);
+      const k = (await state(p)).step;
+      await p.click('#btnProject');
+      assert.equal(await pjOn(p), true);
+      assert.equal(await p.evaluate(() => document.activeElement.id), 'btnNext', 'el foco, en «Siguiente»');
+      assert.ok(await pjFits(p), `${w}×${h} ${hash}: la red y la franja caben sin desplazar la página`);
+      const after = await pjNum(p);
+      // ROY (la caja de 7 campos, unos 10 px fuera del modo): 1,3 veces desde 1280 px. A 1024 px la vista normal ya pone la
+      // explicación debajo de la red, que ocupa todo el ancho: allí el modo gana tener las dos a la vista, no tamaño. PERT
+      // (números de 16 px fuera del modo; la red, más ancha que alta, la limita el alto): que no encoja.
+      const pertOn = /graph=aoa/.test(hash);
+      // Revisión F16: la PERT, 1,3 veces a 1920×1080 (16 → 32), donde no la limita el alto.
+      const min = pertOn ? (w >= 1920 ? 1.3 : 1) : w <= 1024 ? 1 : 1.3;
+      pjSizes.push(`${w}×${h} ${pertOn ? 'PERT' : 'ROY'} ${before.toFixed(1)}→${after.toFixed(1)}`);
+      assert.ok(after >= min * before - 0.5, `${w}×${h} ${hash}: los números, de ${before.toFixed(1)} a ${after.toFixed(1)} px`);
+      assert.equal(await p.locator('#live').textContent(), I0.t('es', 'proj.live'));
+      for (const sel of ['.skip', '.site-head', '.site-foot', '#graphGroup', '#viewGroup', '.legend', '#chkPredict', '#btnWhatIf', '#btnLearn', '#tramos', '#phaseCounter', '.player .bar', '.player > span.muted']) {
+        assert.equal(await p.locator(sel).first().isVisible(), false, sel);
+      }
+      await p.keyboard.press('ArrowRight');
+      assert.equal((await state(p)).step, k + 1, 'la flecha avanza');
+      await p.keyboard.press('Escape');
+      assert.equal(await pjOn(p), false, 'Esc sale');
+      assert.equal(await p.evaluate(() => document.activeElement.id), 'btnProject', 'el foco vuelve a «Proyectar»');
+      assert.equal((await state(p)).step, k + 1, 'el mismo paso');
+      assert.doesNotMatch(await p.evaluate(() => location.hash), /pj|proj/, 'no va en el enlace');
+      await close(p);
+    }
+  }
+  console.log(`    ${pjSizes.join(' · ')}`);
+  // «Salir (Esc)» y cambiar de vista también salen; el botón no está en el taller, en «Matriz» ni en el comparador.
+  const p = await lab('v=route&ex=ej6&step=12&rl=1&lang=es');
+  await p.click('#btnProject');
+  assert.ok(await p.locator('#btnProjExit').isVisible());
+  await p.click('#btnProjExit');
+  assert.equal(await pjOn(p), false);
+  await p.click('#btnProject');
+  await p.evaluate(() => { location.hash = '#v=work&lang=es&nota=en'; });
+  await p.waitForFunction(() => PNL.app.state().v === 'work');
+  assert.equal(await pjOn(p), false, 'otra vista sale del modo');
+  assert.equal(await p.locator('#btnProject').isVisible(), false, 'ni en el taller');
+  await close(p);
+  for (const hash of ['v=route&ex=ej6&step=12&rl=1&view=matrix&lang=es', 'v=route&ex=ej6&step=0&graph=aoa&view=cmp&lang=es']) {
+    const r = await lab(hash);
+    assert.equal(await r.locator('#btnProject').isVisible(), false, hash);
+    await close(r);
+  }
+  // Ronda 2 (N1): en los pasos de holguras y del camino crítico la red no encoge (la tabla de resultados no se ve: las
+  // holguras van en las cajas); en el del Gantt, el Gantt en su lugar.
+  for (const hash of ['v=route&ex=ej6&step=33&rl=1&lang=es', 'v=route&ex=ej6&step=35&rl=1&lang=es', 'v=route&ex=ej6&graph=aoa&step=30&lang=es']) {
+    const r = await lab(hash);
+    const before = await pjNum(r);
+    await r.click('#btnProject');
+    assert.ok((await pjNum(r)) >= before - 0.5, `${hash}: la red no encoge`);
+    assert.equal(await r.locator('#resultsView').isVisible(), false);
+    assert.ok(await pjFits(r));
+    await close(r);
+  }
+  const gt = await lab('v=route&ex=ej6&step=36&rl=1&lang=es');
+  assert.equal((await gt.evaluate(() => PNL.app.step().kind)), 'gantt');
+  await gt.click('#btnProject');
+  assert.equal(await gt.locator('#netView').isVisible(), false);
+  assert.equal(await gt.locator('#ganttView > div > svg').isVisible(), true);
+  assert.ok((await gt.locator('#ganttView > div > svg').boundingBox()).width > 1100, 'el Gantt, a todo el ancho');
+  await gt.keyboard.press('ArrowLeft');
+  assert.equal(await gt.locator('#netView').isVisible(), true, 'el paso anterior vuelve a la red');
+  await close(gt);
+  // Revisión F8: otra red (un enlace) también sale.
+  const g = await lab('v=route&ex=ej6&step=12&rl=1&lang=es');
+  await g.click('#btnProject');
+  await g.evaluate(() => { location.hash = '#v=route&ex=ej6&graph=aoa&step=8&lang=es&nota=en'; });
+  await g.waitForFunction(() => PNL.app.state().graph === 'aoa');
+  assert.equal(await pjOn(g), false, 'otra red sale del modo');
+  await close(g);
+  // Revisión F9: salir de la pantalla completa del navegador sale del modo; y la salida de antes no cierra una entrada nueva.
+  const f = await lab('v=route&ex=ej6&step=12&rl=1&lang=es');
+  await f.click('#btnProject');
+  await f.waitForTimeout(300);
+  if (await f.evaluate(() => !!document.fullscreenElement)) {
+    await f.evaluate(() => document.exitFullscreen());
+    await f.waitForFunction(() => !document.body.classList.contains('projecting'));
+    assert.equal(await f.evaluate(() => document.activeElement.id), 'btnProject');
+  } else console.log('    (sin pantalla completa en este navegador: no se prueba fullscreenchange)');
+  await f.click('#btnProject');
+  await f.click('#btnProjExit');
+  await f.keyboard.press('Enter');
+  await f.waitForTimeout(600);
+  assert.equal(await pjOn(f), true, 'Salir e Intro enseguida: sigue proyectando');
+  await close(f);
+});
+
+check('F6e E2 · Proyectar con predicción (nivel de M1) y en M0: las casillas y «Comprobar» en la franja; M0 con el texto y la tabla arriba', async () => {
+  const p = await lab('v=route&ex=ej6&step=3&rl=1&lang=es&pred=1');
+  await p.click('#btnProject');
+  assert.ok(await p.evaluate(() => document.getElementById('predictBox').contains(document.activeElement)), 'el foco, en la predicción');
+  assert.ok(await pjFits(p));
+  for (const a of ['H', 'I']) await p.locator(`#predictBox input[value=${a}]`).check();
+  await p.locator('#predictBox button', { hasText: 'Comprobar' }).click();
+  assert.equal(await pjOn(p), true);
+  assert.ok(await p.locator('#predictBox').isVisible());
+  await close(p);
+  for (const [w, h] of [[1280, 720], [1920, 1080]]) {
+    const m = await lab('v=m0&st=ej5&mm=route&step=9&lang=es', { width: w, height: h });
+    await m.waitForSelector('#m0Project');
+    assert.equal(await m.locator('#m0Project').isVisible(), true);
+    await m.click('#m0Project');
+    assert.equal(await pjOn(m), true);
+    const box = await m.evaluate(() => {
+      const r = (sel) => { const e = document.querySelector(sel); const b = e.getBoundingClientRect(); return [b.top, b.bottom, b.left, b.right]; };
+      return { text: r('.m0-text'), step: r('.m0-step'), player: r('.m0-player'), sw: document.documentElement.scrollWidth, sh: document.documentElement.scrollHeight,
+        font: parseFloat(getComputedStyle(document.querySelector('.m0-step-text')).fontSize) };
+    });
+    assert.ok(box.sw <= w && box.sh <= h, 'cabe');
+    assert.ok(box.step[1] <= h + 1 && box.player[1] <= h + 1 && box.text[1] <= box.step[0], 'el texto arriba, el paso y el reproductor abajo');
+    assert.equal(box.font, 24);
+    assert.equal(await m.evaluate(() => document.activeElement.getAttribute('aria-label')), I0.t('es', 'player.next'), 'el foco, en «Siguiente»');
+    // Ronda 2 (F17): lo que oculta el modo en M0.
+    for (const sel of ['.skip', '.site-head', '.site-foot', '.m0-barcard', '.m0-player-info .bar', '.m0-player-info .check', '.m0-player > span.muted']) {
+      assert.equal(await m.locator(sel).first().isVisible(), false, `M0: ${sel}`);
+    }
+    // Revisión F14: la fila nueva de la tabla, a la vista en su caja (pasos 8 a 11).
+    for (let i = 0; i < 3; i++) {
+      await m.keyboard.press('ArrowRight');
+      const ok = await m.evaluate(() => { const tr = document.querySelector('.m0-right > .m0-table:not([hidden]) tr.new'); if (!tr) return true;
+        const box = tr.closest('.m0-table').getBoundingClientRect(); const r = tr.getBoundingClientRect(); return r.top >= box.top - 1 && r.bottom <= box.bottom + 1; });
+      assert.ok(ok, `${w}×${h}, paso ${10 + i + 1}: la fila nueva a la vista`);
+    }
+    assert.ok(await m.locator('#m0ProjExit').isVisible());
+    await m.keyboard.press('Escape');
+    assert.equal(await pjOn(m), false);
+    assert.equal(await m.evaluate(() => document.activeElement.id), 'm0Project');
+    await close(m);
+  }
+  // Revisión F13: «Salir (Esc)» de M0 sale.
+  const mx = await lab('v=m0&st=ej5&mm=route&step=9&lang=es');
+  await mx.waitForSelector('#m0Project');
+  await mx.click('#m0Project');
+  await mx.click('#m0ProjExit');
+  assert.equal(await pjOn(mx), false);
+  assert.equal(await mx.evaluate(() => document.activeElement.id), 'm0Project');
+  await close(mx);
+  // Revisión F6 y F7: con una predicción grande (PERT, 44 casillas) o en M0, «Comprobar» se ve al pie de la franja.
+  const inView = (page) => page.evaluate(() => { const c = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === 'Comprobar' && x.offsetParent);
+    const r = c.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; });
+  for (const [w, h] of [[1024, 768], [1280, 720]]) {
+    const big = await lab('v=route&ex=ej6&graph=aoa&step=25&lang=es&pred=1', { width: w, height: h });
+    await big.click('#btnProject');
+    assert.ok(await inView(big), `${w}×${h}: «Comprobar» de la PERT, a la vista`);
+    await close(big);
+    const mp = await lab('v=m0&st=ej5&mm=route&step=9&pred=1&lang=es', { width: w, height: h });
+    await mp.waitForSelector('#m0Project');
+    await mp.click('#m0Project');
+    assert.ok(await inView(mp), `${w}×${h}: «Comprobar» de M0, a la vista`);
+    await close(mp);
+  }
+  // En «Practicar» de M0 no hay botón.
+  const pr = await lab('v=m0&st=ej5&lang=es');
+  await pr.waitForSelector('#m0Project', { state: 'attached' });
+  assert.equal(await pr.locator('#m0Project').isVisible(), false);
+  await close(pr);
+});
+
+check('F6e E3 · profesorado.html (ES y EN, 1280 y 360 px): diez tarjetas, nueve enlaces que abren lo que dicen; la portada y el pie del laboratorio llevan a ella', async () => {
+  for (const lang of ['es', 'en']) {
+    const p = await open(`profesorado.html?lang=${lang}`);
+    assert.equal(await p.title(), PRT0.messages[lang].tDocTitle);
+    assert.equal(await p.locator('meta[name="description"]').getAttribute('content'), PRT0.messages[lang].tDescription);
+    await p.waitForLoadState('networkidle');
+    assert.deepEqual(p.context().counterHits, [], 'sin contador (principio 20)');
+    assert.equal(await p.locator('h1').innerText(), PRT0.messages[lang].tTitle);
+    assert.equal(await p.locator('article.module-card').count(), 10);
+    const hrefs = await p.locator('article.module-card a.button').evaluateAll((as) => as.map((a) => [a.dataset.lab, a.getAttribute('href')]));
+    assert.deepEqual(hrefs.map(([, h]) => h), hrefs.map(([k]) => PRT0.labHref(k, lang)));
+    assert.equal(hrefs.length, 9);
+    await close(p);
+  }
+  // Tres enlaces, abiertos de verdad: «Preparar un enunciado», la ruta con predicción y el comparador.
+  const go = async (k, ready) => { const q = await open(PRT0.labHref(k, 'es'), { langNota: true }); await q.waitForFunction(ready); return q; };
+  let q = await go('tPrep', () => window.PNL && PNL.app && PNL.app.state().mm === 'prepare' && document.getElementById('m0Prepare'));
+  assert.equal(await q.locator('#m0Prepare').getAttribute('aria-pressed'), 'true');
+  await close(q);
+  q = await go('tPred', () => window.PNL && PNL.app && PNL.app.state().pred === 1);
+  assert.equal((await state(q)).nota, 'es', 'la notación del idioma');
+  await close(q);
+  q = await go('cmp', () => window.PNL && PNL.app && PNL.app.state().view === 'cmp');
+  await close(q);
+  const n = await open('profesorado.html?lang=es', { width: 360, height: 780 });
+  assert.ok(await noHScroll(n));
+  await close(n);
+  const home = await open('index.html?lang=en');
+  assert.equal(await home.locator('a[data-lab="teach"]').getAttribute('href'), 'profesorado.html?lang=en');
+  await home.locator('a[data-lab="teach"]').click();
+  await home.waitForURL(/profesorado\.html\?lang=en/);
+  assert.equal(await home.locator('h1').innerText(), PRT0.messages.en.tTitle);
+  await close(home);
+  const l = await lab('v=route&ex=ej6&step=0&lang=en');
+  assert.equal(await l.locator('#footTeach').getAttribute('href'), 'profesorado.html?lang=en');
+  assert.equal(await l.locator('#footTeach').innerText(), 'For teachers');
+  await close(l);
+});
+
+check('F6e E4 · «Más opciones» en «Ejercicios», el taller y el comparador: cerrado por defecto, con el teclado, y abierto solo con lo de dentro', async () => {
+  const p = await lab('v=ex&lang=es&sd=12345');
+  await p.waitForSelector('#exMore');
+  assert.equal(await p.locator('#exMore').evaluate((d) => d.open), false);
+  for (const sel of ['#exSeed', '#exLv-custom', '#exText', '#exAsk-times']) assert.equal(await p.locator(sel).isVisible(), false, sel);
+  for (const sel of ['#exKind-calc', '#exPractice', '#exAnother', '#exLv-easy']) assert.equal(await p.locator(sel).isVisible(), true, sel);
+  await p.locator('#exMore > summary').focus();
+  await p.keyboard.press('Enter');
+  assert.equal(await p.locator('#exSeed').isVisible(), true, 'Intro lo abre');
+  // Abierto a mano, sigue abierto al cambiar de ejercicio (se redibuja; revisión F20: se espera al <details> nuevo).
+  const old = await p.locator('#exMore').elementHandle();
+  await p.click('#exAnother');
+  await p.waitForFunction((d) => !d.isConnected && document.getElementById('exMore'), old);
+  assert.equal(await p.locator('#exMore').evaluate((d) => d.open), true);
+  await p.click('#exLv-custom');
+  assert.equal(await p.locator('#exCustom').isVisible(), true, 'Personalizar abre su panel dentro');
+  await close(p);
+  // Abierto solo: con el enunciado marcado, o con lo que se pide distinto del de partida.
+  const t = await lab('v=ex&lang=es&sd=12345');
+  await t.waitForSelector('#exMore');
+  await t.locator('#exMore > summary').click();
+  await t.locator('#exAsk-events').check();
+  await t.waitForFunction(() => /ask=/.test(location.hash));
+  const h = await t.evaluate(() => location.hash.slice(1));
+  await close(t);
+  const t2 = await lab(h);
+  await t2.waitForSelector('#exMore');
+  // «Qué se pide» no lo abre (lo dicen las columnas de la tabla de respuestas; con todo pedido, cabe en 1280×720).
+  assert.equal(await t2.locator('#exMore').evaluate((d) => d.open), false, 'con «Qué se pide» distinto, cerrado');
+  assert.equal(await t2.locator('#exTabEvents').isVisible(), true, 'los sucesos, en su pestaña de la tabla de respuestas');
+  await close(t2);
+  // Revisión F12: también con el enunciado (xt), con «Personalizar» (lv=custom) y con «La otra ruta» del TCL (xo).
+  for (const hash of ['v=ex&lang=es&sd=12345&xt=1', 'v=ex&lang=es&sd=1&lv=custom&gp=n4-4.p10.f0-0.c3-3.d2', 'v=ex&xk=tcl&lang=es&sd=12345&xo=1']) {
+    const a = await lab(hash);
+    await a.waitForSelector('#exMore');
+    assert.equal(await a.locator('#exMore').evaluate((d) => d.open), true, hash);
+    await close(a);
+  }
+  // Taller.
+  const w = await lab('v=work&lang=es');
+  assert.equal(await w.locator('#workMore').evaluate((d) => d.open), false);
+  assert.equal(await w.locator('#workXchExport').isVisible(), false);
+  for (const txt of ['Vaciar', 'Practicar desde un enunciado (M0)']) assert.equal(await w.locator('.work-tools button', { hasText: txt }).isVisible(), true, txt);
+  await w.locator('#workMore > summary').click();
+  assert.equal(await w.locator('#workXchExport').isVisible(), true);
+  assert.equal(await w.locator('#workMore button', { hasText: 'Pegar desde una hoja de cálculo' }).isVisible(), true);
+  // Revisión F10: abierto a mano, sigue abierto al cargar un ejemplo (el taller se rehace).
+  await w.locator('#workshop select').first().selectOption('ej4');
+  await w.waitForFunction(() => PNL.app.state().ex === 'ej4' || (PNL.app.state().t || []).length > 0);
+  await w.waitForTimeout(200);
+  assert.equal(await w.locator('#workMore').evaluate((d) => d.open), true, 'sigue abierto');
+  await close(w);
+  // Revisión F11: un .xml fin–comienzo sin recursos abierto en «Precedencias generalizadas» va al taller: el pliegue se
+  // abre y el aviso se ve, con el foco.
+  const xml = MS5.write(MS5.fromWork(P0.parse([{ id: 'A', name: 'Uno', duration: '2', links: '' }, { id: 'B', name: 'Dos', duration: '3', links: 'A' }], 'pred').project, 'plano', 'es'), { start: '2027-01-04' });
+  const gx = await lab('v=gpr&lang=es');
+  await gx.waitForSelector('#gprXchOpen');
+  await gx.locator('#gprXchFile').setInputFiles({ name: 'plano.xml', mimeType: 'text/xml', buffer: Buffer.from(xml) });
+  await gx.waitForFunction(() => PNL.app.state().v === 'work' && document.getElementById('workXchNotice'));
+  assert.equal(await gx.locator('#workMore').evaluate((d) => d.open), true);
+  assert.ok(await gx.locator('#workXchNotice').isVisible());
+  await gx.waitForFunction(() => document.activeElement && document.activeElement.id === 'workXchNotice');
+  await close(gx);
+  // Comparador.
+  const c = await lab('v=route&ex=ej6&step=0&graph=aoa&view=cmp&lang=es');
+  await c.waitForSelector('#cmpMore');
+  assert.equal(await c.locator('#cmpMore').evaluate((d) => d.open), false);
+  assert.deepEqual(await c.locator('.cmp-methods > button').allInnerTexts(), ['Dibujo progresivo', 'Reglas de los conjuntos', 'Mínimo exacto']);
+  assert.equal(await c.locator('#cmpMore > summary').innerText(), 'Métodos de la literatura (4)');
+  // Revisión F10: abierto a mano, sigue abierto al elegir un método (se redibuja).
+  await c.locator('#cmpMore > summary').click();
+  await c.locator('.cmp-methods > button', { hasText: 'Dibujo progresivo' }).click();
+  await c.waitForFunction(() => !PNL.app.state().ms.includes('prog'));
+  assert.equal(await c.locator('#cmpMore').evaluate((d) => d.open), true, 'sigue abierto');
+  await close(c);
+  const k = await lab('v=route&ex=ej6&step=0&graph=aoa&view=cmp&ms=prog,rules,kim,min&lang=es');
+  await k.waitForSelector('#cmpMore');
+  assert.equal(await k.locator('#cmpMore').evaluate((d) => d.open), true, 'con Kim elegido, abierto');
+  await close(k);
+});
+
+check('F6e E5 · axe en claro y oscuro: proyectando (ROY, PERT con predicción y M0), con «Más opciones» abierto y en profesorado.html (ES y EN)', async () => {
+  for (const scheme of ['light', 'dark']) {
+    for (const [hash, btn] of [['v=route&ex=ej6&step=12&rl=1&lang=es', '#btnProject'], ['v=route&ex=ej6&graph=aoa&step=9&lang=es&pred=1', '#btnProject'], ['v=m0&st=ej5&mm=route&step=9&lang=es', '#m0Project']]) {
+      const p = await lab(hash, { scheme });
+      await p.waitForSelector(btn);
+      await p.click(btn);
+      await axe(p, `F6e proyectando ${hash} (${scheme})`);
+      await close(p);
+    }
+    // Revisión F1, F2 y F5: a 360×640 y a 640×360 (1280×720 al 200 %), el modo se desplaza en vertical: sin violaciones,
+    // sin desplazamiento horizontal, y el reproductor y «Salir» se alcanzan.
+    // Ronda 2 (N3): a 780×530 el modo sigue fijo y la franja de M0 se desplaza: con el teclado se llega a ella.
+    const m8 = await lab('v=m0&st=ej5&mm=route&step=10&lang=es', { scheme, width: 780, height: 530 });
+    await m8.waitForSelector('#m0Project');
+    await m8.click('#m0Project');
+    await axe(m8, `F6e proyectando M0 a 780×530 (${scheme})`);
+    await close(m8);
+    for (const [w, h] of [[360, 640], [640, 360]]) {
+      for (const [hash, btn, exit] of [['v=route&ex=ej6&step=12&rl=1&lang=es', '#btnProject', '#btnProjExit'], ['v=m0&st=ej5&mm=route&step=9&lang=es', '#m0Project', '#m0ProjExit']]) {
+        const p = await lab(hash, { scheme, width: w, height: h });
+        await p.waitForSelector(btn);
+        await p.click(btn);
+        assert.ok(await noHScroll(p), `${w}×${h} ${hash}`);
+        // Ronda 2 (F5): el foco («Siguiente») queda a la vista.
+        assert.ok(await p.evaluate(() => { const r = document.activeElement.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }), `${w}×${h} ${hash}: el foco, a la vista`);
+        await p.locator(exit).scrollIntoViewIfNeeded();
+        assert.ok(await p.locator(exit).isVisible(), `${w}×${h} ${hash}: «Salir» se alcanza`);
+        await axe(p, `F6e proyectando a ${w}×${h} ${hash} (${scheme})`);
+        await close(p);
+      }
+    }
+    for (const [hash, sel] of [['v=ex&lang=es&sd=12345', '#exMore'], ['v=work&lang=es', '#workMore'], ['v=route&ex=ej6&step=0&graph=aoa&view=cmp&lang=es', '#cmpMore']]) {
+      const p = await lab(hash, { scheme });
+      await p.waitForSelector(sel);
+      await p.locator(`${sel} > summary`).click();
+      await axe(p, `F6e ${sel} abierto (${scheme})`);
+      await close(p);
+    }
+    for (const lang of ['es', 'en']) {
+      for (const width of [1280, 360]) {
+        const p = await open(`profesorado.html?lang=${lang}`, { scheme, width, height: 780 });
+        await axe(p, `F6e profesorado.html ${lang} ${width} (${scheme})`);
+        await close(p);
+      }
+    }
   }
 });
 

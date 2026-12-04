@@ -488,8 +488,17 @@
     const btnPrepare = h('button', { type: 'button', id: 'm0Prepare', onclick: () => setMode('prepare') });
     const segMode = h('div', { class: 'seg', role: 'group' }, [btnPractice, btnRoute, btnPrepare]);
     const btnLearn = h('button', { type: 'button', class: 'ghost', id: 'm0Learn', onclick: () => hooks.learn() });
+    // F6e (D6): «Proyectar» en «Ruta paso a paso» (el texto y la tabla arriba, el paso y el reproductor abajo).
+    const svgNs = 'http://www.w3.org/2000/svg';
+    const projIcon = root.document.createElementNS(svgNs, 'svg');
+    for (const [k, v] of Object.entries({ width: '16', height: '16', viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' })) projIcon.setAttribute(k, v);
+    const projPath = root.document.createElementNS(svgNs, 'path');
+    projPath.setAttribute('d', 'M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3');
+    projIcon.appendChild(projPath);
+    const projLbl = h('span', {});
+    const btnProject = h('button', { type: 'button', class: 'ghost proj-btn', id: 'm0Project', hidden: true, onclick: () => hooks.project && hooks.project() }, [projIcon, ' ', projLbl]);
     const labSt = h('label', { class: 'small' }, [lblSt, ' ', selSt]);
-    const bar = h('div', { class: 'm0-bar' }, [labSt, segMode, segTv, h('div', { class: 'row-wrap push' }, [btnUl, btnCheck, btnLearn])]);
+    const bar = h('div', { class: 'm0-bar' }, [labSt, segMode, segTv, h('div', { class: 'row-wrap push' }, [btnUl, btnCheck, btnProject, btnLearn])]);
     // F3c (T009, tablero 57): con «Enunciado al azar», una fila más arriba con el selector, el nivel, el contexto y
     // «Otro enunciado»; cambiar de enunciado con trabajo hecho pide confirmación, como «Ejercicios».
     let pendingGen = null;
@@ -568,8 +577,9 @@
     const rPredLbl = h('span', {});
     const rKeys = h('span', { class: 'muted small center' });
     const rBar = h('div', { class: 'bar' }, [h('div', { class: 'm0-fill' })]);
+    const rExit = h('button', { type: 'button', class: 'ghost pj-exit', id: 'm0ProjExit', hidden: true, onclick: () => hooks.unproject && hooks.unproject() });
     const rPlayer = h('div', { class: 'card player m0-player' }, [h('div', { class: 'player-buttons' }, [rFirst, rPrev, rPlay, rNext]),
-      h('div', { class: 'm0-player-info' }, [h('span', { class: 'muted small' }, [rCounter]), rBar, h('label', { class: 'check' }, [rPred, ' ', rPredLbl])]), rKeys]);
+      h('div', { class: 'm0-player-info' }, [h('span', { class: 'muted small' }, [rCounter]), rBar, h('label', { class: 'check' }, [rPred, ' ', rPredLbl])]), rKeys, rExit]);
     const right = h('div', { class: 'm0-right' }, [panelBox, tableCard, valCard, diagCard, openBox, shareCard, rStep, rPlayer, rTable]);
     clear(container);
     container.appendChild(genOld);
@@ -1049,6 +1059,9 @@
             noDur ? null : h('th', { scope: 'col' }, [t('work.colDuration')]), h('th', { scope: 'col' }, [t('work.colPred')])])]),
           h('tbody', {}, tb.rows.map((r) => h('tr', { class: newRow.has(r.id) || newIn.has(r.id) ? 'new' : null }, [h('th', { scope: 'row' }, [r.id]), h('td', { class: 'name' }, [r.name]),
             noDur ? null : h('td', {}, [r.duration || '—']), h('td', {}, [newIn.has(r.id) ? h('strong', {}, [r.links]) : (r.links || '—')])])))]));
+        // F6e (D6): al proyectar, la tabla tiene su propio desplazamiento: la fila nueva, a la vista.
+        const nr = hooks.projecting && hooks.projecting() ? rTableBody.querySelector('tr.new') : null;
+        if (nr && nr.scrollIntoView) nr.scrollIntoView({ block: 'nearest' });
       }
       clear(rOpen);
       rOpen.hidden = !clean;
@@ -1069,6 +1082,10 @@
       rPred.checked = !!s.pred;
       rPredLbl.textContent = t('predict.toggle');
       rKeys.textContent = t('player.keys');
+      const pj = !!(hooks.projecting && hooks.projecting());
+      rExit.textContent = t('proj.exit'); rExit.hidden = !pj;
+      // Revisión (security, 1): al proyectar, el paso se desplaza dentro de su caja: con el teclado se llega a él.
+      if (pj) rStep.setAttribute('tabindex', '0'); else rStep.removeAttribute('tabindex');
     }
 
     function draw(o) {
@@ -1083,6 +1100,8 @@
       prepBox.hidden = true; btnEditText.hidden = true; textBody.hidden = false;
       segMode.setAttribute('aria-label', t('m0.modes'));
       btnLearn.textContent = t('m0.learn');
+      projLbl.textContent = t('proj.button'); btnProject.setAttribute('aria-label', t('proj.label'));
+      btnProject.hidden = !route || !!(hooks.projecting && hooks.projecting());
       for (const el of [segTv, btnUl, btnCheck, panelBox, tableCard, valCard, diagCard, openBox]) el.hidden = route;
       for (const el of [rStep, rTable, rPlayer]) el.hidden = !route;
       if (route) { drawBar(); segTv.hidden = true; btnUl.hidden = true; btnCheck.hidden = true; panelBox.hidden = true; drawRoute(); return; }

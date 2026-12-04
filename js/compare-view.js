@@ -19,6 +19,9 @@
   let shown = [];
   let box = null;
   let cur = null;
+  // F6e (E7): los métodos de aula y el mínimo exacto, a la vista; «Métodos de la literatura», plegado (null: según ms).
+  const CLASS_METHODS = ['prog', 'rules', 'min'];
+  let litOpen = null;
   const again = () => render(box, cur);
 
   function render(container, ctx) {
@@ -36,21 +39,29 @@
     shown = pair || METHODS.filter((m) => ctx.ms.includes(m) && byM.has(m));
     if (sel && !shown.includes(sel.m) && !isAct(ctx, sel.x)) sel = null;
 
+    // El evento toggle llega después: si se redibuja antes, manda el pliegue que estaba (revisión F10).
+    const shownMore = container.querySelector('#cmpMore');
+    if (shownMore) litOpen = shownMore.open;
     clear(container);
     // Métodos visibles (al menos uno) y resumen del mínimo.
     const head = h('div', { class: 'cmp-head' });
     if (pair) {
       head.appendChild(h('button', { type: 'button', class: 'ghost', onclick: () => ctx.onPair(null) }, [t('cmp.backAll')]));
     } else {
+      const chip = (m) => {
+        const on = ctx.ms.includes(m);
+        return h('button', { type: 'button', 'aria-pressed': String(on), disabled: on && ctx.ms.length === 1,
+          onclick: () => ctx.onMethods(on ? ctx.ms.filter((x) => x !== m) : METHODS.filter((x) => x === m || ctx.ms.includes(x))) },
+        [t(`cmp.names.${m}`)]);
+      };
+      // F6e (E7, tablero 187): a la vista, los de los apuntes y el mínimo; los de la literatura, plegados (abiertos si
+      // alguno está elegido). Abierto o cerrado no va en el enlace.
+      const lit = METHODS.filter((m) => !CLASS_METHODS.includes(m));
+      const auto = lit.some((m) => ctx.ms.includes(m));
+      const more = h('details', { class: 'more-opts cmp-more', id: 'cmpMore', open: (litOpen === null ? auto : litOpen || auto) || null, ontoggle: (e) => { litOpen = e.target.open; } }, [
+        h('summary', {}, [t('cmp.more', { n: lit.length })]), h('div', { class: 'row-wrap' }, lit.map(chip))]);
       head.appendChild(h('div', { class: 'seg cmp-methods', role: 'group', 'aria-label': t('cmp.methods') }, [
-        h('span', { class: 'eyebrow' }, [t('cmp.methods')]),
-        ...METHODS.map((m) => {
-          const on = ctx.ms.includes(m);
-          return h('button', { type: 'button', 'aria-pressed': String(on), disabled: on && ctx.ms.length === 1,
-            onclick: () => ctx.onMethods(on ? ctx.ms.filter((x) => x !== m) : METHODS.filter((x) => x === m || ctx.ms.includes(x))) },
-          [t(`cmp.names.${m}`)]);
-        }),
-      ]));
+        h('span', { class: 'eyebrow' }, [t('cmp.methods')]), ...CLASS_METHODS.filter((m) => METHODS.includes(m)).map(chip), more]));
     }
     head.appendChild(h('p', { class: 'cmp-min' }, [N.cmpMin(cmp.min, { lang })]));
     container.appendChild(head);

@@ -167,6 +167,9 @@
     const spec = slot.xchSpec; const v = spec.view; const lang = spec.lang();
     const box = part(slot, 'notice');
     if (!notice || notice.view !== v) { clear(box); box.xchNotice = null; return; }
+    // F6e (revisión, F11): en el taller el intercambio va en «Más opciones»; con un aviso, el pliegue se abre.
+    const fold = slot.closest ? slot.closest('details') : null;
+    if (fold && !fold.open) fold.open = true;
     if (box.xchNotice === notice && box.xchLang === lang) return;
     clear(box);
     box.xchNotice = notice; box.xchLang = lang;

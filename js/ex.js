@@ -339,6 +339,8 @@
     // En el móvil la red empieza plegada (tableros 47 y 48).
     let folded = !!(root.matchMedia && root.matchMedia('(max-width: 720px)').matches); let succ = false; let view = 'acts'; let arcs = false;
     let customOpen = false; let draft = null;
+    // F6e (E7): «Más opciones» (semilla, Personalizar, qué se pide y enunciado), cerrado por defecto; null: lo decide el estado.
+    let moreOpen = null;
     // Campos de camino a la vista: el enlace no guarda los vacíos del final, así que «Añadir camino» vive en la página (T016).
     let pathFields = 1;
     let pending = null;           // acción que borraría las respuestas, a la espera de confirmación
@@ -448,17 +450,19 @@
     }
 
     function bar() {
+      // El evento toggle llega después: si se redibuja antes, manda el pliegue que está en la página (revisión F10/F20).
+      const shownMore = root.document && root.document.getElementById('exMore');
+      if (shownMore && shownMore.isConnected) moreOpen = shownMore.open;
       const s = state();
       const prm = m.params;
       // F5h (P1): «Desfases» no tiene «Personalizar» (sus parámetros son los del nivel).
       const noCustom = kindOf(s) === 'lag';
       if (noCustom) customOpen = false;   // revisión de T011 (F8): abierto en otro tipo, aquí no hay botón ni panel que lo cierre
-      const levels = seg(['easy', 'medium', 'hard'].map((k) => [tt(`ex.levels.${k}`), s.lv === k && !customOpen, () => { customOpen = false; newExercise({ lv: k }); }, `exLv-${k}`])
-        .concat(noCustom ? [] : [[tt('ex.levels.custom'), s.lv === 'custom' || customOpen, () => { customOpen = !customOpen; draft = draft || Object.assign({}, params(s)); draw(); if (customOpen) focus('exCustN0'); }, 'exLv-custom']]), tt('ex.level'));
-      if (!noCustom) {
-        levels.querySelector('#exLv-custom').setAttribute('aria-expanded', String(customOpen));
-        levels.querySelector('#exLv-custom').setAttribute('aria-controls', 'exCustom');
-      }
+      const levels = seg(['easy', 'medium', 'hard'].map((k) => [tt(`ex.levels.${k}`), s.lv === k && !customOpen, () => { customOpen = false; newExercise({ lv: k }); }, `exLv-${k}`]), tt('ex.level'));
+      // F6e (E7): «Personalizar» va en «Más opciones», fuera del grupo de los niveles, con el mismo id y su panel.
+      const customBtn = noCustom ? null : h('button', { type: 'button', class: 'ghost', id: 'exLv-custom', 'aria-pressed': String(s.lv === 'custom' || customOpen),
+        'aria-expanded': String(customOpen), 'aria-controls': 'exCustom',
+        onclick: () => { customOpen = !customOpen; draft = draft || Object.assign({}, params(s)); draw(); if (customOpen) focus('exCustN0'); } }, [tt('ex.levels.custom')]);
       const seedIn = h('input', { id: 'exSeed', type: 'text', inputmode: 'numeric', autocomplete: 'off', value: String(s.sd || ''), size: '7',
         onchange: (e) => { const v = Number(String(e.target.value).trim()); if (Number.isInteger(v) && v >= 1 && v <= SEED_MAX) newExercise({ sd: v }); else e.target.value = String(s.sd || ''); } });
       // F3c (T010, tableros 60 y 61): dar el proyecto como enunciado; con «Personalizar», desactivado con su nota. Publicado
@@ -483,11 +487,11 @@
         const r1 = h('div', { class: 'ex-row' }, [
           h('span', { class: 'ex-cap' }, [tt('ex.kind.label')]), seg(kinds.map((k) => [tt(`ex.kind.${k}`), k === kind, () => setKind(k), `exKind-${k}`]), tt('ex.kind.label')), kindSel,
           h('span', { class: 'ex-sep', 'aria-hidden': 'true' }), h('span', { class: 'ex-cap' }, [tt('ex.mode')]), modeSeg,
-          h('label', { class: 'ex-seed' }, [tt('ex.seed'), seedIn]),
           button(tt('ex.another'), another, { attrs: { id: 'exAnother' } }),
         ]);
         r1.querySelector('.seg').classList.add('ex-kind-seg');
         // F3d (T011, P5; tableros 86 y 92): en el detective, en vez de la descripción del nivel, «Red» y «Errores».
+        // F6e (E7): «Más opciones» va al final de la fila del nivel: cerrado no añade alto (1280×720).
         const r2 = kind === 'det'
           ? h('div', { class: 'ex-row' }, [h('span', { class: 'ex-cap' }, [tt('ex.level')]), levels,
             h('span', { class: 'ex-sep', 'aria-hidden': 'true' }), h('span', { class: 'ex-cap' }, [tt('det.net')]),
@@ -496,15 +500,26 @@
             seg(['net', 'calc', 'all'].map((k) => [tt(`det.kind.${k}`), (s.dk || 'all') === k, () => { if ((s.dk || 'all') !== k) newExercise({ dk: k }); }, `dtKind-${k}`]), tt('det.errors'))])
           : h('div', { class: 'ex-row' }, [h('span', { class: 'ex-cap' }, [tt('ex.level')]), levels,
             h('span', { class: 'muted small ex-sum' }, [kind === 'tcl' ? root.PNL.exProb.levelText(prm, s.lv, lang()) : kind === 'mc' ? root.PNL.exMc.levelText(prm, s.lv, s.mv, lang())
-              : kind === 'lag' ? root.PNL.exGpr.levelText(s.lv, lang(), nota()) : levelSummary(prm, lang())]), kind === 'calc' ? textCtl : null]);
+              : kind === 'lag' ? root.PNL.exGpr.levelText(s.lv, lang(), nota()) : levelSummary(prm, lang())])]);
         // F3e (T010, tablero 93): en TCL, «Qué se pide: La otra ruta» (xo), sin marcar por defecto.
-        const r3 = kind === 'calc' ? h('div', { class: 'ex-row' }, [asksBox()]) : kind === 'tcl' ? h('div', { class: 'ex-row' }, [h('fieldset', { class: 'ex-ask' }, [
+        const r3 = kind === 'calc' ? asksBox() : kind === 'tcl' ? h('fieldset', { class: 'ex-ask' }, [
           h('legend', { class: 'ex-cap' }, [tt('ex.ask')]), h('label', {}, [h('input', { type: 'checkbox', id: 'exRoute', checked: !!s.xo,
-            onchange: (e) => newExercise({ xo: e.target.checked ? 1 : 0 }) }), ' ', tt('pb.route')])])]) : kind === 'mc' ? variantRow(s) : null;
-        return h('section', { class: 'card ex-bar' }, [r1, r2, r3, kind === 'calc' ? textOff : null, customOpen && kind !== 'lag' ? customPanel() : null]);
+            onchange: (e) => newExercise({ xo: e.target.checked ? 1 : 0 }) }), ' ', tt('pb.route')])]) : null;
+        // F6e (E7, tablero 186): la semilla, «Personalizar», «Qué se pide» y el enunciado, plegados en «Más opciones». Se abre
+        // solo si algo de dentro cambia el ejercicio y no se ve fuera (Personalizar, el enunciado, «La otra ruta» del TCL);
+        // abierto o cerrado no va en el enlace. «Qué se pide» de «Cálculo» no lo abre: lo dicen las columnas de la tabla de
+        // respuestas, y abierto con todo pedido «Ejercicios» dejaba de caber en 1280×720 (F3a AC16).
+        const auto = s.lv === 'custom' || customOpen || !!s.xt || (kind === 'tcl' && !!s.xo);
+        const more = h('details', { class: 'more-opts ex-more', id: 'exMore', open: (moreOpen === null ? auto : moreOpen || auto) || null, ontoggle: (e) => { moreOpen = e.target.open; } }, [
+          h('summary', { id: 'exMoreSum' }, [tt('ex.more')]),
+          // Todo en una fila (se parte si no cabe): abierto, «Ejercicios» sigue cabiendo en 1280×720 (F3a AC16, F3e AC20).
+          h('div', { class: 'ex-row' }, [h('label', { class: 'ex-seed' }, [tt('ex.seed'), seedIn]), customBtn, kind === 'calc' ? textCtl : null, r3]),
+          kind === 'calc' ? textOff : null, customOpen && kind !== 'lag' ? customPanel() : null]);
+        r2.appendChild(more);
+        return h('section', { class: 'card ex-bar' }, [r1, r2, kind === 'mc' ? variantRow(s) : null]);
       }
       const row1 = h('div', { class: 'ex-row' }, [
-        h('span', { class: 'ex-cap' }, [tt('ex.level')]), levels,
+        h('span', { class: 'ex-cap' }, [tt('ex.level')]), levels, customBtn,
         h('span', { class: 'muted small ex-sum' }, [levelSummary(prm, lang())]),
         textCtl,
         h('label', { class: 'ex-seed' }, [tt('ex.seed'), seedIn]),

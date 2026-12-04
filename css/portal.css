@@ -199,3 +199,7 @@ h1 .accent { color: var(--accent); }
   .manual-section { padding: 22px; }
   .hero-card { transform: none; }
 }
+
+/* F6e (T1): profesorado.html, con las tarjetas de la portada. */
+.teach-section .section-head h1 { margin: 0; font-size: clamp(26px, 4vw, 36px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
+.module-card h2.teach-h { margin-top: 6px; font-size: 22px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.2; }

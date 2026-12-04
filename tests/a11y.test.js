@@ -10,7 +10,8 @@ const path = require('node:path');
 const ROOT = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 // F3e (T013, P2): la página propia del exportador.
-const PAGES = ['index.html', 'cpm.html', 'moodle.html'];
+// F6e (T1): y la del profesorado.
+const PAGES = ['index.html', 'cpm.html', 'moodle.html', 'profesorado.html'];
 
 // --- Contraste WCAG 2.x -------------------------------------------------------------------------
 
