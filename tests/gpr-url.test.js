@@ -57,7 +57,8 @@ test('F5a T008: valores malformados → el de siempre y aviso', () => {
 test('F5a T008: las claves q* solo cuentan en v=gpr; los enlaces de las fases anteriores no cambian', () => {
   const { state } = U.decode('#v=route&ex=ej6&qe=rb&qn=pert&qr=2');
   assert.deepEqual([state.qe, state.qn, state.qr], ['fc', 'both', null]);
-  for (const h of ['#v=route&ex=ej6&step=3&view=net&nota=en&box=7&mode=pred&pred=0', '#v=unc&step=0&nota=en', '#v=ex&step=0&view=net&nota=en&box=7&mode=pred&pred=0']) {
+  // F6c: un paso ≥ 1 de la ruta ROY se escribe con rl=1.
+  for (const h of ['#v=route&ex=ej6&step=3&rl=1&view=net&nota=en&box=7&mode=pred&pred=0', '#v=unc&step=0&nota=en', '#v=ex&step=0&view=net&nota=en&box=7&mode=pred&pred=0']) {
     assert.equal(U.encode(U.decode(h).state), h, h);
   }
 });

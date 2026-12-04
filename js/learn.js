@@ -9,6 +9,7 @@
   const pseudo = {
     es: [
       'orden ← orden topológico de las actividades',
+      'nivel(j) ← 1 + máx { nivel(i) : i predecesora de j }   // columna del dibujo',
       'ES(Inicio) ← 0',
       'para cada actividad j en orden:',
       '    ES(j) ← máx { EF(i) : i predecesora de j }',
@@ -23,6 +24,7 @@
     ],
     en: [
       'order ← topological order of the activities',
+      'level(j) ← 1 + max { level(i) : i predecessor of j }   // drawing column',
       'ES(Start) ← 0',
       'for each activity j in order:',
       '    ES(j) ← max { EF(i) : i predecessor of j }',
@@ -74,11 +76,12 @@
     if (!step) return [];
     if (graph === 'aoa') return PERT_LINES[step.kind] || [];
     switch (step.kind) {
-      case 'table': case 'build': return [0];
-      case 'forward': return step.act === '@E' ? [3] : (step.formula.terms.length === 1 && step.formula.terms[0].from === '@S' ? [1, 4] : [3, 4]);
-      case 'backward': return step.act === '@E' ? [5] : [7, 8];
-      case 'float': return step.float === 'TF' || step.float === 'FF' ? [9] : [10];
-      default: return [11];
+      case 'table': return [0];
+      case 'level': case 'build': return [1];   // F6c (E2): la línea del nivel de cada actividad
+      case 'forward': return step.act === '@E' ? [4] : (step.formula.terms.length === 1 && step.formula.terms[0].from === '@S' ? [2, 5] : [4, 5]);
+      case 'backward': return step.act === '@E' ? [6] : [8, 9];
+      case 'float': return step.float === 'TF' || step.float === 'FF' ? [10] : [11];
+      default: return [12];
     }
   }
 
@@ -401,7 +404,7 @@
     if (step && /^m0/.test(step.kind)) return 'm0';
     if (graph === 'aoa' && step) return step.kind === 'floats' ? 'pertFloats' : step.kind;
     if (view === 'matrix' && step && (step.kind === 'forward' || step.kind === 'backward')) return 'matrix';
-    return step ? (step.kind === 'table' ? 'table' : step.kind) : 'table';
+    return step ? (step.kind === 'table' ? 'table' : step.kind === 'level' ? 'build' : step.kind) : 'table';
   }
 
   // F5f (T006; textos aprobados en T003): «Del laboratorio a MS Project y ProjectLibre», en el taller, con el tema del Gantt.
@@ -418,7 +421,9 @@
     ] },
   };
 
-  const api = { pseudo, pseudoPert, pseudoLines, topics, schemes, schemeCredit, methods, history, refs, topicFor, xch };
+  // F6c (pseudocódigo hasta el tramo): cuántas líneas se enseñan en cada tramo de la ruta (las demás no se pintan).
+  const PSEUDO_UPTO = { m1: 2, m3: 10, m2: 7 };
+  const api = { PSEUDO_UPTO, pseudo, pseudoPert, pseudoLines, topics, schemes, schemeCredit, methods, history, refs, topicFor, xch };
   root.PNL = root.PNL || {};
   root.PNL.learn = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

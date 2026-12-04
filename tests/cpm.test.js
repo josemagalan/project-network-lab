@@ -162,12 +162,16 @@ test('AC6: la traza tiene la secuencia acordada y un paso por actividad en cada 
   const s = C.solve(p);
   const kinds = s.trace.map((st) => st.kind);
   const n = p.activities.length;
-  assert.deepEqual(kinds.slice(0, 2), ['table', 'build']);
-  assert.deepEqual(kinds.slice(2, 3 + n), Array(n + 1).fill('forward'));
-  assert.deepEqual(kinds.slice(3 + n, 4 + 2 * n), Array(n + 1).fill('backward'));
+  // F6c (E2): tras la tabla, un paso por nivel (5 en Mecánicas) y la red completa.
+  const L = 5;
+  assert.deepEqual(kinds.slice(0, L + 2), ['table', ...Array(L).fill('level'), 'build']);
+  assert.deepEqual(s.trace.slice(1, L + 1).map((st) => [st.level, st.acts.join('')]), [[1, 'ABCD'], [2, 'EFG'], [3, 'HI'], [4, 'J'], [5, 'K']]);
+  const o = L;
+  assert.deepEqual(kinds.slice(o + 2, o + 3 + n), Array(n + 1).fill('forward'));
+  assert.deepEqual(kinds.slice(o + 3 + n, o + 4 + 2 * n), Array(n + 1).fill('backward'));
   assert.deepEqual(s.trace.filter((st) => st.kind === 'float').map((st) => st.float), ['TF', 'FF', 'IF', 'SF']);
   assert.deepEqual(kinds.slice(-2), ['critical', 'gantt']);
-  assert.equal(s.trace.length, 2 + 2 * (n + 1) + 4 + 2);
+  assert.equal(s.trace.length, 2 + L + 2 * (n + 1) + 4 + 2);
   const fwd = s.trace.filter((st) => st.kind === 'forward').map((st) => st.act);
   assert.deepEqual(fwd, [...s.order, P.END]);
   const bwd = s.trace.filter((st) => st.kind === 'backward').map((st) => st.act);

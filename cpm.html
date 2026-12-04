@@ -10,10 +10,13 @@
 <body>
   <a class="skip" href="#main" data-i18n="app.skip">Saltar al contenido</a>
   <header class="site-head">
-    <a class="brand" id="brandLink" href="index.html">
-      <h1 class="brand-name" data-i18n="app.title">Laboratorio de redes de proyectos</h1>
-      <span data-i18n="app.subtitle">PERT · CPM · ROY</span>
-    </a>
+    <div class="brand-col">
+      <a class="brand" id="brandLink" href="index.html">
+        <h1 class="brand-name" data-i18n="app.title">Laboratorio de redes de proyectos</h1>
+        <span class="brand-sub" data-i18n="app.subtitle">PERT · CPM · ROY</span>
+      </a>
+      <nav id="itBar" class="itbar" data-i18n-label="it.label" aria-label="Itinerario" hidden></nav>
+    </div>
     <nav class="tabs" data-i18n-label="nav.label" aria-label="Secciones">
       <a href="#" id="navM0" data-i18n="nav.m0">Del enunciado a la tabla</a>
       <a href="#" id="navRoute" data-i18n="nav.route">Ruta guiada</a>

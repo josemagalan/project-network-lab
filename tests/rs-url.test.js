@@ -77,7 +77,8 @@ test('F5c T007: las claves w* solo cuentan en v=rs; wi sigue siendo del taller; 
   const { state } = U.decode('#v=route&ex=ej6&we=lg&wm=lim&wk=1&wq=A%3A3&wc=bur');
   assert.deepEqual([state.we, state.wm, state.wk, state.wq, state.wc], ['k81', null, 0, null, 'es']);
   assert.deepEqual(U.decode('#v=work&ex=ej6&wi=A%3A3').state.wi, [['A', 3]]);
-  for (const h of ['#v=route&ex=ej6&step=3&view=net&nota=en&box=7&mode=pred&pred=0', '#v=unc&step=0&nota=en', '#v=gpr&step=0&nota=en', '#v=ct&step=0&nota=en']) {
+  // F6c: un paso ≥ 1 de la ruta se escribe con rl=1.
+  for (const h of ['#v=route&ex=ej6&step=3&rl=1&view=net&nota=en&box=7&mode=pred&pred=0', '#v=unc&step=0&nota=en', '#v=gpr&step=0&nota=en', '#v=ct&step=0&nota=en']) {
     assert.equal(U.encode(U.decode(h).state), h, h);
   }
   assert.equal(U.decode('#v=ct&we=lg').warning, undefined);   // clave conocida, fuera de su vista: se ignora sin aviso

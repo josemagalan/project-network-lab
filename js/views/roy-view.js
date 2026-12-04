@@ -93,7 +93,10 @@
     for (const u of [START, ...solution.order]) for (const v of graph.succs(u)) edges.push([u, v]);
     const eg = svg.append('g');
     const tags = [];   // F5a: etiquetas de las relaciones, encima de las flechas
+    // F6c (E2): en los pasos de nivel, ctx.only dice qué nodos se dibujan (el inicio y los niveles ya vistos).
+    const only = ctx.only || null;
     for (const [u, v] of edges) {
+      if (only && (!only.has(u) || !only.has(v))) continue;
       const a = pos[u]; const b = pos[v];
       const x1 = a.x + a.w; const y1 = a.cy; const x2 = b.x; const y2 = b.cy;
       // Las flechas largas recorren su carril (los nodos virtuales de views/layout) con curvas de
@@ -157,6 +160,7 @@
 
     const ng = svg.append('g');
     for (const id of Object.keys(lay.nodes)) {
+      if (only && !only.has(id)) continue;
       const p = pos[id];
       const gg = ng.append('g').attr('transform', `translate(${p.x},${p.y})`);
       if (id === START || id === END) {
@@ -175,7 +179,7 @@
           .append('title').text(`${ctx.shade.label}: ${ctx.shade.fmt(v)}`);
         continue;
       }
-      const active = step && step.act === id;
+      const active = !!step && (step.act === id || (step.kind === 'level' && !ctx.hide && step.acts.includes(id)));
       const cls = `box${active ? ' active' : ''}${!active && crit.has(id) ? ' crit' : ''}${ctx.selected === id || (ctx.marked && ctx.marked.has(id)) ? ' sel' : ''}`;
       gg.attr('class', 'node');
       if (ctx.onSelect) gg.style('cursor', 'pointer').on('click', () => ctx.onSelect(id));

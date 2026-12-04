@@ -148,6 +148,9 @@ table.data.prec { width: auto; }
 table.data.prec .num { text-align: right; }
 table.data.prec .prec-name { max-width: 260px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 table.data.prec tr.sel { background: var(--select-soft); box-shadow: inset 3px 0 0 var(--select); }
+/* F6c (E2): las filas del nivel del paso, con el color de «Actividad del paso». */
+table.data.prec tr.lvl { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+.level-why { margin: 6px 0 0; padding-left: 18px; line-height: 1.5; }
 table.data.prec.prec-live tr { cursor: default; }
 table.data.prec.prec-live tr:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 @media (max-width: 700px) {
@@ -230,6 +233,26 @@ dialog::backdrop { background: rgba(0,0,0,.4); }
 pre.code { font-family: var(--mono); font-size: 13px; background: var(--soft); border-radius: 8px; padding: 10px 0; overflow-x: auto; margin: 0; }
 pre.code span { display: block; padding: 0 12px; }
 pre.code span.on { background: color-mix(in srgb, var(--accent) 22%, transparent); font-weight: 700; }
+/* F6c (E4): la barra de itinerario, en la segunda línea de la cabecera (en lugar de «PERT · CPM · ROY»): no ocupa alto. */
+.brand-col { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; }
+/* La barra toma el ancho del título (no lo ensancha): lo que no cabe del módulo actual se corta con «…» (en .it-cur; la barra
+   no recorta, para que se vea el anillo de foco de sus enlaces). */
+.itbar { width: 0; min-width: 100%; }
+.site-head.with-it .brand-sub { display: none; }
+.itbar ol { list-style: none; margin: 0; padding: 0; display: flex; align-items: baseline; gap: 10px; flex-wrap: nowrap; white-space: nowrap; font-size: 13px; line-height: 1.4; }
+.itbar .it-cur { font-weight: 700; color: var(--accent); overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.itbar .it-num { font-family: var(--mono); background: var(--accent-soft); border-radius: 5px; padding: 0 5px; }
+.itbar a { color: var(--accent); display: inline-block; min-height: 24px; line-height: 24px; padding: 0 3px; }   /* WCAG 2.5.8 */
+.itbar ol { align-items: center; }
+/* Con la barra (enlaces de 24 px), la cabecera recorta su relleno para no crecer. */
+.site-head.with-it { padding-top: 6px; padding-bottom: 6px; }
+@media (max-width: 600px) { .itbar .it-home { display: none; } }
+.tramos { display: flex; gap: 4px; margin-top: 3px; font-size: 12px; color: var(--muted); }
+.tramos span { text-align: center; border-top: 2px solid var(--line); padding-top: 2px; min-width: 0; overflow: hidden; white-space: nowrap; }
+.tramos span.on { color: var(--accent); font-weight: 700; border-top-color: var(--accent); }
+.next-unc.end-m2 { margin: 0; }
+.end-m2-links { display: flex; flex-direction: column; gap: 4px; margin: 4px 0 0; }
+#nextPert + .next-unc { margin-top: 10px; }
 .site-foot { text-align: center; padding: 16px; }
 .site-foot .foot-teach { display: block; margin-bottom: 4px; }   /* F6b (D8) */
 

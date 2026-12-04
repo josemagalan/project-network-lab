@@ -206,8 +206,8 @@
   // dos enlaces, el comparador de métodos (F2b, T024) y el reto de ficticias (T026). «Ejercicios» (F3a, T017) abre sin
   // semilla: la elige la interfaz al abrir.
   const TARGETS = {
-    m0: 'v=m0&st=ej5&mm=route', m0p: 'v=m0&st=ej5', route: 'v=route&ex=ej6&step=0', m1: 'v=route&ex=ej6&step=1', m2: 'v=route&ex=ej6&step=0&graph=aoa', cmp: 'v=route&ex=ej6&step=0&graph=aoa&view=cmp', reto: 'v=route&ex=ej6&step=0&graph=aoa&view=reto', m3: 'v=route&ex=ej6&step=2',
-    m4: 'v=route&ex=ej6&step=26', m5: 'v=unc&um=m5', m6: 'v=unc&um=m6', m7: 'v=unc&um=m7', gpr: 'v=gpr', ct: 'v=ct', rs: 'v=rs', work: 'v=work', ex: 'v=ex', moodle: 'v=moodle', exam: '',
+    m0: 'v=m0&st=ej5&mm=route', m0p: 'v=m0&st=ej5', route: 'v=route&ex=ej6&step=0', m1: 'v=route&ex=ej6&step=1&rl=1', m2: 'v=route&ex=ej6&step=0&graph=aoa', cmp: 'v=route&ex=ej6&step=0&graph=aoa&view=cmp', reto: 'v=route&ex=ej6&step=0&graph=aoa&view=reto', m3: 'v=route&ex=ej6&step=7&rl=1',
+    m4: 'v=route&ex=ej6&step=31&rl=1', m5: 'v=unc&um=m5', m6: 'v=unc&um=m6', m7: 'v=unc&um=m7', gpr: 'v=gpr', ct: 'v=ct', rs: 'v=rs', work: 'v=work', ex: 'v=ex', moodle: 'v=moodle', exam: '',
   };
   // F3e (T017, P2) y F3f (T016, P5): el exportador y el examen imprimible tienen su página; examen.html solo necesita el idioma.
   const PAGES = { moodle: 'moodle.html', exam: 'examen.html' };

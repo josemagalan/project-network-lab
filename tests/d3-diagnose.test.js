@@ -34,11 +34,11 @@ const bwd = (tr, act) => at(tr, (s) => s.kind === 'backward' && s.act === act);
 const evF = (n) => at(pert, (s) => s.kind === 'eventForward' && s.event === n);
 const evB = (n) => at(pert, (s) => s.kind === 'eventBackward' && s.event === n);
 
-test('D3 T001 · retries: solo las pasadas de la red ROY y de la PERT', () => {
+test('D3 T001 · retries: solo las pasadas de la red ROY y de la PERT (y, desde la F6c, los pasos de nivel)', () => {
   const kinds = (tr) => [...new Set(tr.filter((s) => Pr.retries(s)).map((s) => s.kind))].sort();
-  assert.deepEqual(kinds(roy), ['backward', 'forward']);
+  assert.deepEqual(kinds(roy), ['backward', 'forward', 'level']);
   assert.deepEqual(kinds(pert), ['eventBackward', 'eventForward']);
-  for (const s of [...roy, ...pert]) if (!['forward', 'backward', 'eventForward', 'eventBackward'].includes(s.kind)) assert.equal(Pr.retries(s), false, s.kind);
+  for (const s of [...roy, ...pert]) if (!['forward', 'backward', 'eventForward', 'eventBackward', 'level'].includes(s.kind)) assert.equal(Pr.retries(s), false, s.kind);
   assert.equal(Pr.retries(null), false);
   assert.equal(Pr.retries({ kind: 'float', reveals: [{ act: 'A', field: 'TF', value: 1 }] }), false);
   // Un paso de otra pestaña con el mismo nombre de campo, sin traza de pasadas, tampoco.
@@ -56,13 +56,13 @@ test('D3 T001 · sin diagnóstico en pasos sin reintento, en casillas bien o vac
 
 test('D3 T001 · spec AC6: A con ES = 1 y EF = 3 → instante 0 y suma bien sobre un comienzo mal', () => {
   const k = fwd(roy, 'A');
-  assert.equal(k, 2, 'paso 3 de la ruta (step=2)');
+  assert.equal(k, 7, 'paso 8 de la ruta (step=7; paso 3 antes de los niveles de la F6c)');
   assert.deepEqual(diag(roy, k, { 'A.ES': '1', 'A.EF': '3' }), { 'A.ES': 'offByOne', 'A.EF': 'carriedSum' });
 });
 
 test('D3 T001 · spec AC7: E con ES = 2 → el mínimo (manda sobre el ± 1)', () => {
   const k = fwd(roy, 'E');
-  assert.equal(k, 6, 'paso 7 de la ruta (step=6)');
+  assert.equal(k, 11, 'paso 12 de la ruta (step=11; paso 7 antes de la F6c)');
   assert.deepEqual(diag(roy, k, { 'E.ES': '2' }), { 'E.ES': 'min' });
   assert.deepEqual(diag(roy, k, { 'E.ES': '2', 'E.EF': '6' }), { 'E.ES': 'min', 'E.EF': 'carriedSum' });
 });

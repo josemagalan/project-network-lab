@@ -20,12 +20,15 @@
       counter: 'Paso {i} de {n}', phase: '{phase} · {i} de {n}',
       keys: '← → avanzar o retroceder · Espacio reproducir · Inicio volver',
     },
-    phase: { forward: 'Hacia delante', backward: 'Hacia atrás', float: 'Holguras', prog: 'Actividades' },
+    phase: { level: 'Niveles', forward: 'Hacia delante', backward: 'Hacia atrás', float: 'Holguras', prog: 'Actividades' },
     predict: {
       toggle: 'Modo predicción', check: 'Comprobar', show: 'Mostrar la solución', ok: 'correcto', wrong: 'revisar',
       summary: '{ok} correctas · {wrong} por revisar · {empty} sin rellenar',
       summaryOne: '{ok} correcta · {wrong} por revisar · {empty} sin rellenar',
       hidden: 'El paso siguiente no se muestra hasta comprobar o mostrar la solución.', your: 'Tu respuesta',
+      // F6c (E2): la predicción de un paso de nivel.
+      levelActs: 'Actividades del nivel {k}', levelMissing: 'Falta {act}: ya tiene dibujadas todas sus predecesoras ({preds}).',
+      levelEarly: '{act} todavía no: le falta {pred}, que va en el nivel {k}.', levelMissingFirst: 'Falta {act}: no tiene predecesoras.',
       ruleActs: 'Actividades a las que se aplica', ruleCount: 'Ficticias que crea', missing: 'falta', extra: 'sobra',
       progStart: '¿De qué suceso sale {act}?', progDummies: '¿Qué precedentes necesitan una ficticia de dependencia?',
       progStarts: { initial: 'Del suceso inicial', pred: 'Del final de su única precedente', existing: 'De un suceso ya dibujado', new: 'De un suceso nuevo' },
@@ -172,7 +175,7 @@
         reassign: 'La flecha de {a} pasa a ser de {b}.', removeEdge: '{x} borrada.', removeEvent: 'Suceso {x} borrado.',
       },
     },
-    learn: { button: 'Aprende más', close: 'Cerrar', refs: 'Referencias', pseudo: 'Pseudocódigo', history: 'Un poco de historia',
+    learn: { later: 'El resto del pseudocódigo, en M3 y M4.', laterM4: 'El resto del pseudocódigo, en M4.', laterPert: 'El resto del pseudocódigo, tras M4.', button: 'Aprende más', close: 'Cerrar', refs: 'Referencias', pseudo: 'Pseudocódigo', history: 'Un poco de historia',
       example: 'Un ejemplo', schemeTable: 'Tabla del ejemplo', schemePre: 'Actividad precedente', schemeAct: 'Actividad', schemePost: 'Actividad posterior',
       schemeAlt: {
         ruleEqual: 'C llega al suceso 3, del que sale D hacia el 5. E sale del suceso 4, unido al 3 por la ficticia F1, y también llega al 5. Del 5 sale H.',
@@ -186,13 +189,18 @@
       implied: 'En la red mínima, ficticia que aprovecha una precedencia implícita',
     },
     steps: {
-      table: 'La tabla de precedencias', build: 'La red ROY', forward: 'Pasada hacia delante · actividad {act}',
+      table: 'La tabla de precedencias', level: 'La red por niveles · nivel {k}', build: 'La red ROY', forward: 'Pasada hacia delante · actividad {act}',
       forwardEnd: 'Pasada hacia delante · fin del proyecto', backward: 'Pasada hacia atrás · actividad {act}',
       backwardEnd: 'Pasada hacia atrás · fin del proyecto', float: 'Holgura {name}', critical: 'Camino crítico', gantt: 'Diagrama de Gantt',
     },
     narr: {
       table: 'Cada fila es una actividad con su duración y sus predecesoras. Pulsa → para construir la red.',
-      build: 'Cada actividad es un nodo y cada flecha una precedencia. Se añaden un nodo de inicio y otro de fin, de duración 0.',
+      // F6c (E2): la red por niveles, entre la tabla y la red completa.
+      levelFirst: 'Nivel 1: las actividades sin predecesoras, {acts}. Salen del nodo de inicio y forman la primera columna.',
+      level: 'Nivel {k}: las actividades que ya tienen dibujadas todas sus predecesoras, {acts}. Cada una va una columna a la derecha de su predecesora de nivel más alto.',
+      levelFirstHidden: '¿Qué actividades van en el nivel 1? Son las que no tienen predecesoras.',
+      levelHidden: '¿Qué actividades van en el nivel {k}? Son las que ya tienen dibujadas todas sus predecesoras.',
+      build: 'Se añade el nodo de fin, al que llegan las actividades sin sucesoras ({acts}). La red ROY está completa: cada actividad es un nodo y cada flecha, una precedencia.',
       forwardFirst: '{act} no tiene predecesoras: puede empezar en el instante 0.',
       forward: '{act} no puede empezar hasta que terminen sus predecesoras, {preds}. Manda la que termina más tarde: {chosen}.',
       forwardEnd: 'El proyecto termina cuando termina la última actividad: dura {d} {unit}.',
@@ -245,7 +253,22 @@
       title: '¿Y si las duraciones no fueran seguras?',
       text: 'Sigue con el mismo taller en «Duraciones inciertas»: cada actividad con tres tiempos (optimista, más probable y pesimista).',
       link: 'Abrir con Mecánicas →',
+      // F6c (E3): al final de la ruta ROY, los mismos cálculos en la red PERT.
+      pertTitle: 'Los mismos cálculos en la red PERT',
+      pertText: 'Los tiempos de los sucesos, sus holguras y el camino crítico, sobre la red PERT de este proyecto.',
+      pertLink: 'Abrir la red PERT en los tiempos →',
     },
+    // F6c (E3): M2 acaba al numerar los sucesos.
+    endM2: {
+      title: 'Hasta aquí, M2',
+      text: 'La red PERT está dibujada y numerada. Sus tiempos se calculan como en la red ROY: sigue con M3 y M4 y, después, vuelve para hacerlo sobre los sucesos.',
+      m3: 'Seguir con M3 →', times: 'Ya he hecho M4: los tiempos de los sucesos →',
+    },
+    // F6c (E4): la barra de itinerario.
+    it: { label: 'Itinerario', home: 'Portada', pertTimes: 'Tras M4 · Tiempos en la red PERT', pertTimesShort: 'Tras M4',
+      prev: 'Módulo anterior: {m}', next: 'Módulo siguiente: {m}',
+      // Los títulos de las tarjetas de la portada (portal-content, m0Title…m7Title; una prueba vigila que coincidan).
+      titles: { m0: 'Del enunciado a la tabla', m1: 'Red ROY', m2: 'Red PERT y ficticias', m3: 'Cálculo de tiempos', m4: 'Holguras y caminos críticos', m5: 'PERT de tres tiempos', m6: 'El TCL y sus trampas', m7: 'Montecarlo e índices' } },
     // D1 (T002): la tabla de precedencias de la ruta guiada ROY.
     prec: {
       caption: 'Tabla de precedencias de {name}', colAct: 'Actividad', colName: 'Nombre', colPred: 'Predecesoras',
@@ -335,12 +358,14 @@
       counter: 'Step {i} of {n}', phase: '{phase} · {i} of {n}',
       keys: '← → step back or forward · Space play · Home go to the start',
     },
-    phase: { forward: 'Forward pass', backward: 'Backward pass', float: 'Floats', prog: 'Activities' },
+    phase: { level: 'Levels', forward: 'Forward pass', backward: 'Backward pass', float: 'Floats', prog: 'Activities' },
     predict: {
       toggle: 'Prediction mode', check: 'Check', show: 'Show the answers', ok: 'correct', wrong: 'review',
       summary: '{ok} correct · {wrong} to review · {empty} left',
       summaryOne: '{ok} correct · {wrong} to review · {empty} left',
       hidden: 'The next step stays hidden until you check or show the answers.', your: 'Your answer',
+      levelActs: 'Activities in level {k}', levelMissing: 'Activity {act} is missing: its predecessors ({preds}) are all drawn already.',
+      levelEarly: 'Not {act} yet: it still needs {pred}, which goes in level {k}.', levelMissingFirst: 'Activity {act} is missing: it has no predecessors.',
       ruleActs: 'Activities it applies to', ruleCount: 'Dummies it adds', missing: 'missing', extra: 'not this one',
       progStart: 'Which event does {act} leave from?', progDummies: 'Which predecessors need a dependency dummy?',
       progStarts: { initial: 'From the start event', pred: 'From the end of its only predecessor', existing: 'From an event already drawn', new: 'From a new event' },
@@ -486,7 +511,7 @@
         reassign: 'The arrow of {a} now belongs to {b}.', removeEdge: '{x} deleted.', removeEvent: 'Event {x} deleted.',
       },
     },
-    learn: { button: 'Learn more', close: 'Close', refs: 'References', pseudo: 'Pseudocode', history: 'A bit of history',
+    learn: { later: 'The rest of the pseudocode is in M3 and M4.', laterM4: 'The rest of the pseudocode is in M4.', laterPert: 'The rest of the pseudocode comes after M4.', button: 'Learn more', close: 'Close', refs: 'References', pseudo: 'Pseudocode', history: 'A bit of history',
       example: 'An example', schemeTable: 'Table of the example', schemePre: 'Predecessor', schemeAct: 'Activity', schemePost: 'Successor',
       schemeAlt: {
         ruleEqual: 'C reaches event 3, from which D goes to event 5. E leaves event 4, joined to 3 by the dummy F1, and also reaches event 5. H leaves event 5.',
@@ -500,13 +525,17 @@
       implied: 'In the minimum network, dummy that uses an implicit precedence',
     },
     steps: {
-      table: 'The precedence table', build: 'The activity-on-node network', forward: 'Forward pass · activity {act}',
+      table: 'The precedence table', level: 'Building by levels · level {k}', build: 'The activity-on-node network', forward: 'Forward pass · activity {act}',
       forwardEnd: 'Forward pass · end of the project', backward: 'Backward pass · activity {act}',
       backwardEnd: 'Backward pass · end of the project', float: '{name} float', critical: 'Critical path', gantt: 'Gantt chart',
     },
     narr: {
       table: 'Each row is an activity with its duration and its predecessors. Press → to build the network.',
-      build: 'Each activity is a node and each arrow a precedence. A start node and an end node, of duration 0, are added.',
+      levelFirst: 'Level 1: the activities with no predecessors, {acts}. They leave the start node and make up the first column.',
+      level: 'Level {k}: the activities whose predecessors are all drawn already, {acts}. Each one goes one column to the right of its highest-level predecessor.',
+      levelFirstHidden: 'Which activities go in level 1? Those with no predecessors.',
+      levelHidden: 'Which activities go in level {k}? Those whose predecessors are all drawn already.',
+      build: 'The end node is added; the activities with no successors ({acts}) lead into it. The activity-on-node network is complete: each activity is a node and each arrow a precedence.',
       forwardFirst: 'Activity {act} has no predecessors: it can start at time 0.',
       forward: 'Activity {act} cannot start until its predecessors, {preds}, have finished. The one that finishes last decides: {chosen}.',
       forwardEnd: 'The project ends when its last activity ends: it takes {d} {unit}.',
@@ -558,7 +587,18 @@
       title: 'What if the durations were not certain?',
       text: 'Carry on with the same workshop in “Uncertain durations”: each activity with three time estimates (optimistic, most likely and pessimistic).',
       link: 'Open with Mecánicas →',
+      pertTitle: 'The same computations on the activity-on-arrow network',
+      pertText: 'The event times, their slacks and the critical path, on this project’s activity-on-arrow network.',
+      pertLink: 'Open the network at the times →',
     },
+    endM2: {
+      title: 'That is M2',
+      text: 'The activity-on-arrow network is drawn and numbered. Its times are computed as in the activity-on-node network: carry on with M3 and M4, then come back to do it on the events.',
+      m3: 'Carry on with M3 →', times: 'I have done M4: the event times →',
+    },
+    it: { label: 'Itinerary', home: 'Home', pertTimes: 'After M4 · Times on the activity-on-arrow network', pertTimesShort: 'After M4',
+      prev: 'Previous module: {m}', next: 'Next module: {m}',
+      titles: { m0: 'From statement to table', m1: 'Activity-on-node network', m2: 'Activity-on-arrow network and dummies', m3: 'Computing times', m4: 'Floats and critical paths', m5: 'Three-point PERT', m6: 'The CLT and its pitfalls', m7: 'Monte Carlo and indices' } },
     // D1 (T002): the precedence table of the activity-on-node guided tour.
     prec: {
       caption: 'Precedence table of {name}', colAct: 'Activity', colName: 'Name', colPred: 'Predecessors',

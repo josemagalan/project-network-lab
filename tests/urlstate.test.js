@@ -452,7 +452,8 @@ test('F3a: las respuestas viajan con sus límites (30 actividades, 60 sucesos, 8
 });
 
 test('F3a: los enlaces de la F1 y la F2 no cambian con los parámetros nuevos', () => {
-  for (const h of ['#v=route&ex=ej6&step=3&view=net&nota=en&box=7&mode=pred&pred=0', '#v=work&t=A%2C2%2C%2C&step=0&view=net&nota=en&box=7&mode=pred&pred=0',
+  // F6c (E2): un paso ≥ 1 de la ruta ROY se escribe con la marca rl=1 (la interfaz traduce los de antes).
+  for (const h of ['#v=route&ex=ej6&step=3&rl=1&view=net&nota=en&box=7&mode=pred&pred=0', '#v=work&t=A%2C2%2C%2C&step=0&view=net&nota=en&box=7&mode=pred&pred=0',
     '#v=route&graph=aoa&ex=ej7&step=0&view=side&nota=en&box=7&mode=pred&pred=0', '#v=m0&step=0&view=net&nota=en&box=7&mode=pred&pred=0&st=ej5']) {
     assert.equal(U.encode(U.decode(h).state), h, h);
   }
@@ -1059,7 +1060,7 @@ test('F3e T008: cleanPa acepta solo campos del tipo y valores de texto (o listas
 
 test('F3e T008: los enlaces de la F1 a la F4b se leen y se escriben igual que antes (codificación de 4530620)', () => {
   const OLD = [
-  ["#v=route&ex=ej6&step=17&view=matrix&lang=en&nota=es&box=c&pred=1", null, "#v=route&ex=ej6&step=17&view=matrix&lang=en&nota=es&box=c&mode=pred&pred=1"],
+  ["#v=route&ex=ej6&step=17&view=matrix&lang=en&nota=es&box=c&pred=1", null, "#v=route&ex=ej6&step=17&rl=1&view=matrix&lang=en&nota=es&box=c&mode=pred&pred=1"],   // F6c: con rl=1
   ["#v=route&ex=roy10&graph=aon&view=matrix", null, "#v=route&ex=roy10&step=0&view=matrix&nota=en&box=7&mode=pred&pred=0"],
   ["#v=work&graph=aoa&view=reto&sn=0.1%7CA%3A0-%7C", null, "#v=work&graph=aoa&ex=ej6&step=0&view=reto&nota=en&box=7&mode=pred&pred=0&sn=0.1%7CA%3A0-%7C"],
   ["#v=route&ex=klastorin&graph=aoa&view=cmp&ms=prog,rules,cs&pair=prog,cs", null, "#v=route&graph=aoa&ex=klastorin&step=0&view=cmp&nota=en&box=7&mode=pred&pred=0&ms=prog%2Crules%2Ccs&pair=prog%2Ccs"],

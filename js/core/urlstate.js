@@ -45,7 +45,8 @@
     wb: ['0', '1'], wf: ['half', 'rss'], wn: ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'],
   };
   const NUMERIC = ['pred', 'min', 'sol', 'xd', 'xt', 'uc', 'uw', 'ur', 'xo', 'qg', 'kg', 'ka', 'wk', 'wb', 'wn'];
-  const KEYS = ['v', 'ex', 't', 'step', 'view', 'lang', 'nota', 'box', 'mode', 'pred', 'wi', 'graph', 'min', 'm', 'ms', 'pair', 'sn', 'sp', 'st', 'own', 'mk', 'tv', 'mm', 'sol', 'sd', 'lv', 'gp', 'ask', 'xm', 'ans', 'xd', 'gv', 'cx', 'sv', 'xt',
+  // F6c (E2): rl marca la numeración de la ruta ROY con los pasos de nivel (la lee la interfaz, no el estado).
+  const KEYS = ['rl', 'v', 'ex', 't', 'step', 'view', 'lang', 'nota', 'box', 'mode', 'pred', 'wi', 'graph', 'min', 'm', 'ms', 'pair', 'sn', 'sp', 'st', 'own', 'mk', 'tv', 'mm', 'sol', 'sd', 'lv', 'gp', 'ask', 'xm', 'ans', 'xd', 'gv', 'cx', 'sv', 'xt',
     'um', 'ue', 'ut', 'ua', 'uc', 'ux', 'ud', 'up', 'uk', 'us', 'uw', 'ug', 'uf', 'uq', 'ur', 'uv', 'uo', 'uy', 'ui', 'uz', 'uh',
     'xk', 'rn', 'dg', 'dk', 'dm', 'mv', 'pa', 'ga', 'xo', 'qe', 'qt', 'qn', 'qg', 'qr', 'qw', 'ke', 'kt', 'kc', 'kd', 'kn', 'kg', 'ka',
     'we', 'wt', 'wr', 'wm', 'wk', 'wc', 'ws', 'wp', 'wq', 'wb', 'wf', 'wn'];
@@ -869,6 +870,9 @@
     const own = m0 && s.st === 'own' && s.own;
     if (exV) { /* la tabla sale de la semilla */ } else if (s.t && !own) q.set('t', encodeTable(s.t)); else if (s.ex && !m0) q.set('ex', s.ex);
     q.set('step', String(s.step));
+    // F6c (E2): con los pasos de nivel, un paso ≥ 1 de la traza ROY lleva la marca rl=1 (sin ella, es de antes).
+    // (También en la PERT, aunque no cambie: un enlace nuevo que pase de graph=aoa a aon no se toma por uno de antes.)
+    if ((!s.v || s.v === 'route' || s.v === 'work') && s.step >= 1) q.set('rl', '1');
     q.set('view', s.view);
     if (s.lang) q.set('lang', s.lang);
     q.set('nota', s.nota);

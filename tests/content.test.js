@@ -252,7 +252,7 @@ test('«Aprende más» de la red PERT: cada paso tiene tema y líneas válidas d
   assert.ok(Lrn.refs.some((r) => /Krishnamoorthy/.test(r)));
   // La fase 1 no cambia: sin graph, los temas y líneas de ROY.
   assert.equal(Lrn.topicFor({ kind: 'critical' }, 'net'), 'critical');
-  assert.deepEqual(Lrn.pseudoLines({ kind: 'critical' }), [11]);
+  assert.deepEqual(Lrn.pseudoLines({ kind: 'critical' }), [12]);   // F6c: una línea más (el nivel)
 });
 
 test('«Aprende más» de cada regla: esquema de ejemplo de los apuntes del autor, con su tabla y descripción en ES y EN', () => {

@@ -74,6 +74,14 @@
     return { missing: [...want].filter((a) => !given.has(a)).sort(byId), extra: [...given].filter((a) => !want.has(a)).sort(byId) };
   }
 
+  // F6c (E2): en un paso de nivel, qué actividades marcadas sobran y cuáles faltan respecto a las del nivel.
+  const LEVEL_ACTS = 'level.acts';
+  function levelDiff(step, answers) {
+    const given = new Set(answers.get(LEVEL_ACTS) || []);
+    const want = new Set(step.acts);
+    return { missing: [...want].filter((a) => !given.has(a)).sort(byId), extra: [...given].filter((a) => !want.has(a)).sort(byId) };
+  }
+
   // Qué actividades marcadas sobran y cuáles faltan respecto a la regla, ordenadas.
   function ruleDiff(step, answers) {
     const given = new Set(answers.get(RULE_ACTS) || []);
@@ -104,6 +112,13 @@
       if (!given || !given.size) { out.set(M0_GIVES, 'empty'); return out; }
       const d = m0Diff(step, answers);
       out.set(M0_GIVES, d.missing.length || d.extra.length || d.none || d.redundant ? 'wrong' : 'ok');
+      return out;
+    }
+    if (step.kind === 'level') {
+      const given = answers.get(LEVEL_ACTS);
+      if (!given || !given.size) { out.set(LEVEL_ACTS, 'empty'); return out; }
+      const d = levelDiff(step, answers);
+      out.set(LEVEL_ACTS, d.missing.length || d.extra.length ? 'wrong' : 'ok');
       return out;
     }
     if (step.kind === 'progAct') {
@@ -173,7 +188,8 @@
   }
 
   // D3 (T001): las pasadas admiten un segundo intento; el resto de pasos con predicción, no.
-  const RETRY_KINDS = ['forward', 'backward', 'eventForward', 'eventBackward'];
+  // F6c (E2): también los pasos de nivel (sin diagnóstico de errores típicos: la corrección ya dice el porqué).
+  const RETRY_KINDS = ['forward', 'backward', 'eventForward', 'eventBackward', 'level'];
   const retries = (step) => !!step && RETRY_KINDS.includes(step.kind);
 
   // La d del paso: EF − ES hacia delante, LF − LS hacia atrás (0 en el Inicio y el Fin, y en los sucesos).
@@ -184,7 +200,7 @@
   // revelado (prior: casilla → valor de los pasos anteriores, como revealedMap(tr, k, true) de app.js) bastan.
   function diagnose(step, answers, prior) {
     const out = new Map();
-    if (!retries(step)) return out;
+    if (!retries(step) || step.kind === 'level') return out;
     const res = check(step, answers);
     const eq = (a, b) => Number.isFinite(a) && Number.isFinite(b) && r2(a) === r2(b);
     const num = (k) => { const v = parseAnswer(answers.get(k)); return v === null ? NaN : v; };
@@ -240,6 +256,7 @@
     const f = fmt || String;
     const out = new Map();
     if (step.rule) { out.set(RULE_ACTS, new Set(step.rule.acts)); out.set(RULE_COUNT, f(step.rule.dummies.length)); }
+    if (step.kind === 'level') out.set(LEVEL_ACTS, new Set(step.acts));
     if (step.kind === 'progAct') {
       out.set(PROG_START, step.prog.start);
       out.set(PROG_DUMMIES, new Set(step.prog.preds.filter((x) => x.how === 'dummy').map((x) => x.act)));
@@ -259,10 +276,10 @@
     return c;
   }
 
-  const hasPrediction = (step) => !!step && (step.kind === 'progAct' || !!step.rule || (step.kind === 'm0Frag' && !!step.fields)
+  const hasPrediction = (step) => !!step && (step.kind === 'progAct' || step.kind === 'level' || !!step.rule || (step.kind === 'm0Frag' && !!step.fields)
     || (!!step.reveals && step.reveals.length > 0));
 
-  const api = { BF_CHAIN, BF_AT, check, summary, retries, diagnose, stepDuration, answersOf, key, parseAnswer, hasPrediction, ruleDiff, progDiff, m0Diff, M0_GIVES, M7_PATH, GPR_CLS, CT_SET, RS_PICK, RS_START, RS_SET, GPR_CLASSES, RULE_ACTS, RULE_COUNT, PROG_START, PROG_DUMMIES, PROG_STARTS };
+  const api = { BF_CHAIN, BF_AT, LEVEL_ACTS, levelDiff, check, summary, retries, diagnose, stepDuration, answersOf, key, parseAnswer, hasPrediction, ruleDiff, progDiff, m0Diff, M0_GIVES, M7_PATH, GPR_CLS, CT_SET, RS_PICK, RS_START, RS_SET, GPR_CLASSES, RULE_ACTS, RULE_COUNT, PROG_START, PROG_DUMMIES, PROG_STARTS };
   root.PNL = root.PNL || {};
   root.PNL.predict = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

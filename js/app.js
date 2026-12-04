@@ -332,13 +332,34 @@
   function renderNextUnc(last, kind) {
     const old = $('nextUnc');
     if (old) old.remove();
+    // F6c (E3): al final de la ruta ROY, el tramo «Tras M4» (los tiempos en la red PERT del mismo proyecto); al numerar los
+    // sucesos de la PERT, el fin de M2 con sus dos salidas.
+    for (const id of ['nextPert', 'endM2']) { const o = $(id); if (o) o.remove(); }
+    const routeOn = (!state.v || state.v === 'route') && state.view === 'net';
+    const royOn = (!state.v || state.v === 'route') && (state.view === 'net' || state.view === 'matrix');   // revisión F8
+    if (royOn && last && state.graph !== 'aoa' && (kind === 'gantt' || kind === 'critical') && model.solution) {
+      $('formula').after(h('div', { class: 'next-unc', id: 'nextPert' }, [
+        h('p', { class: 'next-unc-title' }, [t('next.pertTitle')]),
+        h('p', { class: 'small' }, [t('next.pertText')]),
+        h('a', { href: itHref('pt') }, [t('next.pertLink')])]));
+    }
+    const tr = trace();
+    // Sin duraciones (ejemplos solo de estructura) no hay tiempos a los que volver: sin el recuadro (revisión F3).
+    if (routeOn && state.graph === 'aoa' && model.solution && tr && (kind === 'number' || kind === 'progEnd') && !predicting(tr[state.step])) {
+      const times = itHref('pt');   // los tiempos de los sucesos, en la ruta con las reglas (el progresivo acaba al numerar)
+      // Debajo del reproductor: no empuja la explicación ni la red (la ruta cabe en 1280×720).
+      document.querySelector('#side .card.player').after(h('div', { class: 'next-unc end-m2', id: 'endM2' }, [
+        h('p', { class: 'next-unc-title' }, [t('endM2.title')]),
+        h('p', { class: 'small' }, [t('endM2.text')]),
+        h('p', { class: 'end-m2-links' }, [h('a', { href: itHref('m3') }, [t('endM2.m3')]), h('a', { href: times }, [t('endM2.times')])])]));
+    }
     if (!(last && (kind === 'gantt' || kind === 'critical') && state.v === 'route' && state.ex === 'ej6' && !state.t)) return;
     const href = U.encode(Object.assign(U.defaults(), { v: 'unc', lang: state.lang, nota: state.nota, box: state.box, graph: state.graph }));
     const box = h('div', { class: 'next-unc', id: 'nextUnc' }, [
       h('p', { class: 'next-unc-title' }, [t('next.title')]),
       h('p', { class: 'small' }, [t('next.text')]),
       h('a', { href }, [t('next.link')])]);
-    $('formula').after(box);
+    ($('nextPert') || $('formula')).after(box);
   }
   function toUnc() {
     stopPlay();
@@ -492,6 +513,87 @@
     $('brandLink').href = `index.html?lang=${lang()}`;
   }
 
+  // ---------- F6c (E4): la barra de itinerario ----------
+
+  // Los tramos de la ruta bajo la barra de progreso: ROY, M1 · M3 · M4; PERT, M2 · Tras M4. Solo en la ruta guiada.
+  function renderTramos(tr, k, isPert) {
+    let box = $('tramos');
+    if (!box) { box = h('div', { class: 'tramos', id: 'tramos', 'aria-hidden': 'true' }); document.querySelector('.player .bar').after(box); }
+    clear(box);
+    const route = (!state.v || state.v === 'route') && (state.view === 'net' || state.view === 'matrix');
+    box.hidden = !route;
+    if (!route) return;
+    let parts;
+    if (isPert) {
+      const num = tr.findIndex((x) => x.kind === (prog() ? 'progEnd' : 'number'));
+      parts = [['M2', 0, num], [t('it.pertTimesShort'), num + 1, tr.length - 1]];
+    } else {
+      const f = tr.findIndex((x) => x.kind === 'forward'); const fl = tr.findIndex((x) => x.kind === 'float');
+      parts = [['M1', 0, f - 1], ['M3', f, fl - 1], ['M4', fl, tr.length - 1]];
+    }
+    for (const [label, a, z] of parts.filter((p) => p[1] >= 0 && p[2] >= p[1])) {
+      box.appendChild(h('span', { class: k >= a && k <= z ? 'on' : null, style: `flex: ${z - a + 1} 1 0` }, [label]));
+    }
+  }
+
+  // Orden: M0 → M1 → M2 → M3 → M4 → (Tras M4) → M5 → M6 → M7; desde M4, el siguiente es M5 (el tramo «Tras M4» se ofrece aparte).
+  const IT_NEXT = { m0: 'm1', m1: 'm2', m2: 'm3', m3: 'm4', m4: 'm5', pt: 'm5', m5: 'm6', m6: 'm7' };
+  const IT_PREV = { m1: 'm0', m2: 'm1', m3: 'm2', m4: 'm3', pt: 'm4', m5: 'm4', m6: 'm5', m7: 'm6' };
+  // El módulo de la vista: M0, los tramos de la ruta (M1, M3 y M4 en la ROY; M2 y «Tras M4» en la PERT) y M5–M7.
+  function moduleOf() {
+    if (state.v === 'm0') return 'm0';
+    if (state.v === 'unc') return ['m5', 'm6', 'm7'].includes(state.um) ? state.um : null;
+    if (state.v && state.v !== 'route') return null;
+    if (!model || !model.project) return null;
+    if (state.graph === 'aoa') {
+      if (state.view === 'cmp' || state.view === 'reto') return 'm2';
+      if (state.view === 'side') return null;
+      const tr = trace(); if (!tr || !tr.length) return null;
+      const num = tr.findIndex((x) => x.kind === (prog() ? 'progEnd' : 'number'));
+      return num >= 0 && state.step > num ? 'pt' : 'm2';
+    }
+    if (state.view !== 'net' && state.view !== 'matrix') return null;
+    const tr = trace(); if (!tr || !tr.length) return null;
+    const kind = tr[Math.min(state.step, tr.length - 1)].kind;
+    return ['table', 'level', 'build'].includes(kind) ? 'm1' : ['forward', 'backward'].includes(kind) ? 'm3' : 'm4';
+  }
+  // Primer paso de cada tramo de la ruta ROY (con la traza del proyecto) y de la PERT (las reglas siempre dan 6 pasos antes
+  // de los sucesos).
+  function itHref(m) {
+    const portal = { m0: 'v=m0&st=ej5&mm=route', m1: 'v=route&ex=ej6&step=1', m2: 'v=route&ex=ej6&step=0&graph=aoa', m3: 'v=route&ex=ej6&step=7',
+      m4: 'v=route&ex=ej6&step=31', pt: 'v=route&ex=ej6&step=6&graph=aoa', m5: 'v=unc&um=m5', m6: 'v=unc&um=m6', m7: 'v=unc&um=m7' };
+    const inRoute = (!state.v || state.v === 'route') && model && model.solution && ['m1', 'm2', 'm3', 'm4', 'pt'].includes(m);
+    if (!inRoute) {
+      const q = new URLSearchParams(portal[m]);
+      q.set('lang', lang()); q.set('nota', state.nota);
+      return U.encode(Object.assign({}, U.decode(`#${q.toString()}`).state));
+    }
+    const rt = model.solution.trace;
+    const first = (k) => Math.max(0, rt.findIndex((x) => x.kind === k));
+    const step = { m1: first('level') || 1, m2: 0, m3: first('forward'), m4: first('float'), pt: 6 }[m];
+    return U.encode(Object.assign({}, U.defaults(), { v: 'route', ex: state.ex, t: state.t, mode: state.mode, graph: m === 'm2' || m === 'pt' ? 'aoa' : 'aon',
+      step, lang: lang(), nota: state.nota, box: state.box, pred: state.pred, wi: state.wi }));
+  }
+  let navFocus = false;
+  function renderItinerary() {
+    const bar = $('itBar');
+    if (!bar) return;
+    const m = moduleOf();
+    bar.hidden = !m;
+    document.querySelector('.site-head').classList.toggle('with-it', !!m);
+    clear(bar);
+    if (!m) return;
+    const T = (x) => (x === 'pt' ? t('it.pertTimes') : `${x.toUpperCase()} · ${t(`it.titles.${x}`)}`);
+    const short = (x) => (x === 'pt' ? t('it.pertTimesShort') : x.toUpperCase());
+    const link = (x, dir) => h('a', { href: itHref(x), class: `it-${dir}`, title: T(x), 'aria-label': t(`it.${dir}`, { m: T(x) }) },
+      [dir === 'prev' ? `← ${short(x)}` : `${short(x)} →`]);
+    bar.appendChild(h('ol', {}, [
+      IT_PREV[m] ? h('li', {}, [link(IT_PREV[m], 'prev')]) : null,
+      h('li', { class: 'it-cur', 'aria-current': 'step', title: T(m) }, [h('span', { class: 'it-num' }, [short(m)]), ' ', m === 'pt' ? t('it.pertTimes').replace(/^[^·]*·\s*/, '') : t(`it.titles.${m}`)]),
+      IT_NEXT[m] ? h('li', {}, [link(IT_NEXT[m], 'next')]) : null,
+      h('li', { class: 'it-home' }, [h('a', { href: `index.html?lang=${lang()}` }, [t('it.home')])])]));
+  }
+
   function render(opts) {
     // F4b (T002): red de seguridad; dispatch y los enlaces ya piden el grupo cr antes de llegar aquí.
     if (needsCr(state) && !READY.cr()) { need('cr').then(() => render(opts), noop); return; }
@@ -500,6 +602,7 @@
     if (needsDt(state) && !READY.dt()) { need('dt').then(() => render(opts), noop); return; }
     if (missingU7(state)) { needU7(state).then(() => { compute(); render(opts); }, noop); return; }
     renderTexts();
+    renderItinerary();
     // F3d (T009): el reto ROY se vacía al salir (un solo lienzo con sus ids).
     $('royRetoBad').hidden = true;
     if (!royRetoOf(state)) leaveRoyReto();
@@ -570,6 +673,13 @@
       box: state.box, lang: lang(), nota: state.nota, criticalOn, numFmt, name: model.name, unit: model.unit, hide, net: model.net };
     const progOn = prog();
     if (progOn) ctx.net = progNet();
+    // F6c (E2): en un paso de nivel, la red solo con el inicio y los niveles ya vistos (el del paso, si no se predice).
+    if (!isPert && step.kind === 'level') {
+      const lv = sol.levels;
+      ctx.only = new Set([G.topo.START, ...model.project.activities.map((a) => a.id).filter((id) => lv.get(id) < step.level || (!hide && lv.get(id) === step.level))]);
+      // Revisión F10: una actividad seleccionada que aún no está dibujada deja de estar seleccionada.
+      if (selected && lv.has(selected) && !ctx.only.has(selected)) selected = null;
+    }
 
     $('btnAon').setAttribute('aria-pressed', String(!isPert));
     $('btnAoa').setAttribute('aria-pressed', String(isPert));
@@ -612,8 +722,8 @@
     if (!fxHolder('net').isConnected) head.querySelector('.row-wrap').appendChild(fxHolder('net'));
     const svgIn = (el) => () => el.querySelector('svg.net');
     // D1: la tabla de precedencias en los pasos 1 (sola) y 2 (junto a la red) de la ruta guiada ROY; no en el taller (P1).
-    const precOn = !isPert && state.v === 'route' && state.view === 'net' && (step.kind === 'table' || step.kind === 'build');
-    if (!precOn || step.kind !== 'build') precHover = null;
+    const precOn = !isPert && state.v === 'route' && state.view === 'net' && ['table', 'level', 'build'].includes(step.kind);
+    if (!precOn || step.kind === 'table') precHover = null;
     $('boxHint').parentNode.hidden = ownView || (precOn && step.kind === 'table');
     if (isPert && minOn) {
       minCompare(pctx, count);
@@ -710,6 +820,7 @@
       $('phaseCounter').textContent = t('player.phase', { phase: t(`phase.${phase}`), i: same.indexOf(step) + 1, n: same.length });
     } else $('phaseCounter').textContent = '';
     $('barFill').style.width = `${Math.round(((k + 1) / tr.length) * 100)}%`;
+    renderTramos(tr, k, isPert);
     $('btnPrev').disabled = k === 0;
     $('btnFirst').disabled = k === 0;
     $('btnNext').disabled = k >= tr.length - 1 || hide;
@@ -725,7 +836,7 @@
     if (announce !== lastAnnounced) { $('live').textContent = announce; lastAnnounced = announce; }
   }
 
-  const PHASE = { forward: 'forward', backward: 'backward', float: 'float', eventForward: 'forward', eventBackward: 'backward', progAct: 'prog' };
+  const PHASE = { level: 'level', forward: 'forward', backward: 'backward', float: 'float', eventForward: 'forward', eventBackward: 'backward', progAct: 'prog' };
 
   // Contexto de views/pert-view: el de ROY más la colocación, la numeración, las duraciones y la selección.
   function pertCtx(ctx, tr, k) {
@@ -799,12 +910,17 @@
     const net = h('div', { class: 'prec-net scroll-box', tabindex: '0', role: 'region', 'aria-label': t('view.graphAon') });
     clear($('netView')).appendChild(h('div', { class: 'prec-wrap' }, [tb, net]));
     const draw = () => {
-      const hl = selected && acts.has(selected) ? selected : precHover || PT().defaultRow(model.project);
+      // F6c (E2): en un paso de nivel no hay fila por defecto: se resaltan las del nivel (si no se predice).
+      const lvl = rc.step && rc.step.kind === 'level' ? rc.step : null;
+      const hl = selected && acts.has(selected) ? selected : precHover || (lvl ? null : PT().defaultRow(model.project));
       // Sin predecesoras, la flecha que llega desde Inicio.
       const ps = hl ? model.project.preds[hl] || [] : [];
       const preds = hl ? (ps.length ? ps : [G.topo.START]).map((p) => [p, hl]) : [];
       G.royView.render(net, Object.assign({}, rc, { selected: hl, selPrecs: preds }));
-      tb.querySelectorAll('tr[data-act]').forEach((tr) => tr.classList.toggle('sel', tr.dataset.act === hl));
+      tb.querySelectorAll('tr[data-act]').forEach((tr) => {
+        tr.classList.toggle('sel', tr.dataset.act === hl);
+        tr.classList.toggle('lvl', !!lvl && !rc.hide && lvl.acts.includes(tr.dataset.act));
+      });
     };
     PT().render(tb, { project: model.project, lang: lang(), t, caption: t('prec.caption', { name: model.name }), names: false, numFmt,
       onRow: (id) => { if (precHover === id) return; precHover = id; draw(); } });
@@ -1102,6 +1218,7 @@
     if (!on) return;
     if (step.rule) box.appendChild(ruleFields(step));
     if (step.kind === 'progAct') box.appendChild(progFields(step));
+    if (step.kind === 'level') box.appendChild(levelFields(step));
     const diag = pred.result && pred.diag;
     const fields = h('div', { class: diag && diag.size ? 'fields with-diag' : 'fields' });
     const diagText = (code) => NR.relabel(t(`predict.diag.${code}`, { d: numFmt(PR.stepDuration(step)) }), state.nota);
@@ -1164,6 +1281,38 @@
       actsRes === 'ok' ? h('p', { class: 'mark ok' }, [`✓ ${t('predict.ok')}`]) : null,
       h('label', { class: 'rule-count' }, [t('predict.ruleCount'), count,
         res === 'ok' || res === 'wrong' ? h('span', { class: `mark ${res}` }, [res === 'ok' ? `✓ ${t('predict.ok')}` : `✗ ${t('predict.wrong')}`]) : null])]);
+  }
+
+  // F6c (E2): paso de nivel. Las casillas son las actividades que aún no están dibujadas (nivel ≥ k); tras comprobar, cada
+  // una mal puesta dice por qué: le falta una predecesora por dibujar, o ya tiene todas (o no tiene ninguna).
+  function levelFields(step) {
+    const shown = pred.done && !pred.result;
+    if (!pred.answers.has(PR.LEVEL_ACTS)) pred.answers.set(PR.LEVEL_ACTS, new Set());
+    const chosen = pred.answers.get(PR.LEVEL_ACTS);
+    const lv = model.solution.levels;
+    const preds = model.project.preds;
+    const ids = model.project.activities.map((a) => a.id).filter((id) => lv.get(id) >= step.level).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
+    const diff = pred.result && pred.result.get(PR.LEVEL_ACTS) === 'wrong' ? PR.levelDiff(step, pred.answers) : null;
+    const nm = (id) => NR.nodeName(lang(), id);
+    const why = [];
+    if (diff) {
+      for (const a of diff.missing) why.push((preds[a] || []).length ? t('predict.levelMissing', { act: nm(a), preds: I.list(lang(), preds[a].map(nm)) }) : t('predict.levelMissingFirst', { act: nm(a) }));
+      for (const a of diff.extra) {
+        const top = [...(preds[a] || [])].sort((x, y) => lv.get(y) - lv.get(x))[0];
+        why.push(t('predict.levelEarly', { act: nm(a), pred: nm(top), k: lv.get(top) }));   // las casillas son de nivel ≥ k: lo que sobra va después
+      }
+    }
+    const acts = h('fieldset', { class: 'rule-acts' }, [h('legend', {}, [t('predict.levelActs', { k: step.level })]), ...ids.map((a) => {
+      const mark = diff && (diff.missing.includes(a) ? 'missing' : diff.extra.includes(a) ? 'extra' : null);
+      return h('label', { class: mark ? 'wrong' : '' }, [
+        h('input', { type: 'checkbox', value: a, checked: shown ? step.acts.includes(a) : chosen.has(a),
+          onchange: (e) => { if (e.target.checked) chosen.add(a); else chosen.delete(a); } }),
+        nm(a), mark ? h('span', { class: 'mark wrong' }, [`✗ ${t(`predict.${mark}`)}`]) : null]);
+    })]);
+    const res = pred.result ? pred.result.get(PR.LEVEL_ACTS) : null;
+    return h('div', { class: 'rule-predict' }, [acts,
+      res === 'ok' ? h('p', { class: 'mark ok' }, [`✓ ${t('predict.ok')}`]) : null,
+      why.length ? h('ul', { class: 'small level-why' }, why.map((x) => h('li', {}, [x]))) : null]);
   }
 
   // Paso del dibujo progresivo (AC8): de qué suceso sale la actividad y, con varias precedentes, cuáles llevan
@@ -1261,7 +1410,12 @@
     body.appendChild(h('h3', {}, [t('learn.pseudo')]));
     const on = new Set(LR.pseudoLines(step, graph));
     const code = graph === 'aoa' ? LR.pseudoPert : LR.pseudo;
-    body.appendChild(h('pre', { class: 'code', tabindex: '0', role: 'region', 'aria-label': t('learn.pseudo') }, code[lang()].map((line, i) => h('span', { class: on.has(i) ? 'on' : '' }, [line]))));
+    // F6c: en la ruta, solo las líneas del tramo (M1 y M3 en la ROY, M2 en la PERT); el resto, en los tramos siguientes.
+    // (Revisión F6: un tema de la PERT abierto desde la ROY, o al revés, enseña su pseudocódigo entero.)
+    const mod = moduleOf();
+    const upto = (graph === 'aoa' ? (mod === 'm2' && LR.PSEUDO_UPTO.m2) : (['m1', 'm3'].includes(mod) && LR.PSEUDO_UPTO[mod])) || code[lang()].length;
+    body.appendChild(h('pre', { class: 'code', tabindex: '0', role: 'region', 'aria-label': t('learn.pseudo') }, code[lang()].slice(0, upto).map((line, i) => h('span', { class: on.has(i) ? 'on' : '' }, [line]))));
+    if (upto < code[lang()].length) body.appendChild(h('p', { class: 'muted small' }, [t(graph === 'aoa' ? 'learn.laterPert' : mod === 'm1' ? 'learn.later' : 'learn.laterM4')]));
     body.appendChild(h('h3', {}, [t('learn.refs')]));
     body.appendChild(h('ul', {}, LR.refs.map((r) => h('li', {}, [r]))));
     const dlg = $('learnDialog');
@@ -1457,6 +1611,13 @@
       else if (e.key === 'Home') { e.preventDefault(); dispatch(gprWalk ? { type: 'go', n: 1 } : { type: 'first' }); }
       else if (e.key === ' ' && !uncRoute && !gprWalk) { e.preventDefault(); togglePlay(); }
     });
+    // Revisión F9: al seguir un enlace de la barra de itinerario o de los recuadros (#endM2, #nextPert), la página se rehace;
+    // el foco pasa al contenido, en lugar de quedarse en body.
+    // (Ronda 2: también el de M5; y no con Ctrl, Cmd, Mayús o Alt, ni con otro botón, que abren otra pestaña.)
+    document.addEventListener('click', (e) => {
+      if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      if (e.target.closest && e.target.closest('#itBar a[href^="#"], #endM2 a, #nextPert a, #nextUnc a')) navFocus = true;
+    });
     window.addEventListener('hashchange', () => {
       if (toMoodle()) return;
       if (location.hash === U.encode(state)) return;
@@ -1467,6 +1628,7 @@
       load();
       if (['t', 'ex', 'mode'].some((k) => JSON.stringify(before[k]) !== JSON.stringify(state[k]))) selected = null;
       render({ fullEditor: true });
+      if (navFocus) { navFocus = false; $('main').focus({ preventScroll: true }); }
     });
   }
 
@@ -1494,6 +1656,12 @@
     if (state.v === 'm0' && state.st === 'gen' && state.sd && G.stmtgen) state = G.m0.genFix(state);
     compute();
     fitGraph();
+    // F6c (E2): un enlace de la ruta ROY o del taller de antes de los pasos de nivel (sin rl y con un paso ≥ 1) se lleva al
+    // mismo paso de ahora, sumando los niveles de su proyecto.
+    const old = (!state.v || state.v === 'route' || state.v === 'work') && state.graph !== 'aoa' && state.step >= 1
+      && new URLSearchParams(location.hash.replace(/^#/, '')).get('rl') !== '1';
+    const tr0 = old ? trace() : null;
+    if (tr0) state = Object.assign({}, state, { step: state.step + tr0.filter((x) => x.kind === 'level').length });
     state = S.reduce(state, { type: 'go', n: state.step }, total());
     resetPred();
     const banner = $('urlWarning');

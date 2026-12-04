@@ -44,7 +44,8 @@ test('M1, M3 y M4 abren la ruta del Ejercicio 6 en el paso de su tipo, y el esta
   const ex = E.get('ej6');
   const trace = C.solve(P.parse(ex.rows, ex.mode).project).trace;
   const stepOf = (target) => U.decode('#' + labHref(target, 'es').split('#')[1]);
-  const expect = { route: 'table', m1: 'build', m3: 'forward', m4: 'float' };
+  // F6c (E2): M1 abre el nivel 1 (con la marca rl=1 de la numeración nueva).
+  const expect = { route: 'table', m1: 'level', m3: 'forward', m4: 'float' };
   for (const [target, kind] of Object.entries(expect)) {
     const { state, warning } = stepOf(target);
     assert.equal(warning, undefined, target);
@@ -95,7 +96,7 @@ test('F4a T013 y F4b T013: M5, M6 y M7 disponibles abren su apartado en ambos id
 
 test('F4a T013 y F5a T015: la barra publica Duraciones inciertas entre Taller y Ejercicios, y Precedencias generalizadas después de Taller (P12), sin pestañas ocultas', () => {
   const lab = fs.readFileSync(path.join(ROOT, 'cpm.html'), 'utf8');
-  const nav = lab.match(/<nav\b[\s\S]*?<\/nav>/)[0];
+  const nav = lab.match(/<nav class="tabs"[\s\S]*?<\/nav>/)[0];   // F6c: la barra de itinerario es otro nav de la cabecera
   // F5b T015 (P14): coste–tiempo no tiene pestaña propia; se entra por «Extensiones» (navGpr) con el selector de su barra.
   assert.deepEqual([...nav.matchAll(/id="(nav\w+)"/g)].map((m) => m[1]), ['navM0', 'navRoute', 'navWork', 'navGpr', 'navUnc', 'navEx']);
   assert.deepEqual([...nav.matchAll(/<a\b[^>]*\bhidden\b[^>]*>/g)], []);

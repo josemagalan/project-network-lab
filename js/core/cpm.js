@@ -35,7 +35,12 @@
       : (project.succs[id].length ? project.succs[id] : [END]));
 
     const times = { [START]: { ES: 0, EF: 0 } };
-    const trace = [{ kind: 'table', reveals: [] }, { kind: 'build', reveals: [] }];
+    // F6c (E2): entre la tabla y la red completa, un paso por nivel (las columnas del dibujo, topo.levels): el nivel k son
+    // las actividades cuya predecesora de nivel más alto está en el k − 1. La red completa (con el fin) cierra M1.
+    const trace = [{ kind: 'table', reveals: [] }];
+    const maxLevel = Math.max(0, ...order.map((id) => topo.levels.get(id)));
+    for (let k = 1; k <= maxLevel; k++) trace.push({ kind: 'level', level: k, acts: order.filter((id) => topo.levels.get(id) === k), reveals: [] });
+    trace.push({ kind: 'build', reveals: [] });
 
     for (const id of [...order, END]) {
       const terms = preds(id).map((p) => ({ from: p, value: times[p].EF }));

@@ -247,7 +247,8 @@ test('F5h ex-gpr · A5 y AC11: los ejercicios de Cálculo, TCL y Montecarlo y lo
   const hashes = states.map((s) => U.encode(Object.assign({}, D, s)));
   // Lo decodificado, sin la clave nueva (ga, null fuera de xk=lag).
   const back = hashes.map((h) => { const d = U.decode(h); assert.equal(d.state.ga, null); delete d.state.ga; return JSON.stringify(d); });
-  assert.equal(crypto.createHash('sha256').update(JSON.stringify([hashes, back])).digest('hex'), 'e9588abf63cf1ff4fd5c5a601bddbebf25b3bac2d5c712073f46bb8f29b78740');
+  // F6c: renovada; sin los pasos de nivel de la traza ROY (y sin rl=1) sale la de antes (comprobado).
+  assert.equal(crypto.createHash('sha256').update(JSON.stringify([hashes, back])).digest('hex'), 'fe6dfa6e64d39392f3d9580038a4badf2a9eb8aa017d51fd241045c04e58bd98');
 });
 
 test('F5h T008 · «Aprende más»: la sección «Desfases» de «Ejercicios» con la notación elegida, y la frase de la pestaña «Desfases» (P7)', () => {

@@ -43,7 +43,18 @@
 
     switch (step.kind) {
       case 'table': out.title = t('steps.table'); out.text = t('narr.table'); break;
-      case 'build': out.title = t('steps.build'); out.text = t('narr.build'); break;
+      case 'level': {
+        // F6c (E2): la red por niveles; en predicción no se dice qué actividades van.
+        out.title = t('steps.level', { k: step.level });
+        const first = step.level === 1;
+        out.text = ctx.hide ? t(first ? 'narr.levelFirstHidden' : 'narr.levelHidden', { k: step.level })
+          : t(first ? 'narr.levelFirst' : 'narr.level', { k: step.level, acts: I.list(lang, step.acts.map(nm)) });
+        break;
+      }
+      case 'build': {
+        const ends = project.activities.map((a) => a.id).filter((id) => !(project.succs[id] || []).length);
+        out.title = t('steps.build'); out.text = t('narr.build', { acts: I.list(lang, ends.map(nm)) }); break;
+      }
       case 'forward': {
         const a = step.act;
         const ES = step.reveals[0].value;
