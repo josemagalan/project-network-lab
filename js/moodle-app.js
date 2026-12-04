@@ -38,6 +38,7 @@
     const q = new URLSearchParams(search || '').get('lang');
     const s = Object.assign({}, state, { v: 'moodle' });
     if (!s.lang) s.lang = q === 'en' || q === 'es' ? q : (String(navLang || '').toLowerCase().startsWith('en') ? 'en' : 'es');
+    U.langNota(s, hash);
     return { state: s, warning };
   }
   const stateFrom = (hash, search, navLang) => load(hash, search, navLang).state;

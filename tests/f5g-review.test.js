@@ -156,7 +156,7 @@ test('F5g T011 · F11: las redes que no caben en papel a 8 pt (cadena larga, muc
 
 test('F5g T011 · F15: una tabla sin nada escrito no va en el «#» (no se lee después como dañada)', () => {
   const s = EA.load('#lang=es&ee=own', '', 'es').state;
-  assert.equal(EA.encode(Object.assign({}, s, { et: [{ id: '', duration: '', links: '', a: '', m: '', b: '' }] })), '#lang=es&nota=en&ee=own');
+  assert.equal(EA.encode(Object.assign({}, s, { et: [{ id: '', duration: '', links: '', a: '', m: '', b: '' }] })), '#lang=es&nota=es&ee=own');
   assert.equal(EA.load(EA.encode(Object.assign({}, s, { et: [{ id: ' ' }] })), '', 'es').warning, undefined);
-  assert.equal(EA.encode(Object.assign({}, s, { et: [{ id: 'A' }] })), '#lang=es&nota=en&ee=own&et=A');
+  assert.equal(EA.encode(Object.assign({}, s, { et: [{ id: 'A' }] })), '#lang=es&nota=es&ee=own&et=A');
 });

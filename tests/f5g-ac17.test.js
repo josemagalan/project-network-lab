@@ -18,6 +18,8 @@ const EA = require('../js/exam-app.js');
 const NS = require('../js/views/net-svg.js');
 const CS = require('../js/views/chart-svg.js');
 // F6c: el archivo, renovado; sin los pasos de nivel de la traza ROY sale el de antes (comprobado).
+// F6d (revisión, 1): renovado; cambian las 22 huellas en español (el enlace del alumno lleva nota=en). Con el enlace de
+// antes (exam, examlag y examown de b69a682) salen las 44 de antes (comprobado).
 const WANT = require(path.join(__dirname, 'fixtures', 'f5g-ac17-huella.json'));
 
 test('F5g AC17 · los documentos de los ejemplos y de las tablas generadas son los de antes de la F5g (huella de cb4980e)', () => {

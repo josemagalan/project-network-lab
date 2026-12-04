@@ -593,7 +593,7 @@ test('exam-doc · anexos: la tabla de la normal solo con el TCL y marcada; las h
 const hashOf = (link) => link.slice(link.indexOf('#'));
 test('exam-doc · enlace del alumno (P3): la parte calculable más avanzada, la semilla usada y el mismo proyecto, sin xm=exam', () => {
   const t = make(opts({ level: 'hard', seed: 44, parts: ['times', 'tcl', 'read'], items: { tcl: { on: ['route'] } } }));
-  assert.equal(t.d.link, `${M.APP}#v=ex&xk=tcl&lv=hard&sd=${t.m.sdUsed}&lang=es&xo=1`);
+  assert.equal(t.d.link, `${M.APP}#v=ex&xk=tcl&lv=hard&sd=${t.m.sdUsed}&lang=es&nota=en&xo=1`);
   const ts = U.decode(hashOf(t.d.link)).state;
   assert.deepEqual(PG.candidate('tcl', ts.sd, ts.lv, { route: ts.xo === 1 }).ex.rows, t.m.tcl.rows);
   assert.equal(ts.xm, 'practice');
@@ -603,7 +603,7 @@ test('exam-doc · enlace del alumno (P3): la parte calculable más avanzada, la 
   assert.deepEqual(PG.candidate(ms.mv, ms.sd, ms.lv).ex, mc.m.disc);
   assert.equal(ms.nota, 'es');
   const calc = make(opts({ level: 'medium', seed: 44, parts: ['roy', 'times', 'floats'] }));
-  assert.equal(calc.d.link, `${M.APP}#v=ex&xk=calc&lv=medium&sd=${calc.m.sdUsed}&lang=es`);
+  assert.equal(calc.d.link, `${M.APP}#v=ex&xk=calc&lv=medium&sd=${calc.m.sdUsed}&lang=es&nota=en`);
   const cs = U.decode(hashOf(calc.d.link)).state;
   assert.deepEqual(G.generate(cs.sd, G.LEVELS[cs.lv]).rows, calc.m.base.rows);
   // Cabe en un QR de la versión 7 con corrección M (122 bytes) con la semilla más larga.
@@ -613,11 +613,11 @@ test('exam-doc · enlace del alumno (P3): la parte calculable más avanzada, la 
 
 test('exam-doc · enlace con un ejemplo citado (H3): M6 o M7 con ue, o la ruta guiada con ex', () => {
   const kl = make(opts({ example: 'kl', parts: ['tcl'] })).d.link;
-  assert.equal(kl, `${M.APP}#v=unc&um=m6&ue=kl&lang=es`);
+  assert.equal(kl, `${M.APP}#v=unc&um=m6&ue=kl&lang=es&nota=en`);
   assert.equal(U.decode(hashOf(kl)).state.ue, 'kl');
-  assert.equal(make(opts({ example: 'kd', parts: ['disc'] })).d.link, `${M.APP}#v=unc&um=m7&ue=kd&lang=es`);
+  assert.equal(make(opts({ example: 'kd', parts: ['disc'] })).d.link, `${M.APP}#v=unc&um=m7&ue=kd&lang=es&nota=en`);
   const ej = make(opts({ example: 'ej4', parts: ['times'] })).d.link;
-  assert.equal(ej, `${M.APP}#v=route&ex=ej4&lang=es`);
+  assert.equal(ej, `${M.APP}#v=route&ex=ej4&lang=es&nota=en`);
   assert.equal(U.decode(hashOf(ej)).state.ex, 'ej4');
 });
 

@@ -400,7 +400,8 @@
       else bad.push({ code: is.code, text: t('m0.prep.badFrag', { frag: phrase(is.frag) }) });
     }
     if (bad.length) return block('mismatch', bad);
-    const base = Object.assign(U.defaults(), { v: 'm0', st: 'own', ex: null, own: def, lang: def.lang, mm: 'practice', tv: state.tv === 'matrix' ? 'matrix' : 'list' });
+    // F6d (revisión, 2): con la notación de la página (sin ella sería la anglosajona, y en español se abre la de los apuntes).
+    const base = Object.assign(U.defaults(), { v: 'm0', st: 'own', ex: null, own: def, lang: def.lang, nota: state.nota, mm: 'practice', tv: state.tv === 'matrix' ? 'matrix' : 'list' });
     const stu = U.encodeSafe(base);
     const sol = def.ref ? U.encodeSafe(Object.assign({}, base, { sol: 1 })) : null;
     if (!stu.hash || (sol && !sol.hash)) {

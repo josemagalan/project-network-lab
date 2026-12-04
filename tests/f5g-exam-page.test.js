@@ -24,11 +24,11 @@ test('F5g T007 · el «#» lleva la tabla propia (et) solo con ee=own, en la for
   assert.equal(warning, undefined);
   assert.equal(state.ee, 'own');
   assert.deepEqual(state.et.map((r) => [r.id, r.duration, r.links]), [['A', '4', ''], ['B', '3', 'A'], ['C', '2', 'A, B']]);
-  assert.equal(EA.encode(state), '#lang=es&nota=en&ee=own&et=A,4;B,3,A;C,2,A%2C%20B');
+  assert.equal(EA.encode(state), '#lang=es&nota=es&ee=own&et=A,4;B,3,A;C,2,A%2C%20B');
   assert.deepEqual(EA.load(EA.encode(state), '', 'es').state, state);
   // Con otro proyecto, la tabla no va en el enlace.
-  assert.equal(EA.encode(Object.assign({}, state, { ee: '' })), '#lang=es&nota=en');
-  assert.equal(EA.encode(Object.assign({}, state, { ee: 'ej6' })), '#lang=es&nota=en&ee=ej6');
+  assert.equal(EA.encode(Object.assign({}, state, { ee: '' })), '#lang=es&nota=es');
+  assert.equal(EA.encode(Object.assign({}, state, { ee: 'ej6' })), '#lang=es&nota=es&ee=ej6');
   // Un texto que no vale (más de 16 filas, una casilla demasiado larga): se ignora y se avisa.
   const many = Array.from({ length: 17 }, (_, i) => `A${i},1`).join(';');
   for (const et of [many, `A,${'9'.repeat(13)}`, '%E0%A4%A']) {

@@ -31,7 +31,7 @@
       m2Topics: 'Actividad en arco · Sucesos · Ficticias · ROY ⇄ PERT', m2Open: 'Abrir red PERT', m2Compare: 'Comparar métodos', m2Reto: 'Reto de ficticias',
       m3Question: '¿Cuánto dura el proyecto?', m3Title: 'Cálculo de tiempos',
       m3Desc: 'Pasadas hacia delante y hacia atrás, actividad a actividad, con la fórmula y sus números en cada paso. Predice el valor antes de verlo.',
-      m3Topics: 'ES · EF · LS · LF · Modo predicción · ¿Y si…?', m3Open: 'Abrir cálculo de tiempos',
+      m3Topics: 'tᵢ · fᵢ · tᵢ* · fᵢ* · Modo predicción · ¿Y si…?', m3Open: 'Abrir cálculo de tiempos',
       m4Question: '¿Qué actividades no pueden retrasarse?', m4Title: 'Holguras y caminos críticos',
       m4Desc: 'Calcula las cuatro holguras, encuentra todos los caminos críticos y mira en el Gantt qué margen tiene cada actividad.',
       m4Topics: 'Total · Libre · Independiente · Gantt', m4Open: 'Abrir holguras',

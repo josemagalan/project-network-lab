@@ -42,7 +42,8 @@ test('AC10: con notación española, la misma fórmula usa tᵢ y fᵢ', () => {
   const st = ctx.solution.trace.find((x) => x.kind === 'backward' && x.act === 'B');
   assert.deepEqual(N.narrate(st, ctx).lines, ['fᵢ*(B) = mín { tᵢ*(E), tᵢ*(F), tᵢ*(G) } = mín { 3, 4, 5 } = 3', 'tᵢ*(B) = fᵢ*(B) − d(B) = 3 − 3 = 0']);
   const fl = ctx.solution.trace.find((x) => x.kind === 'float' && x.float === 'IF');
-  assert.equal(N.narrate(fl, ctx).lines[0], 'HI = máx(0, mín(tᵢ sucesoras) − máx(fᵢ* predecesoras) − d)');
+  // F6d (E8): j para las sucesoras y k para las predecesoras.
+  assert.equal(N.narrate(fl, ctx).lines[0], 'HI = máx(0, mín(tⱼ : j sucesora de i) − máx(fₖ* : k predecesora de i) − dᵢ)');
 });
 
 test('el camino crítico se nombra en el idioma elegido', () => {

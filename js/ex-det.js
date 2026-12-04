@@ -296,7 +296,7 @@
         onClear: (el) => { const els = menu(el, graph, kind).map((o) => o.element); const had = marksOf().filter((mk) => els.includes(mk.element)); if (!had.length) return; let next = marksOf(); for (const x of els) next = unmark(next, x); focusAfter = { el }; setMarks(next, t('did.unmark', { x: elName(el, ctx) })); },
         onEscape: () => { if (open) { const el = open; open = null; focusAfter = { el }; redraw(); } },
       });
-      const legend = kind === 'net' ? t('noFigures') : t(graph === 'aoa' ? 'legendAoa' : 'legendAon', Object.assign({}, I.notation(s.nota), I.eventNotation(s.nota)));
+      const legend = kind === 'net' ? t('noFigures') : t(graph === 'aoa' ? (s.nota === 'es' ? 'legendAoaEs' : 'legendAoa') : 'legendAon', Object.assign({}, I.notation(s.nota), I.eventNotation(s.nota)));
       const menuBox = open && !delivered ? menuOf(open, ctx, graph, kind) : null;
       const actions = [];
       if (!exam) actions.push(h('button', { type: 'button', class: 'ghost', id: 'dtSee', 'aria-expanded': String(showErrors), onclick: () => { showErrors = !showErrors; focusAfter = { id: showErrors ? 'dtErrorsHead' : 'dtSee' }; redraw(); } }, [showErrors ? t('hide') : t('see')]));

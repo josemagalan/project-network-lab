@@ -12,8 +12,8 @@ const own = (rows, mode) => Object.assign(base(), { ue: 'own', ut: { mode: mode 
 const row = (id, a, m, b, links, name) => ({ id, name: name || '', a: String(a), m: String(m), b: String(b), links: links || '' });
 const near = (x, y, msg) => assert.ok(Math.abs(x - y) < 0.005, `${msg}: ${x} ≠ ${y}`);
 
-test('notación: a, m, b con μ en inglés; tₒ, tₘ, tₚ con tₑ en la española (clarify)', () => {
-  assert.deepEqual(U.labels('en'), { a: 'a', m: 'm', b: 'b', mean: 'μ', var: 'σ²' });
+test('notación: a, m, b en la anglosajona; tₒ, tₘ, tₚ en la española (clarify); tₑ en las dos (F6d)', () => {
+  assert.deepEqual(U.labels('en'), { a: 'a', m: 'm', b: 'b', mean: 'tₑ', var: 'σ²' });
   assert.deepEqual(U.labels('es'), { a: 'tₒ', m: 'tₘ', b: 'tₚ', mean: 'tₑ', var: 'σ²' });
 });
 

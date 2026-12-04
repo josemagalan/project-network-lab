@@ -66,8 +66,18 @@ const withSeed = (url, opts) => {
   return /(^#|&)sd=/.test(url.slice(i)) ? url : `${url}${url.length > i + 1 ? '&' : ''}sd=1`;
 };
 
+// F6d (E8): sin nota en el enlace, la página abre la de su idioma (en español, la de los apuntes). Las pruebas de antes
+// cuentan con la anglosajona: si la URL del laboratorio, del examen o de Moodle lleva «#» y no lleva nota (ni
+// opts.langNota), se añade nota=en. Las de la F6d piden opts.langNota para probar el valor por defecto.
+const withNota = (url, opts) => {
+  if (opts.langNota || !/^(cpm|examen|moodle)\.html/.test(url)) return url;
+  const i = url.indexOf('#');
+  if (i < 0) return url;
+  return /(^#|&)nota=/.test(url.slice(i)) ? url : `${url}${url.length > i + 1 ? '&' : ''}nota=en`;
+};
+
 async function open(url0, opts = {}) {
-  const url = withSeed(url0, opts);
+  const url = withNota(withSeed(url0, opts), opts);
   const ctx = await browser.newContext({
     viewport: { width: opts.width || 1280, height: opts.height || 720 },
     colorScheme: opts.scheme || 'light',
@@ -5763,10 +5773,10 @@ const ownUrl = (rows, extra) => U4.encode(Object.assign(U4.defaults(), { v: 'unc
 const ownRow = (id, a, m, b, links = '') => ({ id, name: '', a: String(a), m: String(m), b: String(b), links });
 const ownStats = (page) => page.locator('#uncOwn tbody tr').evaluateAll((trs) => trs.map((tr) => [...tr.querySelectorAll('td[data-out]')].map((td) => td.textContent)));
 
-check('F4a T015 · tabla propia: μ y σ² de cada fila (tₑ con la notación española), «—» con errores y al día mientras se escribe', async () => {
+check('F4a T015 · tabla propia: tₑ y σ² de cada fila (F6d: tₑ también con la notación anglosajona), «—» con errores y al día mientras se escribe', async () => {
   const p = await uncLab(ownUrl([ownRow('A', 2, 4, 6), ownRow('B', 1, 4, 9, 'A'), ownRow('D', 3, 3, 3, 'A')]));
   const heads = await p.locator('#uncOwn thead th').allInnerTexts();
-  assert.deepEqual(heads.slice(6, 8), ['μ', 'σ²']);
+  assert.deepEqual(heads.slice(6, 8), ['tₑ', 'σ²']);
   assert.deepEqual(await ownStats(p), [['4', '0,44'], ['4,33', '1,78'], ['3', '0']]);
   // Al escribir, la tabla no se rehace (el foco sigue en la casilla) y las cifras cambian en su sitio.
   await p.locator('#uncT-1-b').fill('13');
@@ -5777,7 +5787,7 @@ check('F4a T015 · tabla propia: μ y σ² de cada fila (tₑ con la notación e
   await p.locator('#uncT-0-a').fill('5');
   await uncAfter(p, () => PNL.unc.state().issues.length === 1);
   assert.deepEqual(await ownStats(p), [['—', '—'], ['—', '—'], ['—', '—']]);
-  await axe(p, 'F4a · M5 · tabla propia con μ y σ²');
+  await axe(p, 'F4a · M5 · tabla propia con tₑ y σ²');
   await close(p);
   const e = await uncLab(ownUrl([ownRow('A', 2, 4, 6)], { nota: 'es', lang: 'en' }));
   assert.deepEqual((await e.locator('#uncOwn thead th').allInnerTexts()).slice(6, 8), ['tₑ', 'σ²']);
@@ -10132,7 +10142,7 @@ check('F3e T017 AC21 · «Aprende más» de TCL y de Montecarlo (entrando por la
 });
 
 check('F3e T017 AC13 · los enlaces antiguos cpm.html#v=moodle llevan a moodle.html con el mismo estado, sin que el laboratorio cargue el exportador; dentro del laboratorio también, y «Atrás» vuelve', async () => {
-  for (const [url, locale, want] of [['cpm.html#v=moodle&lang=en&nota=es', 'es-ES', '#v=moodle&lang=en&nota=es'], ['cpm.html#v=moodle&lang=es', 'en-GB', '#v=moodle&lang=es&nota=en'],
+  for (const [url, locale, want] of [['cpm.html#v=moodle&lang=en&nota=es', 'es-ES', '#v=moodle&lang=en&nota=es'], ['cpm.html#v=moodle&lang=es', 'en-GB', '#v=moodle&lang=es&nota=es'],
     ['cpm.html#v=moodle', 'en-GB', '#v=moodle&lang=en&nota=en'], ['cpm.html?lang=en#v=moodle', 'es-ES', '#v=moodle&lang=en&nota=en'], ['cpm.html#lang=en&v=moodle&nota=es', 'es-ES', '#v=moodle&lang=en&nota=es']]) {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, locale, reducedMotion: 'reduce' });
     const page = await ctx.newPage();
@@ -11225,7 +11235,9 @@ const PAPER_PT = { a4: [595, 842], letter: [612, 792] };
 const pdfInfo = (buf) => { const s = buf.toString('latin1'); return { pages: (s.match(/\/Type\s*\/Page\b(?!s)/g) || []).length, box: s.match(/\/MediaBox\s*\[([^\]]*)\]/)[1].trim().split(/\s+/).map(Number).slice(2) }; };
 /** Cambia el «#» y espera a que la vista previa sea la de ese papel y ese documento, ya en hojas. */
 async function exGo(page, hash, want) {
-  await page.evaluate((h) => { location.hash = h; }, hash);
+  // F6d (E8): como open(), con la notación anglosajona si el «#» no trae ninguna (sin ella, la del idioma).
+  const h0 = /(^|&)nota=/.test(hash) ? hash : `${hash}&nota=en`;
+  await page.evaluate((h) => { location.hash = h; }, h0);
   await page.waitForFunction((w) => { const s = PNL.examApp.state(); return s.state.pp === w.pp && s.state.dv === w.dv && s.doc && !s.pending && s.sheets > 0; }, want, { timeout: 120000 });
 }
 /** Las hojas de un contenedor tal como salen en papel (con emulateMedia print): pie, giro, piezas (con su parte, si caben en
@@ -11478,7 +11490,9 @@ check('F3f T013 AC11 · el enlace del alumno abre en el laboratorio el mismo pro
     const url = new URL(st.doc.link);
     assert.equal(url.origin + url.pathname, 'https://josemagalan.github.io/project-network-lab/cpm.html');
     await close(page);
-    const lab = await open(`cpm.html${url.hash}`);
+    // F6d (revisión, 7): el enlace tal cual (con lang=es lleva la notación del examen, aquí la anglosajona).
+    const lab = await open(`cpm.html${url.hash}`, { langNota: true });
+    assert.equal((await state(lab)).nota, 'en', `${kind}: la notación del examen`);
     if (kind === 'calc') {
       await lab.waitForFunction(() => PNL.ex.state && PNL.ex.state().rows, null, { timeout: 60000 });
       const s = await lab.evaluate(() => PNL.ex.state());
@@ -11733,7 +11747,8 @@ check('F3f T016 AC20 · la tarjeta «Examen imprimible» de la portada está dis
     const s = await exState(home);
     assert.equal(s.state.lang, lang);
     // F6a (D1): sin semilla en el enlace de la portada, una al azar, escrita en el «#».
-    assert.match(s.hash, new RegExp(`^#lang=${lang}&nota=en&sd=\\d+$`), 'el «#» canónico, con lo demás por defecto y una semilla al azar');
+    // F6d (E8): la notación, la de su idioma (en español, la de los apuntes).
+    assert.match(s.hash, new RegExp(`^#lang=${lang}&nota=${lang}&sd=\\d+$`), 'el «#» canónico, con lo demás por defecto y una semilla al azar');
     assert.equal(await home.locator('#urlWarning').isVisible(), false, 'sin avisos');
     const hd = await exHead(home);
     assert.deepEqual([hd.h1, hd.lang], [EX_HEAD[lang].h1, lang]);
@@ -17632,7 +17647,8 @@ check('F5j T008 · AC1 y AC2: «Desfases», la última parte, sin marcar y sin c
 });
 
 check('F5j T008 · AC9 y AC10: el segundo enlace abre en «Ejercicios» la misma tabla, en el idioma y la notación del examen; la recarga da el mismo examen', async () => {
-  for (const [lang, nota] of [['es', 'es'], ['en', 'en']]) {
+  // F6d (revisión, 7): también español con la anglosajona, que ya no es la que se abre sin nota.
+  for (const [lang, nota] of [['es', 'es'], ['en', 'en'], ['es', 'en']]) {
     const hash = `lang=${lang}&nota=${nota}&ep=times-lag&lv=medium&sd=5&em=2&ea=ingq`;   // F6a: con el QR marcado
     const page = await exOpen(hash);
     await lagReady(page);
@@ -17647,10 +17663,11 @@ check('F5j T008 · AC9 y AC10: el segundo enlace abre en «Ejercicios» la misma
     assert.deepEqual((await exState(again)).doc.values.lag, st.doc.values.lag);
     await close(again);
     // El enlace, en el laboratorio: «Ejercicios», tipo «Desfases», la misma tabla, idioma y notación.
-    const lab = await open(`cpm.html${st.doc.lagLink.slice(st.doc.lagLink.indexOf('#'))}`);
+    const lab = await open(`cpm.html${st.doc.lagLink.slice(st.doc.lagLink.indexOf('#'))}`, { langNota: true });
     await lab.waitForFunction(() => PNL.exGpr && PNL.exGpr.state && PNL.exGpr.state() && PNL.exGpr.state().rows);
     assert.deepEqual((await xgSt(lab)).rows, GG0.generate('medium', st.doc.meta.lag.seed).rows);
     assert.equal(await lab.evaluate(() => document.documentElement.lang), lang);
+    assert.equal((await state(lab)).nota, nota, 'la notación del examen');
     await close(lab);
     await close(page);
   }
@@ -18250,6 +18267,104 @@ check('F6c C7 · axe en claro y oscuro (nivel con predicción comprobado, fin de
     assert.ok(await noHScroll(p), `${hash} a 360 px`);
     assert.equal(await p.locator('#itBar .it-home').isVisible(), false);
     await close(p);
+  }
+});
+
+// ---------- F6d: notación (spec f6d-notacion) ----------
+
+check('F6d D1 · sin nota en el enlace, la del idioma (laboratorio, examen y Moodle); con nota, la del enlace; cambiar de idioma no la cambia', async () => {
+  for (const [hash, nota] of [['lang=es', 'es'], ['lang=en', 'en'], ['lang=es&nota=en', 'en'], ['lang=en&nota=es', 'es']]) {
+    const p = await lab(`v=route&ex=ej6&step=0&${hash}`, { langNota: true });
+    assert.equal((await state(p)).nota, nota, hash);
+    assert.equal(await p.locator('#selNota').inputValue(), nota);
+    assert.match(await p.evaluate(() => location.hash), new RegExp(`nota=${nota}`), 'el enlace la escribe');
+    await close(p);
+  }
+  const p = await lab('v=route&ex=ej6&step=0&lang=es', { langNota: true });
+  await setCtl(p, '#selLang', 'en');
+  await p.waitForFunction(() => PNL.app.state().lang === 'en');
+  assert.equal((await state(p)).nota, 'es', 'el idioma no cambia la notación');
+  await close(p);
+  // Desde la portada en español, M3 abre la notación de los apuntes; en inglés, la anglosajona.
+  for (const lang of ['es', 'en']) {
+    const pg = await open(`index.html?lang=${lang}`);
+    await pg.locator('a[data-lab="m3"]').click();
+    await pg.waitForFunction(() => window.PNL && PNL.app && PNL.app.state());
+    assert.equal((await state(pg)).nota, lang);
+    await close(pg);
+  }
+  for (const [hash, nota] of [['lang=es', 'es'], ['lang=en', 'en'], ['lang=es&nota=en', 'en']]) {
+    const x = await exOpen(hash, { langNota: true });
+    assert.equal((await exState(x)).state.nota, nota, `examen ${hash}`);
+    assert.equal(await x.locator('#selNota').inputValue(), nota);
+    await close(x);
+  }
+  // D7: la nota de «Desfases» de la página de Moodle en español dice FC y CC; con nota=en, FS y SS.
+  for (const [hash, codes] of [['lang=es', { fs: 'FC', ss: 'CC' }], ['lang=es&nota=en', { fs: 'FS', ss: 'SS' }], ['lang=en', { fs: 'FS', ss: 'SS' }]]) {
+    const m = await open(`moodle.html#v=moodle&${hash}`, { langNota: true });
+    await mqWait(m);
+    await m.waitForFunction(() => document.getElementById('mqLagNote'));
+    const lang = hash.slice(5, 7);
+    assert.equal(await m.locator('#mqLagNote').textContent(), I0.t(lang, 'mq.page.lagNote', codes), `moodle ${hash}`);
+    await close(m);
+  }
+});
+
+check('F6d D2 · con la notación de los apuntes: holguras con j y k (ROY y PERT), aviso en el suceso inicial y en la leyenda PERT del detective; con la anglosajona, sin aviso', async () => {
+  const tr = await (async () => { const q = await lab('v=route&ex=ej6&step=0&rl=1&lang=es', { langNota: true }); const k = await q.evaluate(() => PNL.app.model().solution.trace.map((x) => x.kind + (x.float || ''))); await close(q); return k; })();
+  const p = await lab(`v=route&ex=ej6&step=${tr.indexOf('floatFF')}&rl=1&lang=es`, { langNota: true });
+  assert.equal((await p.locator('#formula').innerText()).trim(), 'HL = mín(tⱼ : j sucesora de i) − tᵢ − dᵢ');
+  await close(p);
+  const pt = await lab('v=route&ex=ej6&graph=aoa&step=0&lang=es');
+  const ptr = await pt.evaluate(() => PNL.app.model().net.trace.map((x) => x.kind));
+  await close(pt);
+  for (const [hash, on] of [['lang=es', true], ['lang=es&nota=en', false], ['lang=en&nota=es', true]]) {
+    const q = await lab(`v=route&ex=ej6&graph=aoa&step=${ptr.indexOf('eventForward')}&${hash}`, { langNota: true });
+    const lang = hash.slice(5, 7);
+    assert.equal((await q.locator('#stepText').innerText()).includes(I0.t(lang, 'pertNarr.eventNote')), on, hash);
+    await close(q);
+  }
+  const fl = await lab(`v=route&ex=ej6&graph=aoa&step=${ptr.indexOf('floats')}&lang=es`, { langNota: true });
+  assert.match(await fl.locator('#formula').innerText(), /HI = máx\(0, mín\(tⱼ : j sucesora de i\) − máx\(fₖ\* : k predecesora de i\) − dᵢ\)/);
+  assert.ok((await fl.locator('#stepText').innerText()).includes(I0.t('es', 'pertNarr.floatsNote')), 'ahí i es la actividad');
+  await close(fl);
+  for (const nota of ['es', 'en']) {
+    const s = { sd: EX_CASES.hard.sd, lv: 'hard', lang: 'es', dg: 'aoa', dk: 'all', nota };
+    const d = await dtLab(s);
+    assert.equal(await d.locator('#dtLegend').innerText(),
+      I0.t('es', nota === 'es' ? 'det.legendAoaEs' : 'det.legendAoa', Object.assign({}, I0.notation(nota), I0.eventNotation(nota))));
+    await close(d);
+  }
+});
+
+check('F6d D3 · M5 con la notación anglosajona: la media de cada actividad es tₑ y la del proyecto, μ; la portada en español etiqueta M3 con tᵢ · fᵢ · tᵢ* · fᵢ*', async () => {
+  const p = await lab('v=unc&um=m5&lang=en&nota=en');
+  await p.waitForFunction(() => document.querySelectorAll('#uncView th').length > 0);
+  const heads = await p.locator('#uncView th').allInnerTexts();
+  assert.ok(heads.includes('tₑ'), 'la columna de la media de cada actividad es tₑ');
+  assert.ok(!heads.includes('μ'), 'μ no es la media de una actividad');
+  await close(p);
+  const pg = await open('index.html?lang=es');
+  assert.equal(await pg.locator('[data-i18n="m3Topics"]').innerText(), 'tᵢ · fᵢ · tᵢ* · fᵢ* · Modo predicción · ¿Y si…?');
+  await close(pg);
+});
+
+check('F6d D4 · axe en claro y oscuro: aviso de sucesos, fórmulas con j y k, leyenda PERT del detective y M5', async () => {
+  // Los pasos, por su clase (revisión, 9): el primer suceso de la PERT y la holgura independiente de la ROY.
+  const q0 = await lab('v=route&ex=ej6&graph=aoa&step=0&lang=es', { langNota: true });
+  const [evStep, hi] = await q0.evaluate(() => [PNL.app.model().net.trace.findIndex((x) => x.kind === 'eventForward'),
+    PNL.app.model().solution.trace.findIndex((x) => x.kind === 'float' && x.float === 'IF')]);
+  await close(q0);
+  assert.ok(evStep > 0 && hi > 0);
+  for (const scheme of ['light', 'dark']) {
+    for (const hash of [`v=route&ex=ej6&graph=aoa&step=${evStep}&lang=es`, `v=route&ex=ej6&step=${hi}&rl=1&lang=es`, 'v=unc&um=m5&lang=en&nota=en']) {
+      const q = await lab(hash, { scheme, langNota: true });
+      await axe(q, `F6d ${hash} (${scheme})`);
+      await close(q);
+    }
+    const d = await dtLab({ sd: EX_CASES.hard.sd, lv: 'hard', lang: 'es', dg: 'aoa', dk: 'all', nota: 'es' }, { scheme });
+    await axe(d, `F6d detective PERT (${scheme})`);
+    await close(d);
   }
 });
 

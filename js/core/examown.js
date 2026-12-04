@@ -324,7 +324,9 @@
   // ---------- el enlace del alumno (análisis A3) ----------
   function studentLink(t, lang, nota) {
     const L = lang === 'en' ? 'en' : 'es';
-    const nt = nota === 'es' ? '&nota=es' : '';
+    // F6d (revisión, 1): sin nota, el laboratorio abre la del idioma; solo se omite cuando coincide con ella en inglés (QR
+    // más corto, como antes). Con lang=es va siempre: nota=en ya no es lo que se abre sin ella.
+    const nt = nota === 'es' ? '&nota=es' : (L === 'es' ? '&nota=en' : '');
     if (!t.amb) {
       const enc = (v) => encodeURIComponent(v);
       const tt = t.acts.map((a) => [enc(a.id), String(a.d), a.preds.map(enc).join('%20'), ''].join(',')).join(';');

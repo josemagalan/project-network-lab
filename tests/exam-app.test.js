@@ -19,13 +19,14 @@ require('../js/i18n-exam.js');
 
 const html = fs.readFileSync(path.join(ROOT, 'examen.html'), 'utf8');
 const scriptsOf = (page) => [...page.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/g)].map((m) => m[1]);
-const DEF = '#lang=es&nota=en';
+// F6d (E8): sin nota en el enlace, la de su idioma (en español, la de los apuntes).
+const DEF = '#lang=es&nota=es';
 
 test('F3f T010 · el estado por defecto: partes «Tiempos» y «Holguras», nivel medio, semilla 1, un modelo, extras ing (F6a: sin el QR), A4, el enunciado del modelo A', () => {
   const { state, warning } = EA.load('', '', 'es-ES');
   assert.equal(warning, undefined);
   assert.deepEqual(state, {
-    lang: 'es', nota: 'en', ep: ['times', 'floats'], lv: 'medium', sd: 1, em: 1, eq: [], pt: {}, ee: '', et: null, ed: 'aon', ea: 'ing',
+    lang: 'es', nota: 'es', ep: ['times', 'floats'], lv: 'medium', sd: 1, em: 1, eq: [], pt: {}, ee: '', et: null, ed: 'aon', ea: 'ing',
     eh: { subject: '', call: '', date: '', duration: '', instructions: '' }, pp: 'a4', dv: 's', mi: 0,
   });
   assert.equal(EA.encode(state), DEF);
@@ -61,10 +62,10 @@ test('F3f T010 · cada clave de §3 va y vuelve por el «#» en su forma canóni
   // Sin partes marcadas, ep vacía (se puede escribir, y core/exam lo dice).
   const none = EA.load('#lang=es&ep=', '', 'es');
   assert.deepEqual(none.state.ep, []); assert.equal(none.warning, undefined);
-  assert.equal(EA.encode(none.state), '#lang=es&nota=en&ep=');
+  assert.equal(EA.encode(none.state), '#lang=es&nota=es&ep=');
   // Sin extras, ea vacía.
   assert.equal(EA.load('#ea=', '', 'es').state.ea, '');
-  assert.equal(EA.encode(EA.load('#ea=', '', 'es').state), '#lang=es&nota=en&ea=');
+  assert.equal(EA.encode(EA.load('#ea=', '', 'es').state), '#lang=es&nota=es&ea=');
   // Un ejemplo citado del modelo A.
   assert.equal(EA.load('#ee=kl', '', 'es').state.ee, 'kl');
 });

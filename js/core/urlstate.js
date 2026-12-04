@@ -72,6 +72,16 @@
   const ACT_FIELDS = ['ES', 'EF', 'LS', 'LF', 'TF', 'FF', 'IF', 'SF'];
   const EV_FIELDS = ['TE', 'TL', 'slack'];
 
+  /** F6d (E8): un enlace sin nota abre la notación de su idioma: la de los apuntes en español y la anglosajona en
+   *  inglés. Los enlaces que escribe la herramienta la llevan siempre, así que solo cuenta para los escritos a mano,
+   *  los de la portada y los del libro. */
+  // Solo un valor válido cuenta (revisión, 3): con nota vacía o mal escrita, la del idioma.
+  const hasNota = (hash) => /(^#?|&)nota=(es|en)(&|$)/.test(String(hash || ''));
+  function langNota(s, hash) {
+    if (!hasNota(hash)) s.nota = s.lang === 'es' ? 'es' : 'en';
+    return s;
+  }
+
   function defaults() {
     return { v: 'route', ex: 'ej6', t: null, step: 0, view: 'net', lang: null, nota: 'en', box: '7', mode: 'pred', pred: 0, wi: null, graph: 'aon', min: 0, m: 'rules', ms: DEFAULT_MS.slice(), pair: null, sn: null,
       st: null, own: null, mk: null, tv: 'list', mm: 'practice', sol: 0,
@@ -1104,7 +1114,7 @@
     return out;
   }
 
-  const api = { EXAMPLES, STRUCTURE_ONLY, METHODS, LIMITS, MAX_MARKS: MK.marks, MAX_DM: DM_MAX, STATEMENTS, DEFAULT_ST, defaults, encode, encodeSafe, decode, cleanMarks,
+  const api = { EXAMPLES, STRUCTURE_ONLY, METHODS, LIMITS, MAX_MARKS: MK.marks, MAX_DM: DM_MAX, STATEMENTS, DEFAULT_ST, defaults, encode, encodeSafe, decode, hasNota, langNota, cleanMarks,
     ASK, DEFAULT_ASK, EX, STMT_VERSION, cleanGp, cleanAsk, cleanAns, DET_TYPES, cleanRn, cleanDm, PA, paKind, cleanPa, cleanGa,
     UNC: { M6_ONLY: UNC_M6_ONLY, M7_ONLY: UNC_M7_ONLY, cleanUf, cleanUq, pctOk, cleanUk, cleanUt, deadlineOk, probOk, actOk, seedOk },
     GPR: { DEFAULTS: GPR_DEFAULTS, cleanQt, qrOk, qwOk }, CT: { DEFAULTS: CT_DEFAULTS, cleanKt, cleanKc, kdOk },

@@ -28,6 +28,11 @@
     return text.replace(/\b(ES|EF|LS|LF|TF|FF|IF|SF)\b/g, (m) => N[m]);
   }
 
+  /** La fórmula de una holgura: con la notación de los apuntes, su propio texto (F6d, E8: j sucesoras, k predecesoras). */
+  function formula(f, lang, nota) {
+    return nota === 'es' ? I.t(lang, `formulaEs.${f}`) : relabel(I.t(lang, `formula.${f}`), nota);
+  }
+
   function narrate(step, ctx) {
     const { lang, nota, solution, project, unit } = ctx;
     // ctx.hide: modo predicción sin comprobar; el texto dice qué se calcula, no quién manda ni el resultado.
@@ -96,7 +101,7 @@
         const f = step.float;
         out.title = t('steps.float', { name: t('floatName.' + f) });
         out.text = t('floatNarr.' + f);
-        out.lines.push(`${N[f]} = ${relabel(t('formula.' + f), nota)}`);
+        out.lines.push(`${N[f]} = ${formula(f, lang, nota)}`);
         break;
       }
       case 'critical': {
@@ -149,7 +154,7 @@
         const arcs = list(terms.map((x) => x.via));
         const isEnd = net && net.events.some((e) => e.n === n && e.kind === 'end');
         out.title = t('pertSteps.eventForward', { n });
-        if (!terms.length) out.text = t(hk('pertNarr.eventFirst'));
+        if (!terms.length) out.text = t(hk('pertNarr.eventFirst')) + (nota === 'es' ? ` ${t('pertNarr.eventNote')}` : '');
         else if (isEnd) out.text = t(hk('pertNarr.eventForwardEnd'), { arcs, d: num(TE), unit });
         else if (terms.length === 1) out.text = t(hk('pertNarr.eventForwardOne'), { n, arcs });
         else out.text = t(hk('pertNarr.eventForward'), { n, arcs, chosen: list(step.formula.chosen) });
@@ -182,8 +187,8 @@
       case 'floats': {
         const N = I.notation(nota);
         out.title = t('pertSteps.floats');
-        out.text = t('pertNarr.floats');
-        for (const f of ['TF', 'FF', 'IF', 'SF']) out.lines.push(`${N[f]} = ${relabel(t('formula.' + f), nota)}`);
+        out.text = t('pertNarr.floats') + (nota === 'es' ? ` ${t('pertNarr.floatsNote')}` : '');
+        for (const f of ['TF', 'FF', 'IF', 'SF']) out.lines.push(`${N[f]} = ${formula(f, lang, nota)}`);
         break;
       }
       default: break;

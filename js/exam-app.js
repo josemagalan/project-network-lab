@@ -151,6 +151,9 @@
       const q = new URLSearchParams(search || '').get('lang');
       state.lang = q === 'en' || q === 'es' ? q : (String(navLang || '').toLowerCase().startsWith('en') ? 'en' : 'es');
     }
+    // F6d (E8): sin nota en el enlace, la de su idioma (la de los apuntes en español).
+    // La misma expresión que urlstate.hasNota (examen.html no carga urlstate): mantener las dos iguales.
+    if (!/(^#?|&)nota=(es|en)(&|$)/.test(String(hash || ''))) state.nota = state.lang === 'es' ? 'es' : 'en';
     return { state, warning };
   }
 

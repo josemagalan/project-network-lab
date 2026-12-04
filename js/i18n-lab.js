@@ -231,6 +231,11 @@
       TF: 'LF − ES − d', FF: 'mín(ES sucesoras) − ES − d', IF: 'máx(0, mín(ES sucesoras) − máx(LF predecesoras) − d)',
       SF: 'LF − máx(LF predecesoras) − d',
     },
+    // F6d (E8): con la notación de los apuntes, cada fórmula con su texto: j para las sucesoras y k para las predecesoras.
+    formulaEs: {
+      TF: 'fᵢ* − tᵢ − dᵢ', FF: 'mín(tⱼ : j sucesora de i) − tᵢ − dᵢ',
+      IF: 'máx(0, mín(tⱼ : j sucesora de i) − máx(fₖ* : k predecesora de i) − dᵢ)', SF: 'fᵢ* − máx(fₖ* : k predecesora de i) − dᵢ',
+    },
     work: {
       toM0: 'Practicar desde un enunciado (M0)',
       example: 'Cargar un ejemplo', choose: '— Elige un ejemplo —', paste: 'Pegar desde una hoja de cálculo',
@@ -321,6 +326,8 @@
       number: 'Los sucesos se numeran de modo que cada flecha vaya de un número menor a uno mayor: un suceso recibe número cuando ya lo tienen todos los sucesos de los que le llegan flechas.',
       numberEnd: 'Este ejemplo no tiene duraciones: la construcción termina aquí.',
       eventFirst: 'El suceso inicial ocurre en el instante 0.',
+      // F6d (E8): solo con la notación de los apuntes, donde tᵢ también es el comienzo de una actividad en la ROY.
+      eventNote: 'En la red PERT, tᵢ y tᵢ* son los tiempos del suceso i (un nudo de la red), no los de una actividad.',
       eventForward: 'Al suceso {n} llegan {arcs}. No ocurre hasta que termine todo lo que llega a él: manda {chosen}.',
       eventForwardOne: 'Al suceso {n} solo llega {arcs}: el suceso ocurre cuando termina.',
       eventForwardEnd: 'El suceso final ocurre cuando termina todo lo que llega a él ({arcs}): el proyecto dura {d} {unit}.',
@@ -329,6 +336,8 @@
       eventBackwardOne: 'Del suceso {n} solo sale {arcs}: su tiempo tardío es el del suceso al que llega menos su duración.',
       eventSlack: 'La holgura de un suceso es cuánto puede retrasarse sin retrasar el proyecto: su tiempo tardío menos el temprano. Los sucesos con holgura 0 están en el camino crítico.',
       floats: 'Las holguras de cada actividad son las de la red ROY: son propiedades de la actividad, no del dibujo. Se ven en la tabla, debajo de la red.',
+      // F6d (revisión, 5; decisión del autor): con la notación de los apuntes, tras el aviso de los sucesos.
+      floatsNote: 'Aquí i es la actividad: tᵢ y fᵢ* son su comienzo temprano y su fin tardío.',
       slackFormula: 'holgura(i) = {TL}(i) − {TE}(i)',
       // Variantes del modo predicción: dicen qué se calcula sin dar la respuesta (decisión F7).
       eventFirstHidden: 'El suceso inicial. ¿En qué instante ocurre?',
@@ -565,6 +574,10 @@
       TF: 'LF − ES − d', FF: 'min(ES of successors) − ES − d', IF: 'max(0, min(ES of successors) − max(LF of predecessors) − d)',
       SF: 'LF − max(LF of predecessors) − d',
     },
+    formulaEs: {
+      TF: 'fᵢ* − tᵢ − dᵢ', FF: 'min(tⱼ : j successor of i) − tᵢ − dᵢ',
+      IF: 'max(0, min(tⱼ : j successor of i) − max(fₖ* : k predecessor of i) − dᵢ)', SF: 'fᵢ* − max(fₖ* : k predecessor of i) − dᵢ',
+    },
     work: {
       toM0: 'Practise from a statement (M0)',
       example: 'Load an example', choose: '— Choose an example —', paste: 'Paste from a spreadsheet',
@@ -651,6 +664,7 @@
       number: 'Events are numbered so that every arrow goes from a lower number to a higher one: an event gets its number once every event with an arrow into it has one.',
       numberEnd: 'This example has no durations: the construction ends here.',
       eventFirst: 'The start event happens at time 0.',
+      eventNote: 'In the PERT network, tᵢ and tᵢ* are the times of event i (a node of the network), not of an activity.',
       eventForward: '{arcs} reach event {n}. It cannot happen until everything reaching it has finished: {chosen} decides.',
       eventForwardOne: 'Only {arcs} reaches event {n}: the event happens when it finishes.',
       eventForwardEnd: 'The end event happens when everything reaching it ({arcs}) has finished: the project takes {d} {unit}.',
@@ -659,6 +673,7 @@
       eventBackwardOne: 'Only {arcs} leaves event {n}: its late time is that of the event it reaches minus its duration.',
       eventSlack: 'The slack of an event is how much it can slip without delaying the project: its late time minus its early time. Events with zero slack lie on the critical path.',
       floats: 'The floats of each activity are those of the activity-on-node network: they belong to the activity, not to the drawing. They are shown in the table below the network.',
+      floatsNote: 'Here i is the activity: tᵢ and fᵢ* are its earliest start and latest finish.',
       slackFormula: 'slack(i) = {TL}(i) − {TE}(i)',
       // Prediction-mode variants: they say what is being worked out without giving the answer (decision F7).
       eventFirstHidden: 'The start event. At what time does it happen?',

@@ -78,7 +78,7 @@
         load: {
           notLab: 'No es un enlace del laboratorio (cpm.html#…).',
           labView: 'Los enlaces de recursos y de coste–tiempo no se traen: copia el enlace de la tabla en el taller.',
-          uncKind: 'Ese ejemplo no tiene a, m y b (tiene μ y σ² o duraciones discretas).',
+          uncKind: 'Ese ejemplo no tiene a, m y b (tiene medias y varianzas o duraciones discretas).',
           rels: 'El examen solo usa relaciones fin–comienzo sin desfase. Sobran: {list}.',
           tooMany: 'Tiene más de 16 actividades, las que caben en el examen.',
           badTable: 'La tabla de ese enlace tiene errores: ábrelo en el laboratorio y corrígelos antes.',
@@ -303,7 +303,7 @@
         load: {
           notLab: 'It is not a lab link (cpm.html#…).',
           labView: 'Links from resources and time–cost are not loaded: copy the link of the table in the workshop.',
-          uncKind: 'That example has no a, m and b (it has μ and σ² or discrete durations).',
+          uncKind: 'That example has no a, m and b (it has means and variances or discrete durations).',
           rels: 'The exam only uses finish-to-start links with no lag. These do not fit: {list}.',
           tooMany: 'It has more than 16 activities, the most the exam takes.',
           badTable: 'The table in that link has errors: open it in the lab and fix them first.',

@@ -80,7 +80,9 @@
   /** El enlace del alumno al mismo ejercicio de «Desfases» en «Ejercicios» (nota A1: aparte del del proyecto). */
   function link(t, ctx, app) {
     const lang = ctx.lang === 'en' ? 'en' : 'es';
-    return `${app}#v=ex&xk=lag&lv=${t.level}&sd=${t.seed}&lang=${lang}${ctx.nota === 'es' ? '&nota=es' : ''}`;
+    // F6d (revisión, 1): sin nota, el laboratorio abre la del idioma; solo se omite cuando coincide con ella en inglés (QR
+    // más corto, como antes). Con lang=es va siempre: nota=en ya no es lo que se abre sin ella.
+    return `${app}#v=ex&xk=lag&lv=${t.level}&sd=${t.seed}&lang=${lang}${ctx.nota === 'es' ? '&nota=es' : (lang === 'es' ? '&nota=en' : '')}`;
   }
 
   /** El ejemplo de error consecuente: un fin temprano equivocado (con «tiempos») o una holgura total (con «críticas»). */

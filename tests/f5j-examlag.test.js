@@ -62,7 +62,9 @@ function examPrint() {
 test('F5j T001 · AC12: los exámenes sin la parte «Desfases» salen como antes (huella tomada con f602375; renovada en la F6a)', () => {
   // F6b (E9): renovada; solo cambian dos explicaciones del detective en inglés («Activity G…», «Activities I and G…»), comprobado
   // F6c: renovada; sin los pasos de nivel de la traza ROY (y sin rl=1) sale la de antes (comprobado).
-  assert.equal(examPrint(), '8fc3936de347cf0e541af6d249c0ebe80f6c7da77c8ab2af495314e26bdd9070');
+  // F6d (revisión, 1): renovada; el enlace del alumno con lang=es lleva siempre la notación (aquí, nota=en). Con el
+  // enlace de antes (exam, examlag y examown de b69a682) sale la de antes (comprobado).
+  assert.equal(examPrint(), 'a140b69374329c68eaa6846bca9c5210a3dacc2ca04f8e38d6dea8281efb85cf');
 });
 
 test('F5j T001 · AC12: los bancos de Moodle de las etapas 18–22 y el ejercicio de «Desfases» salen como antes (huella tomada con f602375)', () => {

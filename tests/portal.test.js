@@ -211,7 +211,9 @@ test('F3f T016 · AC20: «Examen imprimible» está disponible y abre examen.htm
     const { state, warning } = EA.load(`#${href.split('#')[1]}`, '', lang === 'es' ? 'en-US' : 'es-ES');
     assert.equal(warning, undefined, lang);
     assert.equal(state.lang, lang);
-    assert.deepEqual(Object.assign({}, state, { lang: EA.DEFAULTS.lang }), EA.DEFAULTS, 'lo demás, por defecto');
+    // F6d (E8): y la notación de su idioma (en español, la de los apuntes).
+    assert.equal(state.nota, lang);
+    assert.deepEqual(Object.assign({}, state, { lang: EA.DEFAULTS.lang, nota: EA.DEFAULTS.nota }), EA.DEFAULTS, 'lo demás, por defecto');
   }
   const mStart = html.indexOf('data-i18n="moodleEyebrow"');
   const start = html.indexOf('data-i18n="examEyebrow"');

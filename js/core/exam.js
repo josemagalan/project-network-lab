@@ -1140,7 +1140,9 @@
   /** El enlace corto del alumno (P3; con un ejemplo, H3). */
   function linkOf(model, o, c, ctx) {
     const lang = ctx.lang === 'en' ? 'en' : 'es';
-    const nota = ctx.nota === 'es' ? '&nota=es' : '';
+    // F6d (revisión, 1): sin nota, el laboratorio abre la del idioma; solo se omite cuando coincide con ella en inglés (QR
+    // más corto, como antes). Con lang=es va siempre: nota=en ya no es lo que se abre sin ella.
+    const nota = ctx.nota === 'es' ? '&nota=es' : (lang === 'es' ? '&nota=en' : '');
     const id = model.example;
     if (id === OWN) return EO().studentLink(c.own, lang, ctx.nota);
     if (id) {
