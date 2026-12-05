@@ -9,6 +9,8 @@
  *     F2b (comparador): removable, ficticias que se pueden quitar (en rojo); fit, la red se encoge con su
  *     tarjeta en vez de mantener 560 px de ancho mínimo; visible, si está, el conjunto de arcos y ficticias que se
  *     dibujan (el dibujo progresivo enseña solo lo dibujado hasta el paso, con la colocación de la red final).
+ *     F6f (A2): allEvents, todos los sucesos aunque no les toque ningún arco visible; setLabel(ev), el texto que va encima
+ *     de cada suceso sin numerar (su conjunto de posteriores).
  *   predTable(el, ctx): la tabla de precedentes del dibujo progresivo (ctx.project; ctx.act, la actividad del paso).
  *   succTable(el, ctx): la tabla de posteriores de los pasos de construcción, con el papel de cada actividad.
  *   arcTable(el, ctx): la alternativa en texto (un arco por fila), con botones para seleccionar.
@@ -109,7 +111,7 @@
     sel.selectAll('*').remove();
     const svg = sel.append('svg').attr('class', 'net pert').attr('width', '100%')
       .attr('style', ctx.fit ? `max-width:${width}px;min-width:${Math.min(width, ctx.minWidth || 0)}px` : `max-width:${width}px;min-width:${Math.min(width, 560)}px`).attr('viewBox', `0 0 ${width} ${height}`)
-      .attr('role', 'img').attr('aria-label', G.i18n.t(ctx.lang, 'pert.netLabel', { name: ctx.name, e: net.events.length, n: net.arcs.length, f: net.dummies.length }));
+      .attr('role', 'img').attr('aria-label', ctx.ariaLabel || G.i18n.t(ctx.lang, 'pert.netLabel', { name: ctx.name, e: net.events.length, n: net.arcs.length, f: net.dummies.length }));
     const defs = svg.append('defs');
     const pre = ctx.idPrefix || 'pnl-pk';
     for (const [id, c] of [[pre, 'mk'], [`${pre}-a`, 'mk-a'], [`${pre}-c`, 'mk-c'], [`${pre}-s`, 'mk-s'], [`${pre}-r`, 'mk-r'], [`${pre}-x`, 'mk-x']]) {
@@ -177,12 +179,18 @@
     const show = (n, f) => (revealed.has(`${n}.${f}`) ? numFmt(revealed.get(`${n}.${f}`)) : '·');
     const touched = vis ? new Set(edges.filter((e) => vis.has(e.label)).flatMap((e) => [e.from, e.to])) : null;
     for (const ev of net.events) {
-      if (touched && !touched.has(ev.n)) continue;
+      if (touched && !touched.has(ev.n) && !ctx.allEvents) continue;
       const p = at(ev.n);
       const crit = ctx.criticalOn && revealed.has(`${ev.n}.TE`) && revealed.get(`${ev.n}.TL`) - revealed.get(`${ev.n}.TE`) === 0;
       const g = ng.append('g').attr('class', `ev${ev.n === active ? ' active' : ''}${crit ? ' crit' : ''}`).attr('transform', `translate(${p.x},${p.y})`);
       g.append('circle').attr('r', GG.r);
       g.append('text').attr('class', 'nid').attr('y', 5).text(ctx.numbered ? String(ev.n) : '');
+      // F6f (A2): antes de numerar, cada suceso lleva encima su conjunto de posteriores (ctx.setLabel).
+      const setText = !ctx.numbered && ctx.setLabel ? ctx.setLabel(ev) : '';
+      // Revisión F8: si le llega o sale una flecha vertical por arriba, el conjunto va debajo.
+      const up = setText && edges.some((e) => (!vis || vis.has(e.label)) && (e.from === ev.n || e.to === ev.n)
+        && (() => { const o = at(e.from === ev.n ? e.to : e.from); return Math.abs(o.x - p.x) < 1 && o.y < p.y; })());
+      if (setText) g.append('text').attr('class', 'evset').attr('y', up ? GG.r + 16 : -GG.r - 7).text(setText);
       // F5d (T006, decisión de T004): «en blanco» (ctx.blank) lleva las casillas de tiempos vacías.
       if (ctx.blank || revealed.has(`${ev.n}.TE`) || revealed.has(`${ev.n}.TL`)) {
         const tb = g.append('g').attr('class', 'tbox').attr('transform', `translate(-26,${-GG.r - 24})`);
@@ -278,7 +286,7 @@
         .map((x) => h('th', { scope: 'col' }, [x])))]),
       h('tbody', {}, rows.map((r) => h('tr', { class: ctx.selected === r.label ? 'sel' : '' }, [
         h('th', { scope: 'row' }, [ctx.onSelect
-          ? h('button', { type: 'button', class: 'link', 'aria-pressed': String(ctx.selected === r.label), 'aria-label': t(ctx, 'pert.select', { x: name(r.label) }), onclick: () => ctx.onSelect(r.label) }, [r.dummy ? `${r.label} (${t(ctx, 'pert.dummy')})` : name(r.label)])
+          ? h('button', { type: 'button', class: 'link', 'data-sel': r.label, 'aria-pressed': String(ctx.selected === r.label), 'aria-label': t(ctx, 'pert.select', { x: name(r.label) }), onclick: () => ctx.onSelect(r.label) }, [r.dummy ? `${r.label} (${t(ctx, 'pert.dummy')})` : name(r.label)])
           : (r.dummy ? `${r.label} (${t(ctx, 'pert.dummy')})` : name(r.label))]),
         h('td', {}, [String(r.from)]), h('td', {}, [String(r.to)]),
         h('td', {}, [r.d == null ? '—' : numFmt(r.d)]), h('td', {}, [r.why]),

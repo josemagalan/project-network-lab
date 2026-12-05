@@ -49,18 +49,23 @@ test('acepta «.5» y «5.» como 0,5 y 5', () => {
   assert.ok(Number.isNaN(Pr.parseAnswer('.')));
 });
 
-test('en un paso de holguras se corrige toda la columna y el resumen cuenta cada caso', () => {
+test('en un paso de holguras se corrigen las actividades del ejemplo (F6f, B3) y el resumen cuenta cada caso', () => {
   const answers = new Map([['A.FF', '1'], ['B.FF', '0'], ['C.FF', '3'], ['D.FF', '4']]);
   const r = Pr.check(stepFF, answers);
-  assert.equal(r.size, 11);
+  assert.equal(r.size, 2);
   assert.equal(r.get('C.FF'), 'wrong');
-  assert.deepEqual(Pr.summary(r), { ok: 3, wrong: 1, empty: 7 });
+  assert.deepEqual(Pr.summary(r), { ok: 1, wrong: 1, empty: 0 });
+  // Sin step.ask (otros pasos con holguras), toda la columna, como antes.
+  const all = Pr.check(Object.assign({}, stepFF, { ask: undefined }), answers);
+  assert.equal(all.size, 11);
+  assert.deepEqual(Pr.summary(all), { ok: 3, wrong: 1, empty: 7 });
 });
 
 test('solo hay predicción en los pasos que revelan valores', () => {
   assert.equal(Pr.hasPrediction(stepE), true);
   assert.equal(Pr.hasPrediction(s.trace[0]), false);
-  assert.equal(Pr.hasPrediction(s.trace.find((x) => x.kind === 'critical')), false);
+  assert.equal(Pr.hasPrediction(s.trace.find((x) => x.kind === 'critical')), true, 'F6f (B4)');
+  assert.equal(Pr.hasPrediction({ kind: 'critical', reveals: [] }), false);
 });
 
 // ---------- F2a · AC8: predicción en la red PERT ----------
@@ -80,7 +85,8 @@ const ans = (acts, count) => new Map([[Pr.RULE_ACTS, new Set(acts)], [Pr.RULE_CO
 
 test('AC8: hay predicción en los tres pasos de regla, también cuando la regla no se aplica', () => {
   for (const k of ['ruleEqual', 'ruleContained', 'ruleShared']) assert.equal(Pr.hasPrediction(rule(net6, k)), true, k);
-  for (const k of ['succTable', 'place', 'number', 'critical']) assert.equal(Pr.hasPrediction(rule(net6, k)), false, k);
+  for (const k of ['succTable', 'placeEvents', 'placeActs', 'number']) assert.equal(Pr.hasPrediction(rule(net6, k)), false, k);
+  assert.equal(Pr.hasPrediction(rule(net6, 'critical')), true, 'critical (F6f, C3)');
   for (const k of ['eventForward', 'eventBackward', 'eventSlack', 'floats']) assert.equal(Pr.hasPrediction(rule(net6, k)), true, k);
 });
 

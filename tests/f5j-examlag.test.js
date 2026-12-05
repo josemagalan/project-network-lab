@@ -64,7 +64,9 @@ test('F5j T001 · AC12: los exámenes sin la parte «Desfases» salen como antes
   // F6c: renovada; sin los pasos de nivel de la traza ROY (y sin rl=1) sale la de antes (comprobado).
   // F6d (revisión, 1): renovada; el enlace del alumno con lang=es lleva siempre la notación (aquí, nota=en). Con el
   // enlace de antes (exam, examlag y examown de b69a682) sale la de antes (comprobado).
-  assert.equal(examPrint(), 'a140b69374329c68eaa6846bca9c5210a3dacc2ca04f8e38d6dea8281efb85cf');
+  // F6f: renovada; cambian solo los datos internos de la traza y de la solución que van dentro de los documentos (colocar en
+  // dos pasos, ejemplos, preguntas y errores típicos de las holguras, rawIF y traps); sin ellos sale la de antes (comprobado).
+  assert.equal(examPrint(), '12c138abbbe71a04d3b76dcff68680460d3359e6ed5ae99f2db4f3b69884eefd');
 });
 
 test('F5j T001 · AC12: los bancos de Moodle de las etapas 18–22 y el ejercicio de «Desfases» salen como antes (huella tomada con f602375)', () => {

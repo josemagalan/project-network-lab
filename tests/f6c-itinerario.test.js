@@ -96,7 +96,7 @@ test('F6c C3 · la marca rl=1: los pasos ≥ 1 de la ruta y del taller la llevan
   assert.match(enc({ v: 'route', step: 1 }), /&rl=1&/);
   assert.match(enc({ v: 'work', step: 9, t: [{ id: 'A', duration: '2', links: '' }] }), /&rl=1&/);
   assert.doesNotMatch(enc({ v: 'route', step: 0 }), /rl=/);
-  assert.match(enc({ v: 'route', step: 9, graph: 'aoa' }), /&rl=1&/);
+  assert.match(enc({ v: 'route', step: 9, graph: 'aoa' }), /&rl=2&/, 'F6f (A4): en la PERT, rl=2');
   assert.doesNotMatch(enc({ v: 'unc', step: 3 }), /rl=/);
   const r = U.decode('#v=route&ex=ej6&step=7&rl=1&lang=es');
   assert.equal(r.warning, undefined, 'rl es una clave conocida');

@@ -437,16 +437,16 @@ check('D3 AC1 y AC2 · red PERT (suceso 5), matriz y taller (actividad final)', 
   await close(page);
 });
 
-check('D3 AC8 · holguras y holgura de los sucesos siguen revelando al primer «Comprobar»', async () => {
+check('D3 AC8 · la holgura de los sucesos sigue revelando al primer «Comprobar»; las de actividad, desde la F6f, dan otro intento', async () => {
   const page = await lab('v=route&ex=ej6&pred=1&lang=es');
   const kF = (await trace(page)).findIndex((s) => s.kind === 'float');
   await go(page, kF);
   await predFill(page, [9]);
   await predCheckBtn(page);
   let v = await predView(page);
-  assert.ok(!v.next, 'holguras: se revela a la primera');
-  assert.deepEqual(v.diags, []);
-  assert.doesNotMatch(v.status, /intento/);
+  assert.ok(v.next, 'holguras de actividad (F6f, B3): el primer fallo no revela');
+  assert.deepEqual(v.diags, [], '9 no es ningún error típico');
+  assert.match(v.status, /intento/);
   await close(page);
   const pert = await lab('v=route&ex=ej6&graph=aoa&pred=1&lang=es');
   const kS = await pert.evaluate(() => PNL.app.model().net.trace.findIndex((s) => s.kind === 'eventSlack'));
@@ -573,14 +573,14 @@ check('D3 revisión F10 y F11 · el foco vuelve al botón al revelar; quitar la 
 });
 
 check('D3 ronda 2 · N2: el intento vuelve a empezar al cambiar de red por un enlace con el mismo paso; N3: la región viva anuncia el resumen y el aviso', async () => {
-  const page = await lab('v=route&ex=ej6&graph=aoa&step=10&pred=1&lang=es');
+  const page = await lab('v=route&ex=ej6&graph=aoa&step=11&rl=2&pred=1&lang=es');   // F6f: rl=2 (colocar en dos pasos)
   await predFill(page, [6]);
   await predCheckBtn(page);
   assert.equal(await page.locator('#live').textContent(), '0 correctas · 1 por revisar · 0 sin rellenar. Te queda un intento. Corrige y vuelve a comprobar, o pulsa «Mostrar la solución».');
   // Con el botón, la red ROY vuelve al paso 0; un enlace puede cambiar de red y conservar el paso.
   await page.evaluate(() => { location.hash = location.hash.replace('graph=aoa', 'graph=aon'); });
   await page.waitForFunction(() => PNL.app.state().graph === 'aon');
-  assert.equal((await state(page)).step, 10);
+  assert.equal((await state(page)).step, 11);
   const v = await predView(page);
   assert.deepEqual([v.marks, v.status], [[], ''], 'red ROY: sin las marcas de la PERT');
   await predFill(page, [99, 99]);
@@ -816,10 +816,10 @@ for (const lang of ['es', 'en']) {
   check(`F2a AC5 y AC12 · ruta PERT del Ejercicio 6 en ${lang.toUpperCase()}: pasos en orden, texto y fórmula, red y explicación a la vista en 1280×720`, async () => {
     const page = await lab(`graph=aoa&ex=ej6&step=0&lang=${lang}`);
     const steps = await pertTrace(page);
-    assert.match(steps.map((x) => x.kind).join(' '), /^succTable ruleEqual ruleContained ruleShared place number (eventForward ){9}(eventBackward ){9}eventSlack floats critical$/);
+    assert.match(steps.map((x) => x.kind).join(' '), /^succTable ruleEqual ruleContained ruleShared placeEvents placeActs number (eventForward ){9}(eventBackward ){9}eventSlack floats critical$/);
     assert.deepEqual(steps.filter((x) => x.kind === 'eventForward').map((x) => x.event), [1, 2, 3, 4, 5, 6, 7, 8, 9], 'hacia delante en orden de numeración');
     assert.deepEqual(steps.filter((x) => x.kind === 'eventBackward').map((x) => x.event), [9, 8, 7, 6, 5, 4, 3, 2, 1]);
-    const placeIdx = steps.findIndex((x) => x.kind === 'place');
+    const placeIdx = steps.findIndex((x) => x.kind === 'placeEvents');
     for (let i = 0; i < steps.length; i++) {
       const sx = await step(page);
       assert.equal(sx.kind, steps[i].kind, `paso ${i}`);
@@ -875,7 +875,7 @@ check('F2a AC13 · la red PERT de cada ejemplo cabe en 1280×720 sin desplazar l
 check('F2a AC8 · la ruta PERT entera en modo predicción: cada paso con preguntas espera a «Mostrar» y nada se adelanta', async () => {
   const page = await lab('graph=aoa&ex=ej6&step=0&pred=1&lang=es');
   const steps = await pertTrace(page);
-  const placeIdx = steps.findIndex((x) => x.kind === 'place');
+  const placeIdx = steps.findIndex((x) => x.kind === 'placeEvents');
   let asked = 0;
   for (let i = 0; i < steps.length; i++) {
     const hidden = await page.locator('#predictBox').isVisible();
@@ -889,8 +889,8 @@ check('F2a AC8 · la ruta PERT entera en modo predicción: cada paso con pregunt
     }
     if (i < steps.length - 1) await page.keyboard.press('ArrowRight');
   }
-  // Se predicen las tres reglas, los 18 tiempos de sucesos, las holguras de suceso y las de actividad.
-  assert.equal(asked, 3 + 18 + 2, `pasos con preguntas: ${asked}`);
+  // Se predicen las tres reglas, los 18 tiempos de sucesos, las holguras de suceso y las de actividad, y (F6f) el camino crítico.
+  assert.equal(asked, 3 + 18 + 2 + 1, `pasos con preguntas: ${asked}`);
   await close(page);
 });
 
@@ -983,7 +983,7 @@ check('F2a AC14 · axe sin violaciones en cada tipo de paso de la red PERT, en c
     for (const lang of ['es', 'en']) {
       const page = await lab(`graph=aoa&ex=ej6&step=0&lang=${lang}`, { scheme });
       const kinds = (await pertTrace(page)).map((x) => x.kind);
-      for (const kind of ['succTable', 'ruleContained', 'place', 'number', 'eventForward', 'eventBackward', 'eventSlack', 'floats', 'critical']) {
+      for (const kind of ['succTable', 'ruleContained', 'placeEvents', 'placeActs', 'number', 'eventForward', 'eventBackward', 'eventSlack', 'floats', 'critical']) {
         await go(page, kinds.indexOf(kind));
         await axe(page, `PERT ${lang} ${scheme} ${kind}`);
         // Una fórmula que se desplaza se alcanza con el teclado; si no se desplaza, no añade una parada de tabulación.
@@ -1811,7 +1811,7 @@ check('F2b T024 · entradas al comparador: la barra de vistas de la red PERT y d
   const roy = await lab('ex=ej6&step=5&lang=es');
   assert.ok(await roy.locator('#btnCmp').isHidden(), 'no en la red ROY');
   await close(roy);
-  const page = await lab('graph=aoa&ex=ej6&step=5&lang=es');
+  const page = await lab('graph=aoa&ex=ej6&step=5&rl=2&lang=es');
   assert.equal(await page.locator('#btnCmp').innerText(), 'Comparar métodos');
   assert.equal(await page.locator('#btnCmp').getAttribute('aria-pressed'), 'false');
   await page.locator('#btnCmp').click();
@@ -8596,7 +8596,8 @@ check('F3d T015 AC13 · los enlaces de las vistas nuevas, con lo hecho con el ra
 });
 
 check('F3d T015 AC13 · los enlaces de la F1 a la F4b abren su vista en otro contexto, con el mismo estado', async () => {
-  for (const url of ['cpm.html#v=route&ex=ej6&step=17&rl=1&lang=en', 'cpm.html#v=work&lang=es', 'cpm.html#v=route&ex=ej6&step=26&graph=aoa&view=side&lang=es',
+  for (const url of ['cpm.html#v=route&ex=ej6&step=17&rl=1&lang=en', 'cpm.html#v=work&lang=es', 'cpm.html#v=route&ex=ej6&step=26&rl=2&graph=aoa&view=side&lang=es',   // F6f: rl=2
+   
     `cpm.html#graph=aoa&view=cmp&ex=ej6&ms=${ALL_MS}&lang=es`, `cpm.html#graph=aoa&view=reto&ex=ej6&lang=es&sn=${retoSn()}`, 'cpm.html#v=m0&st=ej5&mm=route&step=23&lang=es',
     'cpm.html#v=m0&st=gen&sd=22&lv=hard&cx=lab&sv=2&lang=es', exUrl({ sd: 92846, lv: 'hard', ask: ALL_ASK, xm: 'exam' }), exUrl({ sd: 92846, lv: 'hard', ask: ALL_ASK, xt: 1 }),
     'cpm.html#v=unc&ue=hl&uc=1&lang=es', 'cpm.html#v=unc&um=m7&ue=kd&uy=idx&uo=s&lang=en']) {   // F3e (T017): v=moodle, en «F3e T017»
@@ -18168,7 +18169,8 @@ check('F6c C3 · los enlaces de antes (sin rl) abren el mismo paso: los del libr
     const s = await step(page);
     if (kind) assert.equal(s.kind, kind, hash);
     if (what) assert.equal(s.act || s.float, what, hash);
-    if (!/step=0/.test(hash)) assert.match(page.url(), /[#&]rl=1(&|$)/, `${hash}: ya con la marca`);
+    // F6f (A4): los de la PERT, con la marca rl=2 (y el paso de antes llevado al de ahora).
+    if (!/step=0/.test(hash)) assert.match(page.url(), /graph=aoa/.test(hash) ? /[#&]rl=2(&|$)/ : /[#&]rl=1(&|$)/, `${hash}: ya con la marca`);
     await close(page);
   }
 });
@@ -18195,7 +18197,7 @@ check('F6c C4 · la barra de itinerario: el módulo de cada paso de las dos ruta
   await close(page);
   const pert = await lab('v=route&ex=ej6&step=0&graph=aoa&lang=en');
   const np = (await pertTrace(pert)).length;
-  for (let i = 0; i < np; i++) { await go(pert, i); assert.equal(await f6cBar(pert), i <= 5 ? 'M2' : 'After M4', `PERT paso ${i}`); }
+  for (let i = 0; i < np; i++) { await go(pert, i); assert.equal(await f6cBar(pert), i <= 6 ? 'M2' : 'After M4', `PERT paso ${i}`); }   // F6f: colocar en dos pasos
   await close(pert);
   for (const [hash, want] of [['v=m0&st=ej5&mm=route', 'M0'], ['v=unc&um=m5', 'M5'], ['v=unc&um=m6', 'M6'], ['v=unc&um=m7', 'M7'],
     ['v=route&ex=ej6&graph=aoa&view=cmp', 'M2'], ['v=route&ex=ej6&graph=aoa&view=reto', 'M2'],
@@ -18244,15 +18246,15 @@ check('F6c C5 · fin de M2 al numerar (reglas y progresivo) y, al final de la ru
     assert.equal(links[0][0], 'Seguir con M3 →'); assert.match(links[0][1], /ex=ej6&step=7&rl=1/);
     assert.equal(links[1][0], 'Ya he hecho M4: los tiempos de los sucesos →');
     await page.locator('#endM2 a').nth(1).click();
-    await page.waitForFunction(() => PNL.app.state().graph === 'aoa' && PNL.app.state().step === 6 && PNL.app.state().m !== 'prog');
+    await page.waitForFunction(() => PNL.app.state().graph === 'aoa' && PNL.app.state().step === 7 && PNL.app.state().m !== 'prog');   // F6f
     assert.equal(await f6cBar(page), 'Tras M4', hash);
     await close(page);
   }
   // Revisión F2: el recuadro de fin de M2 solo en su paso (ni antes ni después, ni con predicción sin comprobar); #nextPert solo
   // en el último de la ROY (también en «Matriz», revisión F8); sin duraciones (solo estructura), sin #endM2 (revisión F3).
   const pp = await lab('v=route&ex=ej6&graph=aoa&step=0&lang=es');
-  for (let i = 0; i < 27; i++) { await go(pp, i); assert.equal(await pp.locator('#endM2').count(), i === 5 ? 1 : 0, `PERT paso ${i}`); }
-  await pp.locator('#chkPredict').check(); await go(pp, 5);
+  for (let i = 0; i < 28; i++) { await go(pp, i); assert.equal(await pp.locator('#endM2').count(), i === 6 ? 1 : 0, `PERT paso ${i}`); }
+  await pp.locator('#chkPredict').check(); await go(pp, 6);
   assert.equal(await pp.locator('#endM2').count(), 1, 'numerar no tiene predicción: sigue');
   await close(pp);
   const rp = await lab('v=route&ex=ej6&step=0&lang=es');
@@ -18278,7 +18280,7 @@ check('F6c C5 · fin de M2 al numerar (reglas y progresivo) y, al final de la ru
   const roy = await lab('v=route&ex=ej6&step=36&rl=1&lang=es');
   const order = await roy.locator('#side .next-unc .next-unc-title').allInnerTexts();
   assert.deepEqual(order, ['Los mismos cálculos en la red PERT', '¿Y si las duraciones no fueran seguras?']);
-  assert.match(await roy.locator('#nextPert a').getAttribute('href'), /graph=aoa&ex=ej6&step=6/);
+  assert.match(await roy.locator('#nextPert a').getAttribute('href'), /graph=aoa&ex=ej6&step=7&rl=2/);
   await axe(roy, 'F6c fin de la ruta ROY');
   await close(roy);
   // Con una tabla propia, el de la PERT sí (el de M5 es solo de Mecánicas).
@@ -18384,12 +18386,12 @@ check('F6d D2 · con la notación de los apuntes: holguras con j y k (ROY y PERT
   const ptr = await pt.evaluate(() => PNL.app.model().net.trace.map((x) => x.kind));
   await close(pt);
   for (const [hash, on] of [['lang=es', true], ['lang=es&nota=en', false], ['lang=en&nota=es', true]]) {
-    const q = await lab(`v=route&ex=ej6&graph=aoa&step=${ptr.indexOf('eventForward')}&${hash}`, { langNota: true });
+    const q = await lab(`v=route&ex=ej6&graph=aoa&step=${ptr.indexOf('eventForward')}&rl=2&${hash}`, { langNota: true });
     const lang = hash.slice(5, 7);
     assert.equal((await q.locator('#stepText').innerText()).includes(I0.t(lang, 'pertNarr.eventNote')), on, hash);
     await close(q);
   }
-  const fl = await lab(`v=route&ex=ej6&graph=aoa&step=${ptr.indexOf('floats')}&lang=es`, { langNota: true });
+  const fl = await lab(`v=route&ex=ej6&graph=aoa&step=${ptr.indexOf('floats')}&rl=2&lang=es`, { langNota: true });
   assert.match(await fl.locator('#formula').innerText(), /HI = máx\(0, mín\(tⱼ : j sucesora de i\) − máx\(fₖ\* : k predecesora de i\) − dᵢ\)/);
   assert.ok((await fl.locator('#stepText').innerText()).includes(I0.t('es', 'pertNarr.floatsNote')), 'ahí i es la actividad');
   await close(fl);
@@ -18786,6 +18788,192 @@ check('F6e E5 · axe en claro y oscuro: proyectando (ROY, PERT con predicción y
       }
     }
   }
+});
+
+
+// ---------- F6f: construcción de la red PERT poco a poco y holguras con números ----------
+
+check('F6f F1 · ruta PERT del Ejercicio 6 (28 pasos): ficticias con origen y destino, colocar en dos pasos, tarjeta al dibujo actividad a actividad y enlaces de antes', async () => {
+  const page = await lab('v=route&ex=ej6&graph=aoa&step=2&rl=2&lang=es');
+  assert.equal((await pertTrace(page)).length, 28);
+  assert.deepEqual(await page.locator('.rule-dummies li').allInnerTexts(), [
+    'F1: del suceso de { E, F, G } al suceso de { E }. Representa B → E.',
+    'F2: del suceso de { E, F, G } al suceso de { G }. Representa B → G.',
+    'F3: del suceso de { H, I } al suceso de { I }. Representa E → I y F → I.']);
+  await go(page, 3);
+  assert.equal(await page.locator('.rule-dummies ul.prev li').count(), 3, 'las de antes, atenuadas');
+  await go(page, 4);
+  assert.equal(await page.locator('#stepTitle').innerText(), 'COLOCAR LOS SUCESOS');
+  const ev = await page.evaluate(() => ({ evs: document.querySelectorAll('#netView svg .ev').length, acts: document.querySelectorAll('#netView svg .edge:not(.dummy)').length,
+    dums: document.querySelectorAll('#netView svg .edge.dummy').length, sets: [...document.querySelectorAll('#netView svg .evset')].map((x) => x.textContent),
+    nums: [...document.querySelectorAll('#netView svg .nid')].map((x) => x.textContent).join('') }));
+  assert.deepEqual([ev.evs, ev.acts, ev.dums, ev.nums], [9, 0, 3, '']);
+  assert.ok(ev.sets.includes('{ E, F, G }') && ev.sets.length === 7, JSON.stringify(ev.sets));
+  assert.equal(await page.locator('#boxHint').innerText(), 'Hasta numerarlos, cada suceso se nombra por su conjunto de posteriores.');
+  await go(page, 5);
+  assert.deepEqual(await page.evaluate(() => [document.querySelectorAll('#netView svg .edge:not(.dummy)').length, document.querySelectorAll('#netView svg .evset').length]), [11, 7]);
+  await go(page, 6);
+  assert.equal(await page.locator('#netView svg .evset').count(), 0, 'al numerar, sin los conjuntos');
+  const href = await page.locator('#progAlt a').getAttribute('href');
+  assert.match(href, /[#&]m=prog(&|$)/);
+  assert.match(href, /[#&]step=0(&|$)/);
+  await page.locator('#progAlt a').click();
+  await page.waitForFunction(() => PNL.app.state().m === 'prog' && PNL.app.state().step === 0);
+  assert.equal(await page.locator('#stepTitle').innerText(), 'ORDEN DE DIBUJO');
+  await close(page);
+  // Enlaces de antes (sin rl=2): el paso de antes se lleva al de ahora; los nuevos llevan rl=2.
+  for (const [old, now] of [['step=4', 5], ['step=6&rl=1', 7], ['step=3', 3]]) {
+    const q = await lab(`v=route&ex=ej6&graph=aoa&${old}&lang=es`);
+    assert.equal((await state(q)).step, now, old);
+    if (now >= 1) assert.match(await q.evaluate(() => location.hash), /[#&]rl=2(&|$)/, old);
+    await close(q);
+  }
+  // «Abrir la red PERT en los tiempos» (fin de la ROY) abre el primer tiempo de suceso.
+  const roy = await lab('v=route&ex=ej6&step=36&rl=1&lang=es');
+  await roy.locator('#nextPert a').click();
+  await roy.waitForFunction(() => PNL.app.state().graph === 'aoa');
+  assert.equal(await roy.locator('#stepTitle').innerText(), 'TIEMPOS TEMPRANOS · SUCESO 1');
+  await close(roy);
+});
+
+check('F6f F2 · holguras con números en la ruta ROY: dos ejemplos resaltados debajo de la red, a la vista en 1280×720, y el desglose al pulsar', async () => {
+  const page = await lab('v=route&ex=ej6&step=32&rl=1&lang=es&nota=es');
+  assert.equal(await page.locator('#stepTitle').innerText(), 'HOLGURA LIBRE');
+  assert.deepEqual(await page.locator('#floatEx .ex-line').allInnerTexts(), ['HL(C) = tᵢ(G) − tᵢ(C) − d(C) = 3 − 0 − 2 = 1', 'HL(A) = tᵢ(E) − tᵢ(A) − d(A) = 3 − 0 − 2 = 1']);
+  assert.deepEqual(await page.locator('#floatEx .ex-note').allInnerTexts(), ['Puede retrasarse 3 sin retrasar el proyecto, pero solo 1 sin retrasar a G.', 'Aquí coinciden: retrasarla 1 no mueve a ninguna sucesora.']);
+  assert.equal(await page.locator('#resultsView tr.fl-ex').count(), 2);
+  assert.equal(await page.locator('#netView .box.active').count(), 2);
+  const box = await page.evaluate(() => ({ ex: document.getElementById('floatEx').getBoundingClientRect().bottom, next: document.getElementById('btnNext').getBoundingClientRect().bottom }));
+  assert.ok(box.ex <= 720 && box.next <= 720, JSON.stringify(box));
+  assert.match(await page.locator('#boxHint').innerText(), /Pulsa una actividad para ver sus cálculos\.$/);
+  await go(page, 33);
+  await page.locator('#resultsView button.link', { hasText: /^G$/ }).click();
+  const sel = await page.locator('#selInfo').innerText();
+  assert.match(sel, /Holguras de G/);
+  assert.match(sel, /HI\(G\) = máx\(0, tᵢ\(I\) − máx \{ fᵢ\*\(B\), fᵢ\*\(C\) \} − d\(G\)\) = máx\(0, 7 − máx \{ 3, 5 \} − 2\) = 0/);
+  assert.doesNotMatch(sel, /HS\(G\)/, 'la de seguridad aún no está revelada');
+  assert.equal(await page.locator('#resultsView button.link[aria-pressed="true"]').innerText(), 'G');
+  await close(page);
+  const en = await lab('v=route&ex=ej6&step=31&rl=1&lang=en&nota=en');
+  assert.deepEqual(await en.locator('#floatEx .ex-note').allInnerTexts(), ['B is critical: it cannot be delayed at all.', 'D can be delayed 4 days without delaying the project.']);
+  assert.match(await en.locator('#floatEx .ex-line').first().innerText(), /^TF\(B\) = LF\(B\) − ES\(B\) − d\(B\) = 3 − 0 − 3 = 0$/);
+  await close(en);
+});
+
+check('F6f F3 · predicción de las holguras (solo las del ejemplo, dos intentos y diagnóstico) y del camino crítico', async () => {
+  const page = await lab('v=route&ex=ej6&step=32&rl=1&lang=es&nota=es&pred=1');
+  assert.deepEqual(await page.locator('#predictBox .field label').evaluateAll((ls) => ls.map((l) => l.firstChild.textContent)), ['HL(C)', 'HL(A)']);
+  assert.match(await page.locator('#stepText').innerText(), /Calcula la holgura libre de C y A\.$/);
+  assert.equal(await page.locator('#floatEx').isVisible(), false, 'sin ejemplos al predecir');
+  const col = () => page.evaluate(() => [...document.querySelectorAll('#resultsView tbody tr')].map((r) => r.children[7].innerText).join(','));
+  assert.equal(await col(), '·,·,·,·,·,·,·,·,·,·,·');
+  const ins = page.locator('#predictBox .field input');
+  await ins.nth(0).fill('3'); await ins.nth(1).fill('1');
+  await page.locator('#predictBox button.primary').click();
+  assert.equal(await page.locator('#predictBox .diag').innerText(), 'Es la holgura total. La libre no mira el final del proyecto: mira el comienzo temprano de las sucesoras.');
+  assert.match(await page.locator('#predictBox').innerText(), /Te queda un intento/);
+  await ins.nth(0).fill('1');
+  await page.locator('#predictBox button.primary').click();
+  assert.equal(await col(), '1,0,1,4,0,1,2,4,0,0,0', 'al acertar se revelan las 11');
+  await close(page);
+  // Camino crítico: sin pintar mientras se predice; dos intentos y el porqué.
+  const c = await lab('v=route&ex=ej6&step=35&rl=1&lang=es&pred=1');
+  assert.equal(await c.locator('#netView .box.crit').count(), 0, 'no se pinta antes de comprobar');
+  assert.equal(await c.locator('#predictBox legend').innerText(), 'Actividades críticas');
+  for (const a of ['B', 'E', 'I', 'C']) await c.locator('#predictBox label', { hasText: new RegExp(`^${a}`) }).locator('input').check();
+  await c.locator('#predictBox button.primary').click();
+  assert.deepEqual(await c.locator('#predictBox .level-why li').allInnerTexts(), ['C tiene holgura total 3: no es crítica.', 'J tiene holgura total 0: es crítica.', 'K tiene holgura total 0: es crítica.']);
+  assert.equal(await c.locator('#netView .box.crit').count(), 0, 'tras el primer fallo, todavía no');
+  await c.locator('#predictBox button', { hasText: /Mostrar/ }).click();
+  assert.ok((await c.locator('#netView .box.crit').count()) >= 5, 'al mostrar, el camino');
+  await close(c);
+});
+
+check('F6f F4 · PERT: el paso de holguras pide las cuatro de G sin adelantarlas en la tabla, y pulsar la flecha de G las enseña', async () => {
+  const page = await lab('v=route&ex=ej6&graph=aoa&step=26&rl=2&lang=es&nota=es&pred=1');
+  assert.equal((await step(page)).kind, 'floats');
+  assert.deepEqual(await page.locator('#predictBox .field label').evaluateAll((ls) => ls.map((l) => l.firstChild.textContent)), ['HT(G)', 'HL(G)', 'HI(G)', 'HS(G)']);
+  assert.equal(await page.evaluate(() => [...document.querySelectorAll('#resultsView tbody tr')].map((r) => r.children[6].innerText).join('')), '···········');
+  await page.locator('#predictBox button', { hasText: /Mostrar/ }).click();
+  assert.equal(await page.locator('#floatEx .ex-head').innerText(), 'Por ejemplo, G, como en la red ROY:');
+  assert.equal(await page.locator('#floatEx .ex-line').count(), 4);
+  await page.locator('#netView svg text.elabel', { hasText: /^G = 2$/ }).click();
+  assert.match(await page.locator('#selInfo').innerText(), /HS\(G\) = fᵢ\*\(G\) − máx \{ fᵢ\*\(B\), fᵢ\*\(C\) \} − d\(G\) = 7 − máx \{ 3, 5 \} − 2 = 0/);
+  await close(page);
+});
+
+check('F6f F5 · axe en claro y oscuro: reglas, colocar, numerar con la tarjeta, ejemplos, desglose y predicción con diagnóstico', async () => {
+  for (const scheme of ['light', 'dark']) {
+    for (const lang of ['es', 'en']) {
+      const p = await lab(`v=route&ex=ej6&graph=aoa&step=2&rl=2&lang=${lang}`, { scheme });
+      for (const k of [2, 3, 4, 5, 6]) { await go(p, k); await axe(p, `F6f PERT ${lang} ${scheme} paso ${k}`); }
+      await close(p);
+      const r = await lab(`v=route&ex=ej6&step=33&rl=1&lang=${lang}`, { scheme });
+      await r.locator('#resultsView button.link', { hasText: /^G$/ }).click();
+      await axe(r, `F6f ROY ${lang} ${scheme} ejemplos y desglose`);
+      await close(r);
+      const q = await lab(`v=route&ex=ej6&step=32&rl=1&lang=${lang}&pred=1`, { scheme });
+      const ins = q.locator('#predictBox .field input');
+      await ins.nth(0).fill('3'); await ins.nth(1).fill('3');
+      await q.locator('#predictBox button.primary').click();
+      await axe(q, `F6f ROY ${lang} ${scheme} predicción con diagnóstico`);
+      await close(q);
+      const c = await lab(`v=route&ex=ej6&step=35&rl=1&lang=${lang}&pred=1`, { scheme });
+      await c.locator('#predictBox label', { hasText: /^C/ }).locator('input').check();
+      await c.locator('#predictBox button.primary').click();
+      await axe(c, `F6f ROY ${lang} ${scheme} camino crítico con el porqué`);
+      await close(c);
+    }
+  }
+});
+
+check('F6f F6 · al proyectar, los ejemplos van en la franja, dentro de la fórmula, y se alcanzan desplazándola', async () => {
+  const page = await lab('v=route&ex=ej6&step=33&rl=1&lang=es');
+  await page.click('#btnProject');
+  await page.waitForFunction(() => document.body.classList.contains('projecting'));
+  assert.equal(await page.locator('#floatEx').isVisible(), false);
+  assert.equal(await page.locator('#formula .float-ex .ex-line').count(), 2);
+  // Revisión F2: la franja se desplaza (también con el teclado, F6e); la última línea del ejemplo llega a verse entera.
+  const last = page.locator('#formula .float-ex .ex-note').last();
+  await last.scrollIntoViewIfNeeded();
+  assert.ok(await last.evaluate((el) => { const r = el.getBoundingClientRect(); const s = document.getElementById('side').getBoundingClientRect();
+    return r.top >= s.top - 1 && r.bottom <= Math.min(s.bottom, innerHeight) + 1; }), 'la frase del último ejemplo, a la vista');
+  assert.equal(await page.evaluate(() => document.getElementById('side').getAttribute('tabindex')), '0');
+  await close(page);
+});
+
+check('F6f F7 · revisión: enlaces de antes de los ejemplos sin duraciones y del progresivo; «Colocar los sucesos» sin tabla de arcos y con su etiqueta; tarjeta a la vista; foco tras elegir una fila; camino crítico en la PERT', async () => {
+  for (const [hash, kind] of [['ex=ej1&graph=aoa&step=4', 'placeActs'], ['ex=ej1&graph=aoa&step=5', 'number'], ['ex=ej6&graph=aoa&m=prog&step=5', 'progAct']]) {
+    const q = await lab(`v=route&${hash}&lang=es`);
+    assert.equal((await step(q)).kind, kind, hash);
+    if (/m=prog/.test(hash)) assert.equal((await state(q)).step, 5, 'el progresivo no cambia');
+    await close(q);
+  }
+  const page = await lab('v=route&ex=ej6&graph=aoa&step=4&rl=2&lang=es');
+  assert.ok(await page.locator('#btnTable').isHidden(), 'sin «Ver como tabla» antes de colocar las actividades');
+  assert.equal(await page.locator('#netView svg.net').getAttribute('aria-label'),
+    'Red PERT de Mecánicas del Sureste (Ejercicio 6) sin numerar: 9 sucesos (los de los conjuntos { E, F, G }, { E }, { G }, { H, I }, { I }, { J } y { K }, el inicial y el final), 0 actividades y 3 ficticias');
+  // Revisión F8: el conjunto de { G } (le llega F2 por arriba) va debajo del suceso.
+  const g = await page.evaluate(() => { const t = [...document.querySelectorAll('#netView .evset')].find((x) => x.textContent === '{ G }'); return Number(t.getAttribute('y')); });
+  assert.ok(g > 0, `{ G } debajo: y = ${g}`);
+  await go(page, 6);
+  assert.ok(await page.evaluate(() => document.querySelector('#progAlt').getBoundingClientRect().bottom <= 720), 'la tarjeta, a la vista en 1280×720');
+  await close(page);
+  const r = await lab('v=route&ex=ej6&step=33&rl=1&lang=es');
+  await r.locator('#resultsView button.link', { hasText: /^G$/ }).focus();
+  await r.keyboard.press('Enter');
+  assert.equal(await r.evaluate(() => document.activeElement.getAttribute('data-sel')), 'G', 'el foco vuelve al botón de G');
+  await r.keyboard.press('Enter');
+  assert.equal(await r.locator('#selInfo').isVisible(), false);
+  await close(r);
+  const c = await lab('v=route&ex=ej6&graph=aoa&step=27&rl=2&lang=es&pred=1');
+  assert.equal((await step(c)).kind, 'critical');
+  assert.equal(await c.locator('#netView svg .edge.crit').count(), 0, 'no se pinta antes de comprobar');
+  for (const a of ['B', 'E', 'I', 'J', 'K']) await c.locator('#predictBox label', { hasText: new RegExp(`^${a}`) }).locator('input').check();
+  await c.locator('#predictBox button.primary').click();
+  assert.match(await c.locator('#predictBox').innerText(), /✓ correcto/);
+  assert.ok((await c.locator('#netView svg .edge.crit').count()) >= 5);
+  await close(c);
 });
 
 (async () => {

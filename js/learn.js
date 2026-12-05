@@ -68,7 +68,7 @@
       'activity floats and critical path ← those of the activity-on-node network',
     ],
   };
-  const PERT_LINES = { succTable: [0], ruleEqual: [1, 2], ruleContained: [3], ruleShared: [4], place: [5], number: [6],
+  const PERT_LINES = { succTable: [0], ruleEqual: [1, 2], ruleContained: [3], ruleShared: [4], placeEvents: [5], placeActs: [5], number: [6],
     eventForward: [7], eventBackward: [8], eventSlack: [9], floats: [10], critical: [10] };
 
   // Líneas del pseudocódigo que se resaltan en cada tipo de paso (graph 'aoa': las del pseudocódigo PERT).
@@ -402,7 +402,8 @@
 
   function topicFor(step, view, graph) {
     if (step && /^m0/.test(step.kind)) return 'm0';
-    if (graph === 'aoa' && step) return step.kind === 'floats' ? 'pertFloats' : step.kind;
+    // F6f (A2): los dos pasos de colocar comparten el tema «place».
+    if (graph === 'aoa' && step) return step.kind === 'floats' ? 'pertFloats' : step.kind === 'placeEvents' || step.kind === 'placeActs' ? 'place' : step.kind;
     if (view === 'matrix' && step && (step.kind === 'forward' || step.kind === 'backward')) return 'matrix';
     return step ? (step.kind === 'table' ? 'table' : step.kind === 'level' ? 'build' : step.kind) : 'table';
   }

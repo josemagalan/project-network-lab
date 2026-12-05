@@ -82,6 +82,14 @@
     return { missing: [...want].filter((a) => !given.has(a)).sort(byId), extra: [...given].filter((a) => !want.has(a)).sort(byId) };
   }
 
+  // F6f (B4): en el paso del camino crítico, qué actividades marcadas sobran y cuáles faltan respecto a las críticas.
+  const CRIT_ACTS = 'crit.acts';
+  function critDiff(step, answers) {
+    const given = new Set(answers.get(CRIT_ACTS) || []);
+    const want = new Set(step.acts);
+    return { missing: [...want].filter((a) => !given.has(a)).sort(byId), extra: [...given].filter((a) => !want.has(a)).sort(byId) };
+  }
+
   // Qué actividades marcadas sobran y cuáles faltan respecto a la regla, ordenadas.
   function ruleDiff(step, answers) {
     const given = new Set(answers.get(RULE_ACTS) || []);
@@ -121,6 +129,13 @@
       out.set(LEVEL_ACTS, d.missing.length || d.extra.length ? 'wrong' : 'ok');
       return out;
     }
+    if (step.kind === 'critical') {
+      const given = answers.get(CRIT_ACTS);
+      if (!given || !given.size) { out.set(CRIT_ACTS, 'empty'); return out; }
+      const d = critDiff(step, answers);
+      out.set(CRIT_ACTS, d.missing.length || d.extra.length ? 'wrong' : 'ok');
+      return out;
+    }
     if (step.kind === 'progAct') {
       const st = answers.get(PROG_START);
       out.set(PROG_START, st == null || st === '' ? 'empty' : (st === step.prog.start ? 'ok' : 'wrong'));
@@ -137,6 +152,8 @@
       out.set(RULE_COUNT, c === null ? 'empty' : (c === step.rule.dummies.length ? 'ok' : 'wrong'));
     }
     for (const rv of step.reveals) {
+      // F6f (B3, C1): en las holguras solo se preguntan las actividades del ejemplo (step.ask); las demás se revelan.
+      if (step.ask && !step.ask.includes(key(rv))) continue;
       if (rv.field === GPR_CLS) {
         const given = answers.get(key(rv));
         out.set(key(rv), given == null || given === '' ? 'empty' : (given === rv.value ? 'ok' : 'wrong'));
@@ -189,8 +206,13 @@
 
   // D3 (T001): las pasadas admiten un segundo intento; el resto de pasos con predicción, no.
   // F6c (E2): también los pasos de nivel (sin diagnóstico de errores típicos: la corrección ya dice el porqué).
-  const RETRY_KINDS = ['forward', 'backward', 'eventForward', 'eventBackward', 'level'];
+  // F6f (B3, B4, C1): también las holguras (con diagnóstico) y el camino crítico.
+  const RETRY_KINDS = ['forward', 'backward', 'eventForward', 'eventBackward', 'level', 'float', 'floats', 'critical'];
   const retries = (step) => !!step && RETRY_KINDS.includes(step.kind);
+
+  // F6f (B3): orden de los diagnósticos de las holguras.
+  // (Revisión, F4: el comienzo tardío de las sucesoras da siempre la holgura total en una red CPM: lo cubre asTF.)
+  const FLOAT_DIAGS = ['asTF', 'asFF', 'negIF', 'noDur', 'offByOne'];
 
   // La d del paso: EF − ES hacia delante, LF − LS hacia atrás (0 en el Inicio y el Fin, y en los sucesos).
   const stepDuration = (step) => (step.reveals.length === 2 ? Math.abs(step.reveals[1].value - step.reveals[0].value) : 0);
@@ -200,8 +222,21 @@
   // revelado (prior: casilla → valor de los pasos anteriores, como revealedMap(tr, k, true) de app.js) bastan.
   function diagnose(step, answers, prior) {
     const out = new Map();
-    if (!retries(step) || step.kind === 'level') return out;
+    if (!retries(step) || step.kind === 'level' || step.kind === 'critical') return out;
     const res = check(step, answers);
+    // F6f (B3): en las holguras, los números de los errores típicos los da el núcleo (step.traps); manda el primero que encaja.
+    if (step.kind === 'float' || step.kind === 'floats') {
+      for (const k of step.ask || []) {
+        if (res.get(k) !== 'wrong') continue;
+        const x = parseAnswer(answers.get(k));
+        const traps = (step.traps && step.traps[k]) || {};
+        const rv = step.reveals.find((r) => key(r) === k);
+        const eqx = (v) => v != null && Number.isFinite(x) && r2(x) === r2(v);
+        const code = FLOAT_DIAGS.find((c) => (c === 'offByOne' ? eqx(rv.value + 1) || eqx(rv.value - 1) : eqx(traps[c])));
+        if (code) out.set(k, code);
+      }
+      return out;
+    }
     const eq = (a, b) => Number.isFinite(a) && Number.isFinite(b) && r2(a) === r2(b);
     const num = (k) => { const v = parseAnswer(answers.get(k)); return v === null ? NaN : v; };
     const terms = (step.formula && step.formula.terms) || [];
@@ -257,6 +292,7 @@
     const out = new Map();
     if (step.rule) { out.set(RULE_ACTS, new Set(step.rule.acts)); out.set(RULE_COUNT, f(step.rule.dummies.length)); }
     if (step.kind === 'level') out.set(LEVEL_ACTS, new Set(step.acts));
+    if (step.kind === 'critical' && step.acts) out.set(CRIT_ACTS, new Set(step.acts));
     if (step.kind === 'progAct') {
       out.set(PROG_START, step.prog.start);
       out.set(PROG_DUMMIES, new Set(step.prog.preds.filter((x) => x.how === 'dummy').map((x) => x.act)));
@@ -276,10 +312,13 @@
     return c;
   }
 
-  const hasPrediction = (step) => !!step && (step.kind === 'progAct' || step.kind === 'level' || !!step.rule || (step.kind === 'm0Frag' && !!step.fields)
+  // F6f (revisión, F1): un paso de holgura sin ejemplo (todas valen lo mismo que la de antes) no pregunta nada.
+  const hasPrediction = (step) => !!step && !(Array.isArray(step.ask) && !step.ask.length)
+    && (step.kind === 'progAct' || step.kind === 'level' || (step.kind === 'critical' && !!step.acts && step.acts.length > 0)
+    || !!step.rule || (step.kind === 'm0Frag' && !!step.fields)
     || (!!step.reveals && step.reveals.length > 0));
 
-  const api = { BF_CHAIN, BF_AT, LEVEL_ACTS, levelDiff, check, summary, retries, diagnose, stepDuration, answersOf, key, parseAnswer, hasPrediction, ruleDiff, progDiff, m0Diff, M0_GIVES, M7_PATH, GPR_CLS, CT_SET, RS_PICK, RS_START, RS_SET, GPR_CLASSES, RULE_ACTS, RULE_COUNT, PROG_START, PROG_DUMMIES, PROG_STARTS };
+  const api = { BF_CHAIN, BF_AT, LEVEL_ACTS, levelDiff, CRIT_ACTS, critDiff, FLOAT_DIAGS, check, summary, retries, diagnose, stepDuration, answersOf, key, parseAnswer, hasPrediction, ruleDiff, progDiff, m0Diff, M0_GIVES, M7_PATH, GPR_CLS, CT_SET, RS_PICK, RS_START, RS_SET, GPR_CLASSES, RULE_ACTS, RULE_COUNT, PROG_START, PROG_DUMMIES, PROG_STARTS };
   root.PNL = root.PNL || {};
   root.PNL.predict = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

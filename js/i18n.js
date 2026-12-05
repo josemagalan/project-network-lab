@@ -43,6 +43,9 @@
         formula: 'Fórmula', dummiesN: '{n} ficticias', dummiesOne: '1 ficticia', dummiesNone: 'sin ficticias',
         pertHint: 'Cada círculo es un suceso con su número; a su lado, el tiempo temprano y el tardío. Las flechas discontinuas son ficticias.',
         succHint: 'Las reglas de los conjuntos se aplican sobre esta tabla; la última columna dice qué papel tiene cada actividad en la regla del paso.',
+        // F6f (A2, B2).
+        succSetHint: 'Hasta numerarlos, cada suceso se nombra por su conjunto de posteriores.',
+        floatHint: 'Pulsa una actividad para ver sus cálculos.',
         label: 'Vista', net: 'Red', matrix: 'Matriz', asTable: 'Ver como tabla', hideTable: 'Ocultar la tabla',
         matrixHint: 'Fila: actividad · columna: su predecesora · celda: duración de la predecesora',
         matrixCorner: 'Actividad (fila) / predecesora (columna)',
@@ -83,6 +86,8 @@
         formula: 'Formula', dummiesN: '{n} dummies', dummiesOne: '1 dummy', dummiesNone: 'no dummies',
         pertHint: 'Each circle is an event with its number; next to it, its early and late times. Dashed arrows are dummies.',
         succHint: 'The set rules are applied to this table; the last column says what role each activity plays in this step’s rule.',
+        succSetHint: 'Until they are numbered, each event is named by its set of successors.',
+        floatHint: 'Select an activity to see its calculations.',
         label: 'View', net: 'Network', matrix: 'Matrix', asTable: 'Show as a table', hideTable: 'Hide the table',
         matrixHint: 'Row: activity · column: its predecessor · cell: duration of the predecessor',
         matrixCorner: 'Activity (row) / predecessor (column)',

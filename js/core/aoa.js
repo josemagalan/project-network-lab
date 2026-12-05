@@ -216,13 +216,14 @@
   }
 
   // Traza de la red PERT (plan §3): construcción y, si hay duraciones, cálculo sobre sucesos y holguras de ROY.
+  // F6f (A2): «colocar» en dos pasos: los sucesos (con las ficticias de las reglas) y después las actividades.
   function trace(net, p, solution) {
     const ruleStep = (kind, rule) => {
       const ds = net.dummies.filter((x) => x.rule === rule);
       return { kind, reveals: [], rule: { acts: [...new Set(ds.flatMap((x) => x.because))].sort(byId), dummies: ds.map((x) => x.name) } };
     };
     const steps = [{ kind: 'succTable', reveals: [] }, ruleStep('ruleEqual', 'equal'), ruleStep('ruleContained', 'contained'),
-      ruleStep('ruleShared', 'shared'), { kind: 'place', reveals: [] }, { kind: 'number', reveals: [] }];
+      ruleStep('ruleShared', 'shared'), { kind: 'placeEvents', reveals: [] }, { kind: 'placeActs', reveals: [] }, { kind: 'number', reveals: [] }];
     if (p.activities.some((a) => a.d === null)) return steps;   // solo estructura (ejercicios 1–3)
     const s = solution || C.solve(p);
     const t = times(net, s);
@@ -241,8 +242,12 @@
     }
     steps.push({ kind: 'eventSlack', reveals: net.events.map((ev) => ({ event: ev.n, field: 'slack', value: t.slack[ev.n] })) });
     const order = [...p.activities.map((a) => a.id)].sort(byId);
-    steps.push({ kind: 'floats', reveals: order.flatMap((a) => C.FLOATS.map((f) => ({ act: a, field: f, value: s.floats[a][f] }))) });
-    steps.push({ kind: 'critical', reveals: [] });
+    // F6f (C1, C3): el ejemplo de las holguras (sus cuatro, lo que se pregunta) y las actividades críticas.
+    const ex = C.floatShowcase(s.floats);
+    const ask = C.FLOATS.map((f) => `${ex}.${f}`);
+    steps.push({ kind: 'floats', reveals: order.flatMap((a) => C.FLOATS.map((f) => ({ act: a, field: f, value: s.floats[a][f] }))),
+      example: ex, ask, traps: s.traps ? Object.fromEntries(C.FLOATS.map((f) => [`${ex}.${f}`, s.traps[ex][f]])) : {} });
+    steps.push({ kind: 'critical', reveals: [], acts: [...s.critical].sort(byId) });
     return steps;
   }
 

@@ -882,7 +882,8 @@
     q.set('step', String(s.step));
     // F6c (E2): con los pasos de nivel, un paso ≥ 1 de la traza ROY lleva la marca rl=1 (sin ella, es de antes).
     // (También en la PERT, aunque no cambie: un enlace nuevo que pase de graph=aoa a aon no se toma por uno de antes.)
-    if ((!s.v || s.v === 'route' || s.v === 'work') && s.step >= 1) q.set('rl', '1');
+    // F6f (A4): en la PERT, rl=2 (colocar en dos pasos); rl=2 vale también como rl=1 para la ROY.
+    if ((!s.v || s.v === 'route' || s.v === 'work') && s.step >= 1) q.set('rl', s.graph === 'aoa' ? '2' : '1');
     q.set('view', s.view);
     if (s.lang) q.set('lang', s.lang);
     q.set('nota', s.nota);

@@ -137,6 +137,11 @@ table.data th, table.data td { padding: 5px 6px; text-align: center; border-top:
 table.data thead th { border-top: 0; color: var(--muted); }
 table.data th[scope="row"] { text-align: left; }
 table.data tr.crit { color: var(--critical-text); font-weight: 600; }
+/* F6f (B1, B2): la fila de una actividad del ejemplo y la elegida; el id es un botón que abre el desglose. */
+table.data tr.fl-ex { background: var(--accent-soft); }
+table.data tr.sel { background: var(--select-soft); box-shadow: inset 3px 0 0 var(--select); }
+table.data th button.link { background: none; border: 0; padding: 2px 0; color: var(--accent); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+table.data tr.crit th button.link { color: var(--critical-text); }
 /* D1: la tabla de precedencias de la ruta guiada ROY (paso 1, sola; paso 2, a la izquierda de la red; encima con poco ancho). */
 .prec-wrap { display: flex; gap: 16px; align-items: flex-start; }
 .prec-wrap.prec-step { gap: 24px; padding: 4px 0; }
@@ -304,6 +309,8 @@ table.scheme-tab .hl { color: var(--select); }
 .net .ev.crit circle { stroke: var(--critical); stroke-width: 2.6; }
 .net .ev.active circle { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 3; }
 .net .ev .nid { text-anchor: middle; font-size: 14px; font-weight: 700; fill: var(--ink); }
+/* F6f (A2): el conjunto de posteriores encima de cada suceso sin numerar. */
+.net .ev .evset { text-anchor: middle; font-size: 12px; fill: var(--ink); font-family: var(--mono); paint-order: stroke; stroke: var(--card); stroke-width: 4px; stroke-linejoin: round; }
 .net .tbox rect { fill: var(--card); stroke: var(--edge); }
 .net .tbox line { stroke: var(--edge); }
 .net .tbox text { text-anchor: middle; font-size: 12px; font-weight: 600; fill: var(--ink); }
@@ -312,6 +319,11 @@ table.scheme-tab .hl { color: var(--select); }
 table.succ { table-layout: fixed; width: 100%; }
 table.succ th:nth-child(1) { width: 20%; } table.succ th:nth-child(2) { width: 32%; }
 table.succ tr.sup { background: var(--accent-soft); }
+/* F6f (A1): las ficticias de la regla con su origen y su destino, debajo de la tabla de posteriores. */
+.rule-dummies { margin-top: 10px; font-size: 15px; }
+.rule-dummies .eyebrow { margin: 0 0 4px; }
+.rule-dummies ul { margin: 0 0 6px; padding-left: 20px; }
+.rule-dummies ul.prev { color: var(--muted); font-size: 14px; }
 table.succ tr.sub, table.succ tr.share, table.succ tr.equal { background: var(--select-soft); }
 table.arcs tr.sel { background: var(--select-soft); }
 /* Botones de la tabla de arcos: parecen enlaces, con el color del tema (sin el fondo del sistema, T023). */
@@ -373,6 +385,25 @@ table.arcs button.link { background: none; border: 0; padding: 2px 0; color: var
 .prog-start label { min-height: 34px; }
 .formula.prose { font-family: var(--font); font-size: 15px; line-height: 1.5; display: flex; flex-direction: column; gap: 6px; }
 .formula.prose p { margin: 0; }
+/* F6f (B1, C1): los ejemplos con números debajo de la fórmula general; (B2) el desglose de la tarjeta de selección. */
+/* Debajo de la red, a todo el ancho (cada línea cabe entera); al proyectar, en la franja, dentro de la fórmula. */
+.float-ex { margin: 6px 0 4px; }
+.float-ex .ex-head, .float-ex .ex-note, .sel-floats-head { font-family: var(--font); font-size: 15px; line-height: 1.45; margin: 6px 0 2px; }
+.float-ex .ex-head { font-weight: 700; }
+.float-ex .ex-note { margin: 0 0 6px; }
+.float-ex .ex-line { font-family: var(--mono); font-size: 14.5px; font-weight: 600; }
+.float-ex .fseg, .sel-floats .fseg { display: inline-block; max-width: 100%; white-space: pre-wrap; }
+#floatEx { background: var(--accent-soft); border-radius: 8px; padding: 6px 12px; }
+.formula .float-ex { display: none; }
+body.projecting .formula .float-ex { display: block; }
+body.projecting #floatEx { display: none; }
+/* F6f (A3): la tarjeta del dibujo actividad a actividad, compacta, debajo de la red. */
+.prog-alt { margin: 6px 0; }
+.prog-alt p { margin: 0; }
+body.projecting #progAlt { display: none; }
+.sel-floats { margin: 4px 0 8px; font-size: 14px; }
+.sel-info .sel-floats-head, .sel-info .sel-floats { flex: 1 1 100%; margin: 0; }
+.sel-info .sel-floats-head { font-weight: 700; }
 .predict input[type="radio"] { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
 .predict .prog-start label { font-family: var(--font); }
 .predict .prog-start { flex-direction: column; }

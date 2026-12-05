@@ -120,7 +120,9 @@ test('F5k K6 · sin la parte «Holguras», o con «Tiempos» y «Holguras» comp
   // delante con TCL); lo demás, igual que con b842290 (comprobado por partes). Renovada en la revisión de la F6a: frente a
   // 3ca2143, solo las reglas ROY de la rúbrica, las líneas de la red del alumno y las hojas «Sobre tu red PERT».
   // F6c: renovada; sin los pasos de nivel de la traza ROY (y sin rl=1) sale la de antes (comprobado).
-  assert.equal(H.digest('hex'), '5f022739c475a32a376efb077efaeaa09ea4681a311066352fcf3a7c29f51502');
+  // F6f: renovada; cambian solo los datos internos de la traza y de la solución que van dentro de los documentos (colocar en
+  // dos pasos, ejemplos, preguntas y errores típicos de las holguras, rawIF y traps); sin ellos sale la de antes (comprobado).
+  assert.equal(H.digest('hex'), '8dc8bc6e8f6bd64229b2cdc1e56c9b1630d12a37b9da560c9974297f77789815');
 });
 
 test('F5k K6 · core/grade sin la opción del examen corrige como siempre (Ejercicios y Moodle): sin «floats», las marcas contra la solución', () => {

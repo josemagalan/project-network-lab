@@ -33,6 +33,102 @@
     return nota === 'es' ? I.t(lang, `formulaEs.${f}`) : relabel(I.t(lang, `formula.${f}`), nota);
   }
 
+  // ---------- F6f (B1, B2, C1): holguras con números ----------
+
+  // Las piezas de las fórmulas de una actividad: sus sucesoras y predecesoras de la red ROY (el fin y el inicio si no tiene).
+  function floatParts(a, ctx) {
+    const { lang, nota, solution, project } = ctx;
+    const N = I.notation(nota);
+    const tm = solution.times;
+    const nm = (id) => nodeName(lang, id);
+    const num = (v) => fmt(lang, v);
+    const succ = (project.succs[a] || []).length ? project.succs[a] : [END];
+    const pred = (project.preds[a] || []).length ? project.preds[a] : [START];
+    const LFof = (id) => (id === START ? 0 : tm[id].LF);
+    const group = (op, ids, f, val) => (ids.length === 1 ? { sym: `${N[f]}(${nm(ids[0])})`, num: num(val(ids[0])) }
+      : { sym: `${op} { ${ids.map((x) => `${N[f]}(${nm(x)})`).join(', ')} }`, num: `${op} { ${ids.map((x) => num(val(x))).join(', ')} }` });
+    const min = lang === 'es' ? 'mín' : 'min';
+    const max = lang === 'es' ? 'máx' : 'max';
+    return { N, num, nm, succ, pred, min, max, d: project.activities.find((x) => x.id === a).d, ES: tm[a].ES, LF: tm[a].LF,
+      sES: group(min, succ, 'ES', (x) => tm[x].ES), pLF: group(max, pred, 'LF', LFof) };
+  }
+
+  /** La línea de una holgura de a con los nombres y los números: «HL(C) = tᵢ(G) − tᵢ(C) − d(C) = 3 − 0 − 2 = 1». */
+  function floatLine(a, f, ctx) {
+    const P = floatParts(a, ctx);
+    const { N, num } = P;
+    const v = num(ctx.solution.floats[a][f]);
+    const tail = (sym, nums) => `${N[f]}(${a}) = ${sym} = ${nums} = ${v}`;
+    if (f === 'TF') return tail(`${N.LF}(${a}) − ${N.ES}(${a}) − d(${a})`, `${num(P.LF)} − ${num(P.ES)} − ${num(P.d)}`);
+    if (f === 'FF') return tail(`${P.sES.sym} − ${N.ES}(${a}) − d(${a})`, `${P.sES.num} − ${num(P.ES)} − ${num(P.d)}`);
+    if (f === 'IF') return tail(`${P.max}(0, ${P.sES.sym} − ${P.pLF.sym} − d(${a}))`, `${P.max}(0, ${P.sES.num} − ${P.pLF.num} − ${num(P.d)})`);
+    return tail(`${N.LF}(${a}) − ${P.pLF.sym} − d(${a})`, `${num(P.LF)} − ${P.pLF.num} − ${num(P.d)}`);
+  }
+
+  /** Qué dice el ejemplo e (su caso, de core/cpm.floatExamples) en palabras. */
+  function floatNote(e, f, ctx) {
+    const { lang, solution, unit } = ctx;
+    const t = (k, p) => I.t(lang, k, p);
+    const P = floatParts(e.act, ctx);
+    const F = solution.floats[e.act];
+    const v = P.num(F[f]);
+    const real = (ids) => I.list(lang, ids.filter((x) => x !== START && x !== END).map(P.nm));
+    const p = { act: e.act, v, unit, tf: P.num(F.TF), succs: real(P.succ), preds: real(P.pred) };
+    // Revisión F3: con una sola predecesora, el verbo en singular; F11: sin unidad, sin espacio doble; el signo menos, «−».
+    const one = P.pred.filter((x) => x !== START).length === 1 ? 'One' : '';
+    const tt = (k, q) => t(k, q).replace(/ {2,}/g, ' ').replace(/ ([.,])/g, '$1');
+    if (f === 'TF') return tt(e.kind === 'zero' ? 'floatEx.tfZero' : 'floatEx.tfMax', p);
+    if (f === 'FF') return tt(e.kind === 'less' ? 'floatEx.ffLess' : 'floatEx.ffSame', p);
+    if (f === 'IF') {
+      const raw = solution.rawIF ? solution.rawIF[e.act] : F.IF;
+      const base = tt(e.kind === 'less' ? `floatEx.ifLess${one}` : 'floatEx.ifSame', p);
+      return raw < 0 ? `${base} ${t('floatEx.ifNeg', { raw: P.num(raw).replace('-', '−') })}` : base;
+    }
+    return tt(e.kind === 'less' ? `floatEx.sfLess${one}` : 'floatEx.sfSame', p);
+  }
+
+  /** Las holguras ya reveladas de a con su cálculo (tarjeta de selección, B2 y C2): [] si no hay ninguna. */
+  function floatBreakdown(a, ctx, revealed) {
+    if (!ctx.solution || !ctx.solution.floats[a]) return [];
+    return ['TF', 'FF', 'IF', 'SF'].filter((f) => revealed.has(`${a}.${f}`)).map((f) => floatLine(a, f, ctx));
+  }
+
+  // ---------- F6f (A1, A2): los sucesos antes de numerar ----------
+
+  // Qué actividad termina en un suceso (el de identidad se nombra por ella).
+  const endsAt = (net, n) => net.arcs.filter((e) => e.to === n).map((e) => e.act);
+
+  /** El rótulo de un suceso sin numerar en el dibujo: su conjunto de posteriores; el de identidad, «fin de X». */
+  function eventSet(lang, ev, net) {
+    if (ev.kind === 'start' || ev.kind === 'end') return '';
+    if (ev.kind === 'identity' || !ev.set || !ev.set.length) return I.t(lang, 'pertNarr.evShortIdentity', { act: I.list(lang, endsAt(net, ev.n)) });
+    return `{ ${ev.set.join(', ')} }`;
+  }
+
+  // «del suceso de { E, F, G }» / «al suceso inicial»… (dir: 'from' o 'to').
+  function evPhrase(lang, net, n, dir) {
+    const ev = net.events.find((e) => e.n === n);
+    const k = ev.kind === 'start' ? 'start' : ev.kind === 'end' ? 'end' : ev.kind === 'identity' || !ev.set || !ev.set.length ? 'identity' : 'set';
+    return I.t(lang, `pertNarr.ev${dir === 'from' ? 'From' : 'To'}.${k}`, { set: k === 'set' ? `{ ${ev.set.join(', ')} }` : '', act: I.list(lang, endsAt(net, n)) });
+  }
+
+  /** Las ficticias de las reglas hasta el paso (A1): [{ name, text, current }], las del paso con current. */
+  function ruleDummies(step, ctx) {
+    const { lang, net } = ctx;
+    if (!net || !step || !step.rule) return [];
+    const tr = net.trace;
+    const k = tr.indexOf(step);
+    const upto = tr.slice(0, k + 1).filter((s) => s.rule);
+    return upto.flatMap((s) => s.rule.dummies.map((name) => {
+      const d = net.dummies.find((x) => x.name === name);
+      const from = evPhrase(lang, net, d.from, 'from');
+      const to = evPhrase(lang, net, d.to, 'to');
+      const text = d.represents.length ? I.t(lang, 'pertNarr.ruleDummy', { name, from, to, precs: I.list(lang, d.represents.map(([a, b]) => `${a} → ${b}`)) })
+        : I.t(lang, 'pertNarr.ruleDummyEqual', { name, from, to, acts: I.list(lang, d.because) });
+      return { name, text, current: s === step };
+    }));
+  }
+
   function narrate(step, ctx) {
     const { lang, nota, solution, project, unit } = ctx;
     // ctx.hide: modo predicción sin comprobar; el texto dice qué se calcula, no quién manda ni el resultado.
@@ -101,6 +197,15 @@
         const f = step.float;
         out.title = t('steps.float', { name: t('floatName.' + f) });
         out.text = t('floatNarr.' + f);
+        // F6f (B1, B3): al predecir, qué actividades se calculan; si no, los ejemplos con sus números.
+        const exs = step.examples || [];
+        const fname = (x) => { const v = t('floatName.' + x); return lang === 'en' ? v.toLowerCase() : v; };
+        if (ctx.hide && exs.length) out.text += ` ${t('floatHidden', { name: fname(f), acts: I.list(lang, exs.map((e) => e.act)) })}`;
+        else if (step.examples) {
+          const prev = { FF: 'TF', IF: 'FF', SF: 'TF' }[f];
+          out.examples = exs.map((e) => ({ act: e.act, line: floatLine(e.act, f, ctx), note: floatNote(e, f, ctx) }));
+          out.exHead = exs.length ? t('floatEx.head') : (prev ? t('floatEx.allSame', { prev: fname(prev) }) : '');
+        }
         out.lines.push(`${N[f]} = ${formula(f, lang, nota)}`);
         break;
       }
@@ -109,6 +214,7 @@
         out.title = t('steps.critical');
         const total = solution.criticalCount;
         out.text = total === 1 ? t('narr.critical', { path: cps[0].acts.join(' → ') }) : t('narr.criticalMany', { n: total });
+        if (ctx.hide && step.acts) out.text = t('critHidden');   // F6f (B4): al predecir, sin el camino
         const shown = cps.slice(0, SHOWN_PATHS);
         for (const cp of shown) out.lines.push(`${cp.acts.join(' → ')} = ${num(cp.length)} ${unit}`);
         if (total > shown.length) out.lines.push(t('results.criticalMore', { n: total - shown.length }));
@@ -141,9 +247,10 @@
       return out;
     }
     switch (step.kind) {
-      case 'succTable': case 'place': case 'number': {
+      case 'succTable': case 'placeEvents': case 'placeActs': case 'number': {
         out.title = t(`pertSteps.${step.kind}`);
-        out.text = t(`pertNarr.${step.kind}`, { f: net ? net.dummies.length : 0 });
+        const f = net ? net.dummies.length : 0;
+        out.text = t(`pertNarr.${step.kind === 'placeEvents' && !f ? 'placeEventsNone' : step.kind}`, { f, n: net ? net.events.length : 0 });
         if (step.kind === 'number' && net && net.trace[net.trace.length - 1] === step) out.text += ` ${t('pertNarr.numberEnd')}`;
         break;
       }
@@ -189,6 +296,14 @@
         out.title = t('pertSteps.floats');
         out.text = t('pertNarr.floats') + (nota === 'es' ? ` ${t('pertNarr.floatsNote')}` : '');
         for (const f of ['TF', 'FF', 'IF', 'SF']) out.lines.push(`${N[f]} = ${formula(f, lang, nota)}`);
+        // F6f (C1): una actividad de ejemplo con sus cuatro holguras (al predecir, se piden).
+        if (step.example && ctx.solution) {
+          if (ctx.hide) out.text += ` ${t('floatHiddenPert', { act: step.example })}`;
+          else {
+            out.exHead = t('floatEx.pert', { act: step.example });
+            out.examples = ['TF', 'FF', 'IF', 'SF'].map((f) => ({ act: step.example, line: floatLine(step.example, f, ctx), note: '' }));
+          }
+        }
         break;
       }
       default: break;
@@ -566,7 +681,8 @@
     return out;
   }
 
-  const api = { narrate, m0Table, relabel, nodeName, fmt, selection, dummyCount, diagnosis, cmpCard, cmpMin, retoResult, SHOWN_PATHS };
+  const api = { narrate, m0Table, relabel, nodeName, fmt, selection, dummyCount, diagnosis, cmpCard, cmpMin, retoResult, SHOWN_PATHS,
+    floatLine, floatNote, floatBreakdown, eventSet, ruleDummies };
   root.PNL = root.PNL || {};
   root.PNL.narrate = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

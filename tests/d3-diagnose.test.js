@@ -34,13 +34,13 @@ const bwd = (tr, act) => at(tr, (s) => s.kind === 'backward' && s.act === act);
 const evF = (n) => at(pert, (s) => s.kind === 'eventForward' && s.event === n);
 const evB = (n) => at(pert, (s) => s.kind === 'eventBackward' && s.event === n);
 
-test('D3 T001 · retries: solo las pasadas de la red ROY y de la PERT (y, desde la F6c, los pasos de nivel)', () => {
+test('D3 T001 · retries: solo las pasadas de la red ROY y de la PERT (y, desde la F6c, los pasos de nivel; desde la F6f, holguras y camino crítico)', () => {
   const kinds = (tr) => [...new Set(tr.filter((s) => Pr.retries(s)).map((s) => s.kind))].sort();
-  assert.deepEqual(kinds(roy), ['backward', 'forward', 'level']);
-  assert.deepEqual(kinds(pert), ['eventBackward', 'eventForward']);
-  for (const s of [...roy, ...pert]) if (!['forward', 'backward', 'eventForward', 'eventBackward', 'level'].includes(s.kind)) assert.equal(Pr.retries(s), false, s.kind);
+  assert.deepEqual(kinds(roy), ['backward', 'critical', 'float', 'forward', 'level']);
+  assert.deepEqual(kinds(pert), ['critical', 'eventBackward', 'eventForward', 'floats']);
+  for (const s of [...roy, ...pert]) if (!['forward', 'backward', 'eventForward', 'eventBackward', 'level', 'float', 'floats', 'critical'].includes(s.kind)) assert.equal(Pr.retries(s), false, s.kind);
   assert.equal(Pr.retries(null), false);
-  assert.equal(Pr.retries({ kind: 'float', reveals: [{ act: 'A', field: 'TF', value: 1 }] }), false);
+  assert.equal(Pr.retries({ kind: 'float', reveals: [{ act: 'A', field: 'TF', value: 1 }] }), true, 'F6f (B3)');
   // Un paso de otra pestaña con el mismo nombre de campo, sin traza de pasadas, tampoco.
   assert.equal(Pr.retries({ kind: 'gprForward', reveals: [{ act: 'A', field: 'ES', value: 0 }] }), false);
 });

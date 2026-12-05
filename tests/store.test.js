@@ -119,15 +119,15 @@ test('F2a: los ejemplos solo de estructura solo se abren en PERT', () => {
 
 test('F2a: paso equivalente al cambiar de red (plan §4)', () => {
   const roy = ['table', 'build', 'forward', 'forward', 'backward', 'backward', 'float', 'critical', 'gantt'].map((kind) => ({ kind }));
-  const pert = ['succTable', 'ruleEqual', 'ruleContained', 'ruleShared', 'place', 'number', 'eventForward', 'eventBackward', 'eventSlack', 'floats', 'critical'].map((kind) => ({ kind }));
+  const pert = ['succTable', 'ruleEqual', 'ruleContained', 'ruleShared', 'placeEvents', 'placeActs', 'number', 'eventForward', 'eventBackward', 'eventSlack', 'floats', 'critical'].map((kind) => ({ kind }));
   assert.equal(S.equivalentStep(roy, 0, pert), 0);
   assert.equal(S.equivalentStep(roy, 1, pert), 0);
   assert.equal(S.equivalentStep(roy, 3, pert), 0, 'a mitad de la pasada hacia delante');
-  assert.equal(S.equivalentStep(roy, 5, pert), 10, 'todos los tiempos revelados → camino crítico');
-  assert.equal(S.equivalentStep(roy, 8, pert), 10);
+  assert.equal(S.equivalentStep(roy, 5, pert), 11, 'todos los tiempos revelados → camino crítico');
+  assert.equal(S.equivalentStep(roy, 8, pert), 11);
   assert.equal(S.equivalentStep(pert, 3, roy), 0);
   assert.equal(S.equivalentStep(pert, 6, roy), 0);
-  assert.equal(S.equivalentStep(pert, 7, roy), 7);
+  assert.equal(S.equivalentStep(pert, 8, roy), 7);
   assert.equal(S.equivalentStep(pert, 10, roy), 7);
 });
 

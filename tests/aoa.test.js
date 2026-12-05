@@ -250,7 +250,7 @@ test('AC5: la traza PERT tiene el orden de pasos del plan y un paso por suceso h
   const net = A.build(p);
   const kinds = net.trace.map((st) => st.kind);
   const N = net.events.length;
-  assert.deepEqual(kinds, ['succTable', 'ruleEqual', 'ruleContained', 'ruleShared', 'place', 'number',
+  assert.deepEqual(kinds, ['succTable', 'ruleEqual', 'ruleContained', 'ruleShared', 'placeEvents', 'placeActs', 'number',
     ...Array(N).fill('eventForward'), ...Array(N).fill('eventBackward'), 'eventSlack', 'floats', 'critical']);
   assert.deepEqual(net.trace.filter((st) => st.kind === 'eventForward').map((st) => st.event), net.events.map((e) => e.n));
   assert.deepEqual(net.trace.filter((st) => st.kind === 'eventBackward').map((st) => st.event), net.events.map((e) => e.n).reverse());
@@ -304,6 +304,6 @@ test('AC10: el paso de holguras de actividad revela las cuatro de ROY; Ejercicio
 test('las tablas solo de estructura terminan la traza en la numeración', () => {
   for (const id of ['ej1', 'ej2', 'ej3']) {
     const kinds = A.build(loadEx(id)).trace.map((st) => st.kind);
-    assert.deepEqual(kinds, ['succTable', 'ruleEqual', 'ruleContained', 'ruleShared', 'place', 'number'], id);
+    assert.deepEqual(kinds, ['succTable', 'ruleEqual', 'ruleContained', 'ruleShared', 'placeEvents', 'placeActs', 'number'], id);
   }
 });

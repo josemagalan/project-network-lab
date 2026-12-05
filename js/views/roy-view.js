@@ -179,7 +179,9 @@
           .append('title').text(`${ctx.shade.label}: ${ctx.shade.fmt(v)}`);
         continue;
       }
-      const active = !!step && (step.act === id || (step.kind === 'level' && !ctx.hide && step.acts.includes(id)));
+      // F6f (B1): en un paso de holgura, las actividades del ejemplo (también al predecir: son las que se calculan).
+      const active = !!step && (step.act === id || (step.kind === 'level' && !ctx.hide && step.acts.includes(id))
+        || (step.kind === 'float' && !!step.examples && step.examples.some((e) => e.act === id)));
       const cls = `box${active ? ' active' : ''}${!active && crit.has(id) ? ' crit' : ''}${ctx.selected === id || (ctx.marked && ctx.marked.has(id)) ? ' sel' : ''}`;
       gg.attr('class', 'node');
       if (ctx.onSelect) gg.style('cursor', 'pointer').on('click', () => ctx.onSelect(id));

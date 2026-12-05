@@ -67,10 +67,10 @@ test('una clave inexistente devuelve la propia clave (visible en las pruebas) y 
 
 test('F2a: cada tipo de paso PERT tiene título y narración en los dos idiomas', () => {
   for (const lang of I.languages) {
-    for (const k of ['succTable', 'ruleEqual', 'ruleContained', 'ruleShared', 'place', 'number', 'eventForward', 'eventBackward', 'eventSlack', 'floats']) {
+    for (const k of ['succTable', 'ruleEqual', 'ruleContained', 'ruleShared', 'placeEvents', 'placeActs', 'number', 'eventForward', 'eventBackward', 'eventSlack', 'floats']) {
       assert.ok(I.dict[lang].pertSteps[k], `${lang}.pertSteps.${k}`);
     }
-    for (const k of ['succTable', 'ruleEqual', 'ruleEqualNone', 'ruleContained', 'ruleContainedNone', 'ruleShared', 'ruleSharedNone', 'place', 'number', 'numberEnd',
+    for (const k of ['succTable', 'ruleEqual', 'ruleEqualNone', 'ruleContained', 'ruleContainedNone', 'ruleShared', 'ruleSharedNone', 'placeEvents', 'placeEventsNone', 'placeActs', 'number', 'numberEnd',
       'eventFirst', 'eventForward', 'eventForwardOne', 'eventForwardEnd', 'eventBackwardEnd', 'eventBackward', 'eventBackwardOne', 'eventSlack', 'floats',
       'ruleEqualHidden', 'ruleContainedHidden', 'ruleSharedHidden']) {
       assert.ok(I.dict[lang].pertNarr[k], `${lang}.pertNarr.${k}`);

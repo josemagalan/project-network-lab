@@ -15,8 +15,14 @@
     const t = (k, p) => G.i18n.t(lang, k, p);
     const crit = new Set(criticalOn ? solution.critical : []);
     const dur = Object.fromEntries(project.activities.map((a) => [a.id, a.d]));
-    const rows = solution.order.map((id) => h('tr', { class: crit.has(id) ? 'crit' : '' }, [
-      h('th', { scope: 'row' }, [id, crit.has(id) ? h('span', { class: 'sr-only' }, [` (${t('legend.critical')})`]) : null]),
+    // F6f (B1, B2): las actividades del ejemplo del paso (ctx.examples) resaltadas; con ctx.onSelect, cada fila se elige con
+    // un botón (el desglose de sus holguras).
+    const ex = new Set(ctx.examples || []);
+    const rowCls = (id) => [crit.has(id) ? 'crit' : '', ex.has(id) ? 'fl-ex' : '', ctx.selected === id ? 'sel' : ''].filter(Boolean).join(' ');
+    const head = (id) => (ctx.onSelect ? h('button', { type: 'button', class: 'link', 'data-sel': id, 'aria-pressed': String(ctx.selected === id),
+      'aria-label': t('sel.floatsSelect', { act: id }), onclick: () => ctx.onSelect(id) }, [id]) : id);
+    const rows = solution.order.map((id) => h('tr', { class: rowCls(id) }, [
+      h('th', { scope: 'row' }, [head(id), crit.has(id) ? h('span', { class: 'sr-only' }, [` (${t('legend.critical')})`]) : null]),
       h('td', {}, [numFmt(dur[id])]),
       // D1 (T005): con ctx.predCol («Ver como tabla»), las predecesoras de la tabla, junto a d.
       ctx.predCol ? h('td', {}, [(project.preds[id] || []).slice().sort((a, b) => a.localeCompare(b, 'en', { numeric: true })).join(', ') || '—']) : null,

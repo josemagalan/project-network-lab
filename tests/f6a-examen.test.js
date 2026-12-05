@@ -41,7 +41,9 @@ test('F6a A9 · con semilla y extras en el enlace, el enunciado (sin hojas para 
     'ep=pert-succ-minDummy&lv=easy&sd=13&ea=q', 'ep=tcl-read&lv=medium&sd=17&ea=inq', 'ep=disc-rep&lv=easy&sd=19&ea=n', 'ep=lag&lv=hard&sd=23&ea=q', 'ep=times-floats&ee=own&et=A,4;B,6;C,3,A;D,5,A%2C%20B&sd=29&ea=iq'];
   for (const lang of ['es', 'en']) for (const h of hashes) for (const d of docsOf(h, lang).docs) H.update(JSON.stringify([strip(d.student), d.solution, d.values]));
   // F6c: renovada; sin los pasos de nivel de la traza ROY (y sin rl=1) sale la de antes (comprobado).
-  assert.equal(H.digest('hex'), 'b3c5f7f1a82a88c4b9f9e29314bf55c6266174088c239734fbcc642bd413210c');
+  // F6f: renovada; cambian solo los datos internos de la traza y de la solución que van dentro de los documentos (colocar en
+  // dos pasos, ejemplos, preguntas y errores típicos de las holguras, rawIF y traps); sin ellos sale la de antes (comprobado).
+  assert.equal(H.digest('hex'), '8a97c1858cabbd7f09c2f46f1a0155d3f080408ed0e3034f3e6c4dd6c6740ae5');
 });
 
 // ---------- A1 y A3: la semilla en el enlace y el pie ----------

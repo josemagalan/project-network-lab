@@ -334,7 +334,7 @@
     if (old) old.remove();
     // F6c (E3): al final de la ruta ROY, el tramo «Tras M4» (los tiempos en la red PERT del mismo proyecto); al numerar los
     // sucesos de la PERT, el fin de M2 con sus dos salidas.
-    for (const id of ['nextPert', 'endM2']) { const o = $(id); if (o) o.remove(); }
+    for (const id of ['nextPert', 'endM2', 'progAlt']) { const o = $(id); if (o) o.remove(); }
     const routeOn = (!state.v || state.v === 'route') && state.view === 'net';
     const royOn = (!state.v || state.v === 'route') && (state.view === 'net' || state.view === 'matrix');   // revisión F8
     if (royOn && last && state.graph !== 'aoa' && (kind === 'gantt' || kind === 'critical') && model.solution) {
@@ -352,6 +352,16 @@
         h('p', { class: 'next-unc-title' }, [t('endM2.title')]),
         h('p', { class: 'small' }, [t('endM2.text')]),
         h('p', { class: 'end-m2-links' }, [h('a', { href: itHref('m3') }, [t('endM2.m3')]), h('a', { href: times }, [t('endM2.times')])])]));
+    }
+    // F6f (A3): al numerar los sucesos con las reglas, la otra forma de dibujarla (el dibujo actividad a actividad, paso 0).
+    if (routeOn && state.graph === 'aoa' && !prog() && tr && kind === 'number' && !predicting(tr[state.step])) {
+      const href = U.encode(Object.assign({}, U.defaults(), { v: 'route', ex: state.ex, t: state.t, mode: state.mode, graph: 'aoa', m: 'prog', step: 0,
+        lang: lang(), nota: state.nota, box: state.box, pred: state.pred }));
+      // Revisión F6: debajo de la red, en una sola tarjeta compacta (en el panel de la explicación no cabía en 1280×720 con el
+      // contador de ficticias de algunos ejemplos, y debajo del reproductor quedaba fuera de la pantalla).
+      const card = h('div', { class: 'next-unc prog-alt', id: 'progAlt' }, [h('p', {}, [
+        h('strong', {}, [t('pertNarr.progCardTitle')]), ' ', t('pertNarr.progCardText'), ' ', h('a', { href }, [t('pertNarr.progCardLink')])])]);
+      $('floatEx').after(card);
     }
     if (!(last && (kind === 'gantt' || kind === 'critical') && state.v === 'route' && state.ex === 'ej6' && !state.t)) return;
     const href = U.encode(Object.assign(U.defaults(), { v: 'unc', lang: state.lang, nota: state.nota, box: state.box, graph: state.graph }));
@@ -559,11 +569,11 @@
     const kind = tr[Math.min(state.step, tr.length - 1)].kind;
     return ['table', 'level', 'build'].includes(kind) ? 'm1' : ['forward', 'backward'].includes(kind) ? 'm3' : 'm4';
   }
-  // Primer paso de cada tramo de la ruta ROY (con la traza del proyecto) y de la PERT (las reglas siempre dan 6 pasos antes
-  // de los sucesos).
+  // Primer paso de cada tramo de la ruta ROY (con la traza del proyecto) y de la PERT (las reglas dan 7 pasos antes de los
+  // sucesos desde la F6f).
   function itHref(m) {
     const portal = { m0: 'v=m0&st=ej5&mm=route', m1: 'v=route&ex=ej6&step=1', m2: 'v=route&ex=ej6&step=0&graph=aoa', m3: 'v=route&ex=ej6&step=7',
-      m4: 'v=route&ex=ej6&step=31', pt: 'v=route&ex=ej6&step=6&graph=aoa', m5: 'v=unc&um=m5', m6: 'v=unc&um=m6', m7: 'v=unc&um=m7' };
+      m4: 'v=route&ex=ej6&step=31', pt: 'v=route&ex=ej6&step=7&graph=aoa&rl=2', m5: 'v=unc&um=m5', m6: 'v=unc&um=m6', m7: 'v=unc&um=m7' };
     const inRoute = (!state.v || state.v === 'route') && model && model.solution && ['m1', 'm2', 'm3', 'm4', 'pt'].includes(m);
     if (!inRoute) {
       const q = new URLSearchParams(portal[m]);
@@ -572,7 +582,9 @@
     }
     const rt = model.solution.trace;
     const first = (k) => Math.max(0, rt.findIndex((x) => x.kind === k));
-    const step = { m1: first('level') || 1, m2: 0, m3: first('forward'), m4: first('float'), pt: 6 }[m];
+    // F6f (A4): «Tras M4» empieza en el primer tiempo de suceso de la red PERT (7 con las reglas: dos pasos para colocar).
+    const ptStep = model.net && model.net.trace ? Math.max(0, model.net.trace.findIndex((x) => x.kind === 'eventForward')) : 7;
+    const step = { m1: first('level') || 1, m2: 0, m3: first('forward'), m4: first('float'), pt: ptStep }[m];
     return U.encode(Object.assign({}, U.defaults(), { v: 'route', ex: state.ex, t: state.t, mode: state.mode, graph: m === 'm2' || m === 'pt' ? 'aoa' : 'aon',
       step, lang: lang(), nota: state.nota, box: state.box, pred: state.pred, wi: state.wi }));
   }
@@ -715,7 +727,7 @@
     $('retoView').hidden = !retoOn;
     const ownView = cmpOn || retoOn || royRetoOn;
     $('side').hidden = ownView;
-    for (const id of ['netView', 'selInfo', 'altTable', 'resultsView', 'ganttView', 'matrixView']) if (ownView) $(id).hidden = true;
+    for (const id of ['netView', 'selInfo', 'altTable', 'resultsView', 'ganttView', 'matrixView', 'floatEx']) if (ownView) $(id).hidden = true;
     $('boxHint').parentNode.hidden = ownView;
     if (ownView) fxBtn('net');
     if (cmpOn) { $('methodLine').hidden = true; renderCompare(); return; }
@@ -727,7 +739,8 @@
     const hide = predicting(step);
     const revealed = revealedMap(tr, k, hide);
     const critIdx = tr.findIndex((s) => s.kind === 'critical');
-    const criticalOn = critIdx >= 0 && k >= critIdx;
+    // F6f (B4): mientras se predice el camino crítico, no se pinta.
+    const criticalOn = critIdx >= 0 && k >= critIdx && !(hide && k === critIdx);
     const ctx = { project: model.project, solution: sol, lay: model.lay, matrix: model.matrix, step, stepIndex: k, revealed,
       box: state.box, lang: lang(), nota: state.nota, criticalOn, numFmt, name: model.name, unit: model.unit, hide, net: model.net };
     const progOn = prog();
@@ -745,7 +758,7 @@
     $('btnAon').disabled = !sol;
     // Contador de ficticias (AC9): mientras se predicen las reglas no da números, para no adelantar la respuesta.
     // En el progresivo no hay paso «colocar»: la red se dibuja desde el primer paso de actividad.
-    const placeIdx = isPert ? tr.findIndex((s) => s.kind === (progOn ? 'progAct' : 'place')) : -1;
+    const placeIdx = isPert ? tr.findIndex((s) => s.kind === (progOn ? 'progAct' : 'placeEvents')) : -1;
     const countHidden = isPert && !!state.pred && k < placeIdx;
     const count = renderCounter(isPert && !progOn, countHidden);
     // Con min=1 y una red con menos ficticias que las reglas, las dos se ven juntas (y no la ROY de al lado).
@@ -791,8 +804,11 @@
     } else if (isPert) {
       const holder = side ? sideBySide() : $('netView');
       if (progOn && k < placeIdx) G.pertView.predTable(holder, pctx);
-      else if (k < placeIdx) G.pertView.succTable(holder, pctx); else G.pertView.render(holder, pctx);
-      $('boxHint').textContent = progOn ? t('cmp.progHint') : t(side ? 'view.sideHint' : (k < placeIdx ? 'view.succHint' : 'view.pertHint'));
+      else if (k < placeIdx) { G.pertView.succTable(holder, pctx); if (step.rule && !side) ruleDummyList(holder, step, ctx, hide); } else G.pertView.render(holder, pctx);
+      const setHint = !progOn && !side && (step.kind === 'placeEvents' || step.kind === 'placeActs');
+      const floatHint = !progOn && !side && (step.kind === 'floats' || step.kind === 'critical');
+      // Revisión F9: en las holguras y el camino crítico, «Pulsa una actividad…» se añade a la explicación de la red.
+      $('boxHint').textContent = progOn ? t('cmp.progHint') : setHint ? t('view.succSetHint') : `${t(side ? 'view.sideHint' : (k < placeIdx ? 'view.succHint' : 'view.pertHint'))}${floatHint ? ` ${t('view.floatHint')}` : ''}`;
       const pertFx = k < placeIdx ? null : 'pert';
       fxBtn(side ? 'sp' : 'net', pertFx, svgIn(holder), (c) => G.pertView.render(c, Object.assign({}, pctx, FX_BLANK)));
       if (side) {
@@ -807,15 +823,21 @@
       fxBtn('net');
     } else {
       if (precOn) precBuild(royCtx(ctx)); else if (state.view === 'net') G.royView.render($('netView'), royCtx(ctx)); else G.matrixView.render($('matrixView'), ctx);
-      $('boxHint').textContent = state.view === 'matrix' ? t('view.matrixHint') : `${precOn ? `${t('prec.hover')} ` : ''}${NR.relabel(t(`view.boxHint${state.box}`), state.nota)}`;
+      // F6f (B2): en las holguras, el camino crítico y el Gantt, pulsar una actividad da sus cálculos.
+      const floatHint = state.view === 'net' && ['float', 'critical', 'gantt'].includes(step.kind);
+      $('boxHint').textContent = state.view === 'matrix' ? t('view.matrixHint') : `${precOn ? `${t('prec.hover')} ` : ''}${NR.relabel(t(`view.boxHint${state.box}`), state.nota)}${floatHint ? ` ${t('view.floatHint')}` : ''}`;
       fxBtn('net', state.view === 'net' ? 'roy' : null, svgIn($('netView')), (c) => G.royView.render(c, Object.assign({}, ctx, FX_BLANK)));
     }
 
-    renderSelInfo((isPert && k < placeIdx && !minOn) || (precOn && step.kind === 'table') ? null : selInfo);
+    // F6f (B2, C2): con holguras ya reveladas, la tarjeta de la actividad elegida lleva su cálculo.
+    const selFloats = selected && !progOn ? NR.floatBreakdown(selected, ctx, revealed) : [];
+    const selShown = selFloats.length ? Object.assign({ title: selected, text: '', learn: null }, selInfo || {}, { floats: selFloats, floatsHead: t('sel.floatsHead', { act: selected }) }) : selInfo;
+    renderSelInfo((isPert && k < placeIdx && !minOn) || (precOn && step.kind === 'table') ? null : selShown);
 
     const lateSteps = ['float', 'floats', 'critical', 'gantt'].includes(step.kind);
     // En PERT la tabla de arcos es la alternativa en texto de la red: se ofrece en todos los pasos desde «colocar».
-    const tableOk = isPert ? (progOn ? step.kind === 'progEnd' : k >= placeIdx) : !lateSteps && !(precOn && step.kind === 'table');
+    // F6f (revisión, F5): en «Colocar los sucesos» aún no hay actividades ni números: sin la tabla de arcos.
+    const tableOk = isPert ? (progOn ? step.kind === 'progEnd' : k > placeIdx) : !lateSteps && !(precOn && step.kind === 'table');
     $('btnTable').hidden = !tableOk;
     $('btnTable').textContent = tableOpen ? t('view.hideTable') : t('view.asTable');
     $('btnTable').setAttribute('aria-expanded', String(tableOpen));
@@ -824,7 +846,11 @@
     $('resultsView').hidden = !lateSteps;
     if (lateSteps) {
       // En PERT, las holguras y el camino crítico son los de ROY (spec, Behaviour): se muestran con su traza completa.
-      const rctx = isPert ? Object.assign({}, ctx, { revealed: revealedMap(sol.trace, sol.trace.length - 1, false) }) : ctx;
+      // F6f (C1): mientras se predicen las holguras de la PERT, la tabla no las adelanta (llega hasta los tiempos tardíos).
+      const royUpto = isPert && hide && step.kind === 'floats' ? sol.trace.findIndex((x) => x.kind === 'float') - 1 : sol.trace.length - 1;
+      // F6f (B1, B2): las filas del ejemplo, resaltadas, y cada fila elegible.
+      const exActs = step.examples ? step.examples.map((e) => e.act) : step.example ? [step.example] : [];
+      const rctx = Object.assign({}, ctx, isPert ? { revealed: revealedMap(sol.trace, royUpto, false) } : {}, { examples: exActs, selected, onSelect: toggleSel });
       const rv = clear($('resultsView'));
       const tb = h('div', { class: 'scroll-box', tabindex: '0' });
       rv.appendChild(tb);
@@ -863,6 +889,14 @@
           chunks(i < parts.length - 1 ? `${p} = ` : p).map((c) => h('span', { class: 'ch' }, [c]))))));
       });
     }
+    // F6f (B1, C1): los ejemplos con números, debajo de la red (a todo el ancho, cada línea entera) y, al proyectar, en la
+    // franja, dentro de la fórmula (el CSS enseña uno u otro). La línea se parte solo en los «=», y debajo, lo que significa.
+    const exBlock = () => h('div', { class: 'float-ex-body' }, [h('p', { class: 'ex-head' }, [n.exHead]), ...(n.examples || []).flatMap((e) => [
+      h('div', { class: 'ex-line' }, e.line.split(' = ').map((p, i, a) => h('span', { class: 'fseg' }, [i < a.length - 1 ? `${p} = ` : p]))),
+      e.note ? h('p', { class: 'ex-note' }, [e.note]) : null])]);
+    const fx = clear($('floatEx'));
+    fx.hidden = hide || !n.exHead;
+    if (!hide && n.exHead) { fx.appendChild(exBlock()); f.appendChild(h('div', { class: 'float-ex' }, [exBlock()])); }
     // Si alguna línea no cabe, la fórmula se desplaza en horizontal: entonces también se alcanza con el teclado
     // (WCAG 2.1.1; axe, scrollable-region-focusable). Pasa con las cuatro holguras de la red PERT (T023).
     if (f.scrollWidth > f.clientWidth + 1) {
@@ -906,7 +940,21 @@
       durations: Object.fromEntries(model.project.activities.map((a) => [a.id, a.d])),
       onSelect: toggleSel,
     });
-    return prog() ? Object.assign(c, progView(tr, k, ctx.hide)) : c;
+    if (prog()) return Object.assign(c, progView(tr, k, ctx.hide));
+    // F6f (A2): hasta numerar, cada suceso con su conjunto; en «Colocar los sucesos», solo los sucesos y las ficticias de
+    // las reglas (resaltadas), con la colocación de la red final.
+    const placeK = tr.findIndex((s) => s.kind === 'placeEvents');
+    if (!c.numbered && k >= placeK) c.setLabel = (ev) => NR.eventSet(lang(), ev, model.net);
+    if (tr[k] && tr[k].kind === 'placeEvents') {
+      Object.assign(c, { visible: new Set(model.net.dummies.map((d) => d.name)), allEvents: true, emph: model.net.dummies.map((d) => d.name) });
+    }
+    // Revisión F5: antes de numerar, la etiqueta de la figura dice lo dibujado, con los conjuntos de los sucesos.
+    if (c.setLabel) {
+      const sets = model.net.events.map((ev) => c.setLabel(ev)).filter(Boolean);
+      c.ariaLabel = t('pert.netLabelSets', { name: model.name, e: model.net.events.length, sets: I.list(lang(), sets),
+        n: tr[k].kind === 'placeEvents' ? 0 : model.net.arcs.length, f: model.net.dummies.length });
+    }
+    return c;
   }
 
   // Dibujo progresivo (F2b, T019): lo dibujado hasta el paso k con la colocación de la red final. Mientras se
@@ -924,6 +972,20 @@
       name: `${model.name} · ${t('cmp.names.prog')}` };
   }
 
+  // F6f (A1): debajo de la tabla de posteriores, las ficticias de la regla del paso con su origen y su destino (al predecir,
+  // no); las de las reglas anteriores siguen, atenuadas y con el nombre de su regla.
+  function ruleDummyList(holder, step, ctx, hide) {
+    const items = NR.ruleDummies(step, ctx).filter((x) => !(hide && x.current));
+    if (!items.length) return;
+    const cur = items.filter((x) => x.current);
+    const prev = items.filter((x) => !x.current);
+    const ruleOf = (name) => t(`pert.rule.${model.net.dummies.find((d) => d.name === name).rule}`);
+    holder.appendChild(h('div', { class: 'rule-dummies' }, [
+      cur.length ? h('p', { class: 'eyebrow' }, [t('pertNarr.ruleDummiesHead')]) : null,
+      cur.length ? h('ul', {}, cur.map((x) => h('li', {}, [x.text]))) : null,
+      prev.length ? h('ul', { class: 'prev' }, prev.map((x) => h('li', {}, [`${ruleOf(x.name)} · ${x.text}`]))) : null]));
+  }
+
   // Línea del método en el reproductor (solo con m=prog): de dónde viene la red y cómo volver.
   function renderMethodLine(on) {
     const box = clear($('methodLine'));
@@ -936,7 +998,14 @@
 
   // ---------- Selección compartida y lado a lado (F2a, AC6 y AC7) ----------
 
-  function toggleSel(x) { selected = selected === x ? null : x; render(); }
+  // Revisión F7 (F6f): si se eligió con un botón de fila, el foco vuelve a ese botón tras repintar.
+  function toggleSel(x) {
+    const a = document.activeElement;
+    const back = a && a.getAttribute && a.getAttribute('data-sel');
+    selected = selected === x ? null : x;
+    render();
+    if (back) { const b = [...document.querySelectorAll('[data-sel]')].find((el) => el.getAttribute('data-sel') === back); if (b) b.focus(); }
+  }
 
   // F5d (T006, P1): «Exportar» de una figura del taller o la ruta guiada (k: dónde va; sin kind, se quita). «En blanco» es
   // la misma figura sin cifras, sin camino crítico ni marcas del paso, dibujada fuera de la vista; «resuelta», la de pantalla.
@@ -1242,7 +1311,12 @@
     box.hidden = !info;
     if (!info) return;
     box.appendChild(h('span', { class: 'tag' }, [info.title]));
-    box.appendChild(h('p', {}, [info.text]));
+    if (info.text) box.appendChild(h('p', {}, [info.text]));
+    // F6f (B2, C2): las holguras ya reveladas de la actividad, cada una con su cálculo.
+    if (info.floats) {
+      box.appendChild(h('p', { class: 'sel-floats-head' }, [info.floatsHead]));
+      box.appendChild(h('div', { class: 'formula sel-floats' }, info.floats.map((line) => h('div', {}, line.split(' = ').map((p, i, a) => h('span', { class: 'fseg' }, [i < a.length - 1 ? `${p} = ` : p]))))));
+    }
     if (info.learn) box.appendChild(h('button', { type: 'button', class: 'ghost', onclick: () => openLearn(info.learn) }, [t('learn.button')]));
     box.appendChild(h('button', { type: 'button', class: 'ghost', onclick: () => toggleSel(selected) }, [t('sel.clear')]));
   }
@@ -1281,10 +1355,19 @@
     if (step.rule) box.appendChild(ruleFields(step));
     if (step.kind === 'progAct') box.appendChild(progFields(step));
     if (step.kind === 'level') box.appendChild(levelFields(step));
+    if (step.kind === 'critical' && step.acts) box.appendChild(critFields(step));
     const diag = pred.result && pred.diag;
     const fields = h('div', { class: diag && diag.size ? 'fields with-diag' : 'fields' });
-    const diagText = (code) => NR.relabel(t(`predict.diag.${code}`, { d: numFmt(PR.stepDuration(step)) }), state.nota);
-    step.reveals.forEach((rv, i) => {
+    // F6f (B3): los textos de las holguras llevan la holgura, qué mira y las piezas de la fórmula en la notación activa.
+    const N = I.notation(state.nota);
+    const es = state.nota === 'es';
+    const diagText = (code, rv) => NR.relabel(t(`predict.diag.${code}`, { d: numFmt(PR.stepDuration(step)),
+      name: rv && rv.field ? (lang() === 'en' ? t(`floatName.${rv.field}`).toLowerCase() : t(`floatName.${rv.field}`)) : '',
+      what: rv && rv.field ? t(`predict.diagWhat.${rv.field}`) : '', max: lang() === 'es' ? 'máx' : 'max',
+      LFk: es ? 'fₖ*' : `${N.LF} ${lang() === 'es' ? 'de las predecesoras' : 'of the predecessors'}` }), state.nota);   // revisión F11
+    // F6f (B3, C1): en las holguras, solo las casillas de las actividades del ejemplo (step.ask).
+    const asked = step.ask ? step.ask.map((k) => step.reveals.find((rv) => PR.key(rv) === k)).filter(Boolean) : step.reveals;
+    asked.forEach((rv, i) => {
       const key = PR.key(rv);
       const res = pred.result ? pred.result.get(key) : null;
       const shown = pred.done && !pred.result;
@@ -1296,9 +1379,9 @@
         class: res === 'ok' ? 'ok' : res === 'wrong' ? 'wrong' : '', oninput: (e) => { pred.answers.set(key, e.target.value); } });
       fields.appendChild(h('div', { class: 'field' }, [h('label', {}, [predictLabel(rv), input,
         res === 'ok' || res === 'wrong' ? h('span', { class: `mark ${res}` }, [res === 'ok' ? `✓ ${t('predict.ok')}` : `✗ ${t('predict.wrong')}`]) : null]),
-      code ? h('p', { class: 'diag', id: dId }, [diagText(code)]) : null]));
+      code ? h('p', { class: 'diag', id: dId }, [diagText(code, rv)]) : null]));
     });
-    if (step.reveals.length) box.appendChild(fields);
+    if (asked.length) box.appendChild(fields);
     box.appendChild(h('div', { class: 'row-wrap' }, [
       h('button', { type: 'button', class: 'ghost primary', onclick: () => predCheck(step) }, [t('predict.check')]),
       h('button', { type: 'button', class: 'ghost', onclick: () => predShow(step) }, [t('predict.show')]),
@@ -1372,6 +1455,32 @@
         nm(a), mark ? h('span', { class: 'mark wrong' }, [`✗ ${t(`predict.${mark}`)}`]) : null]);
     })]);
     const res = pred.result ? pred.result.get(PR.LEVEL_ACTS) : null;
+    return h('div', { class: 'rule-predict' }, [acts,
+      res === 'ok' ? h('p', { class: 'mark ok' }, [`✓ ${t('predict.ok')}`]) : null,
+      why.length ? h('ul', { class: 'small level-why' }, why.map((x) => h('li', {}, [x]))) : null]);
+  }
+
+  // F6f (B4): el camino crítico. Una casilla por actividad; tras comprobar, cada una mal puesta dice su holgura total.
+  function critFields(step) {
+    const shown = pred.done && !pred.result;
+    if (!pred.answers.has(PR.CRIT_ACTS)) pred.answers.set(PR.CRIT_ACTS, new Set());
+    const chosen = pred.answers.get(PR.CRIT_ACTS);
+    const ids = model.project.activities.map((a) => a.id).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
+    const diff = pred.result && pred.result.get(PR.CRIT_ACTS) === 'wrong' ? PR.critDiff(step, pred.answers) : null;
+    const nm = (id) => NR.nodeName(lang(), id);
+    const why = [];
+    if (diff) {
+      for (const a of diff.extra) why.push(t('predict.notCrit', { act: nm(a), v: numFmt(model.solution.floats[a].TF) }));
+      for (const a of diff.missing) why.push(t('predict.missedCrit', { act: nm(a) }));
+    }
+    const acts = h('fieldset', { class: 'rule-acts' }, [h('legend', {}, [t('predict.critActs')]), ...ids.map((a) => {
+      const mark = diff && (diff.missing.includes(a) ? 'missing' : diff.extra.includes(a) ? 'extra' : null);
+      return h('label', { class: mark ? 'wrong' : '' }, [
+        h('input', { type: 'checkbox', value: a, checked: shown ? step.acts.includes(a) : chosen.has(a),
+          onchange: (e) => { if (e.target.checked) chosen.add(a); else chosen.delete(a); } }),
+        nm(a), mark ? h('span', { class: 'mark wrong' }, [`✗ ${t(`predict.${mark}`)}`]) : null]);
+    })]);
+    const res = pred.result ? pred.result.get(PR.CRIT_ACTS) : null;
     return h('div', { class: 'rule-predict' }, [acts,
       res === 'ok' ? h('p', { class: 'mark ok' }, [`✓ ${t('predict.ok')}`]) : null,
       why.length ? h('ul', { class: 'small level-why' }, why.map((x) => h('li', {}, [x]))) : null]);
@@ -1452,7 +1561,7 @@
     const cur = tr[Math.min(state.step, tr.length - 1)];
     const own = forTopic && typeof forTopic === 'object' ? forTopic.topic : null;
     // El tema de una regla vive en la traza PERT, también si se abre desde la red ROY.
-    const kind = own ? 'place' : forTopic;
+    const kind = own ? 'placeEvents' : forTopic;   // F6f (A2): «colocar» empieza en placeEvents
     const ruleStep = typeof kind === 'string' && model.net ? model.net.trace.find((s) => s.kind === kind) : null;
     const graph = ruleStep ? 'aoa' : state.graph;
     const step = ruleStep || cur;
@@ -1731,10 +1840,14 @@
     fitGraph();
     // F6c (E2): un enlace de la ruta ROY o del taller de antes de los pasos de nivel (sin rl y con un paso ≥ 1) se lleva al
     // mismo paso de ahora, sumando los niveles de su proyecto.
-    const old = (!state.v || state.v === 'route' || state.v === 'work') && state.graph !== 'aoa' && state.step >= 1
-      && new URLSearchParams(location.hash.replace(/^#/, '')).get('rl') !== '1';
+    const rl = new URLSearchParams(location.hash.replace(/^#/, '')).get('rl');
+    const routeLike = !state.v || state.v === 'route' || state.v === 'work';
+    const old = routeLike && state.graph !== 'aoa' && state.step >= 1 && rl !== '1' && rl !== '2';
     const tr0 = old ? trace() : null;
     if (tr0) state = Object.assign({}, state, { step: state.step + tr0.filter((x) => x.kind === 'level').length });
+    // F6f (A4): un enlace de la ruta PERT por reglas de antes de colocar en dos pasos (sin rl=2) con un paso ≥ 4 se lleva al
+    // mismo paso de ahora: el antiguo «Colocar» (4) es «Colocar las actividades» (5), la red completa como antes.
+    if (routeLike && state.graph === 'aoa' && state.m !== 'prog' && state.step >= 4 && rl !== '2') state = Object.assign({}, state, { step: state.step + 1 });
     state = S.reduce(state, { type: 'go', n: state.step }, total());
     resetPred();
     const banner = $('urlWarning');
