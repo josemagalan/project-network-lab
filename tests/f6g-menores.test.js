@@ -63,7 +63,7 @@ test('F6g G5 · f1, f2… si alguna actividad se llama F o F seguida de un núme
   }
 });
 
-test('F6g G8 · Moodle 4a: una fila de casillas con todas las actividades, ±100/c, sin Sí/No; también en las series', () => {
+test('F6g G8 · Moodle 4a: una fila de casillas con todas las actividades, +100/c (y −100/(n − c), F6i), sin Sí/No; también en las series', () => {
   for (const [lang, nota] of [['es', 'es'], ['en', 'en']]) {
     const bank = M.generate({ lang, nota, sf: false, labels: IM.labels(nota), stages: ['critAct'], levels: ['easy', 'hard'], count: 2, seed: 4242, svg: NS.render }, IM.tr(lang));
     const xml = M.toXml(bank, IM.tr(lang));
@@ -73,7 +73,8 @@ test('F6g G8 · Moodle 4a: una fila de casillas con todas las actividades, ±100
       const fr = [...h.matchAll(/%(-?[\d.]+)%/g)].map((m) => Number(m[1]));
       const pos = fr.filter((x) => x > 0);
       assert.ok(Math.abs(pos.reduce((a, b) => a + b, 0) - 100) < 0.01, h);
-      assert.ok(fr.filter((x) => x < 0).every((x) => Math.abs(x + pos[0]) < 1e-6), 'cada no crítica resta lo que suma una crítica');
+      const neg = fr.filter((x) => x < 0);
+      assert.ok(neg.every((x) => Math.abs(x + Number(M.critWrong(fr.length, pos.length))) < 1e-6), 'F6i: cada no crítica resta 100/(n − c)');
     }
     assert.doesNotMatch(xml, /\{1:MULTICHOICE:[^}]*(Sí|Yes)/, 'sin Sí/No');
     assert.match(xml, lang === 'es' ? /marca las actividades críticas/ : /tick the critical activities/);

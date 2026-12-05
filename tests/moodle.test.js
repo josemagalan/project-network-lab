@@ -98,7 +98,7 @@ for (const lv of M.LEVELS) {
         assert.deepEqual(h4.critActs, cpm.critical);
         const mr = q.critAct.text.find((b) => b.hole).hole.mr;
         assert.deepEqual(mr.map((o) => o.label), A);
-        assert.deepEqual(mr.map((o) => o.fraction), A.map((id) => (cpm.critical.includes(id) ? M.MR_FRACTIONS[cpm.critical.length] : `-${M.MR_FRACTIONS[cpm.critical.length]}`)));
+        assert.deepEqual(mr.map((o) => o.fraction), A.map((id) => (cpm.critical.includes(id) ? M.MR_FRACTIONS[cpm.critical.length] : `-${M.critWrong(A.length, cpm.critical.length)}`)));   // F6i
         for (const f of ['ES', 'EF', 'LS', 'LF']) assert.deepEqual(column(q.critAct, f), Object.fromEntries(A.map((id) => [id, T[id][f]])));
         for (const f of ['TF', 'FF', 'IF', 'SF']) assert.equal(column(q.critAct, f), null);
       }
@@ -617,9 +617,9 @@ test('F3c: las siete etapas de la F3b dan el mismo XML que antes de la F3c (huel
   const crypto = require('crypto');
   const HUELLA = {   // calculadas sobre 8795bb2, antes de tocar core/moodle
     // F6g: renovadas; cambian la etapa 4a (una fila de casillas) y los nombres de las ficticias con una actividad F.
-    '1|es|en': 'e73470de554ccd85c27c90fe42a74f0c41efeaab6a49d61a28377f8ace99a77b',
-    '123456789|en|es': '6dfeee5d45f62dd14938e8c4bd0a33f1eac7c5e04595ea4d9e6419a501f3228c',
-    '4242|es|es': 'f60b014a79c1dccaa30d3d48dd2d9144bc367db35bc7f5fcc499b6bd881cdcff',
+    '1|es|en': '86c841cd216ee6be05d1b50051630738c7467881a05b3c7b8230d4cde15df333',
+    '123456789|en|es': '53e3fbda384c09fa6abb5059aa425ea12c3b8856d72953c58404d65b1fc35448',
+    '4242|es|es': 'ef861f2082d4d4d4f3e588ec782e7a29c6f1593735a4173713dfe3d1dfddc74e',
   };
   assert.deepEqual(M.STAGES, ['early', 'late', 'floats', 'critAct', 'critPath', 'evEarly', 'evLate']);
   for (const [k, h] of Object.entries(HUELLA)) {
@@ -737,9 +737,9 @@ test('F3d T012: las cuatro etapas van al final de STAGES_ALL y las ocho de antes
   const OLD = [...M.STAGES, 'stmt'];
   const HUELLA = {   // M.generate con las ocho etapas de la F3b y la F3c, calculadas sobre 698cdff antes de tocar STAGES_ALL
     // F6g: renovadas; cambian la etapa 4a (una fila de casillas) y los nombres de las ficticias con una actividad F.
-    '1|es|en': '1fbe5e2c0d42188e08f008a009f0087ce69789ab9406c30e951d03e9ae9a08f6',
-    '123456789|en|es': 'e1e65c57442f24464560655cda1f0cbf837b52c8a16d29a38954c2af4b419a51',
-    '4242|es|es': '86a14205a417258bb122d792710115d08c824b23aecc38d606dd0ce7a98e804d',
+    '1|es|en': 'aa3c8a497889d36c6cbad096690342c7eadc8e88bf685ea805fdf8bac972c82e',
+    '123456789|en|es': '6cfd148515e8eb000adfcb7624cdec257b90272f84f4d31fe6a07a5d6c0fd5ac',
+    '4242|es|es': '960ae73c4458de6a086858bbdd18cfb24083df9486a8103b2105967620550e03',
   };
   for (const [k, h] of Object.entries(HUELLA)) {
     const [seed, lang, nota] = k.split('|');

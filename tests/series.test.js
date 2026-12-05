@@ -95,7 +95,7 @@ test('T015 · Ej. 6 por las siete etapas de cálculo: la tabla una vez arriba; c
   }
   // 4a (F6g, G8): una fila con todas las actividades; las críticas suman 100/5 y las demás restan lo mismo.
   assert.deepEqual(c['4a:critActs'].answer, ['B', 'E', 'I', 'J', 'K']);
-  assert.deepEqual(c['4a:critActs'].mr.map((o) => [o.label, o.fraction]), L.map((id) => [id, ['B', 'E', 'I', 'J', 'K'].includes(id) ? '20' : '-20']));
+  assert.deepEqual(c['4a:critActs'].mr.map((o) => [o.label, o.fraction]), L.map((id) => [id, ['B', 'E', 'I', 'J', 'K'].includes(id) ? '20' : '-16.66667']));   // F6i: 5 críticas de 11, cada falsa −100/6
   // 4b: casillas en vertical; el crítico suma 100, los demás restan.
   const mr = c['4b:paths'];
   assert.equal(mr.vertical, true);

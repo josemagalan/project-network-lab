@@ -91,6 +91,12 @@
   const TRIES_PER = 20;       // intentos por ejemplar pedido en cada categoría (plan P3)
   const SEED_MAX = 999999;    // las semillas que admite sd
 
+  // F6i: lo que resta cada no crítica marcada en la 4a (y en la de las series): 100/(n − c), para que marcar todas las
+  // casillas no puntúe; con más de 10 no críticas, 1/10 (Moodle no admite 1/11…), que entre todas siguen restando ≥ 100.
+  function critWrong(n, c) {
+    return MR_FRACTIONS[Math.min(Math.max(n - c, 1), 10)];
+  }
+
   function fraction(k) {
     if (!FRACTIONS[k]) throw new RangeError(`fraction: k = ${k} fuera de 1–4`);
     return FRACTIONS[k];
@@ -255,14 +261,15 @@
     } else if (stage === 'critAct' || stage === 'critPath') {
       const yn = stage === 'critAct';
       const crit = new Set(cpm.critical);
-      // F6g (G8): las críticas se marcan en una fila de casillas (como en «Desfases · críticas»): cada crítica suma 100/c y
-      // cada no crítica marcada resta lo mismo; Moodle no deja bajar de 0. Con más de 10 críticas (fracciones menores de
-      // 1/10, que Moodle no admite) no hay pregunta y se prueba la semilla siguiente.
+      // F6g (G8): las críticas se marcan en una fila de casillas (como en «Desfases · críticas»): cada crítica suma 100/c;
+      // Moodle no deja bajar de 0. Con más de 10 críticas (fracciones menores de 1/10, que Moodle no admite) no hay pregunta
+      // y se prueba la semilla siguiente. F6i: cada no crítica marcada resta 100/(n − c), como mucho 1/10 (critWrong).
       const fa = yn ? MR_FRACTIONS[crit.size] : null;
       if (yn && !fa) return null;
+      const fw = yn ? critWrong(acts.length, crit.size) : null;
       text = [{ p: tr(yn ? 'stem.critAct' : 'stem.critPath', { dur: D }) },
         table([...precHead, ...timeHead], acts.map((id) => [...prec(id), ...times(id)]))];
-      if (yn) text.push({ p: tr('lag.critActs'), hole: hole({ mr: acts.map((id) => ({ label: id, fraction: crit.has(id) ? fa : `-${fa}` })), key: 'critActs', answer: cpm.critical.slice() }) });
+      if (yn) text.push({ p: tr('lag.critActs'), hole: hole({ mr: acts.map((id) => ({ label: id, fraction: crit.has(id) ? fa : `-${fw}` })), key: 'critActs', answer: cpm.critical.slice() }) });
       const critical = cpm.criticalPaths.map((p) => p.acts.join(PATH_SEP));
       sol = [{ p: tr('sol.critical', { acts: cpm.critical.join(', ') }) }, { p: tr('sol.paths', { paths: critical.join('; '), dur: D }) }];
       if (!yn) {
@@ -990,7 +997,7 @@
     return `<?xml version="1.0" encoding="UTF-8"?>\n<!-- Project Network Lab · s=${bank.seed} · ${APP} -->\n<quiz>\n${out.join('\n')}\n</quiz>\n`;
   }
 
-  const api = { STAGES, STAGES_ALL, STAGES_F3E, STAGES_LAG, LEVELS, APP, FRACTIONS, MR_FRACTIONS, MIN_DISTRACTORS, MAX_DISTRACTORS, MAX_COUNT, DEFAULT_COUNT, TRIES_PER,
+  const api = { critWrong, STAGES, STAGES_ALL, STAGES_F3E, STAGES_LAG, LEVELS, APP, FRACTIONS, MR_FRACTIONS, MIN_DISTRACTORS, MAX_DISTRACTORS, MAX_COUNT, DEFAULT_COUNT, TRIES_PER,
     TRIES_MULT, TOL, fraction, exercise, fromRows, links, question, stochExercise, runner, generate, toXml, cdata, base64, claimHolds, transitive,
     // F3e (T015): piezas que usa core/series (la familia de las series de moodle.html); no son parte del contrato.
     _: { ASK, PATH_SEP, Z95, SEED_MAX, PATH_LIMIT, BUILD, tclData, numText, roundTo, clozeNum, stochLinks, natural, zpHoles, uniqNums } };

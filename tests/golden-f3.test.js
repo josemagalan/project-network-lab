@@ -30,14 +30,14 @@ const HUELLA = {
   // F6g: renovada; cambian los nombres de las ficticias con una actividad F (f1, f2…) y la etapa 4a (una fila de casillas);
   // con los nombres en minúscula en las dos versiones y sin la 4a, sale la de antes (comprobado).
   detective: '025d40dedd695a508bf60c66df867fed52eb910a988f76cead97dd9a4abfa35d',
-  'moodle|es': 'b5e41f7e9972bdbda2cc5fe6a63db8d90884c2a602c6e6ab55bb63a7d73b4a41',
+  'moodle|es': '420cf3d9e6a87470f3238c3013c63a99677c69937618e757e6ea8db181a09cf9',
   // F6b (E9): renovada; solo cambia la opción «Activities A and F go from the same event…» (mq.opt.pertParallel, comprobado).
-  'moodle|en': '6b944a812fa30d50f69acc2483b9345f1f0ef95d929fb1aead81fe83dc94cc4e',
+  'moodle|en': '16ff5bac73da12d52841612ab27d18f012285c28870e18e45a61e156317d7769',
   probgen: 'bb9eb14b58d91a133531f45fd979e8899ea9828878ab6f93525b71d26cfc64b6',
   'stoch|es': 'a8a06ec1b5b55f09cad56887a7d380903fa12b355694a8e908a5f1c3b123c19f',
   'stoch|en': '56b938083c3f742572dec683a617396ac6905727b3738876f009ce61f9259f69',
-  'series|es': 'b8fb4f20c18a5f95e267e7442f6612b684643d11e9844e5c4f66a69933819f1a',
-  'series|en': '3ee9364375d9f395bd71c9618fb8188372855884bdebcf7afe2968cd1518edcd',
+  'series|es': '68febf59d7850d549c226f98f4b92ff13e0cdb140da923b02aa3adba71357fc5',
+  'series|en': '90907157e26ed8c842e72bcc05d1a7cf827f1118d185ad8e9298278d72ade3e2',
 };
 const chart = (m) => (m.kind === 'dist' ? CS.dist(m) : CS.indices(m));
 

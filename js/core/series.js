@@ -232,10 +232,12 @@
       },
       critAct() {
         // F6g (G8): una fila de casillas, cada no crítica marcada resta (como la etapa 4a); con más de 10 críticas, sin pregunta.
+        // F6i: cada no crítica resta 100/(n − c), como mucho 1/10 (moodle.critWrong).
         const crit = new Set(main.sol.cpm.critical);
         const fa = M.MR_FRACTIONS[crit.size];
         if (!fa) return null;
-        return { text: [...means(), { p: tr('series.ask.critAct'), hole: hole({ mr: acts.map((id) => ({ label: id, fraction: crit.has(id) ? fa : `-${fa}` })), key: 'critActs',
+        const fw = M.critWrong(acts.length, crit.size);
+        return { text: [...means(), { p: tr('series.ask.critAct'), hole: hole({ mr: acts.map((id) => ({ label: id, fraction: crit.has(id) ? fa : `-${fw}` })), key: 'critActs',
           answer: main.sol.cpm.critical.slice() }) }],
         sol: critSol() };
       },
