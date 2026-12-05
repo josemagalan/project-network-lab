@@ -19086,6 +19086,23 @@ check('F6h H1–H3 · profesorado.html (ES y EN, 1280 y 360 px): dos clases con 
   await close(ex);
 });
 
+// ---------- F6j: el libro, a la vista arriba de la portada (spec f6j-libro-arriba) ----------
+check('F6j L1–L3 · portada (ES y EN, 1280 y 360 px, claro y oscuro): «Leer el libro» junto a la ruta guiada, a la vista sin desplazarse; «Libro» de la barra abre el libro', async () => {
+  const BOOK = 'https://josemagalan.github.io/project-network-lab-book/';
+  for (const [lang, width, height, scheme] of [['es', 1280, 720, 'light'], ['en', 1280, 720, 'dark'], ['es', 360, 780, 'dark'], ['en', 360, 780, 'light']]) {
+    const p = await open(`index.html?lang=${lang}`, { width, height, scheme });
+    const book = p.locator('.hero-buttons a.button.secondary');
+    assert.equal(await book.getAttribute('href'), BOOK);
+    assert.equal(await book.innerText().then((t) => t.replace(/\s*↗\s*$/, '')), PRT0.messages[lang].heroBook);
+    const box = await book.boundingBox();
+    assert.ok(box.y + box.height <= height, `${lang} ${width}: a la vista (${box.y + box.height})`);
+    assert.equal(await p.locator('.header-right a.header-link[href="' + BOOK + '"]').innerText().then((t) => t.replace(/\s*↗\s*$/, '')), PRT0.messages[lang].manualNav);
+    assert.ok(await noHScroll(p), `${lang} ${width}`);
+    await axe(p, `F6j portada ${lang} ${width} ${scheme}`);
+    await close(p);
+  }
+});
+
 (async () => {
   const { child, base } = await serve();
   BASE = base;

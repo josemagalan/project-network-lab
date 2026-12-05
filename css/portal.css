@@ -61,6 +61,9 @@ main { display: flex; flex-direction: column; gap: 72px; padding-top: 56px; }
 h1 { font-size: clamp(34px, 5vw, 46px); line-height: 1.08; font-weight: 750; letter-spacing: -0.03em; }
 h1 .accent { color: var(--accent); }
 .lead { font-size: 17px; line-height: 1.6; color: var(--soft-ink); max-width: 560px; }
+/* F6j: la ruta guiada y el libro, en botones; debajo, los enlaces de texto (gap de .hero-copy entre las dos filas, algo menor). */
+.hero-buttons { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.hero-buttons + .hero-links { margin-top: -8px; }
 .hero-links { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; font-size: 14.5px; font-weight: 700; }
 .hero-links a:not(.button) { text-decoration: none; padding: 10px 0; }
 .hero-links a:not(.button):hover { text-decoration: underline; }
