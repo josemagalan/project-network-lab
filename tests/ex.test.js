@@ -259,7 +259,7 @@ test('T020: el texto de cada fórmula con los datos del alumno (AC6), literal en
     [g2, a2, 'C.LF', 'LF de C = mín(LS de D = 11, LS de F = 14) = 11', 'LF of C = min(LS of D = 11, LS of F = 14) = 11'],
     [g2, a2, 'D.LS', 'LS de D = LF de D = 12 − 1 = 11', 'LS of D = LF of D = 12 − 1 = 11'],
     [g2, a2, 'F.SF', 'SF de F = LF de F = 18 − LF de C = 11 − 4 = 3', 'SF of F = LF of F = 18 − LF of C = 11 − 4 = 3'],
-    [g2, a2, 'I.LF', 'LF de I = duración del proyecto = 18 = 18.', 'LF of I = project duration = 18 = 18.'],
+    [g2, a2, 'I.LF', 'LF de I = duración del proyecto = 18.', 'LF of I = project duration = 18.'],   // F6g (G2): sin «= 18 = 18»
   );
   for (const [g, a, key, es, en] of fix) {
     assert.equal(c(g, a, key, 'es'), es, key);

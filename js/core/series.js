@@ -231,9 +231,12 @@
         sol: [table([tr('col.act'), ...fs.map((x) => L[x])], acts.map((id) => [id, ...fs.map((x) => show(f(id, x)))]))] };
       },
       critAct() {
+        // F6g (G8): una fila de casillas, cada no crítica marcada resta (como la etapa 4a); con más de 10 críticas, sin pregunta.
         const crit = new Set(main.sol.cpm.critical);
-        return { text: [...means(), { p: tr('series.ask.critAct') },
-          table([tr('col.act'), tr('col.crit')], acts.map((id) => [id, hole({ yesNo: crit.has(id), key: `${id}.crit` })]))],
+        const fa = M.MR_FRACTIONS[crit.size];
+        if (!fa) return null;
+        return { text: [...means(), { p: tr('series.ask.critAct'), hole: hole({ mr: acts.map((id) => ({ label: id, fraction: crit.has(id) ? fa : `-${fa}` })), key: 'critActs',
+          answer: main.sol.cpm.critical.slice() }) }],
         sol: critSol() };
       },
       critPath() {

@@ -42,13 +42,14 @@
     const t = (k, p) => G.i18n.t(lang, k, p);
     const cps = solution.criticalPaths;
     const shown = cps.slice(0, G.narrate.SHOWN_PATHS);
-    const out = [h('p', { class: 'eyebrow' }, [t(solution.criticalCount > 1 ? 'results.criticalPaths' : 'results.criticalPath', { d: numFmt(solution.duration), unit })]),
+    const u = (v) => G.narrate.unitFor(lang, v, unit);   // F6g (G2, revisión F6): «1 día»
+    const out = [h('p', { class: 'eyebrow' }, [t(solution.criticalCount > 1 ? 'results.criticalPaths' : 'results.criticalPath', { d: numFmt(solution.duration), unit: u(solution.duration) })]),
       ...shown.map((cp) => h('p', { class: 'crit-path' }, [cp.acts.join(' → ')]))];
     if (solution.criticalCount > shown.length) out.push(h('p', { class: 'crit-more small' }, [t('results.criticalMore', { n: solution.criticalCount - shown.length })]));
     if (solution.paths.list) {
       out.push(h('p', { class: 'muted small' }, [t('results.paths', { n: solution.paths.count })]));
       out.push(h('div', { class: 'paths' }, solution.paths.list.flatMap((p) => [
-        h('span', { class: p.critical ? 'crit' : '' }, [p.acts.join(' ')]), h('span', { class: p.critical ? 'crit' : '' }, [`${numFmt(p.length)} ${unit}`])])));
+        h('span', { class: p.critical ? 'crit' : '' }, [p.acts.join(' ')]), h('span', { class: p.critical ? 'crit' : '' }, [`${numFmt(p.length)} ${u(p.length)}`])])));
     } else {
       out.push(h('p', { class: 'muted small' }, [t('results.pathsMany', { n: solution.paths.count })]));
     }

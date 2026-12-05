@@ -22,18 +22,22 @@ const CS = require('../js/views/chart-svg.js');
 
 const hashOf = (x) => crypto.createHash('sha256').update(typeof x === 'string' ? x : JSON.stringify(x)).digest('hex');
 const SEEDS = [1, 17, 4321, 92846];
+// F6g: detective, moodle y series renovadas: cambian los nombres de las ficticias con una actividad F (f1, f2…) y la
+// etapa 4a (una fila de casillas); con los nombres en minúscula y sin la 4a, salen las de antes (comprobado).
 const HUELLA = {
   tables: '9f867f6fea1a1951a6f5425d8125339e01e11b6e7aa72e0aef6cdb309f423886',
   statements: '7190d9a12295655c063f3a16e3d88886b7f40f845b50c486450d7839200e183a',
-  detective: 'a89c2e1b9d4d5cd2de6dc27cd43210cca1a81d4b95ab1a5dd3530220d274f39b',
-  'moodle|es': 'b0e0cde9d0f9ebc5009ab4be0c0e53774cd72ac0495065999bb7ca4b1e20f892',
+  // F6g: renovada; cambian los nombres de las ficticias con una actividad F (f1, f2…) y la etapa 4a (una fila de casillas);
+  // con los nombres en minúscula en las dos versiones y sin la 4a, sale la de antes (comprobado).
+  detective: '025d40dedd695a508bf60c66df867fed52eb910a988f76cead97dd9a4abfa35d',
+  'moodle|es': 'b5e41f7e9972bdbda2cc5fe6a63db8d90884c2a602c6e6ab55bb63a7d73b4a41',
   // F6b (E9): renovada; solo cambia la opción «Activities A and F go from the same event…» (mq.opt.pertParallel, comprobado).
-  'moodle|en': 'e729aadda7404ed9df0c82ff85f4a0b050d92d4510d66d470a9e339cc26fac13',
+  'moodle|en': '6b944a812fa30d50f69acc2483b9345f1f0ef95d929fb1aead81fe83dc94cc4e',
   probgen: 'bb9eb14b58d91a133531f45fd979e8899ea9828878ab6f93525b71d26cfc64b6',
   'stoch|es': 'a8a06ec1b5b55f09cad56887a7d380903fa12b355694a8e908a5f1c3b123c19f',
   'stoch|en': '56b938083c3f742572dec683a617396ac6905727b3738876f009ce61f9259f69',
-  'series|es': '98d1866bae19bd77affde583a14aa37ab7fbda250d791747b914dbfc3ed9877d',
-  'series|en': 'fdf5824668f11ba886f1cf53ed3f091c1d9e90327746b4870d84e3a346f34eff',
+  'series|es': 'b8fb4f20c18a5f95e267e7442f6612b684643d11e9844e5c4f66a69933819f1a',
+  'series|en': '3ee9364375d9f395bd71c9618fb8188372855884bdebcf7afe2968cd1518edcd',
 };
 const chart = (m) => (m.kind === 'dist' ? CS.dist(m) : CS.indices(m));
 

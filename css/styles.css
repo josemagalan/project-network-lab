@@ -350,6 +350,8 @@ table.arcs button.link { background: none; border: 0; padding: 2px 0; color: var
 .cmp-methods button { font-size: 13px; padding: 5px 10px; }
 .cmp-methods button:disabled { cursor: not-allowed; }
 .cmp-min { margin: 0; font-weight: 600; }
+/* F6g (G7): todos los métodos dan lo mismo: aviso con el enlace al caso tipo. */
+.cmp-same { margin: 8px 0 0; padding: 8px 12px; border-left: 4px solid var(--accent); background: var(--accent-soft); border-radius: 6px; }
 .cmp-hint { margin: 0; padding: 6px 12px; border-radius: 8px; background: var(--accent-soft); font-size: 14px; }
 .cmp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 16px; }
 .cmp-grid.pair { grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }

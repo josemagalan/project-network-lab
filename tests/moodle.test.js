@@ -24,6 +24,7 @@ function holes(q) {
   const cell = (c) => {
     if (c && typeof c === 'object' && 'num' in c) out[c.key] = c.num;
     if (c && typeof c === 'object' && 'yesNo' in c) out[c.key] = c.yesNo ? 'yes' : 'no';
+    if (c && typeof c === 'object' && 'mr' in c) out[c.key] = c.answer;   // F6g (G8): una fila de casillas
   };
   for (const b of q.text) {
     if (b.hole) cell(b.hole);
@@ -88,12 +89,19 @@ for (const lv of M.LEVELS) {
       assert.equal(Object.keys(h3).length, 3 * n);
       for (const id of A) for (const f of ['TF', 'FF', 'IF']) assert.equal(h3[`${id}.${f}`], F[id][f]);
       for (const f of ['ES', 'EF', 'LS', 'LF']) assert.deepEqual(column(q.floats, f), Object.fromEntries(A.map((id) => [id, T[id][f]])));
-      // 4a · críticas: n desplegables, con los cuatro tiempos y sin holguras
-      const h4 = holes(q.critAct);
-      assert.equal(Object.keys(h4).length, n);
-      for (const id of A) assert.equal(h4[`${id}.crit`], cpm.critical.includes(id) ? 'yes' : 'no');
-      for (const f of ['ES', 'EF', 'LS', 'LF']) assert.deepEqual(column(q.critAct, f), Object.fromEntries(A.map((id) => [id, T[id][f]])));
-      for (const f of ['TF', 'FF', 'IF', 'SF']) assert.equal(column(q.critAct, f), null);
+      // 4a · críticas (F6g, G8): una fila de casillas con todas las actividades (+100/c las críticas, −100/c las demás),
+      // con los cuatro tiempos y sin holguras; con más de 10 críticas, sin pregunta.
+      if (cpm.critical.length > 10) assert.equal(q.critAct, null);
+      else {
+        const h4 = holes(q.critAct);
+        assert.deepEqual(Object.keys(h4), ['critActs']);
+        assert.deepEqual(h4.critActs, cpm.critical);
+        const mr = q.critAct.text.find((b) => b.hole).hole.mr;
+        assert.deepEqual(mr.map((o) => o.label), A);
+        assert.deepEqual(mr.map((o) => o.fraction), A.map((id) => (cpm.critical.includes(id) ? M.MR_FRACTIONS[cpm.critical.length] : `-${M.MR_FRACTIONS[cpm.critical.length]}`)));
+        for (const f of ['ES', 'EF', 'LS', 'LF']) assert.deepEqual(column(q.critAct, f), Object.fromEntries(A.map((id) => [id, T[id][f]])));
+        for (const f of ['TF', 'FF', 'IF', 'SF']) assert.equal(column(q.critAct, f), null);
+      }
       // 4b · caminos: los críticos (100/c) y de 2 a 4 no críticos (−100/k), o null
       if (q.critPath) {
         critPaths++;
@@ -175,7 +183,7 @@ test('Ej. 6 de los apuntes por las siete etapas', () => {
   const FF = map([1, 0, 1, 4, 0, 1, 2, 4, 0, 0, 0]);
   for (const id of L) { assert.equal(h3[`${id}.TF`], TF[id]); assert.equal(h3[`${id}.IF`], IF[id]); assert.equal(h3[`${id}.FF`], FF[id]); }
   const h4 = holes(M.question('critAct', ex, ctx(), tr));
-  assert.deepEqual(L.filter((id) => h4[`${id}.crit`] === 'yes'), ['B', 'E', 'I', 'J', 'K']);
+  assert.deepEqual(h4.critActs, ['B', 'E', 'I', 'J', 'K']);   // F6g (G8): una fila de casillas
   const q4b = M.question('critPath', ex, ctx(), tr);
   assert.deepEqual(q4b.options.filter((o) => o.fraction === '100').map((o) => o.path), ['B – E – I – J – K']);
   // Grafo PERT del Tema 6a: 9 sucesos, 3 ficticias y estos tiempos (temprano, tardío) por suceso.
@@ -253,7 +261,7 @@ test('el núcleo de Moodle no usa Math.random ni el DOM', () => {
 const { spawnSync } = require('node:child_process');
 const X = require('./xml-check.js');
 const OPTS = (extra) => Object.assign({ lang: 'es', nota: 'en', sf: false, labels: LABELS, stages: M.STAGES.slice(), levels: M.LEVELS.slice(), count: 2, seed: 20261111 }, extra || {});
-const CLOZE = /\{1:([A-Z]+):([^}]*)\}/g;
+const CLOZE = /\{1:([A-Z_]+):([^}]*)\}/g;   // F6g (G8): también MULTIRESPONSE_H
 
 test('comprobador de XML: acepta lo bien formado y rechaza lo que no lo está', () => {
   assert.ok(X.check('<?xml version="1.0"?>\n<!-- c --><a x="1"><b>t &amp; u</b><c/><![CDATA[<x> & ]]></a>').ok);
@@ -368,6 +376,7 @@ test('AC6: los huecos del XML son los del modelo, sin caracteres reservados del 
     assert.equal(got.length, want.length, q.name);
     got.forEach((m, i) => {
       if (m[1] === 'NUMERICAL') assert.equal(m[2], `=${want[i]}:0`);
+      else if (Array.isArray(want[i])) assert.equal(m[1], 'MULTIRESPONSE_H');   // F6g (G8): la 4a, una fila de casillas
       else {
         assert.equal(m[1], 'MULTICHOICE');
         assert.equal(m[2], want[i] === 'yes' ? '=yes~no' : 'yes~=no');
@@ -377,7 +386,10 @@ test('AC6: los huecos del XML son los del modelo, sin caracteres reservados del 
   }
   // Un texto con caracteres reservados del cloze o del XML queda escapado.
   const nasty = (k, p) => (k === 'yes' ? 'S}í#~/"\\' : k === 'stem.early' ? 'a ]]> b <c> & d' : tr(k, p));
-  const one = M.toXml(M.generate(OPTS({ stages: ['early', 'critAct'], levels: ['easy'], count: 1 }), nasty), nasty);
+  // (F6g, G8: la 4a ya no lleva Sí/No; el formato sigue en el XML, así que se prueba con un hueco Sí/No añadido a mano.)
+  const nb = M.generate(OPTS({ stages: ['early'], levels: ['easy'], count: 1 }), nasty);
+  nb.questions[0].text.push({ p: 'x', hole: { yesNo: true, key: 'k' } });
+  const one = M.toXml(nb, nasty);
   assert.deepEqual(X.check(one), { ok: true });
   assert.ok(one.includes('S\\}í\\#\\~\\/\\"\\\\'), 'el cloze escapa } # ~ / " \\');
   assert.ok(one.includes('a ]]&gt; b &lt;c&gt; &amp; d'));
@@ -410,7 +422,7 @@ test('AC8: banco inglés sin español y banco español sin inglés, con los text
   }
   assert.ok(enXml.includes('$course$/top/Project networks/4b · Critical paths/Hard'));
   assert.ok(esXml.includes('$course$/top/Redes de proyectos/6 · Sucesos: tiempos tardíos y holguras/Fácil'));
-  assert.ok(enXml.includes('{1:MULTICHOICE:=Yes~No}') || enXml.includes('{1:MULTICHOICE:Yes~=No}'));
+  assert.ok(enXml.includes('{1:MULTIRESPONSE_H:'), 'F6g (G8): la 4a, una fila de casillas');
   assert.ok(enXml.includes('<th scope="col">HT</th>'), 'notación española en el banco inglés');
   assert.deepEqual(X.check(enXml), { ok: true });
   // Ningún texto se queda en su clave (mq.…) ni con un parámetro sin sustituir.
@@ -604,9 +616,10 @@ test('F3c: las siete etapas de la F3b dan el mismo XML que antes de la F3c (huel
   const IM = require('../js/i18n-moodle.js');
   const crypto = require('crypto');
   const HUELLA = {   // calculadas sobre 8795bb2, antes de tocar core/moodle
-    '1|es|en': '0da0c9473af1bbd9c14e4aa99ead2e51b9efddd95ab94d71199ffbd9f6e7a97a',
-    '123456789|en|es': 'b0d17bde6ed0360f88b71e11785348c28b53a3d4e7663f3bb6bcd3ce0b47023e',
-    '4242|es|es': '17b1f6e0dfce114d5e98f947acad3932efdffee8e002c50c09fc1fe4c8f8efc3',
+    // F6g: renovadas; cambian la etapa 4a (una fila de casillas) y los nombres de las ficticias con una actividad F.
+    '1|es|en': 'e73470de554ccd85c27c90fe42a74f0c41efeaab6a49d61a28377f8ace99a77b',
+    '123456789|en|es': '6dfeee5d45f62dd14938e8c4bd0a33f1eac7c5e04595ea4d9e6419a501f3228c',
+    '4242|es|es': 'f60b014a79c1dccaa30d3d48dd2d9144bc367db35bc7f5fcc499b6bd881cdcff',
   };
   assert.deepEqual(M.STAGES, ['early', 'late', 'floats', 'critAct', 'critPath', 'evEarly', 'evLate']);
   for (const [k, h] of Object.entries(HUELLA)) {
@@ -723,9 +736,10 @@ test('F3d T012: las cuatro etapas van al final de STAGES_ALL y las ocho de antes
   const IM = require('../js/i18n-moodle.js');
   const OLD = [...M.STAGES, 'stmt'];
   const HUELLA = {   // M.generate con las ocho etapas de la F3b y la F3c, calculadas sobre 698cdff antes de tocar STAGES_ALL
-    '1|es|en': '0751bf4ca50fdb60e4abdac54f43a94d29e8e60a006e51212936f9cf94c997e1',
-    '123456789|en|es': '07f41f809a925d093741e1f3e5cc6ec401d4d4f1b11e77f8388aecd1ccf804b5',
-    '4242|es|es': '341a1076954252822c90679cfe676a539b295bd59ae736a63b1a23fa221d2a05',
+    // F6g: renovadas; cambian la etapa 4a (una fila de casillas) y los nombres de las ficticias con una actividad F.
+    '1|es|en': '1fbe5e2c0d42188e08f008a009f0087ce69789ab9406c30e951d03e9ae9a08f6',
+    '123456789|en|es': 'e1e65c57442f24464560655cda1f0cbf837b52c8a16d29a38954c2af4b419a51',
+    '4242|es|es': '86a14205a417258bb122d792710115d08c824b23aecc38d606dd0ce7a98e804d',
   };
   for (const [k, h] of Object.entries(HUELLA)) {
     const [seed, lang, nota] = k.split('|');
@@ -769,13 +783,13 @@ test('F3d T012 · minDummy, Ej. 6 de los apuntes: 3 ficticias (Tema 6a), numéri
 test('F3d T012 · succ, Ej. 6 de los apuntes: la red de las reglas (numeración de M2), lo que llega a cada suceso y una fila de casillas por suceso salvo el final', () => {
   const ex = ej6();
   const q = M.question('succ', ex, ctx(), tr);
-  // Red PERT de las reglas del Ejercicio 6 (Tema 6a): F1 de 2 a 3, F2 de 2 a 4 y F3 de 5 a 6.
-  const want = { 1: ['A', 'B', 'C', 'D'], 2: ['F', 'F1', 'F2'], 3: ['E'], 4: ['G'], 5: ['H', 'F3'], 6: ['I'], 7: ['J'], 8: ['K'] };
+  // Red PERT de las reglas del Ejercicio 6 (Tema 6a): f1 de 2 a 3, f2 de 2 a 4 y f3 de 5 a 6.
+  const want = { 1: ['A', 'B', 'C', 'D'], 2: ['F', 'f1', 'f2'], 3: ['E'], 4: ['G'], 5: ['H', 'f3'], 6: ['I'], 7: ['J'], 8: ['K'] };
   assert.deepEqual(q.answers, Object.fromEntries(Object.entries(want).map(([n, v]) => [`e${n}.succ`, v])));
   // Primero las actividades y después las ficticias, como las casillas.
   const t = q.text.filter((b) => b.table)[1].table;
-  assert.deepEqual(t.rows.map((r) => [r[0], r[1]]), [[1, tr('none')], [2, 'B'], [3, 'A, F1'], [4, 'C, F2'], [5, 'E, F'], [6, 'G, F3'], [7, 'I'], [8, 'D, H, J']]);
-  const opts = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'F1', 'F2', 'F3'];
+  assert.deepEqual(t.rows.map((r) => [r[0], r[1]]), [[1, tr('none')], [2, 'B'], [3, 'A, f1'], [4, 'C, f2'], [5, 'E, F'], [6, 'G, f3'], [7, 'I'], [8, 'D, H, J']]);
+  const opts = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'f1', 'f2', 'f3'];
   for (const c of mrOf(q)) {
     const n = Number(c.key.slice(1, c.key.indexOf('.')));
     const k = want[n].length;

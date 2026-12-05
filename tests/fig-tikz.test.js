@@ -92,8 +92,8 @@ test('F5d T002 · AC1: la PERT resuelta del Ejercicio 6: 9 sucesos, 11 arcos de 
   const exp = E.get('ej6').expected.aoa.eventTimes;
   const nodes = nodesIn(tz.split('\n'));
   for (const [te, tl] of exp) assert.ok(nodes.includes(String(te)) && nodes.includes(String(tl)), `${te} ${tl}`);
-  for (const l of ['A = 2', 'B = 3', 'D = 8', 'K = 1', 'F1', 'F2', 'F3']) assert.ok(nodes.includes(l), l);
-  // Ruta crítica B–E–I–J–K (con F1 y F3, que la unen): en grueso.
+  for (const l of ['A = 2', 'B = 3', 'D = 8', 'K = 1', 'f1', 'f2', 'f3']) assert.ok(nodes.includes(l), l);
+  // Ruta crítica B–E–I–J–K (con f1 y f3, que la unen): en grueso.
   assert.equal(arr.filter((l) => /pnl thick/.test(l)).length, 7);
 });
 

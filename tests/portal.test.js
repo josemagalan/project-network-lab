@@ -137,7 +137,8 @@ test('AC14: M2 abre la construcción de la red PERT del Ejercicio 6 (paso 0) en 
   for (const lang of ['es', 'en']) {
     const { state, warning } = U.decode('#' + labHref('cmp', lang).split('#')[1]);
     assert.equal(warning, undefined);
-    assert.deepEqual([state.v, state.ex, state.graph, state.view, state.lang, state.pair], ['route', 'ej6', 'aoa', 'cmp', lang, null]);
+    // F6g (G7): con el caso tipo, donde los métodos por defecto dan redes distintas.
+    assert.deepEqual([state.v, state.ex, state.graph, state.view, state.lang, state.pair], ['route', 'tipo', 'aoa', 'cmp', lang, null]);
     assert.ok(messages[lang].m2Compare, lang);
   }
   assert.ok(html.includes('data-lab="cmp"><span data-i18n="m2Compare">'));
@@ -256,12 +257,14 @@ test('F3f T016 · AC20: «Examen imprimible» está disponible y abre examen.htm
 // Contador de la portada (constitución v2.1.0, principios 2 y 20): solo en index.html, asíncrono, con la ruta fija.
 test('GoatCounter cuenta solo la portada, con una sola ruta, y el laboratorio no carga nada externo', () => {
   const { COUNTER } = require('../js/portal-content.js');
-  const tags = [...html.matchAll(/<script\b[^>]*>/g)].map((m) => m[0]).filter((t) => /goatcounter/.test(t));
-  assert.equal(tags.length, 1);
-  assert.match(tags[0], /\basync\b/);
-  assert.match(tags[0], /src="https:\/\/gc\.zgo\.at\/count\.js"/);
-  assert.match(tags[0], /data-goatcounter="https:\/\/josemagalan\.goatcounter\.com\/count"/);
-  assert.equal(JSON.parse(tags[0].match(/data-goatcounter-settings='([^']+)'/)[1]).path, COUNTER.path);
+  // F6g (G4): el guion lo añade portal.js solo en el dominio publicado; index.html no lo lleva.
+  assert.equal([...html.matchAll(/<script\b[^>]*>/g)].filter((m) => /goatcounter|zgo\.at/.test(m[0])).length, 0);
+  assert.equal(COUNTER.host, 'josemagalan.github.io');
+  assert.equal(COUNTER.script, 'https://gc.zgo.at/count.js');
+  assert.equal(COUNTER.endpoint, 'https://josemagalan.goatcounter.com/count');
+  const pj = fs.readFileSync(path.join(ROOT, 'js', 'portal.js'), 'utf8');
+  assert.match(pj, /location\.hostname === \(window\.PNL_COUNTER_HOST \|\| COUNTER\.host\)/);
+  assert.match(pj, /gc\.async = true/);
   assert.equal(COUNTER.url, `https://josemagalan.goatcounter.com/counter/${encodeURIComponent(COUNTER.path)}.json`);
   assert.match(html, /<span id="visitCount" hidden><\/span>/);
   const lab = fs.readFileSync(path.join(ROOT, 'cpm.html'), 'utf8');

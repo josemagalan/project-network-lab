@@ -43,7 +43,9 @@ test('F6a A9 · con semilla y extras en el enlace, el enunciado (sin hojas para 
   // F6c: renovada; sin los pasos de nivel de la traza ROY (y sin rl=1) sale la de antes (comprobado).
   // F6f: renovada; cambian solo los datos internos de la traza y de la solución que van dentro de los documentos (colocar en
   // dos pasos, ejemplos, preguntas y errores típicos de las holguras, rawIF y traps); sin ellos sale la de antes (comprobado).
-  assert.equal(H.digest('hex'), '8a97c1858cabbd7f09c2f46f1a0155d3f080408ed0e3034f3e6c4dd6c6740ae5');
+  // F6g: renovada; cambian los nombres de las ficticias con una actividad F (f1, f2…) y la etapa 4a (una fila de casillas);
+  // con los nombres en minúscula en las dos versiones y sin la 4a, sale la de antes (comprobado).
+  assert.equal(H.digest('hex'), 'd5ace1602de24f9adbab91a03b9f346fab8c387516100f2c573d39db4c1c247e');
 });
 
 // ---------- A1 y A3: la semilla en el enlace y el pie ----------

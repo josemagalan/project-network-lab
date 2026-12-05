@@ -182,15 +182,15 @@ test('aoa.verify (F2a) y diagnose coinciden en si una red de un método es corre
 });
 
 test('revisión F2b, F1: el diagnóstico no cuenta como errores las precedencias que se siguen de otro error', () => {
-  // Red de las reglas del Ejercicio 6 (F1 2→3, F2 2→4, F3 5→6). Sin F3 faltan E → I y F → I; A → I, A → J, E → J y
+  // Red de las reglas del Ejercicio 6 (f1 2→3, f2 2→4, f3 5→6; minúscula porque hay una actividad F, F6g). Sin F3 faltan E → I y F → I; A → I, A → J, E → J y
   // F → J son consecuencia y no se cuentan. Una ficticia de más del final de C al inicio de E da C → E falsa, y
   // C → H (por E → H, correcta) no se cuenta.
   const p = loadEx('ej6');
   const net = A.build(p);
-  const without = Object.assign({}, net, { dummies: net.dummies.filter((d) => d.name !== 'F3') });
+  const without = Object.assign({}, net, { dummies: net.dummies.filter((d) => d.name !== 'f3') });
   assert.deepEqual(K.diagnose(without, p).problems, [{ code: 'missingPrecedence', ids: ['E', 'I'] }, { code: 'missingPrecedence', ids: ['F', 'I'] }]);
   const arc = (x) => net.arcs.find((a) => a.act === x);
-  const extra = Object.assign({}, net, { dummies: [...net.dummies, { name: 'F4', from: arc('C').to, to: arc('E').from }] });
+  const extra = Object.assign({}, net, { dummies: [...net.dummies, { name: 'f4', from: arc('C').to, to: arc('E').from }] });
   assert.deepEqual(K.diagnose(extra, p).problems.filter((x) => x.code === 'falsePrecedence'), [{ code: 'falsePrecedence', ids: ['C', 'E'] }]);
 });
 
@@ -211,9 +211,9 @@ test('revisión F2b, F1: quitar una ficticia al azar da siempre al menos una pre
 test('revisión F2b, F10: dos ficticias alternativas sobran cada una, pero no las dos a la vez', () => {
   const p = loadEx('ej6');
   const net = A.build(p);
-  const f1 = net.dummies.find((d) => d.name === 'F1');
-  const dup = Object.assign({}, net, { dummies: [...net.dummies, Object.assign({}, f1, { name: 'F4' })] });
-  assert.deepEqual(K.removable(dup, p).map((r) => r.name), ['F1', 'F4']);
+  const f1 = net.dummies.find((d) => d.name === 'f1');
+  const dup = Object.assign({}, net, { dummies: [...net.dummies, Object.assign({}, f1, { name: 'f4' })] });
+  assert.deepEqual(K.removable(dup, p).map((r) => r.name), ['f1', 'f4']);
   assert.equal(K.removableTogether(dup, p), false);
   require('../js/core/aoamethods.js');
   const cs = A.build(p, { method: 'cs' });

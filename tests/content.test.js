@@ -169,7 +169,7 @@ test('AC5: el paso de cada regla nombra las actividades que la cumplen y las fic
   const by = (k) => N.narrate(ctx.net.trace.find((s) => s.kind === k), ctx);
   const cont = by('ruleContained');
   assert.equal(cont.title, 'Regla de los conjuntos contenidos');
-  for (const x of ['A', 'B', 'C', 'E', 'F', 'G', 'F1', 'F2', 'F3']) assert.match(cont.text, new RegExp(`\\b${x}\\b`), cont.text);
+  for (const x of ['A', 'B', 'C', 'E', 'F', 'G', 'f1', 'f2', 'f3']) assert.match(cont.text, new RegExp(`\\b${x}\\b`), cont.text);
   assert.match(by('ruleEqual').text, /no se aplica/);
   assert.match(by('ruleShared').text, /no se aplica/);
   const en = pertCtx('ej6', 'en', 'en');
@@ -187,15 +187,15 @@ test('AC5: tiempos de los sucesos del Ejercicio 6 con su fórmula, en las dos no
   const ev = (k, n) => ctx.net.trace.find((s) => s.kind === k && s.event === n);
   const f3 = N.narrate(ev('eventForward', 3), ctx);
   assert.equal(f3.title, 'Tiempos tempranos · suceso 3');
-  assert.match(f3.text, /F1/);
-  assert.deepEqual(f3.lines, ['TE(3) = máx { TE(1) + d(A), TE(2) + d(F1) } = máx { 2, 3 } = 3']);
+  assert.match(f3.text, /f1/);
+  assert.deepEqual(f3.lines, ['TE(3) = máx { TE(1) + d(A), TE(2) + d(f1) } = máx { 2, 3 } = 3']);
   assert.deepEqual(N.narrate(ev('eventForward', 2), ctx).lines, ['TE(2) = TE(1) + d(B) = 3']);
   assert.deepEqual(N.narrate(ev('eventForward', 1), ctx).lines, ['TE(1) = 0']);
-  assert.deepEqual(N.narrate(ev('eventBackward', 5), ctx).lines, ['TL(5) = mín { TL(8) − d(H), TL(6) − d(F3) } = mín { 11, 7 } = 7']);
+  assert.deepEqual(N.narrate(ev('eventBackward', 5), ctx).lines, ['TL(5) = mín { TL(8) − d(H), TL(6) − d(f3) } = mín { 11, 7 } = 7']);
   assert.deepEqual(N.narrate(ev('eventBackward', 9), ctx).lines, ['TL(9) = TE(9) = 13']);
   assert.match(N.narrate(ev('eventForward', 9), ctx).text, /13 días/);
   const es = pertCtx('ej6', 'es', 'es');
-  assert.deepEqual(N.narrate(es.net.trace.find((s) => s.kind === 'eventForward' && s.event === 3), es).lines, ['tᵢ(3) = máx { tᵢ(1) + d(A), tᵢ(2) + d(F1) } = máx { 2, 3 } = 3']);
+  assert.deepEqual(N.narrate(es.net.trace.find((s) => s.kind === 'eventForward' && s.event === 3), es).lines, ['tᵢ(3) = máx { tᵢ(1) + d(A), tᵢ(2) + d(f1) } = máx { 2, 3 } = 3']);
   const en = pertCtx('ej6', 'en', 'en');
   assert.equal(N.narrate(en.net.trace.find((s) => s.kind === 'eventBackward' && s.event === 4), en).title, 'Late times · event 4');
 });
@@ -278,14 +278,14 @@ test('«Aprende más» de cada regla: esquema de ejemplo de los apuntes del auto
 // ---------- F2a · AC6 y AC7: selección compartida ----------
 
 test('AC6: una ficticia seleccionada se nombra con su regla y dice qué precedencias de ROY representa', () => {
-  const es = N.selection('F3', Object.assign(pertCtx('ej6', 'es', 'en'), { numbered: true }));
-  assert.equal(es.title, 'F3');
+  const es = N.selection('f3', Object.assign(pertCtx('ej6', 'es', 'en'), { numbered: true }));
+  assert.equal(es.title, 'f3');
   assert.match(es.text, /Conjuntos contenidos/);
   for (const x of ['E', 'F', 'G']) assert.match(es.text, new RegExp(`\\b${x}\\b`), es.text);
   assert.match(es.text, /E → I y F → I/);
   assert.deepEqual(es.precs, [['E', 'I'], ['F', 'I']]);
   assert.equal(es.learn, 'ruleContained');
-  const one = N.selection('F1', Object.assign(pertCtx('ej6', 'en', 'en'), { numbered: true }));
+  const one = N.selection('f1', Object.assign(pertCtx('ej6', 'en', 'en'), { numbered: true }));
   assert.match(one.text, /Contained sets/);
   assert.match(one.text, /\bB → E\b/);
   assert.match(one.text, /the arrow B → E/, 'en singular con una sola precedencia');
@@ -718,12 +718,12 @@ test('T018 · AC8: el paso de I en el Ejercicio 6 dice que sale de un suceso nue
   assert.match(i.lines.find((l) => /^G /.test(l)), /termina directamente/);
   const ef = i.lines.find((l) => /^E y F /.test(l));
   assert.match(ef, /suceso del que sale H/);
-  assert.match(ef, /ficticia de dependencia, F3/);
+  assert.match(ef, /ficticia de dependencia, f3/);
   // E: B tiene otra posterior (F) que no depende de A.
   const e = N.narrate(step('E'), ctx);
   const b = e.lines.find((l) => /^B /.test(l));
   assert.match(b, /\bF\b/);
-  assert.match(b, /F1/);
+  assert.match(b, /f1/);
   // Una sola precedente y ninguna.
   assert.match(N.narrate(step('F'), ctx).text, /solo tiene una precedente, B/);
   assert.match(N.narrate(step('A'), ctx).text, /suceso inicial/);
@@ -802,7 +802,7 @@ test('T021 · AC11: resultado del reto en ES y EN: errores, correcta en el míni
   x = R.apply(R.apply(x, { type: 'endNumber', i: 3, side: 'from', n: 10 }), { type: 'endNumber', i: 3, side: 'to', n: 11 });
   const more = N.retoResult(res(x, min), { lang: 'es' });
   assert.equal(more.count, '4 ficticias · +1 sobre el mínimo (3, exacto)');
-  assert.ok(more.lines.some((l) => /F4/.test(l.text) && /fundiendo/.test(l.text)), JSON.stringify(more.lines));
+  assert.ok(more.lines.some((l) => /f4/.test(l.text) && /fundiendo/.test(l.text)), JSON.stringify(more.lines));
   assert.equal(N.retoResult(res(x, { value: 3, lower: 2, exact: false }), { lang: 'en' }).count, '4 dummies · +1 over the best found (3)');
   // Con errores: cuántos (sin contar las ficticias que sobran) y cada uno con sus sucesos.
   const bad = N.retoResult(res(R.apply(R.apply(x, { type: 'endNumber', act: 'D', side: 'to', n: null }), { type: 'removeDummy', i: 0 }), min), { lang: 'es' });
@@ -838,14 +838,14 @@ test('revisión F2b, F10: si las ficticias que sobran no se pueden quitar todas 
   const p = P.parse(ex.rows, ex.mode, { structureOnly: true }).project;
   const card = CM.run(p, { methods: ['cs'] }).cards[0];
   assert.equal(card.together, false);
-  assert.equal(N.cmpCard(card, null, { lang: 'es', project: p }).notes[0].text, 'F3, F5, F7 y F13 se pueden quitar, cada una por separado, no todas a la vez');
-  assert.equal(N.cmpCard(card, null, { lang: 'en', project: p }).notes[0].text, 'F3, F5, F7 and F13 can be removed, each one on its own, not all of them together');
+  assert.equal(N.cmpCard(card, null, { lang: 'es', project: p }).notes[0].text, 'f3, f5, f7 y f13 se pueden quitar, cada una por separado, no todas a la vez');
+  assert.equal(N.cmpCard(card, null, { lang: 'en', project: p }).notes[0].text, 'f3, f5, f7 and f13 can be removed, each one on its own, not all of them together');
   const ex6 = E.get('ej6');
   const p6 = P.parse(ex6.rows, ex6.mode).project;
   const cs6 = CM.run(p6, { methods: ['cs'] }).cards[0];
-  assert.equal(cs6.together, true, 'Ej. 6: F4 y F6 se pueden quitar las dos');
-  assert.equal(N.cmpCard(cs6, null, { lang: 'es', project: p6 }).notes[0].text, 'F4 y F6 se pueden quitar');
-  // Reto: la red de las reglas del Ej. 6 con F1 repetida.
+  assert.equal(cs6.together, true, 'Ej. 6: f4 y f6 se pueden quitar las dos');
+  assert.equal(N.cmpCard(cs6, null, { lang: 'es', project: p6 }).notes[0].text, 'f4 y f6 se pueden quitar');
+  // Reto: la red de las reglas del Ej. 6 con f1 repetida.
   const net = A.build(p6);
   let s = R.start(p6); const id = new Map();
   for (const ev of net.events) { s = R.apply(s, { type: 'addEvent', x: ev.n * 10, y: 5 }); id.set(ev.n, s.net.events[s.net.events.length - 1].id); }
@@ -854,7 +854,7 @@ test('revisión F2b, F10: si las ficticias que sobran no se pueden quitar todas 
   for (const d of [...net.dummies, net.dummies[0]]) s = R.apply(s, { type: 'addDummy', from: id.get(d.from), to: id.get(d.to) });
   const MD = require('../js/core/mindummy.js');
   const r = R.check(s, p6, MD.solve(p6)).result;
-  assert.deepEqual([r.correct, r.removable.map((x) => x.name), r.together], [true, ['F1', 'F4'], false]);
+  assert.deepEqual([r.correct, r.removable.map((x) => x.name), r.together], [true, ['f1', 'f4'], false]);
   const out = N.retoResult(r, { lang: 'es', project: p6 });
   assert.equal(out.lines[out.lines.length - 1].text, 'Cada una sobra por separado, pero no todas a la vez: después de quitar una, comprueba otra vez.');
   assert.ok(N.retoResult(r, { lang: 'en', project: p6 }).lines.some((l) => l.text === 'Each one can be removed on its own, but not all of them together: after removing one, check again.'));

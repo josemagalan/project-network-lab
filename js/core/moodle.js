@@ -130,7 +130,7 @@
   // ---------- Bloques ----------
 
   const num = (v, key) => ({ num: v, key });
-  const yesNo = (v, key) => ({ yesNo: v, key });
+  // (F6g, G8: la etapa 4a ya no usa Sí/No; el formato yesNo sigue para bancos y preguntas que lo traigan.)
 
   function question(stage, ex0, ctx, tr) {
     if (STOCH[stage]) return stochQuestion(stage, ex0, ctx, tr);
@@ -255,9 +255,14 @@
     } else if (stage === 'critAct' || stage === 'critPath') {
       const yn = stage === 'critAct';
       const crit = new Set(cpm.critical);
+      // F6g (G8): las críticas se marcan en una fila de casillas (como en «Desfases · críticas»): cada crítica suma 100/c y
+      // cada no crítica marcada resta lo mismo; Moodle no deja bajar de 0. Con más de 10 críticas (fracciones menores de
+      // 1/10, que Moodle no admite) no hay pregunta y se prueba la semilla siguiente.
+      const fa = yn ? MR_FRACTIONS[crit.size] : null;
+      if (yn && !fa) return null;
       text = [{ p: tr(yn ? 'stem.critAct' : 'stem.critPath', { dur: D }) },
-        table([...precHead, ...timeHead, ...(yn ? [tr('col.crit')] : [])],
-          acts.map((id) => [...prec(id), ...times(id), ...(yn ? [hole(yesNo(crit.has(id), `${id}.crit`))] : [])]))];
+        table([...precHead, ...timeHead], acts.map((id) => [...prec(id), ...times(id)]))];
+      if (yn) text.push({ p: tr('lag.critActs'), hole: hole({ mr: acts.map((id) => ({ label: id, fraction: crit.has(id) ? fa : `-${fa}` })), key: 'critActs', answer: cpm.critical.slice() }) });
       const critical = cpm.criticalPaths.map((p) => p.acts.join(PATH_SEP));
       sol = [{ p: tr('sol.critical', { acts: cpm.critical.join(', ') }) }, { p: tr('sol.paths', { paths: critical.join('; '), dur: D }) }];
       if (!yn) {

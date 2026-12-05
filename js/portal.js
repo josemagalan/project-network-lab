@@ -53,8 +53,19 @@
   document.querySelectorAll('[data-lang]').forEach((button) => {
     button.addEventListener('click', () => setLanguage(button.dataset.lang, false));
   });
-  // Sin conexión, desde file:// o con un bloqueador, el contador no aparece y nada más cambia.
-  if (window.fetch && location.protocol !== 'file:' && document.getElementById('visitCount')) {
+  // F6g (G4): GoatCounter solo en el dominio publicado; fuera de él, ni el guion ni la lectura del contador.
+  // (Las pruebas de navegador, servidas en local, lo simulan con window.PNL_COUNTER_HOST antes de cargar la página.)
+  const published = location.hostname === (window.PNL_COUNTER_HOST || COUNTER.host);
+  if (published && document.getElementById('visitCount')) {
+    const gc = document.createElement('script');
+    gc.async = true;
+    gc.src = COUNTER.script;
+    gc.setAttribute('data-goatcounter', COUNTER.endpoint);
+    gc.setAttribute('data-goatcounter-settings', JSON.stringify({ path: COUNTER.path }));
+    document.head.appendChild(gc);
+  }
+  // Sin conexión o con un bloqueador, el contador no aparece y nada más cambia.
+  if (published && window.fetch && document.getElementById('visitCount')) {
     fetch(COUNTER.url).then((r) => (r.ok ? r.json() : null)).then((data) => {
       if (data && data.count) { visits = data.count; renderVisits(document.documentElement.lang); }
     }).catch(() => {});

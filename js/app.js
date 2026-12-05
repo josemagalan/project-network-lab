@@ -858,6 +858,11 @@
       if (criticalOn) { const pv = h('div', { class: 'paths-box' }); rv.appendChild(pv); G.results.paths(pv, rctx); }
     }
     $('ganttView').hidden = step.kind !== 'gantt';
+    // F6g (G6): en el paso del Gantt, el Gantt va justo debajo de la red y la tabla de resultados después; en los demás
+    // pasos, el orden de siempre (la tabla y luego el Gantt).
+    const rvEl = $('resultsView'); const gvEl = $('ganttView');
+    if (step.kind === 'gantt' && rvEl.nextElementSibling === gvEl) rvEl.before(gvEl);
+    else if (step.kind !== 'gantt' && gvEl.nextElementSibling === rvEl) gvEl.before(rvEl);
     // F6e (revisión F3 y ronda 2, N1): al proyectar, en el paso del Gantt se ve el Gantt en el lugar de la red.
     document.body.classList.toggle('pj-gantt', projecting && step.kind === 'gantt');
     if (step.kind === 'gantt') {
@@ -1181,6 +1186,10 @@
     $('boxHint').textContent = '';
     G.compareView.render($('cmpView'), {
       cmp, project, lang: lang(), nota: state.nota, numFmt, name: model.name, ms: state.ms, pair: state.pair,
+      // F6g (G7): el caso tipo, con diferencias entre los métodos (salvo si ya es el que se compara).
+      // (Revisión F2: con los métodos por defecto, con los que el caso tipo sí difiere.)
+      tipoHref: state.ex === 'tipo' && !state.t ? null : U.encode(Object.assign({}, U.defaults(), { v: 'route', ex: 'tipo', graph: 'aoa', view: 'cmp', step: 0,
+        lang: lang(), nota: state.nota, box: state.box })),
       onMethods: (ms) => dispatch({ type: 'methods', value: ms }),
       onPair: (pair) => dispatch({ type: 'pair', value: pair }),
       onLearn: (m) => openMethodLearn(m),
@@ -1340,6 +1349,10 @@
     render();
   }
 
+  // F6g (G1): Intro en una casilla de número comprueba, como el botón (oninput ya guardó lo escrito).
+  // (Revisión F5: un Intro mantenido no gasta el segundo intento.)
+  const predEnter = (step) => (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); if (!e.repeat) predCheck(step); } };
+
   // «Mostrar la solución»: revela el paso y deja como respuestas las correctas (revisión de D3, F11: un «Comprobar»
   // posterior corrige lo que se ve). El foco vuelve al botón (F10).
   function predShow(step) {
@@ -1376,7 +1389,7 @@
       const input = h('input', { inputmode: 'decimal', 'aria-label': predictLabel(rv),
         value: shown ? numFmt(rv.value) : (pred.answers.get(key) || ''),
         'aria-invalid': res === 'wrong' ? 'true' : null, 'aria-describedby': code ? dId : null,
-        class: res === 'ok' ? 'ok' : res === 'wrong' ? 'wrong' : '', oninput: (e) => { pred.answers.set(key, e.target.value); } });
+        class: res === 'ok' ? 'ok' : res === 'wrong' ? 'wrong' : '', oninput: (e) => { pred.answers.set(key, e.target.value); }, onkeydown: predEnter(step) });
       fields.appendChild(h('div', { class: 'field' }, [h('label', {}, [predictLabel(rv), input,
         res === 'ok' || res === 'wrong' ? h('span', { class: `mark ${res}` }, [res === 'ok' ? `✓ ${t('predict.ok')}` : `✗ ${t('predict.wrong')}`]) : null]),
       code ? h('p', { class: 'diag', id: dId }, [diagText(code, rv)]) : null]));
@@ -1420,7 +1433,7 @@
     })]);
     const count = h('input', { inputmode: 'numeric', 'aria-label': t('predict.ruleCount'),
       value: shown ? String(step.rule.dummies.length) : (pred.answers.get(PR.RULE_COUNT) || ''),
-      class: res === 'ok' ? 'ok' : res === 'wrong' ? 'wrong' : '', oninput: (e) => { pred.answers.set(PR.RULE_COUNT, e.target.value); } });
+      class: res === 'ok' ? 'ok' : res === 'wrong' ? 'wrong' : '', oninput: (e) => { pred.answers.set(PR.RULE_COUNT, e.target.value); }, onkeydown: predEnter(step) });
     const actsRes = pred.result ? pred.result.get(PR.RULE_ACTS) : null;
     return h('div', { class: 'rule-predict' }, [acts,
       actsRes === 'ok' ? h('p', { class: 'mark ok' }, [`✓ ${t('predict.ok')}`]) : null,
@@ -1533,7 +1546,7 @@
     box.appendChild(h('button', { type: 'button', class: 'ghost', onclick: () => dispatch({ type: 'whatif', id: sel.value, d: inp.value === '' ? null : Number(inp.value) }) }, [t('whatif.apply')]));
     if (state.wi) {
       box.appendChild(h('button', { type: 'button', class: 'ghost', onclick: () => { for (const [id] of state.wi) dispatch({ type: 'whatif', id, d: null }); } }, [t('whatif.reset')]));
-      box.appendChild(h('p', { class: 'small', style: 'flex-basis:100%;margin:0' }, [t('whatif.note', { d: numFmt(model.solution.duration), unit: model.unit, d0: numFmt(model.base.duration) })]));
+      box.appendChild(h('p', { class: 'small', style: 'flex-basis:100%;margin:0' }, [t('whatif.note', { d: numFmt(model.solution.duration), unit: NR.unitFor(lang(), model.solution.duration, model.unit), d0: numFmt(model.base.duration) })]));
     }
   }
 
@@ -1585,7 +1598,10 @@
     // (Revisión F6: un tema de la PERT abierto desde la ROY, o al revés, enseña su pseudocódigo entero.)
     const mod = moduleOf();
     const upto = (graph === 'aoa' ? (mod === 'm2' && LR.PSEUDO_UPTO.m2) : (['m1', 'm3'].includes(mod) && LR.PSEUDO_UPTO[mod])) || code[lang()].length;
-    body.appendChild(h('pre', { class: 'code', tabindex: '0', role: 'region', 'aria-label': t('learn.pseudo') }, code[lang()].slice(0, upto).map((line, i) => h('span', { class: on.has(i) ? 'on' : '' }, [line]))));
+    // F6g (G3): con las siglas de la notación elegida (las de actividad y, en la PERT, las de suceso).
+    const EN = I.eventNotation(state.nota);
+    const relab = (line) => NR.relabel(line, state.nota).replace(/\b(TE|TL)\b/g, (m) => EN[m]);
+    body.appendChild(h('pre', { class: 'code', tabindex: '0', role: 'region', 'aria-label': t('learn.pseudo') }, code[lang()].slice(0, upto).map((line, i) => h('span', { class: on.has(i) ? 'on' : '' }, [relab(line)]))));
     if (upto < code[lang()].length) body.appendChild(h('p', { class: 'muted small' }, [t(graph === 'aoa' ? 'learn.laterPert' : mod === 'm1' ? 'learn.later' : 'learn.laterM4')]));
     body.appendChild(h('h3', {}, [t('learn.refs')]));
     body.appendChild(h('ul', {}, LR.refs.map((r) => h('li', {}, [r]))));

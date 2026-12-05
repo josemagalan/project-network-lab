@@ -146,7 +146,8 @@
   // Las ficticias se llaman F1, F2…; si alguna actividad ya se llama así (F seguida de cifras, un id válido), f1, f2…,
   // que no puede ser una actividad (los ids van en mayúsculas). Sin esto, la red marcaba y ocultaba por nombre la
   // actividad F3 junto con la ficticia F3 (revisión F2b, F4).
-  function dummyPrefix(ids) { return ids.some((a) => /^F[0-9]+$/.test(a)) ? 'f' : 'F'; }
+  // F6g (G5): f1, f2… si alguna actividad se llama F o F seguida de un número (la ficticia F1 se leería como parte de F).
+  function dummyPrefix(ids) { return ids.some((a) => /^F[0-9]*$/.test(a)) ? 'f' : 'F'; }
 
   function assemble(arcsK, dummiesK, pairs, kindOf, setOf) {
     const nodes = [...new Set(['INI', 'FIN', ...arcsK.flatMap((e) => [e.from, e.to]), ...dummiesK.flatMap((d) => [d.from, d.to])])];

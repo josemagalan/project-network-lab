@@ -77,7 +77,7 @@ test('T015 · Ej. 6 por las siete etapas de cálculo: la tabla una vez arriba; c
   // Ninguna parte repite la tabla ni da los resultados de otra (sin ES/EF en la 2, sin tiempos en la 3…).
   assert.deepEqual(heads(p[part('late')]), [['col.act', 'LS', 'LF']]);
   assert.deepEqual(heads(p[part('floats')]), [['col.act', 'TF', 'FF', 'IF']]);
-  assert.deepEqual(heads(p[part('critAct')]), [['col.act', 'col.crit']]);
+  assert.deepEqual(heads(p[part('critAct')]), []);   // F6g (G8): una fila de casillas, sin tabla
   assert.deepEqual(heads(p[part('critPath')]), []);
   for (const st of DET) for (const h of heads(p[part(st)])) assert.ok(!h.includes('col.dur') && !h.includes('col.preds'), st);
   const L = 'A B C D E F G H I J K'.split(' ');
@@ -91,9 +91,11 @@ test('T015 · Ej. 6 por las siete etapas de cálculo: la tabla una vez arriba; c
     assert.equal(c[`1:${id}.ES`].num, ES[id]); assert.equal(c[`1:${id}.EF`].num, ES[id] + D[id]);
     assert.equal(c[`2:${id}.LF`].num, LF[id]); assert.equal(c[`2:${id}.LS`].num, LF[id] - D[id]);
     assert.equal(c[`3:${id}.TF`].num, TF[id]); assert.equal(c[`3:${id}.FF`].num, FF[id]); assert.equal(c[`3:${id}.IF`].num, IF[id]);
-    assert.equal(c[`4a:${id}.crit`].yesNo, ['B', 'E', 'I', 'J', 'K'].includes(id), id);
     assert.equal(c[`1:${id}.ES`].tol, undefined);   // sin TCL, exactos (enteros)
   }
+  // 4a (F6g, G8): una fila con todas las actividades; las críticas suman 100/5 y las demás restan lo mismo.
+  assert.deepEqual(c['4a:critActs'].answer, ['B', 'E', 'I', 'J', 'K']);
+  assert.deepEqual(c['4a:critActs'].mr.map((o) => [o.label, o.fraction]), L.map((id) => [id, ['B', 'E', 'I', 'J', 'K'].includes(id) ? '20' : '-20']));
   // 4b: casillas en vertical; el crítico suma 100, los demás restan.
   const mr = c['4b:paths'];
   assert.equal(mr.vertical, true);
@@ -148,7 +150,7 @@ test('T015 · AC26: con una etapa del TCL, tiempos, holguras y caminos con las m
     assert.ok(accepts(c[`3:${r.id}.TF`], exact.floats[r.id].TF) && accepts(c[`3:${r.id}.TF`], two.floats[r.id].TF), r.id);
   }
   assert.ok(accepts(c['1:dur'], 23.83) && accepts(c['1:dur'], 143 / 6));
-  assert.deepEqual(Object.entries(c).filter(([k, h]) => k.startsWith('4a:') && h.yesNo).map(([k]) => k), ['4a:A.crit', '4a:C.crit', '4a:E.crit', '4a:F.crit']);
+  assert.deepEqual(c['4a:critActs'].answer, ['A', 'C', 'E', 'F']);   // F6g (G8)
   assert.deepEqual(c['4b:paths'].answer, ['A – C – E – F']);
   assert.equal(c['12:path'].answer, 'A – C – E – F');
   assert.ok(accepts(c['12:mu'], 23.83) && accepts(c['12:var'], 8.25));

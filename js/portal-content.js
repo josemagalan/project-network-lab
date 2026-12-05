@@ -91,7 +91,7 @@
       t7Title: 'Las redes, en tus apuntes', t7Desc: '«Exportar», junto a cada red, da el dibujo en TikZ, SVG o PNG, con la misma caja y la misma notación.', t7Open: 'Ver una red para exportar',
       t8Title: 'ROY y PERT, y siete métodos', t8Desc: '«Lado a lado» enseña las dos redes del mismo paso; «Comparar métodos» dibuja la red PERT con siete métodos de construcción.', t8Open: 'Comparar métodos',
       t9Title: 'Tu propia tabla, también desde MS Project', t9Desc: 'En el taller, escribe o pega una tabla de hasta 30 actividades, o ábrela desde MS Project o ProjectLibre (.xml), y resuélvela paso a paso.', t9Open: 'Abrir el taller',
-      t10Title: 'Todo cabe en un enlace', t10Desc: 'El enlace guarda el ejercicio, el paso, las respuestas, el idioma y la notación: compartirlo es copiarlo. La herramienta funciona sin conexión.',
+      t10Title: 'Todo cabe en un enlace', t10Desc: 'El enlace guarda el ejercicio, el paso, las respuestas, el idioma y la notación: compartirlo es copiarlo. La herramienta funciona sin conexión. Si editas el enlace a mano, el paso cuenta desde 0 («step=12» es el paso 13) y debe llevar rl=1 (red ROY) o rl=2 (red PERT); sin esa marca, se toma por un enlace antiguo y se lleva al paso equivalente.',
       learnEyebrow: 'En clase o por tu cuenta', learnTitle: 'Aprende haciendo.',
       learnLead: 'Todos los módulos comparten la misma forma de trabajar. Elige un ejemplo y sigue cada decisión del cálculo.',
       featStepTitle: 'Sigue cada paso', featStepDesc: 'Cada valor aparece con su explicación, su fórmula y la línea del pseudocódigo que lo calcula.',
@@ -198,7 +198,7 @@
       t7Title: 'The networks, in your notes', t7Desc: '“Export”, next to each network, gives the drawing in TikZ, SVG or PNG, with the same box and the same notation.', t7Open: 'See a network to export',
       t8Title: 'AON and AOA, and seven methods', t8Desc: '“Side by side” shows both networks at the same step; “Compare methods” draws the AOA network with seven construction methods.', t8Open: 'Compare methods',
       t9Title: 'Your own table, also from MS Project', t9Desc: 'In the workshop, type or paste a table of up to 30 activities, or open it from MS Project or ProjectLibre (.xml), and solve it step by step.', t9Open: 'Open the workshop',
-      t10Title: 'Everything fits in a link', t10Desc: 'The link stores the exercise, the step, the answers, the language and the notation: sharing it is copying it. The tool works offline.',
+      t10Title: 'Everything fits in a link', t10Desc: 'The link stores the exercise, the step, the answers, the language and the notation: sharing it is copying it. The tool works offline. If you edit the link by hand, the step counts from 0 (“step=12” is step 13) and must carry rl=1 (activity-on-node) or rl=2 (activity-on-arrow); without it, it is taken as an old link and moved to the equivalent step.',
       learnEyebrow: 'In class or on your own', learnTitle: 'Learn by doing.',
       learnLead: 'Every module works the same way. Pick an example and follow each decision of the calculation.',
       featStepTitle: 'Follow every step', featStepDesc: 'Each value appears with its explanation, its formula and the line of pseudocode that computes it.',
@@ -239,7 +239,7 @@
   // dos enlaces, el comparador de métodos (F2b, T024) y el reto de ficticias (T026). «Ejercicios» (F3a, T017) abre sin
   // semilla: la elige la interfaz al abrir.
   const TARGETS = {
-    m0: 'v=m0&st=ej5&mm=route', m0p: 'v=m0&st=ej5', route: 'v=route&ex=ej6&step=0', m1: 'v=route&ex=ej6&step=1&rl=1', m2: 'v=route&ex=ej6&step=0&graph=aoa', cmp: 'v=route&ex=ej6&step=0&graph=aoa&view=cmp', reto: 'v=route&ex=ej6&step=0&graph=aoa&view=reto', m3: 'v=route&ex=ej6&step=7&rl=1',
+    m0: 'v=m0&st=ej5&mm=route', m0p: 'v=m0&st=ej5', route: 'v=route&ex=ej6&step=0', m1: 'v=route&ex=ej6&step=1&rl=1', m2: 'v=route&ex=ej6&step=0&graph=aoa', cmp: 'v=route&ex=tipo&step=0&graph=aoa&view=cmp', reto: 'v=route&ex=ej6&step=0&graph=aoa&view=reto', m3: 'v=route&ex=ej6&step=7&rl=1',
     m4: 'v=route&ex=ej6&step=31&rl=1', m5: 'v=unc&um=m5', m6: 'v=unc&um=m6', m7: 'v=unc&um=m7', gpr: 'v=gpr', ct: 'v=ct', rs: 'v=rs', work: 'v=work', ex: 'v=ex', moodle: 'v=moodle', exam: '',
     // F6e (T1): la página del profesorado y sus enlaces al laboratorio (sin nota: la del idioma).
     teach: '', home: '', tPred: 'v=route&ex=ej6&step=7&rl=1&pred=1', tPrep: 'v=m0&st=ej5&mm=prepare', tExport: 'v=route&ex=ej6&step=36&rl=1',
@@ -256,9 +256,11 @@
     return `${PAGES[target] || 'cpm.html'}#${[TARGETS[target], `lang=${lang}`].filter(Boolean).join('&')}`;
   }
 
-  // Contador de la portada (constitución v2.1.0): GoatCounter cuenta las vistas de la ruta de la portada (index.html
-  // fija la ruta en data-goatcounter-settings) y su contador público da el total de esa ruta. Aquí solo se lee.
-  const COUNTER = { path: '/project-network-lab/', url: 'https://josemagalan.goatcounter.com/counter/%2Fproject-network-lab%2F.json' };
+  // Contador de la portada (constitución v2.1.0): GoatCounter cuenta las vistas de la ruta de la portada (portal.js añade el
+  // guion con la ruta en data-goatcounter-settings) y su contador público da el total de esa ruta.
+  // F6g (G4): el contador solo en el dominio publicado (host): en local, desde file:// o en una copia, ni se cuenta ni se lee.
+  const COUNTER = { path: '/project-network-lab/', url: 'https://josemagalan.goatcounter.com/counter/%2Fproject-network-lab%2F.json',
+    host: 'josemagalan.github.io', script: 'https://gc.zgo.at/count.js', endpoint: 'https://josemagalan.goatcounter.com/count' };
 
   // El total llega como texto con separadores en inglés («1,234»): se lee como número y se escribe en el idioma de la portada.
   function visitsText(lang, raw) {

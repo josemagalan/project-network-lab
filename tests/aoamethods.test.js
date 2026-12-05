@@ -280,7 +280,8 @@ test('revisión F2b, F4: si una actividad se llama F1, F2…, las ficticias se l
     assert.ok(net.dummies.length && net.dummies.every((d, i) => d.name === `f${i + 1}`), m);
   }
   assert.deepEqual(A.build(p, { method: 'prog' }).trace.filter((s) => s.prog).flatMap((s) => s.prog.dummies), ['f1', 'f2']);
-  assert.equal(A.build(loadEx('ej6')).dummies[0].name, 'F1', 'sin choque, F1, F2… como siempre');
+  assert.equal(A.build(loadEx('ej7')).dummies[0].name, 'F1', 'sin actividad F, F1, F2… como siempre');
+  assert.equal(A.build(loadEx('ej6')).dummies[0].name, 'f1', 'F6g (G5): con una actividad F, f1, f2…');
 });
 
 test('revisión F2b, ronda 2: el orden natural desempata ids distintos que comparan igual (A1 y A01) y Spinrad no se rompe', () => {
@@ -295,6 +296,7 @@ test('revisión F2b, ronda 2: el orden natural desempata ids distintos que compa
 test('revisión F2b, ronda 2: basta una actividad llamada F<n> para que las ficticias pasen a f1, f2…', () => {
   const p = fromSucc({ A: ['F3', 'F4'], F2: ['F3', 'F5'], F3: [], F4: ['F5'], F5: [] });
   assert.equal(A.dummyPrefix(['A', 'F2']), 'f');
-  assert.equal(A.dummyPrefix(['A', 'FA', 'F']), 'F');
+  assert.equal(A.dummyPrefix(['A', 'FA']), 'F');
+  assert.equal(A.dummyPrefix(['A', 'FA', 'F']), 'f', 'F6g (G5): también con una actividad F');
   for (const m of ['rules', 'prog', 'cs', 'kim', 'spinrad', 'cgl']) assert.ok(A.build(p, { method: m }).dummies.every((d) => /^f[0-9]+$/.test(d.name)), m);
 });

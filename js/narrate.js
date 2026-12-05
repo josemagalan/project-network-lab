@@ -15,6 +15,16 @@
 
   const SHOWN_PATHS = 6;   // caminos críticos que se escriben en el paso y en la lista de resultados
   const fmt = (lang, v) => Number(v).toLocaleString(lang === 'es' ? 'es-ES' : 'en-GB', { maximumFractionDigits: 2, useGrouping: false });
+  // F6g (G2): la unidad que acompaña a v, en singular cuando v es 1 («1 día»); una unidad sin singular conocido, tal cual.
+  const unitFor = (lang, v, unit) => {
+    if (Number(v) !== 1 || !unit) return unit;
+    const u1 = (I.dict[lang] && I.dict[lang].unitOne) || { many: [], one: [] };
+    const k = u1.many.indexOf(String(unit).toLowerCase());
+    if (k < 0) return unit;
+    // Revisión F6: «Días» → «Día» (se respeta la mayúscula inicial).
+    const one = u1.one[k];
+    return unit[0] !== unit[0].toLowerCase() ? one[0].toUpperCase() + one.slice(1) : one;
+  };
 
   function nodeName(lang, id) {
     if (id === START) return I.t(lang, 'node.start');
@@ -73,7 +83,7 @@
     const F = solution.floats[e.act];
     const v = P.num(F[f]);
     const real = (ids) => I.list(lang, ids.filter((x) => x !== START && x !== END).map(P.nm));
-    const p = { act: e.act, v, unit, tf: P.num(F.TF), succs: real(P.succ), preds: real(P.pred) };
+    const p = { act: e.act, v, unit: unitFor(lang, F[f], unit), tf: P.num(F.TF), succs: real(P.succ), preds: real(P.pred) };
     // Revisión F3: con una sola predecesora, el verbo en singular; F11: sin unidad, sin espacio doble; el signo menos, «−».
     const one = P.pred.filter((x) => x !== START).length === 1 ? 'One' : '';
     const tt = (k, q) => t(k, q).replace(/ {2,}/g, ' ').replace(/ ([.,])/g, '$1');
@@ -163,15 +173,17 @@
         const terms = step.formula.terms;
         if (a === END) {
           out.title = t('steps.forwardEnd');
-          out.text = t(hk('narr.forwardEnd'), { d: num(ES), unit });
+          out.text = t(hk('narr.forwardEnd'), { d: num(ES), unit: unitFor(lang, ES, unit) });
         } else if (terms.length === 1 && terms[0].from === START) {
           out.title = t('steps.forward', { act: a });
           out.text = t(hk('narr.forwardFirst'), { act: a });
         } else {
           out.title = t('steps.forward', { act: a });
-          out.text = t(ctx.hide && terms.length === 1 ? 'narr.forwardOneHidden' : hk('narr.forward'), { act: a, preds: I.list(lang, terms.map((x) => nm(x.from))), chosen: I.list(lang, step.formula.chosen.map(nm)) });
+          out.text = t(terms.length === 1 ? (ctx.hide ? 'narr.forwardOneHidden' : 'narr.forwardOne') : hk('narr.forward'), { act: a, preds: I.list(lang, terms.map((x) => nm(x.from))), chosen: I.list(lang, step.formula.chosen.map(nm)) });
         }
-        out.lines.push(`${N.ES}(${nm(a)}) = ${max} { ${terms.map((x) => `${N.EF}(${nm(x.from)})`).join(', ')} } = ${max} { ${terms.map((x) => num(x.value)).join(', ')} } = ${num(ES)}`);
+        // F6g (G2): con un solo término, sin «máx { 9 } = 9».
+        out.lines.push(terms.length === 1 ? `${N.ES}(${nm(a)}) = ${N.EF}(${nm(terms[0].from)}) = ${num(ES)}`
+          : `${N.ES}(${nm(a)}) = ${max} { ${terms.map((x) => `${N.EF}(${nm(x.from)})`).join(', ')} } = ${max} { ${terms.map((x) => num(x.value)).join(', ')} } = ${num(ES)}`);
         if (a !== END) out.lines.push(`${N.EF}(${a}) = ${N.ES}(${a}) + d(${a}) = ${num(ES)} + ${num(dur(a))} = ${num(EF)}`);
         break;
       }
@@ -182,14 +194,15 @@
         const terms = step.formula.terms;
         if (a === END) {
           out.title = t('steps.backwardEnd');
-          out.text = t(hk('narr.backwardEnd'), { d: num(LF), unit });
+          out.text = t(hk('narr.backwardEnd'), { d: num(LF), unit: unitFor(lang, LF, unit) });
           out.lines.push(`${N.LF}(${nm(END)}) = ${N.LS}(${nm(END)}) = ${N.EF}(${nm(END)}) = ${num(LF)}`);
           break;
         }
         out.title = t('steps.backward', { act: a });
         out.text = terms.length === 1 && terms[0].from === END ? t(hk('narr.backwardLast'), { act: a })
-          : t(ctx.hide && terms.length === 1 ? 'narr.backwardOneHidden' : hk('narr.backward'), { act: a, succs: I.list(lang, terms.map((x) => nm(x.from))), chosen: I.list(lang, step.formula.chosen.map(nm)) });
-        out.lines.push(`${N.LF}(${a}) = ${min} { ${terms.map((x) => `${N.LS}(${nm(x.from)})`).join(', ')} } = ${min} { ${terms.map((x) => num(x.value)).join(', ')} } = ${num(LF)}`);
+          : t(terms.length === 1 ? (ctx.hide ? 'narr.backwardOneHidden' : 'narr.backwardOne') : hk('narr.backward'), { act: a, succs: I.list(lang, terms.map((x) => nm(x.from))), chosen: I.list(lang, step.formula.chosen.map(nm)) });
+        out.lines.push(terms.length === 1 ? `${N.LF}(${a}) = ${N.LS}(${nm(terms[0].from)}) = ${num(LF)}`
+          : `${N.LF}(${a}) = ${min} { ${terms.map((x) => `${N.LS}(${nm(x.from)})`).join(', ')} } = ${min} { ${terms.map((x) => num(x.value)).join(', ')} } = ${num(LF)}`);
         out.lines.push(`${N.LS}(${a}) = ${N.LF}(${a}) − d(${a}) = ${num(LF)} − ${num(dur(a))} = ${num(LS)}`);
         break;
       }
@@ -216,7 +229,7 @@
         out.text = total === 1 ? t('narr.critical', { path: cps[0].acts.join(' → ') }) : t('narr.criticalMany', { n: total });
         if (ctx.hide && step.acts) out.text = t('critHidden');   // F6f (B4): al predecir, sin el camino
         const shown = cps.slice(0, SHOWN_PATHS);
-        for (const cp of shown) out.lines.push(`${cp.acts.join(' → ')} = ${num(cp.length)} ${unit}`);
+        for (const cp of shown) out.lines.push(`${cp.acts.join(' → ')} = ${num(cp.length)} ${unitFor(lang, cp.length, unit)}`);
         if (total > shown.length) out.lines.push(t('results.criticalMore', { n: total - shown.length }));
         break;
       }
@@ -262,7 +275,7 @@
         const isEnd = net && net.events.some((e) => e.n === n && e.kind === 'end');
         out.title = t('pertSteps.eventForward', { n });
         if (!terms.length) out.text = t(hk('pertNarr.eventFirst')) + (nota === 'es' ? ` ${t('pertNarr.eventNote')}` : '');
-        else if (isEnd) out.text = t(hk('pertNarr.eventForwardEnd'), { arcs, d: num(TE), unit });
+        else if (isEnd) out.text = t(hk('pertNarr.eventForwardEnd'), { arcs, d: num(TE), unit: unitFor(lang, TE, unit) });
         else if (terms.length === 1) out.text = t(hk('pertNarr.eventForwardOne'), { n, arcs });
         else out.text = t(hk('pertNarr.eventForward'), { n, arcs, chosen: list(step.formula.chosen) });
         const term = (x) => `${E.TE}(${x.from}) + d(${x.via})`;
@@ -277,7 +290,7 @@
         const terms = step.formula.terms;
         const arcs = list(terms.map((x) => x.via));
         out.title = t('pertSteps.eventBackward', { n });
-        if (!terms.length) out.text = t(hk('pertNarr.eventBackwardEnd'), { d: num(TL), unit });
+        if (!terms.length) out.text = t(hk('pertNarr.eventBackwardEnd'), { d: num(TL), unit: unitFor(lang, TL, unit) });
         else if (terms.length === 1) out.text = t(hk('pertNarr.eventBackwardOne'), { n, arcs });
         else out.text = t(hk('pertNarr.eventBackward'), { n, arcs, chosen: list(step.formula.chosen) });
         const term = (x) => `${E.TL}(${x.from}) − d(${x.via})`;
@@ -486,7 +499,7 @@
     if (kind === 'activity') parts.push(t(gives.length ? 'm0Narr.activityGives' : 'm0Narr.activity', { frag, act: f.act, list: list(gives) }));
     else if (kind === 'duration') {
       const v = fmt(lang, f.value);
-      parts.push(t('m0Narr.duration', { frag, act: f.act, value: st.unit ? `${v} ${st.unit}` : v }));
+      parts.push(t('m0Narr.duration', { frag, act: f.act, value: st.unit ? `${v} ${unitFor(lang, f.value, st.unit)}` : v }));
     } else if (kind === 'none') parts.push(t('m0Narr.none', { frag }));
     else parts.push(t('m0Narr.gives', { frag, list: list(gives) }));
     if (gives.length) {
@@ -682,7 +695,7 @@
   }
 
   const api = { narrate, m0Table, relabel, nodeName, fmt, selection, dummyCount, diagnosis, cmpCard, cmpMin, retoResult, SHOWN_PATHS,
-    floatLine, floatNote, floatBreakdown, eventSet, ruleDummies };
+    floatLine, floatNote, floatBreakdown, eventSet, ruleDummies, unitFor };
   root.PNL = root.PNL || {};
   root.PNL.narrate = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

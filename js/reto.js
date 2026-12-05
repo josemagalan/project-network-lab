@@ -175,7 +175,7 @@
   }
 
   // La red con las ficticias nombradas F1, F2… en su orden (para el diagnóstico y la vista); f1, f2… si alguna
-  // actividad de la tabla ya se llama F1, F2… (aoa.dummyPrefix).
+  // actividad de la tabla se llama F, F1, F2… (aoa.dummyPrefix).
   function named(net, p) {
     const pre = p ? A.dummyPrefix(p.activities.map((a) => a.id)) : 'F';
     return { events: net.events, arcs: net.arcs, dummies: net.dummies.map((d, i) => Object.assign({}, d, { name: `${pre}${i + 1}` })) };

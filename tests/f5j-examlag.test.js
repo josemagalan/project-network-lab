@@ -66,7 +66,9 @@ test('F5j T001 · AC12: los exámenes sin la parte «Desfases» salen como antes
   // enlace de antes (exam, examlag y examown de b69a682) sale la de antes (comprobado).
   // F6f: renovada; cambian solo los datos internos de la traza y de la solución que van dentro de los documentos (colocar en
   // dos pasos, ejemplos, preguntas y errores típicos de las holguras, rawIF y traps); sin ellos sale la de antes (comprobado).
-  assert.equal(examPrint(), '12c138abbbe71a04d3b76dcff68680460d3359e6ed5ae99f2db4f3b69884eefd');
+  // F6g: renovada; cambian los nombres de las ficticias con una actividad F (f1, f2…) y la etapa 4a (una fila de casillas);
+  // con los nombres en minúscula en las dos versiones y sin la 4a, sale la de antes (comprobado).
+  assert.equal(examPrint(), '23d1195d270b7024de36951fe7f89c8b6abc64b41d17657af26f29868ca9e884');
 });
 
 test('F5j T001 · AC12: los bancos de Moodle de las etapas 18–22 y el ejercicio de «Desfases» salen como antes (huella tomada con f602375)', () => {

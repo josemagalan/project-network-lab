@@ -145,7 +145,7 @@ test('T020 · AC11: una ficticia de más se nombra como que se puede quitar, y l
   assert.equal(s.result.correct, true, JSON.stringify(s.result.problems));
   assert.equal(s.result.dummies, 4);
   assert.equal(s.result.extra, 1);
-  assert.deepEqual(s.result.removable, [{ name: 'F4', how: 'merge' }]);
+  assert.deepEqual(s.result.removable, [{ name: 'f4', how: 'merge' }]);   // F6g (G5): hay una actividad F
   assert.deepEqual(s.result.problems.map((x) => x.code), ['unnecessaryDummy']);
   // Sin el mínimo todavía, no se compara.
   const pending = R.check(Object.assign({}, s, { result: null }), p6, null).result;

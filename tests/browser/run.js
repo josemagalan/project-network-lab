@@ -592,7 +592,7 @@ check('D3 ronda 2 · N2: el intento vuelve a empezar al cambiar de red por un en
 // ---------- F2a · AC8: predicción en un paso de regla de la red PERT ----------
 
 check('F2a AC8 · predicción de una regla: nada se ve ni se resalta hasta comprobar; cada casilla dice si falta o sobra', async () => {
-  // Ejercicio 6, regla de los conjuntos contenidos: A, B, C, E, F y G; ficticias F1, F2 y F3.
+  // Ejercicio 6, regla de los conjuntos contenidos: A, B, C, E, F y G; ficticias f1, f2 y f3.
   for (const scheme of ['light', 'dark']) {
     const page = await lab('graph=aoa&ex=ej6&step=2&lang=es', { scheme });
     await page.locator('#chkPredict').check();
@@ -613,7 +613,7 @@ check('F2a AC8 · predicción de una regla: nada se ve ni se resalta hasta compr
     assert.deepEqual(marks.map((x) => x.replace(/^\W+/, '')), ['sobra', 'falta'], 'D sobra y G falta');
     assert.equal(await page.locator('#predictBox .rule-count .mark.ok').count(), 1, 'el número de ficticias es correcto');
     assert.ok((await page.locator('#netView tr.sup, #netView tr.sub').count()) >= 6, 'tras comprobar, la tabla marca los papeles');
-    assert.match(await page.locator('#stepText').innerText(), /F1/);
+    assert.match(await page.locator('#stepText').innerText(), /f1/);
     assert.ok(!(await page.locator('#btnNext').isDisabled()), 'tras comprobar se puede avanzar');
     await axe(page, `PERT regla comprobada ${scheme}`);
     // La regla de identidad no se aplica: «Mostrar» deja todo sin marcar y pone 0.
@@ -654,9 +654,9 @@ check('F2a AC6–AC7 · lado a lado: seleccionar una ficticia o una actividad la
   assert.equal(await page.locator('#netView svg.net:not(.pert)').count(), 1, 'la red ROY está al lado');
   assert.match(await page.locator('#netView').innerText(), /3 ficticias/);
   assert.match(await page.locator('#netView').innerText(), /sin ficticias/);
-  // Ficticia F3 (contenidos): en ROY representa E → I y F → I.
-  await page.locator('#netView svg.pert text.elabel', { hasText: /^F3$/ }).click();
-  assert.equal((await state(page)).sel, 'F3');
+  // Ficticia f3 (contenidos): en ROY representa E → I y F → I.
+  await page.locator('#netView svg.pert text.elabel', { hasText: /^f3$/ }).click();
+  assert.equal((await state(page)).sel, 'f3');
   assert.equal(await page.locator('#netView svg.pert .edge.sel').count(), 1);
   assert.equal(await page.locator('#netView svg.net:not(.pert) .edge.sel').count(), 2, 'en ROY, E → I y F → I');
   assert.ok(await visible(page, '#selInfo'));
@@ -679,9 +679,9 @@ check('F2a AC6–AC7 · lado a lado: seleccionar una ficticia o una actividad la
   assert.equal(await page.locator('#netView svg.pert .edge.sel').count(), 1);
   // Con el teclado: la tabla de arcos selecciona y el panel quita la selección.
   await page.locator('#btnTable').click();
-  await page.locator('#altTable button', { hasText: /^F1/ }).focus();
+  await page.locator('#altTable button', { hasText: /^f1/ }).focus();
   await page.keyboard.press('Enter');
-  assert.equal((await state(page)).sel, 'F1');
+  assert.equal((await state(page)).sel, 'f1');
   await page.locator('#selInfo button', { hasText: /Quitar/ }).click();
   assert.equal((await state(page)).sel, null);
   assert.ok(await page.locator('#selInfo').isHidden());
@@ -943,10 +943,10 @@ check('Revisión F2 · sin red ROY no hay lado a lado: un enlace con ej1 y view=
 
 check('Revisión F4 · la selección se borra al pasar a otro ejemplo o a otra tabla, y se conserva al cambiar de paso', async () => {
   const page = await lab('v=route&graph=aoa&ex=ej6&step=6&lang=es');
-  await page.locator('#netView svg.pert text.elabel', { hasText: /^F1$/ }).click();
-  assert.equal((await state(page)).sel, 'F1');
+  await page.locator('#netView svg.pert text.elabel', { hasText: /^f1$/ }).click();
+  assert.equal((await state(page)).sel, 'f1');
   await page.keyboard.press('ArrowRight');
-  assert.equal((await state(page)).sel, 'F1', 'cambiar de paso no la borra');
+  assert.equal((await state(page)).sel, 'f1', 'cambiar de paso no la borra');
   // Otro ejemplo por la dirección.
   const hash = await page.evaluate(() => PNL.urlstate.encode(Object.assign({}, PNL.app.state(), { ex: 'ej7', step: 6 })));
   await page.evaluate((h) => { location.hash = h; }, hash);
@@ -1518,8 +1518,8 @@ for (const [lang, scheme] of [['es', 'light'], ['en', 'dark']]) {
     for (const m of ['prog', 'rules', 'kim', 'spinrad', 'cgl', 'min']) assert.equal(cards[m].chips[1], es ? 'En el mínimo' : 'At the minimum', m);
     // Agrupar por precedentes: 6 frente a 3, con dos ficticias que sobran marcadas en su red (AC6).
     assert.equal(cards.cs.chips[1], es ? '+3 sobre el mínimo' : '+3 over the minimum');
-    assert.ok(cards.cs.notes.includes(es ? 'F4 y F6 se pueden quitar' : 'F4 and F6 can be removed'), cards.cs.notes.join(' | '));
-    assert.equal(cards.cs.rm, 2, 'F4 y F6 en rojo');
+    assert.ok(cards.cs.notes.includes(es ? 'f4 y f6 se pueden quitar' : 'f4 and f6 can be removed'), cards.cs.notes.join(' | '));
+    assert.equal(cards.cs.rm, 2, 'f4 y f6 en rojo');
     assert.equal(Object.values(cards).reduce((s, c) => s + c.rm, 0), 2, 'nada más en rojo');
     assert.ok(cards.spinrad.notes.includes(es ? 'En su modelo: 10 ficticias y 16 sucesos' : 'In its own model: 10 dummies and 16 events'), cards.spinrad.notes.join(' | '));
     assert.ok(await noHScroll(page), 'sin desplazamiento horizontal de página');
@@ -1572,22 +1572,22 @@ check('F2b AC6 y AC7 · selección: una actividad se resalta en todas las tarjet
   assert.match(await page.locator('#cmpView .sel-info').innerText(), /\bE\b/);
   await axe(page, 'comparador con una actividad seleccionada');
   // Una ficticia que sobra: se resalta solo en su red y se explica.
-  await cmpPick(page, 'cs', 'F4');
+  await cmpPick(page, 'cs', 'f4');
   cards = await cmpCards(page);
-  assert.deepEqual([cards.rules.sel, cards.cs.sel, cards.min.sel], [0, 1, 0], 'F4 solo en su tarjeta');
-  // F1 existe en las tres tarjetas, pero son ficticias distintas: solo se resalta la pulsada (revisión F2b, descartado F13).
-  await cmpPick(page, 'cs', 'F1');
+  assert.deepEqual([cards.rules.sel, cards.cs.sel, cards.min.sel], [0, 1, 0], 'f4 solo en su tarjeta');
+  // f1 existe en las tres tarjetas, pero son ficticias distintas: solo se resalta la pulsada (revisión F2b, descartado F13).
+  await cmpPick(page, 'cs', 'f1');
   cards = await cmpCards(page);
-  assert.deepEqual([cards.rules.sel, cards.cs.sel, cards.min.sel], [0, 1, 0], 'F1 solo en su tarjeta');
-  await cmpPick(page, 'cs', 'F4');
+  assert.deepEqual([cards.rules.sel, cards.cs.sel, cards.min.sel], [0, 1, 0], 'f1 solo en su tarjeta');
+  await cmpPick(page, 'cs', 'f4');
   cards = await cmpCards(page);
   const info = await page.locator('#cmpView .sel-info').innerText();
-  assert.match(info, /F4 · Agrupar por precedentes/);
+  assert.match(info, /f4 · Agrupar por precedentes/);
   assert.match(info, /→/, `nombra las precedencias que representa: ${info}`);
   assert.match(info, /quitar|sobra/i, `dice por qué sobra: ${info}`);
   await axe(page, 'comparador con una ficticia que sobra seleccionada');
   // Volver a pulsarla la deselecciona; «Quitar la selección» también.
-  await cmpPick(page, 'cs', 'F4');
+  await cmpPick(page, 'cs', 'f4');
   assert.equal(await page.evaluate(() => PNL.compareView.state().sel), null);
   await cmpPick(page, 'min', 'K');
   await page.locator('#cmpView .sel-info button').last().click();
@@ -1850,7 +1850,7 @@ check('F2b T024 · entradas al comparador: la barra de vistas de la red PERT y d
   await close(work);
   // Portada: el segundo enlace de M2, en el idioma elegido, y sin JavaScript en español.
   const noJs = await open('index.html', { js: false });
-  assert.match(await noJs.locator('a[data-lab="cmp"]').getAttribute('href'), /^cpm\.html#v=route&ex=ej6&step=0&graph=aoa&view=cmp&lang=es$/);
+  assert.match(await noJs.locator('a[data-lab="cmp"]').getAttribute('href'), /^cpm\.html#v=route&ex=tipo&step=0&graph=aoa&view=cmp&lang=es$/);
   await close(noJs);
   const portal = await open('index.html?lang=en');
   assert.match(await portal.locator('a[data-lab="cmp"]').innerText(), /Compare methods/);
@@ -2021,9 +2021,9 @@ check('F2b AC11 · red correcta: cuántas ficticias frente al mínimo y cuáles 
   const text = await retoCheck(page);
   assert.match(text, /^Red correcta/, text);
   assert.match(text, /4 ficticias/, text);
-  assert.match(text, /F4/, text);
-  assert.equal(await page.locator('#retoView .reto-svg .edge.rm').count(), 1, 'F4 en rojo en el lienzo');
-  assert.equal(await page.locator('#retoView .reto-svg .elabel.rm').evaluate((e) => e.textContent), 'F4');
+  assert.match(text, /f4/, text);
+  assert.equal(await page.locator('#retoView .reto-svg .edge.rm').count(), 1, 'f4 en rojo en el lienzo');
+  assert.equal(await page.locator('#retoView .reto-svg .elabel.rm').evaluate((e) => e.textContent), 'f4');
   await axe(page, 'reto correcto con una ficticia de más');
   await close(page);
   const min = await retoLab(`ex=ej6&lang=es&sn=${retoSn()}`);
@@ -4738,7 +4738,8 @@ check('F3c P6 · sin publicar (stmtPublic falso, y sin las etapas de la F3d), el
   const [dl] = await Promise.all([p.waitForEvent('download'), p.locator('#mqDownload').click()]);
   const xml = await xmlOf(dl);
   assert.equal((xml.match(/<question type="cloze">/g) || []).length + (xml.match(/<question type="multichoice">/g) || []).length, 7);
-  assert.ok(!xml.includes('MULTIRESPONSE_H') && !xml.includes('Enunciado → tabla'));
+  // F6g: «¿Es crítica?» también es MULTIRESPONSE_H; la etapa 0 se reconoce por su nombre.
+  assert.ok(!xml.includes('Enunciado → tabla'));
   await close(p);
 });
 
@@ -5560,8 +5561,10 @@ check('F4a T012 · «Aprende más» de M5 y de M6 se carga al abrirlo, en el idi
 
 const COUNT_FAKE = '12,345';
 
+// F6g (G4): el contador solo se carga en el dominio publicado; aquí se simula con PNL_COUNTER_HOST.
+const AS_PUBLISHED = 'window.PNL_COUNTER_HOST = location.hostname;';
 check('Contador · la portada muestra en el pie las páginas vistas en su idioma; el laboratorio no llama a GoatCounter', async () => {
-  const p = await open('index.html?lang=es');
+  const p = await open('index.html?lang=es', { init: AS_PUBLISHED });
   await p.waitForFunction(() => !document.getElementById('visitCount').hidden);
   assert.equal(await p.locator('#visitCount').innerText(), 'Páginas vistas: 12.345');
   assert.equal(await p.locator('footer #visitCount').count(), 1);
@@ -5579,12 +5582,19 @@ check('Contador · la portada muestra en el pie las páginas vistas en su idioma
     assert.deepEqual(q.context().counterHits, [], `${url} no llama a GoatCounter`);
     await close(q);
   }
+  // Fuera del dominio publicado (aquí, en local), la portada no pide nada a GoatCounter ni enseña el contador.
+  const local = await open('index.html?lang=es');
+  await local.waitForTimeout(300);
+  assert.deepEqual(local.context().counterHits, [], 'en local, sin GoatCounter');
+  assert.equal(await local.locator('#visitCount').isVisible(), false);
+  await close(local);
 });
 
 check('Contador · sin respuesta de GoatCounter no aparece y la portada funciona igual', async () => {
   const ctx = await browser.newContext();
   await ctx.unrouteAll();
   await ctx.route(/goatcounter\.com|gc\.zgo\.at/, (route) => route.abort());
+  await ctx.addInitScript(AS_PUBLISHED);
   const page = await ctx.newPage();
   const errs = [];
   page.on('pageerror', (e) => errs.push(e.message));
@@ -15702,7 +15712,7 @@ check('F5d T006 · AC1 y AC2: la red PERT del taller: «Resuelta» con sus 9 suc
   assert.deepEqual(nums, ['1', '2', '3', '4', '5', '6', '7', '8', '9'], 'solo los números de los sucesos');
   assert.equal((blank.match(/\\draw\[pnl line, rounded corners=\\pnlsc\*[\d.]+mm\] \(0,0\) rectangle \(52,20\)/g) || []).length, 9, 'nueve casillas de tiempos vacías');
   assert.equal((blank.match(/\[pnl line, dashed/g) || []).length, 3, 'las tres ficticias, a trazos');
-  for (const lbl of ['A = 2', 'D = 8', 'K = 1', 'F1', 'F2', 'F3']) assert.ok(tikzTexts(blank).includes(lbl), lbl);
+  for (const lbl of ['A = 2', 'D = 8', 'K = 1', 'f1', 'f2', 'f3']) assert.ok(tikzTexts(blank).includes(lbl), lbl);
   await close(page);
 });
 
@@ -16103,7 +16113,7 @@ check('F5d T012 · C-F6 (AC3): el SVG descargado conserva la cursiva de pantalla
   const page = await open('cpm.html#v=route&ex=ej6&step=30&lang=es&graph=aoa');
   await page.waitForSelector(`${FX_NET} > details.fx`);
   const f = await fxDownload(page, FX_NET, 'svg');
-  assert.match(f.body, /<text[^>]*font-style="italic"[^>]*>F1<\/text>/);
+  assert.match(f.body, /<text[^>]*font-style="italic"[^>]*>f1<\/text>/);
   await close(page);
 });
 
@@ -18797,9 +18807,9 @@ check('F6f F1 · ruta PERT del Ejercicio 6 (28 pasos): ficticias con origen y de
   const page = await lab('v=route&ex=ej6&graph=aoa&step=2&rl=2&lang=es');
   assert.equal((await pertTrace(page)).length, 28);
   assert.deepEqual(await page.locator('.rule-dummies li').allInnerTexts(), [
-    'F1: del suceso de { E, F, G } al suceso de { E }. Representa B → E.',
-    'F2: del suceso de { E, F, G } al suceso de { G }. Representa B → G.',
-    'F3: del suceso de { H, I } al suceso de { I }. Representa E → I y F → I.']);
+    'f1: del suceso de { E, F, G } al suceso de { E }. Representa B → E.',
+    'f2: del suceso de { E, F, G } al suceso de { G }. Representa B → G.',
+    'f3: del suceso de { H, I } al suceso de { I }. Representa E → I y F → I.']);
   await go(page, 3);
   assert.equal(await page.locator('.rule-dummies ul.prev li').count(), 3, 'las de antes, atenuadas');
   await go(page, 4);
@@ -18974,6 +18984,62 @@ check('F6f F7 · revisión: enlaces de antes de los ejemplos sin duraciones y de
   assert.match(await c.locator('#predictBox').innerText(), /✓ correcto/);
   assert.ok((await c.locator('#netView svg .edge.crit').count()) >= 5);
   await close(c);
+});
+
+
+// ---------- F6g: cambios menores de la evaluación de Fable ----------
+
+check('F6g G1–G3 · Intro comprueba; singular con una predecesora y fórmula sin «máx»; pseudocódigo con la notación de los apuntes', async () => {
+  const page = await lab('v=route&ex=ej6&step=16&rl=1&lang=es&nota=es&pred=1');
+  assert.equal((await step(page)).act, 'J');
+  const first = page.locator('#predictBox .field input').first();
+  await first.fill('99');
+  await first.press('Enter');
+  assert.match(await page.locator('#predictBox').innerText(), /Te queda un intento/, 'Intro comprueba como el botón');
+  await page.locator('#predictBox button', { hasText: /Mostrar/ }).click();
+  assert.equal(await page.locator('#stepText').innerText(), 'J solo puede empezar cuando termine I.');
+  assert.match(await page.locator('#formula').innerText(), /^tᵢ\(J\) = fᵢ\(I\) = 9/);
+  await page.locator('#btnLearn').click();
+  const code = await page.locator('#learnBody pre').innerText();
+  assert.match(code, /tᵢ\(j\) ← máx \{ fᵢ\(i\) : i predecesora de j \}/);
+  assert.doesNotMatch(code, /\b(ES|EF|LS|LF|TF)\b/);
+  await page.keyboard.press('Escape');
+  await close(page);
+  const en = await lab('v=route&ex=ej6&step=16&rl=1&lang=en&nota=en');
+  await en.locator('#btnLearn').click();
+  assert.match(await en.locator('#learnBody pre').innerText(), /ES\(j\) ← max \{ EF\(i\) : i predecessor of j \}/, 'con la anglosajona, como antes');
+  await close(en);
+});
+
+check('F6g G5–G7 · ficticias f1–f3 con la actividad F; el Gantt antes de la tabla; el comparador avisa si todos coinciden y la portada abre el caso tipo', async () => {
+  const p6 = await lab('v=route&ex=ej6&graph=aoa&step=2&rl=2&lang=es');
+  assert.match(await p6.locator('.rule-dummies li').first().innerText(), /^f1: /);
+  await close(p6);
+  const p7 = await lab('v=route&ex=ej7&graph=aoa&step=1&rl=2&lang=es');
+  assert.match(await p7.locator('.rule-dummies li').first().innerText(), /^F1: /, 'sin actividad F, F1');
+  await close(p7);
+  const g = await lab('v=route&ex=ej6&step=36&rl=1&lang=es');
+  const pos = await g.evaluate(() => [document.getElementById('ganttView').getBoundingClientRect().top, document.getElementById('resultsView').getBoundingClientRect().top]);
+  assert.ok(pos[0] < pos[1] && pos[0] < 720, `el Gantt antes de la tabla y a la vista: ${pos}`);
+  await go(g, 35);
+  assert.ok(await g.evaluate(() => document.getElementById('resultsView').nextElementSibling === document.getElementById('ganttView')), 'en los demás pasos, el orden de siempre');
+  await close(g);
+  const c = await lab('v=route&ex=ej6&step=0&graph=aoa&view=cmp&lang=es');
+  await c.waitForSelector('.cmp-same');
+  assert.equal(await c.locator('.cmp-same').innerText(), 'Con este proyecto, los métodos elegidos dan el mismo número de ficticias. Ver un caso con diferencias →');
+  await axe(c, 'F6g comparador con el aviso');
+  await c.locator('.cmp-same a').click();
+  await c.waitForFunction(() => PNL.app.state().ex === 'tipo' && PNL.app.state().view === 'cmp');
+  await c.waitForTimeout(500);
+  assert.equal(await c.locator('.cmp-same').count(), 0, 'con el caso tipo, sin aviso');
+  await close(c);
+  const home = await open('index.html?lang=es');
+  assert.match(await home.locator('a[data-lab="cmp"]').first().getAttribute('href'), /ex=tipo/);
+  await close(home);
+  const teach = await open('profesorado.html?lang=en');
+  assert.match(await teach.locator('[data-i18n="t10Desc"]').innerText(), /the step counts from 0/);
+  assert.match(await teach.locator('a[data-lab="cmp"]').getAttribute('href'), /ex=tipo/);
+  await close(teach);
 });
 
 (async () => {

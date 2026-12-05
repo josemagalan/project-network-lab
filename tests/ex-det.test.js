@@ -105,8 +105,9 @@ test('T011 · nombres de los elementos y nota en palabras', () => {
   assert.equal(XD.elName('F.crit', ctxOf(ej6, 'aon', sh, 'en')), 'Critical mark of F');
   const pert = D.seed(ej6, { sd: 1, level: 'easy', graph: 'aoa', kind: 'calc' }).shown.pert;
   const pe = ctxOf(ej6, 'aoa', { pert, values: null }, 'es');
-  const f1 = pert.dummies.find((x) => x.name === 'F1');
-  assert.equal(XD.elName(`d:${f1.from}-${f1.to}`, pe), `Ficticia F1, del suceso ${f1.from} al ${f1.to}`);
+  // F6g (G5): F1 o f1 según haya o no una actividad F en la tabla.
+  const f1 = pert.dummies.find((x) => /^[Ff]1$/.test(x.name));
+  assert.equal(XD.elName(`d:${f1.from}-${f1.to}`, pe), `Ficticia ${f1.name}, del suceso ${f1.from} al ${f1.to}`);
   assert.equal(XD.elName('e3', pe), 'Suceso 3');
   assert.equal(XD.elName('e3.TL', pe), 'Tardío del suceso 3');
   const a = pert.arcs[0];

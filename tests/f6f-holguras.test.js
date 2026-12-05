@@ -120,9 +120,9 @@ test('F6f A1 · las ficticias de cada regla con su origen y su destino', () => {
   const c = ctx('es', 'es');
   const st = net6.trace.find((x) => x.kind === 'ruleContained');
   assert.deepEqual(N.ruleDummies(st, c).map((x) => x.text), [
-    'F1: del suceso de { E, F, G } al suceso de { E }. Representa B → E.',
-    'F2: del suceso de { E, F, G } al suceso de { G }. Representa B → G.',
-    'F3: del suceso de { H, I } al suceso de { I }. Representa E → I y F → I.']);
+    'f1: del suceso de { E, F, G } al suceso de { E }. Representa B → E.',
+    'f2: del suceso de { E, F, G } al suceso de { G }. Representa B → G.',
+    'f3: del suceso de { H, I } al suceso de { I }. Representa E → I y F → I.']);
   assert.equal(N.ruleDummies(net6.trace.find((x) => x.kind === 'ruleShared'), c).every((x) => !x.current), true, 'las de antes, sin current');
   // Una ficticia de identidad (Ejercicio 7): sin precedencia, del final de una actividad.
   const p7 = load('ej7');

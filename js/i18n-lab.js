@@ -104,6 +104,8 @@
       names: { prog: 'Dibujo progresivo', rules: 'Reglas de los conjuntos', cs: 'Agrupar por precedentes', kim: 'Kim (2008)', spinrad: 'Spinrad (1986)', cgl: 'Corneil, Gotlieb y Lee (1973)', min: 'Mínimo exacto' },
       kinds: { prog: 'De aula', rules: 'De aula', cs: 'Cohen y Sadeh (2007)', kim: 'Publicado', spinrad: 'Publicado', cgl: 'Contraejemplo histórico', min: 'Exacto' },
       unitN: 'ficticias · {e} sucesos', unitOne: 'ficticia · {e} sucesos', unitPending: 'ficticias',
+      // F6g (G7): todos los métodos dan lo mismo.
+      sameAll: 'Con este proyecto, los métodos elegidos dan el mismo número de ficticias.', tryTipo: 'Ver un caso con diferencias →',
       correct: 'Correcta', incorrect: 'Incorrecta', atMin: 'En el mínimo', atBest: 'Igual que la mejor encontrada',
       above: '+{k} sobre el mínimo', aboveBest: '+{k} sobre la mejor encontrada', pending: 'calculando…',
       structural: 'Diferencia de estructura: ninguna ficticia sobra por sí sola',
@@ -227,12 +229,17 @@
       backwardLastHidden: '{act} no tiene sucesoras. ¿Cuándo puede terminar, como muy tarde?',
       backwardHidden: '{act} debe terminar antes de que empiece la más urgente de sus sucesoras, {succs}. ¿Cuál es?',
       forwardOneHidden: '{act} solo puede empezar cuando termine {preds}. ¿Cuándo empieza y cuándo termina?',
+      // F6g (G2): con una sola predecesora o sucesora, en singular.
+      forwardOne: '{act} solo puede empezar cuando termine {preds}.',
+      backwardOne: '{act} debe terminar antes de que empiece {succs}.',
       backwardOneHidden: '{act} debe terminar antes de que empiece {succs}. ¿Cuándo puede terminar, como muy tarde?',
       critical: 'Las actividades con holgura total nula forman el camino crítico: {path}. Si cualquiera se retrasa, el proyecto se retrasa.',
       criticalMany: 'Hay {n} caminos críticos. Todas sus actividades tienen holgura total nula.',
       gantt: 'Cada barra va del comienzo temprano al fin temprano; la línea discontinua es la holgura total.',
     },
     floatName: { TF: 'total', FF: 'libre', IF: 'independiente', SF: 'de seguridad' },
+    // F6g (G2): la unidad en singular con el valor 1 (las demás unidades quedan como están).
+    unitOne: { many: ['días', 'semanas', 'meses', 'horas'], one: ['día', 'semana', 'mes', 'hora'] },
     // F6f (B1, B3, B4, C1): ejemplos con números en los pasos de holgura y textos de la predicción.
     floatEx: {
       head: 'Por ejemplo:',
@@ -496,6 +503,7 @@
       names: { prog: 'Progressive drawing', rules: 'Set rules', cs: 'Grouping by predecessors', kim: 'Kim (2008)', spinrad: 'Spinrad (1986)', cgl: 'Corneil, Gotlieb & Lee (1973)', min: 'Exact minimum' },
       kinds: { prog: 'Classroom', rules: 'Classroom', cs: 'Cohen & Sadeh (2007)', kim: 'Published', spinrad: 'Published', cgl: 'Historical counterexample', min: 'Exact' },
       unitN: 'dummies · {e} events', unitOne: 'dummy · {e} events', unitPending: 'dummies',
+      sameAll: 'With this project, the chosen methods give the same number of dummies.', tryTipo: 'See a case with differences →',
       correct: 'Correct', incorrect: 'Incorrect', atMin: 'At the minimum', atBest: 'Same as the best found',
       above: '+{k} over the minimum', aboveBest: '+{k} over the best found', pending: 'working it out…',
       structural: 'Structural difference: no single dummy can be removed',
@@ -617,12 +625,15 @@
       backwardLastHidden: 'Activity {act} has no successors. At the latest, when can it finish?',
       backwardHidden: 'Activity {act} must finish before the most urgent of its successors, {succs}, starts. Which one is it?',
       forwardOneHidden: 'Activity {act} can only start when {preds} finishes. When does it start, and when does it finish?',
+      forwardOne: 'Activity {act} can only start when {preds} finishes.',
+      backwardOne: 'Activity {act} must finish before {succs} starts.',
       backwardOneHidden: 'Activity {act} must finish before {succs} starts. At the latest, when can it finish?',
       critical: 'The activities with zero total float form the critical path: {path}. If any of them slips, the project slips.',
       criticalMany: 'There are {n} critical paths. All their activities have zero total float.',
       gantt: 'Each bar runs from the early start to the early finish; the dashed line is the total float.',
     },
     floatName: { TF: 'Total', FF: 'Free', IF: 'Independent', SF: 'Safety' },
+    unitOne: { many: ['days', 'weeks', 'months', 'hours'], one: ['day', 'week', 'month', 'hour'] },
     floatEx: {
       head: 'For example:',
       allSame: 'In this project they all equal the {prev} float.',

@@ -65,6 +65,11 @@
     }
     head.appendChild(h('p', { class: 'cmp-min' }, [N.cmpMin(cmp.min, { lang })]));
     container.appendChild(head);
+    // F6g (G7): si todos los métodos a la vista dan las mismas ficticias, se dice y se ofrece un caso con diferencias.
+    const counts = shown.map((m) => byM.get(m)).map((c) => (c && c.net ? c.dummies : null));
+    if (!pair && ctx.tipoHref && counts.length > 1 && counts.every((n) => n != null && n === counts[0])) {
+      container.appendChild(h('p', { class: 'cmp-same', role: 'status' }, [t('cmp.sameAll'), ' ', h('a', { href: ctx.tipoHref }, [t('cmp.tryTipo')])]));
+    }
     if (picking) container.appendChild(h('p', { class: 'cmp-hint', role: 'status' }, [t('cmp.pairPick', { name: t(`cmp.names.${picking}`) })]));
 
     const grid = h('div', { class: `cmp-grid${pair ? ' pair' : ''}` });

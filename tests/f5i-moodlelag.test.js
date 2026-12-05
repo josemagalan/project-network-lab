@@ -190,7 +190,9 @@ test('F5i AC8 · los bancos de las etapas 0–17 y las series salen como antes (
     for (const level of ['easy', 'medium', 'hard']) h.update(JSON.stringify(S.generate({ lang, nota, sf: false, labels: T.labels(nota), stages: S.ADMITTED, level, count: 1, seed: 20261202 }, tr)));
   }
   // F6b (E9): renovada; solo cambia «Activities … go from the same event…» en inglés (comprobado)
-  assert.equal(h.digest('hex'), '90aefbad00e5df7a30abbdae171c9f38cc0f2769e108873ea133b3289567163d');
+  // F6g: renovada; cambian los nombres de las ficticias con una actividad F (f1, f2…) y la etapa 4a (una fila de casillas);
+  // con los nombres en minúscula en las dos versiones y sin la 4a, sale la de antes (comprobado).
+  assert.equal(h.digest('hex'), 'd678f3749c899b9b729ab00e92ecd28270f7df5fffd976b14aec85f23284a118');
 });
 
 test('F5i T010 · la imagen de la red se encoge al ancho de la pregunta solo en las etapas 18–22 (decisión del autor: las de 0–17, iguales)', () => {

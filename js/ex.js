@@ -248,8 +248,9 @@
     const nS = act ? (p.succs[a].length || 1) : 0;
     const u = c.uses;
     switch (c.formula) {
-      case 'ES': case 'dur': return fn('max', u);
-      case 'LF': return fn('min', u);
+      // F6g (G2): con un solo valor, sin repetir la cifra («fᵢ*(I) = tᵢ*(J) = 6», no «= 6 = 6»).
+      case 'ES': case 'dur': return u.length === 1 ? keyLabel(u[0], lang, nota) : fn('max', u);
+      case 'LF': return u.length === 1 ? keyLabel(u[0], lang, nota) : fn('min', u);
       case 'EF': return `${L(u[0])} + ${f(d)}`;
       case 'LS': return `${L(u[0])} − ${f(d)}`;
       case 'TF': case 'slack': return `${L(u[0])} − ${L(u[1])}`;
@@ -296,8 +297,11 @@
     const lab = keyLabel(key, lang, nota);
     const calc = calcText(m, ans, g, key, lang, nota);
     const o = c.state === 'carried' ? origin(g, key) : null;
-    return t(lang, `ex.explain.${c.state}`, { v: fmt(lang, c.value), e: fmt(lang, c.expect), lab, calc,
+    const txt = t(lang, `ex.explain.${c.state}`, { v: fmt(lang, c.value), e: fmt(lang, c.expect), lab, calc,
       origin: o ? t(lang, 'ex.explain.origin', { lab: keyLabel(o, lang, nota) }) : '' });
+    // F6g (G2, revisión F3): sin repetir la cifra cuando el cálculo ya es el valor («= 0 = 0», «tᵢ(8) = 18 = 18»).
+    const e = fmt(lang, c.expect).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return txt.replace(new RegExp(` = ${e} = ${e}(?=[.:,;]|$)`, 'g'), ` = ${fmt(lang, c.expect)}`);
   }
 
   function pathExplain(m, ans, i, g, lang) {
