@@ -18448,6 +18448,7 @@ check('F6d D4 · axe en claro y oscuro: aviso de sucesos, fórmulas con j y k, l
 // ---------- F6e: clase y profesorado (spec f6e-clase-profesorado) ----------
 
 const PRT0 = require(path.join(ROOT, 'js', 'portal-content.js'));
+const URL0 = require(path.join(ROOT, 'js', 'core', 'urlstate.js'));
 
 // La altura de los números de las cajas de la red (el primer texto de una caja ROY o el número de un suceso PERT).
 const pjNum = (page) => page.evaluate(() => {
@@ -19040,6 +19041,49 @@ check('F6g G5–G7 · ficticias f1–f3 con la actividad F; el Gantt antes de la
   assert.match(await teach.locator('[data-i18n="t10Desc"]').innerText(), /the step counts from 0/);
   assert.match(await teach.locator('a[data-lab="cmp"]').getAttribute('href'), /ex=tipo/);
   await close(teach);
+});
+
+// ---------- F6h: guion de dos clases en profesorado.html (spec f6h-guion-sesion) ----------
+check('F6h H1–H3 · profesorado.html (ES y EN, 1280 y 360 px): dos clases con diez enlaces que abren su paso y seis errores; se lee igual sin JavaScript', async () => {
+  const LABS = ['s1m0', 's1m1', 'tPred', 's1back', 's1ex', 's2m4', 's2crit', 's2m2', 's2pt', 'reto'];
+  for (const lang of ['es', 'en']) {
+    for (const width of [1280, 360]) {
+      const p = await open(`profesorado.html?lang=${lang}`, { width, height: 780 });
+      assert.equal(await p.locator('#sessions-title').innerText(), PRT0.messages[lang].sTitle);
+      assert.equal(await p.locator('#sessions .session-card').count(), 2);
+      assert.equal(await p.locator('#sessions .session-steps > li').count(), 10);
+      assert.equal(await p.locator('#mistakes li').count(), 6);
+      const hrefs = await p.locator('#sessions a.s-link').evaluateAll((as) => as.map((a) => [a.dataset.lab, a.getAttribute('href')]));
+      assert.deepEqual(hrefs.map(([k]) => k), LABS);
+      assert.deepEqual(hrefs.map(([, h]) => h), LABS.map((k) => PRT0.labHref(k, lang)));
+      assert.equal(await p.locator('#s2-title').innerText(), PRT0.messages[lang].s2Title);
+      assert.ok(await noHScroll(p), `${lang} ${width}`);
+      await close(p);
+    }
+  }
+  // Sin JavaScript: el texto español y los enlaces ya están en el HTML.
+  const nojs = await open('profesorado.html', { js: false });
+  assert.equal(await nojs.locator('#sessions-title').innerText(), PRT0.messages.es.sTitle);
+  assert.equal(await nojs.locator('#sessions a.s-link').count(), 10);
+  assert.equal(await nojs.locator('#mistakes li strong').first().innerText(), PRT0.messages.es.e1Mod);
+  await close(nojs);
+  // Los enlaces, abiertos de verdad: el paso, la red, la predicción, el idioma y su notación.
+  for (const [k, lang] of [['s1m1', 'es'], ['s1back', 'en'], ['s2m4', 'es'], ['s2crit', 'en'], ['s2m2', 'es'], ['s2pt', 'es']]) {
+    const want = URL0.decode('#' + PRT0.labHref(k, lang).split('#')[1]).state;
+    const q = await open(PRT0.labHref(k, lang), { langNota: true });
+    await q.waitForFunction(() => window.PNL && PNL.app && PNL.app.state());
+    const st = await state(q);
+    assert.deepEqual([st.v, st.graph, st.step, st.pred, st.lang, st.nota], ['route', want.graph, want.step, 1, lang, lang], k);
+    await close(q);
+  }
+  const m0 = await open(PRT0.labHref('s1m0', 'es'), { langNota: true });
+  await m0.waitForFunction(() => window.PNL && PNL.m0 && PNL.m0.state && PNL.m0.state().st);
+  assert.deepEqual(await m0.evaluate(() => [PNL.app.state().v, PNL.app.state().pred, PNL.m0.state().st]), ['m0', 1, 'ej5']);
+  await close(m0);
+  const ex = await open(PRT0.labHref('s1ex', 'en'), { langNota: true });
+  await ex.waitForSelector('#exLv-easy');
+  assert.equal((await state(ex)).lv, 'easy');
+  await close(ex);
 });
 
 (async () => {

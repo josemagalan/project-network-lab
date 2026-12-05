@@ -203,3 +203,22 @@ h1 .accent { color: var(--accent); }
 /* F6e (T1): profesorado.html, con las tarjetas de la portada. */
 .teach-section .section-head h1 { margin: 0; font-size: clamp(26px, 4vw, 36px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
 .module-card h2.teach-h { margin-top: 6px; font-size: 22px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.2; }
+
+/* F6h (m13 de Fable): dos clases con el laboratorio y los errores frecuentes, en profesorado.html. */
+.sessions-section, .mistakes-section { margin-top: 48px; }
+.section-head h2.sessions-h { font-size: clamp(22px, 3vw, 28px); letter-spacing: -0.01em; line-height: 1.2; }
+.sessions-section .section-head p, .mistakes-section .section-head p { font-size: 14px; max-width: 760px; }
+.session-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 18px; }
+.session-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; display: flex; flex-direction: column; gap: 10px; }
+.session-card h3.teach-h { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.2; }
+.session-steps { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; }
+.session-steps li { display: grid; grid-template-columns: 76px 1fr; column-gap: 14px; row-gap: 4px; padding: 12px 0; border-top: 1px solid var(--line-2); font-size: 14.5px; line-height: 1.5; }
+.session-steps li > :not(.s-min) { grid-column: 2; }
+.s-min { grid-row: 1 / span 3; font-family: var(--mono); font-size: 13px; color: var(--muted); padding-top: 2px; }
+.s-ask { color: var(--soft-ink); }
+.s-ask strong { color: var(--amber-text); font-weight: 700; }
+.s-link { justify-self: start; font-weight: 600; text-underline-offset: 3px; }
+.mistakes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 14px 24px; }
+.mistakes li { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; font-size: 14.5px; line-height: 1.5; color: var(--soft-ink); }
+.mistakes li strong { display: block; color: var(--ink); margin-bottom: 4px; }
+@media (max-width: 420px) { .session-steps li { grid-template-columns: 1fr; } .session-steps li > :not(.s-min) { grid-column: 1; } .s-min { grid-row: auto; } }
