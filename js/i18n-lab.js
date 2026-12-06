@@ -239,7 +239,7 @@
     },
     floatName: { TF: 'total', FF: 'libre', IF: 'independiente', SF: 'de seguridad' },
     // F6g (G2): la unidad en singular con el valor 1 (las demás unidades quedan como están).
-    unitOne: { many: ['días', 'semanas', 'meses', 'horas'], one: ['día', 'semana', 'mes', 'hora'] },
+    unitOne: { many: ['días', 'semanas', 'meses', 'horas', 'periodos'], one: ['día', 'semana', 'mes', 'hora', 'periodo'] },
     // F6f (B1, B3, B4, C1): ejemplos con números en los pasos de holgura y textos de la predicción.
     floatEx: {
       head: 'Por ejemplo:',
@@ -633,7 +633,7 @@
       gantt: 'Each bar runs from the early start to the early finish; the dashed line is the total float.',
     },
     floatName: { TF: 'Total', FF: 'Free', IF: 'Independent', SF: 'Safety' },
-    unitOne: { many: ['days', 'weeks', 'months', 'hours'], one: ['day', 'week', 'month', 'hour'] },
+    unitOne: { many: ['days', 'weeks', 'months', 'hours', 'periods'], one: ['day', 'week', 'month', 'hour', 'period'] },
     floatEx: {
       head: 'For example:',
       allSame: 'In this project they all equal the {prev} float.',

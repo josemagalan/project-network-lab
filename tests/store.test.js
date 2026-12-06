@@ -261,7 +261,7 @@ test('F3a: ex abre un ejercicio nuevo; conserva lo que no se cambia y quita resp
   assert.deepEqual([s.v, s.sd, s.lv, s.xm, s.t, s.ex, s.wi, s.step, s.ans, s.xd], ['ex', 17, 'medium', 'practice', null, null, null, 0, null, 0]);
   s = Object.assign({}, s, { ans: { act: {}, dur: '3', ev: {}, crit: [], paths: [] }, xd: 1, gv: 1 });
   s = S.reduce(s, { type: 'ex', lv: 'hard', sd: 18, xm: 'exam', ask: ['times', 'events'] }, 1);
-  assert.deepEqual([s.lv, s.sd, s.xm, s.ask, s.ans, s.xd, s.gv], ['hard', 18, 'exam', ['times', 'events'], null, 0, null]);
+  assert.deepEqual([s.lv, s.sd, s.xm, s.ask, s.ans, s.xd, s.gv], ['hard', 18, 'exam', ['times', 'events'], null, 0, U.GEN_VERSION]);
   s = S.reduce(s, { type: 'ex', lv: 'custom', gp: { n: [5, 8], pred: 1.4, dummies: [0, 2], critical: [1, 2], dmax: 7 }, sd: 19 }, 1);
   assert.deepEqual(s.gp, { n: [5, 8], pred: 1.4, dummies: [0, 2], critical: [1, 2], dmax: 7 });
   // lo que no valida no se aplica

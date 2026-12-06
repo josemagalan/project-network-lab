@@ -883,12 +883,14 @@
     const limCal = () => (LIM.includes(state().wc) ? state().wc : 'sgs');
     const schemeOf = () => (SCHEME[state().ws] ? state().ws : 'sf');
     const ruleOf = () => (R.RULES.includes(state().wp) ? state().wp : 'slk');
-    const tU = (T) => (m.src.unit ? `${num(T)} ${m.src.unit}` : num(T));
+    const tU = (T) => (m.src.unit ? `${num(T)} ${NR.unitFor(lang(), T, m.src.unit)}` : num(T));
     // F5e (P6): las filas de los colchones (de alimentación, por el orden de la cadena; el del proyecto, al final).
     const bufUnit = () => m.src.unit || tr('bf.periodsUnit');
+    // La unidad que sigue a la cifra v, en singular con 1 («se retrasan 1 día», no «1 días»; revisión del portal).
+    const bufUnitN = (v) => NR.unitFor(lang(), v, bufUnit());
     function bufRows(bf) {
       const x = bf.on;
-      const row = (name, bar, s0, d) => ({ id: bar, buffer: true, s: s0, d, r: [], label: tr('bf.barTitle', { name, from: num(s0), to: num(s0 + d), n: num(d), unit: bufUnit() }) });
+      const row = (name, bar, s0, d) => ({ id: bar, buffer: true, s: s0, d, r: [], label: tr('bf.barTitle', { name, from: num(s0), to: num(s0 + d), n: num(d), unit: bufUnitN(d) }) });
       return x.feeding.map((f) => row(tr('bf.nameFeeding', { from: f.from }), tr('bf.barFeeding', { from: f.from }), f.start, f.size))
         .concat([row(tr('bf.nameProject'), tr('bf.barProject'), x.project.start, x.project.size)]);
     }
@@ -942,7 +944,7 @@
         if (acts.length) warn.push({ kind: 'info', text: tr(acts.length === 1 ? 'bf.movedOne' : 'bf.moved', { from: f.from, acts: I.list(lang(), acts) }) });
       }
       for (const w of x.warnings) {
-        if (w.kind === 'delay') warn.push({ kind: 'warn', text: tr('bf.delay', { from: w.from, to: w.to, by: num(w.by), unit: bufUnit() }) });
+        if (w.kind === 'delay') warn.push({ kind: 'warn', text: tr('bf.delay', { from: w.from, to: w.to, by: num(w.by), unit: bufUnitN(w.by) }) });
         else {
           const f = x.feeding.find((y) => y.from === w.from);
           warn.push({ kind: 'warn', text: tr('bf.resource', { acts: I.list(lang(), Object.keys(f.moved)), from: w.from, res: resLow(m, w.res), periods: I.list(lang(), w.periods.map(num)) }) });
@@ -954,7 +956,7 @@
         bf.half.feeding.length ? null : h('p', { class: 'small' }, [tr('bf.none')]),
         h('p', { class: 'muted small' }, [m.src.unit ? tr('bf.round', { unit: m.src.unit }) : tr('bf.roundNoUnit')]),
         h('p', { class: 'rs-note rs-note-ok', id: 'rsBufCommit' }, [tr('bf.commit', { T: num(x.T), B: num(x.project.size) }),
-          h('strong', {}, [`${num(x.commit)} ${bufUnit()}`]), tr('bf.commitTail', { T0: num(bf.T0) })]),
+          h('strong', {}, [`${num(x.commit)} ${bufUnitN(x.commit)}`]), tr('bf.commitTail', { T0: num(bf.T0) })]),
         warn.length ? h('ul', { class: 'rs-buf-warn small', id: 'rsBufWarn' }, warn.map((w) => h('li', { class: `rs-m rs-m-${w.kind}` }, [w.text]))) : null,
       ]);
     }
@@ -1173,20 +1175,19 @@
       return rule === 'rss' ? `√(${cuts.map((c) => `${num(c)}²`).join(' + ') || '0'}) = ${r2}` : `(${cuts.map(num).join(' + ') || '0'}) / 2 = ${r2}`;
     }
     function bfNarration(step, phase) {
-      const unit = bufUnit();
       if (step.kind === 'bfChain') return { title: phase ? tb('chainAsk') : tr('bf.fields.chain'), text: phase ? '' : tb('chainText', { chain: step.chain.join('–'), T: num(step.T) }) };
       if (step.kind === 'bfProject') {
         return { title: phase ? tb('projectAsk', { rule: tr(`bf.rule.${step.bfRule}`) }) : tr('bf.nameProject'),
-          text: phase ? '' : tb('result', { formula: bfFormula(step.bfRule, step.cuts, step.exact), n: num(step.size), unit }) };
+          text: phase ? '' : tb('result', { formula: bfFormula(step.bfRule, step.cuts, step.exact), n: num(step.size), unit: bufUnitN(step.size) }) };
       }
       if (step.kind === 'bfFeed') {
         const acts = Object.keys(step.moved);
         const fits = [acts.length ? tr(acts.length === 1 ? 'bf.movedOne' : 'bf.moved', { from: step.from, acts: I.list(lang(), acts) }) : '',
-          step.delay ? tr('bf.delay', { from: step.from, to: step.to, by: num(step.delay), unit }) : ''].filter(Boolean).join(' ');
+          step.delay ? tr('bf.delay', { from: step.from, to: step.to, by: num(step.delay), unit: bufUnitN(step.delay) }) : ''].filter(Boolean).join(' ');
         return { title: phase ? tb('feedAsk', { from: step.from }) : tr('bf.nameFeeding', { from: step.from }),
-          text: phase ? '' : `${tb('feedText', { to: step.to, path: step.path.join('–'), formula: bfFormula(step.bfRule, step.cuts, step.exact), n: num(step.size), unit })}${fits ? ` ${fits}` : ''}` };
+          text: phase ? '' : `${tb('feedText', { to: step.to, path: step.path.join('–'), formula: bfFormula(step.bfRule, step.cuts, step.exact), n: num(step.size), unit: bufUnitN(step.size) })}${fits ? ` ${fits}` : ''}` };
       }
-      return { title: phase ? tb('endAsk') : tr('bf.fields.commit'), text: phase ? '' : tb('endText', { T: num(step.T), B: num(step.size), commit: num(step.commit), unit }) };
+      return { title: phase ? tb('endAsk') : tr('bf.fields.commit'), text: phase ? '' : tb('endText', { T: num(step.T), B: num(step.size), commit: num(step.commit), unit: bufUnitN(step.commit) }) };
     }
     // F5e: la pregunta de un paso de los colchones: casillas (la cadena), una lista (delante de qué) y números.
     function bfAsk(step, show) {
@@ -1273,8 +1274,7 @@
     // F5e: los colchones que se ven en el paso k: los de alimentación ya colocados (el del paso, al revelarlo) y el del
     // proyecto, al final del calendario de ese momento, desde que se ha dicho su tamaño.
     function bfWalkRows(t0, k, hide, S) {
-      const unit = bufUnit();
-      const row = (name, bar, s0, d) => ({ id: bar, buffer: true, s: s0, d, r: [], label: tr('bf.barTitle', { name, from: num(s0), to: num(s0 + d), n: num(d), unit }) });
+      const row = (name, bar, s0, d) => ({ id: bar, buffer: true, s: s0, d, r: [], label: tr('bf.barTitle', { name, from: num(s0), to: num(s0 + d), n: num(d), unit: bufUnitN(d) }) });
       const out = [];
       t0.forEach((x, j) => { if (x.kind === 'bfFeed' && (j < k || (j === k && !hide))) out.push(row(tr('bf.nameFeeding', { from: x.from }), tr('bf.barFeeding', { from: x.from }), S[x.to] - x.size, x.size)); });
       const pj = t0.findIndex((x) => x.kind === 'bfProject');

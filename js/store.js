@@ -137,6 +137,7 @@
         if (s.xk === 'lag' && s.lv === 'custom') { s.lv = 'medium'; s.gp = null; }   // F5h: «Desfases» no tiene «Personalizar»
         if (s.lv === 'custom' || (s.xk && s.xk !== 'calc')) s.xt = 0;   // F3c (P8): con «Personalizar» no hay enunciado; F3d: ni fuera del cálculo
         s.sv = U.STMT_VERSION;   // un ejercicio nuevo es de la versión actual (como gv; revisión de la F3c, ronda 2, F2)
+        s.gv = U.GEN_VERSION;    // y de la versión actual del generador, que el enlace copiado lleva siempre (revisión del portal)
         break;
       }
       // F3c (T010): dar el proyecto como enunciado; no cambia el ejercicio ni las respuestas.

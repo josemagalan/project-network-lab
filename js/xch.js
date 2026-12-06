@@ -146,7 +146,7 @@
       const v = spec.view;
       const yes = h('button', { type: 'button', class: 'ghost', id: `${v}XchYes`, onclick: () => { box.remove(); apply(); } }, [T(lang, 'confirmYes')]);
       box.appendChild(h('div', { class: 'banner xch-confirm', id: `${v}XchConfirm`, role: 'alertdialog', 'aria-labelledby': `${v}XchConfirmText` }, [
-        h('span', { id: `${v}XchConfirmText` }, [T(lang, 'confirm', { file: file.name, view: T(lang, `view.${r.view}`) })]),
+        h('span', { id: `${v}XchConfirmText` }, [T(lang, 'confirm', { file: file.name, view: T(lang, `view.${r.view}`), viewOf: T(lang, `viewOf.${r.view}`) })]),
         yes,
         h('button', { type: 'button', class: 'ghost', id: `${v}XchNo`, onclick: () => { box.remove(); openBtn.focus(); } }, [T(lang, 'confirmNo')]),
       ]));

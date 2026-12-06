@@ -332,6 +332,10 @@
   // Versión actual de core/stmtgen (que se carga bajo demanda): la escriben los enlaces de «Ejercicios» con el enunciado.
   // tests/stmtgen.test.js comprueba que es la misma que stmtgen.VERSION (revisión de la F3c, ronda 2, F2).
   const STMT_VERSION = 2;
+  // Versión actual de core/generator: la llevan siempre los enlaces de «Ejercicios» (como sv; revisión del portal: sin ella,
+  // un enlace copiado hoy abriría otro ejercicio sin avisar si el generador cambia). tests/f6k-errores-portal.test.js la ata a
+  // generator.VERSION.
+  const GEN_VERSION = 1;
   const pairIn = (x, lo, hi) => Array.isArray(x) && x.length === 2 && x.every(Number.isInteger) && x[0] >= lo && x[0] <= x[1] && x[1] <= hi;
   // Parámetros de «Personalizar»: solo los límites de la forma (generator.check dice lo que es imposible).
   function cleanGp(gp) {
@@ -1116,7 +1120,7 @@
   }
 
   const api = { EXAMPLES, STRUCTURE_ONLY, METHODS, LIMITS, MAX_MARKS: MK.marks, MAX_DM: DM_MAX, STATEMENTS, DEFAULT_ST, defaults, encode, encodeSafe, decode, hasNota, langNota, cleanMarks,
-    ASK, DEFAULT_ASK, EX, STMT_VERSION, cleanGp, cleanAsk, cleanAns, DET_TYPES, cleanRn, cleanDm, PA, paKind, cleanPa, cleanGa,
+    ASK, DEFAULT_ASK, EX, STMT_VERSION, GEN_VERSION, cleanGp, cleanAsk, cleanAns, DET_TYPES, cleanRn, cleanDm, PA, paKind, cleanPa, cleanGa,
     UNC: { M6_ONLY: UNC_M6_ONLY, M7_ONLY: UNC_M7_ONLY, cleanUf, cleanUq, pctOk, cleanUk, cleanUt, deadlineOk, probOk, actOk, seedOk },
     GPR: { DEFAULTS: GPR_DEFAULTS, cleanQt, qrOk, qwOk }, CT: { DEFAULTS: CT_DEFAULTS, cleanKt, cleanKc, kdOk },
     RS: { DEFAULTS: RS_DEFAULTS, OPENS: RS_OPENS, LIMITS: RS, cleanWt, cleanWr, cleanWq } };

@@ -19,7 +19,7 @@
     targetHint: 'ProjectLibre admite una sola relación entre dos actividades: la segunda va por un hito auxiliar, «[A FF B]».',
     download: 'Descargar', cancel: 'Cancelar',
     badStart: 'Escribe una fecha de inicio entre 1984 y 2149.',
-    confirm: 'Abrir {file} reemplaza tu tabla propia de {view}. ¿Seguir?',
+    confirm: 'Abrir {file} reemplaza tu tabla propia {viewOf}. ¿Seguir?',
     confirmYes: 'Abrir y reemplazar', confirmNo: 'Cancelar',
     opened: 'Abierto {file}: {n} actividades, en {view}.',
     openedOne: 'Abierto {file}: 1 actividad, en {view}.',
@@ -29,6 +29,8 @@
       work: 'Se abre en el taller porque todas sus relaciones son fin–comienzo sin desfase y no tiene recursos.',
     },
     view: { work: 'el taller', gpr: 'precedencias generalizadas', rs: 'recursos' },
+    // Revisión del portal: «tu tabla propia del taller» (no «de el taller»); la preposición va con el nombre de la vista.
+    viewOf: { work: 'del taller', gpr: 'de precedencias generalizadas', rs: 'de recursos' },
     changed: 'Lo que ha cambiado al abrir:',
     warn: {
       summary: 'Tareas de resumen descartadas (sus tareas se quedan){list}.',
@@ -69,7 +71,7 @@
     targetHint: 'ProjectLibre allows only one relation between two activities: the second one goes through an auxiliary milestone, «[A FF B]».',
     download: 'Download', cancel: 'Cancel',
     badStart: 'Write a start date between 1984 and 2149.',
-    confirm: 'Opening {file} replaces your own table in {view}. Continue?',
+    confirm: 'Opening {file} replaces your own table in {viewOf}. Continue?',
     confirmYes: 'Open and replace', confirmNo: 'Cancel',
     opened: 'Opened {file}: {n} activities, in {view}.',
     openedOne: 'Opened {file}: 1 activity, in {view}.',
@@ -79,6 +81,7 @@
       work: 'It opens in the workshop because all its relations are finish–start without lag and it has no resources.',
     },
     view: { work: 'the workshop', gpr: 'generalized precedences', rs: 'resources' },
+    viewOf: { work: 'the workshop', gpr: 'generalized precedences', rs: 'resources' },
     changed: 'What changed on opening:',
     warn: {
       summary: 'Summary tasks dropped (their tasks are kept){list}.',
