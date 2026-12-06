@@ -34,7 +34,7 @@
   const r2 = (x) => Number(x).toLocaleString('en-GB', { maximumFractionDigits: 2, useGrouping: false });
 
   function parseAnswer(v) {
-    const s = String(v == null ? '' : v).trim().replace(',', '.');
+    const s = String(v == null ? '' : v).trim().replace(',', '.').replace(/^[−–]/, '-'); // también con el signo menos (T056)
     if (!s) return null;
     return /^-?(\d+\.?\d*|\.\d+)$/.test(s) ? Number(s) : NaN;
   }

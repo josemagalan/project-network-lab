@@ -618,6 +618,8 @@ table.m0-rtable tr.new th { box-shadow: inset 4px 0 0 var(--ok); }
 .ex-cap { font-size: 12px; color: var(--muted); }
 .ex-bar .seg button { padding: 3px 12px; min-height: 30px; font-size: 13px; }
 .ex-sum { flex: 1 1 260px; min-width: 0; font-size: 12px; line-height: 16px; }
+/* T056 (9): el resumen del detective, corto, cabe en la fila de Nivel, Red y Errores. */
+.ex-sum.dt-sum { flex: 0 1 auto; }
 .ex-seed { display: flex; align-items: center; gap: 6px; font-size: 13px; margin-left: auto; }
 .ex-seed input { width: 84px; height: 30px; padding: 0 6px; font-variant-numeric: tabular-nums; }
 .ex-bar button.ghost { min-height: 30px; padding: 3px 12px; }

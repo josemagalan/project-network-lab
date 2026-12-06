@@ -246,7 +246,8 @@ test('F5h ex-gpr · A5 y AC11: los ejercicios de Cálculo, TCL y Montecarlo y lo
   ];
   const hashes = states.map((s) => U.encode(Object.assign({}, D, s)));
   // Lo decodificado, sin la clave nueva (ga, null fuera de xk=lag).
-  const back = hashes.map((h) => { const d = U.decode(h); assert.equal(d.state.ga, null); delete d.state.ga; return JSON.stringify(d); });
+  // T056 (12): ni lgv, null fuera de xk=lag.
+  const back = hashes.map((h) => { const d = U.decode(h); assert.equal(d.state.ga, null); delete d.state.ga; assert.equal(d.state.lgv, null); delete d.state.lgv; return JSON.stringify(d); });
   // F6c: renovada; sin los pasos de nivel de la traza ROY (y sin rl=1) sale la de antes (comprobado).
   assert.equal(crypto.createHash('sha256').update(JSON.stringify([hashes, back])).digest('hex'), 'fe6dfa6e64d39392f3d9580038a4badf2a9eb8aa017d51fd241045c04e58bd98');
 });

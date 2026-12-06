@@ -130,7 +130,7 @@
       sr: {
         lead: 'Una serie es una sola pregunta cloze que lleva un mismo proyecto por las etapas que elijas, en su orden. Una parte no da los resultados de las anteriores, así que cada estudiante sigue con los suyos. Todas las series de una descarga van a la misma categoría.',
         stagesTitle: 'Etapas de la serie',
-        off: 'En gris, las que no pueden ir en una serie: la 9 y la 10 cambian la tabla o enseñan una red con errores, y de la 15 a la 17 son de Montecarlo, con otros datos.',
+        off: 'En gris, las que no pueden ir en una serie: la 9 y la 10 cambian la tabla o enseñan una red con errores; de la 15 a la 17 son de Montecarlo, con otros datos, y de la 18 a la 22 son de desfases, con su propia tabla.',
         means: 'Con una etapa del TCL (11 a 14), las etapas 1 a 6 usan como duraciones las medias tₑ (±0,01), como en el examen. Con el enunciado, este da m y una tabla debajo da a y b.',
         levelTitle: 'Nivel',
         count: 'Número de series',
@@ -161,7 +161,7 @@
       sr: {
         lead: 'A series is a single cloze question that takes one project through the stages you choose, in order. A part does not give the results of the previous ones, so each student carries on with their own. All the series in a download go into the same category.',
         stagesTitle: 'Stages of the series',
-        off: 'Greyed out, those that cannot go in a series: 9 and 10 change the table or show a network with errors, and 15 to 17 are Monte Carlo, with other data.',
+        off: 'Greyed out, those that cannot go in a series: 9 and 10 change the table or show a network with errors; 15 to 17 are Monte Carlo, with other data, and 18 to 22 are lags, with their own table.',
         means: 'With a CLT stage (11 to 14), stages 1 to 6 use the means tₑ as durations (±0.01), as in the exam. With the statement, it gives m and a table below gives a and b.',
         levelTitle: 'Level',
         count: 'Number of series',

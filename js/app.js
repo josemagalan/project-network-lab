@@ -1845,7 +1845,9 @@
     // F2c, T022: el enlace con la solución de un enunciado propio se abre con la tabla y los subrayados del docente.
     state = G.m0 ? G.m0.openSolution(s) : s;
     // «Ejercicios» sin semilla: la interfaz elige una (nunca el núcleo, plan §0) y se escribe con replaceState.
-    if (state.v === 'ex' && !state.sd) state = Object.assign({}, state, { sd: newSeed() });
+    // T056 (10): con la versión actual del generador, como un ejercicio nuevo del store: así el enlace copiado nada más
+    // abrir ya lleva gv.
+    if (state.v === 'ex' && !state.sd) state = Object.assign({}, state, { sd: newSeed(), gv: U.GEN_VERSION }, state.xk === 'lag' ? { lgv: U.LAG_GEN_VERSION } : {});
     // F3c: un enunciado al azar sin semilla también la recibe de la interfaz, con la versión actual del generador.
     if (state.v === 'm0' && state.st === 'gen' && !state.sd && G.stmtgen) {
       state = Object.assign({}, state, { sd: G.m0.genSeed(newSeed(), state.lv, state.cx), sv: G.stmtgen.VERSION });

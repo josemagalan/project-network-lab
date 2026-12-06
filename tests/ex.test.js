@@ -221,8 +221,9 @@ test('T020: la holgura total que sale por LF − EF se explica con LF − EF', (
   ans.act.B.EF = String(T.EF + 3); ans.act.B.TF = String(T.LF - T.EF - 3);
   const g = GR.grade(m.sol, ans, ask);
   assert.equal(g.cells['B.TF'].state, 'carried');
-  assert.match(X.explain(m, ans, g, 'B.TF', 'es', 'en'), new RegExp(`TF de B = LF de B = ${T.LF} − EF de B = ${T.EF + 3} = ${T.LF - T.EF - 3}\\.`));
-  assert.match(X.explain(m, ans, g, 'B.TF', 'en', 'en'), new RegExp(`TF of B = LF of B = ${T.LF} − EF of B = ${T.EF + 3} = ${T.LF - T.EF - 3}\\.`));
+  // T056 (1): primero la fórmula y luego las cifras.
+  assert.match(X.explain(m, ans, g, 'B.TF', 'es', 'en'), new RegExp(`TF de B = LF de B − EF de B = ${T.LF} − ${T.EF + 3} = ${T.LF - T.EF - 3}\\.`));
+  assert.match(X.explain(m, ans, g, 'B.TF', 'en', 'en'), new RegExp(`TF of B = LF of B − EF of B = ${T.LF} − ${T.EF + 3} = ${T.LF - T.EF - 3}\\.`));
 });
 
 test('T020: un camino que dura lo que el proyecto pero pasa por una actividad sin marcar lo dice; un campo vacío no se explica ni se cuenta', () => {
@@ -245,20 +246,21 @@ test('T020: el texto de cada fórmula con los datos del alumno (AC6), literal en
   const g1 = GR.grade(m.sol, a1, all);
   const c = (g, a, key, lang) => X.explain(m, a, g, key, lang, 'en').split(': ').slice(1).join(': ').split('. No coincide')[0].split('. It differs')[0];
   const fix = [
-    [g1, a1, 'D.EF', 'EF de D = ES de D = 8,5 + 1 = 9,5', 'EF of D = ES of D = 8.5 + 1 = 9.5'],
-    [g1, a1, 'D.TF', 'TF de D = LS de D = 12 − ES de D = 8,5 = 3,5', 'TF of D = LS of D = 12 − ES of D = 8.5 = 3.5'],
-    [g1, a1, 'C.FF', 'FF de C = mín(ES de D = 8,5, ES de F = 11) − EF de C = 11 = -2,5', 'FF of C = min(ES of D = 8.5, ES of F = 11) − EF of C = 11 = -2.5'],
-    [g1, a1, 'H.IF', 'IF de H = máx(0, ES de I = 9,5 − LF de A = 7 − 2) = 0,5', 'IF of H = max(0, ES of I = 9.5 − LF of A = 7 − 2) = 0.5'],
+    // T056 (1, 2): con una suma o una resta, primero la fórmula y luego las cifras; los negativos, con el signo menos.
+    [g1, a1, 'D.EF', 'EF de D = ES de D + d de D = 8,5 + 1 = 9,5', 'EF of D = ES of D + d of D = 8.5 + 1 = 9.5'],
+    [g1, a1, 'D.TF', 'TF de D = LS de D − ES de D = 12 − 8,5 = 3,5', 'TF of D = LS of D − ES of D = 12 − 8.5 = 3.5'],
+    [g1, a1, 'C.FF', 'FF de C = mín(ES de D, ES de F) − EF de C = mín(8,5; 11) − 11 = −2,5', 'FF of C = min(ES of D, ES of F) − EF of C = min(8.5, 11) − 11 = −2.5'],
+    [g1, a1, 'H.IF', 'IF de H = máx(0, ES de I − LF de A − d de H) = máx(0, 9,5 − 7 − 2) = 0,5', 'IF of H = max(0, ES of I − LF of A − d of H) = max(0, 9.5 − 7 − 2) = 0.5'],
     [g1, a1, 'e1.TL', 'tardío del suceso 1 = mín(TL(2) − d(A), TL(3) − d(B), TL(4) − d(C)) = mín(8 − 7, 9 − 8, 13 − 11) = 1', 'latest time of event 1 = min(TL(2) − d(A), TL(3) − d(B), TL(4) − d(C)) = min(8 − 7, 9 − 8, 13 − 11) = 1'],
-    [g1, a1, 'e1.slack', 'holgura del suceso 1 = tardío del suceso 1 = 1 − temprano del suceso 1 = 0 = 1', 'slack of event 1 = latest time of event 1 = 1 − earliest time of event 1 = 0 = 1'],
+    [g1, a1, 'e1.slack', 'holgura del suceso 1 = tardío del suceso 1 − temprano del suceso 1 = 1 − 0 = 1', 'slack of event 1 = latest time of event 1 − earliest time of event 1 = 1 − 0 = 1'],
   ];
   const ask2 = ['times', 'floats', 'sf'];
   const a2 = boardStudent(m, { 'I.LF': 17 }, ask2);
   const g2 = GR.grade(m.sol, a2, ask2);
   fix.push(
     [g2, a2, 'C.LF', 'LF de C = mín(LS de D = 11, LS de F = 14) = 11', 'LF of C = min(LS of D = 11, LS of F = 14) = 11'],
-    [g2, a2, 'D.LS', 'LS de D = LF de D = 12 − 1 = 11', 'LS of D = LF of D = 12 − 1 = 11'],
-    [g2, a2, 'F.SF', 'SF de F = LF de F = 18 − LF de C = 11 − 4 = 3', 'SF of F = LF of F = 18 − LF of C = 11 − 4 = 3'],
+    [g2, a2, 'D.LS', 'LS de D = LF de D − d de D = 12 − 1 = 11', 'LS of D = LF of D − d of D = 12 − 1 = 11'],
+    [g2, a2, 'F.SF', 'SF de F = LF de F − LF de C − d de F = 18 − 11 − 4 = 3', 'SF of F = LF of F − LF of C − d of F = 18 − 11 − 4 = 3'],
     [g2, a2, 'I.LF', 'LF de I = duración del proyecto = 18.', 'LF of I = project duration = 18.'],   // F6g (G2): sin «= 18 = 18»
   );
   for (const [g, a, key, es, en] of fix) {
@@ -286,8 +288,8 @@ test('T020 r2: el texto de las fórmulas con varios operandos (máx de varios ar
   const ans = boardStudent(m, { 'I.IF': 9, 'I.SF': 9, 'e2.TE': 50 }, ask);
   const g = GR.grade(m.sol, ans, ask);
   const c = (key, lang, nota) => X.explain(m, ans, g, key, lang, nota).split(': ').slice(1).join(': ').split('. No coincide')[0].split('. It differs')[0];
-  assert.equal(c('I.IF', 'es', 'en'), 'IF de I = máx(0, duración del proyecto = 18 − máx(LF de D = 13, LF de H = 13) − 5) = 0.');
-  assert.equal(c('I.SF', 'en', 'en'), 'SF of I = LF of I = 18 − max(LF of D = 13, LF of H = 13) − 5 = 0.');
+  assert.equal(c('I.IF', 'es', 'en'), 'IF de I = máx(0, duración del proyecto − máx(LF de D, LF de H) − d de I) = máx(0, 18 − máx(13; 13) − 5) = 0.');
+  assert.equal(c('I.SF', 'en', 'en'), 'SF of I = LF of I − max(LF of D, LF of H) − d of I = 18 − max(13, 13) − 5 = 0.');
   assert.equal(c('e6.TE', 'es', 'es'), 'temprano del suceso 6 = máx(tᵢ(5) + d(D), tᵢ(2) + d(H)) = máx(11 + 1, 50 + 2) = 52');
   assert.equal(c('e8.TE', 'en', 'en'), 'earliest time of event 8 = max(TE(4) + d(F), TE(3) + d(G), TE(6) + d(I), TE(7) + d(J)) = max(11 + 4, 8 + 10, 52 + 5, 53 + 8) = 61');
 });

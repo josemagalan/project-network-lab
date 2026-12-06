@@ -140,7 +140,7 @@
 
     const base = { lang: ctx.lang, nota: ctx.nota };
     const l = {
-      ex: kit.APP + U.encode(Object.assign(U.defaults(), { v: 'ex', xk: 'lag', sd: ex.seed, lv: ex.level }, base)), exKey: 'link.lagEx',
+      ex: kit.APP + U.encode(Object.assign(U.defaults(), { v: 'ex', xk: 'lag', sd: ex.seed, lv: ex.level, lgv: ex.gv }, base)), exKey: 'link.lagEx',
       step: kit.APP + U.encode(Object.assign(U.defaults(), { v: 'gpr', qe: 'own', qt: ex.rows.map((r) => ({ id: r.id, duration: r.duration, links: r.links, name: '' })), step: 1 }, base)),
       stepKey: 'link.lagStep',
     };

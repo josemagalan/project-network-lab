@@ -24,7 +24,7 @@
 
   // Igual que predict.parseAnswer: vacía → null; número con coma o punto; lo demás → NaN.
   function parse(v) {
-    const s = String(v == null ? '' : v).trim().replace(',', '.');
+    const s = String(v == null ? '' : v).trim().replace(',', '.').replace(/^[−–]/, '-'); // también con el signo menos (T056)
     if (!s) return null;
     return /^-?(\d+\.?\d*|\.\d+)$/.test(s) ? Number(s) : NaN;
   }

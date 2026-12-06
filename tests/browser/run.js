@@ -3673,10 +3673,14 @@ check('F3a · aviso antes de perder respuestas: otro nivel, otro ejercicio, otra
   assert.equal(await activeId(page), 'exAnother');
   assert.deepEqual((await state(page)).ans, before.ans);
   await exMore(page);
-  for (const act of [() => page.locator('#exAnother').click(), () => page.locator('#exAsk-events').click(),
-    async () => { await exMore(page); await page.locator('#exSeed').fill('777'); await page.locator('#exSeed').press('Tab'); }]) {
+  // T056 (8): otro ejercicio y otra semilla son un ejercicio nuevo; lo que se pide y el modo, empezar de nuevo.
+  for (const [act, key] of [[() => page.locator('#exAnother').click(), 'ex.lose'], [() => page.locator('#exAsk-events').click(), 'ex.loseRestart'],
+    [async () => { await exMore(page); await page.locator('#exSeed').fill('777'); await page.locator('#exSeed').press('Tab'); }, 'ex.lose'],
+    [() => page.locator('#exExam').click(), 'ex.loseRestart']]) {
     await act();
     assert.ok(await lose.isVisible());
+    assert.equal(await lose.locator('#exLoseText').innerText(), I0.t('es', key));
+    assert.equal(await lose.locator('#exLoseYes').innerText(), I0.t('es', key === 'ex.lose' ? 'ex.loseYes' : 'ex.loseRestartYes'));
     assert.equal((await state(page)).sd, 14844);
     await page.locator('#exLoseNo').click();
   }
@@ -9005,7 +9009,9 @@ check('F3e T010 · la otra ruta (xo): la casilla de «Qué se pide», sin marcar
   await page.waitForFunction(() => PNL.app.state().pa);
   await exMore(page);
   await page.locator('#exRoute').click();
-  assert.equal(await page.locator('#exLoseText').innerText(), I0.t('es', 'ex.loseWork'));
+  // T056 (8): «La otra ruta» no cambia la tabla: se empieza de nuevo, no es un ejercicio nuevo.
+  assert.equal(await page.locator('#exLoseText').innerText(), I0.t('es', 'ex.loseRestartWork'));
+  assert.equal(await page.locator('#exLoseYes').innerText(), I0.t('es', 'ex.loseRestartYes'));
   await exMore(page);
   assert.equal(await page.locator('#exRoute').isChecked(), false, 'hasta confirmar, sin la otra ruta');
   await page.locator('#exLoseYes').click();
@@ -15613,7 +15619,7 @@ check('F5d T005 · AC7 y tableros 143: en un ejercicio sin entregar solo «En bl
   await fxOpen(page, 'fxA');
   let m = await fxMenu(page, 'fxA');
   assert.deepEqual(m.seg, ['En blanco*']);
-  assert.deepEqual(m.hints.slice(0, 1), ['«Resuelta» aparece al entregar el ejercicio o pedir la solución.']);
+  assert.deepEqual(m.hints.slice(0, 1), ['«Resuelta» aparece al comprobar, al entregar el ejercicio o al pedir la solución.']);
   await fxMount(page, { holder: 'fxB', note: 'route', ctx: 'route' });
   await fxOpen(page, 'fxB');
   m = await fxMenu(page, 'fxB');
@@ -15796,7 +15802,7 @@ async function fxSeg(page, H) {
   return m;
 }
 const numsOf = (tex) => tikzTexts(tex).filter((x) => /^\d+$/.test(x));
-const EX_ONLY = '«Resuelta» aparece al entregar el ejercicio o pedir la solución.';
+const EX_ONLY = '«Resuelta» aparece al comprobar, al entregar el ejercicio o al pedir la solución.';
 
 check('F5d T007 · AC7 (P2): ejercicio de cálculo: antes de comprobar, solo la ROY en blanco (nombres y duraciones); después, también resuelta, con los tiempos y el camino crítico; la PERT de sucesos, igual', async () => {
   const s = { sd: 14844, lv: 'medium', lang: 'es', ask: ['times', 'events'] };
@@ -17284,7 +17290,7 @@ check('F5h T007 AC1, AC5, AC6, AC7 y AC10 · Desfases en Practicar (ES, media): 
   await page.locator('#xgCheck').click();
   assert.deepEqual(await xgMarks(page), await xgWant(page, g, true), 'las marcas de gprgrade');
   assert.equal(await page.locator('#xgScore').innerText(), XG0.scoreText(g, 'es'));
-  assert.equal(await page.locator('#xgCount').innerText(), XG0.countText(g, 'es'));
+  assert.equal(await page.locator('#xgCount').innerText(), XG0.countText(g, 'es', XG0.answers(ga)));   // T056 (6)
   assert.equal(await page.locator('#xgClsNote').innerText(), I0.t('es', 'xgp.clsX.note'));
   // AC7: la explicación de cada casilla que no está bien (y de cada clase), al pasar por ella.
   const marked = XG0.answers(ga).crit;

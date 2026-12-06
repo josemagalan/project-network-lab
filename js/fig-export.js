@@ -57,7 +57,7 @@
         attrs,
         cls: String(el.getAttribute('class') || '').split(/\s+/).filter(Boolean),
         style: {
-          hidden: cs.display === 'none' || cs.visibility === 'hidden',
+          hidden: cs.display === 'none' || cs.visibility === 'hidden' || el.hasAttribute('data-fx-skip'),
           anchor: cs.textAnchor === 'middle' ? 'middle' : cs.textAnchor === 'end' ? 'end' : 'start',
           size: parseFloat(cs.fontSize) || 12,
           weight: w === 'bold' ? 700 : parseFloat(w) || 400,
@@ -109,6 +109,8 @@
         if (v && v !== 'normal' && !(p === 'stroke-dasharray' && v === 'none')) c.setAttribute(p, swap(map, v));
       }
     });
+    // T056 (5): lo que solo es ayuda de pantalla (el rótulo del lienzo vacío) no va en el archivo.
+    for (const el of copy.querySelectorAll('[data-fx-skip]')) el.remove();
     const vb = svg.viewBox && svg.viewBox.baseVal;
     const w = vb && vb.width ? vb.width : svg.getBoundingClientRect().width;
     const h = vb && vb.height ? vb.height : svg.getBoundingClientRect().height;

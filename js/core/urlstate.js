@@ -46,7 +46,7 @@
   };
   const NUMERIC = ['pred', 'min', 'sol', 'xd', 'xt', 'uc', 'uw', 'ur', 'xo', 'qg', 'kg', 'ka', 'wk', 'wb', 'wn'];
   // F6c (E2): rl marca la numeración de la ruta ROY con los pasos de nivel (la lee la interfaz, no el estado).
-  const KEYS = ['rl', 'v', 'ex', 't', 'step', 'view', 'lang', 'nota', 'box', 'mode', 'pred', 'wi', 'graph', 'min', 'm', 'ms', 'pair', 'sn', 'sp', 'st', 'own', 'mk', 'tv', 'mm', 'sol', 'sd', 'lv', 'gp', 'ask', 'xm', 'ans', 'xd', 'gv', 'cx', 'sv', 'xt',
+  const KEYS = ['rl', 'v', 'ex', 't', 'step', 'view', 'lang', 'nota', 'box', 'mode', 'pred', 'wi', 'graph', 'min', 'm', 'ms', 'pair', 'sn', 'sp', 'st', 'own', 'mk', 'tv', 'mm', 'sol', 'sd', 'lv', 'gp', 'ask', 'xm', 'ans', 'xd', 'gv', 'lgv', 'cx', 'sv', 'xt',
     'um', 'ue', 'ut', 'ua', 'uc', 'ux', 'ud', 'up', 'uk', 'us', 'uw', 'ug', 'uf', 'uq', 'ur', 'uv', 'uo', 'uy', 'ui', 'uz', 'uh',
     'xk', 'rn', 'dg', 'dk', 'dm', 'mv', 'pa', 'ga', 'xo', 'qe', 'qt', 'qn', 'qg', 'qr', 'qw', 'ke', 'kt', 'kc', 'kd', 'kn', 'kg', 'ka',
     'we', 'wt', 'wr', 'wm', 'wk', 'wc', 'ws', 'wp', 'wq', 'wb', 'wf', 'wn'];
@@ -85,7 +85,7 @@
   function defaults() {
     return { v: 'route', ex: 'ej6', t: null, step: 0, view: 'net', lang: null, nota: 'en', box: '7', mode: 'pred', pred: 0, wi: null, graph: 'aon', min: 0, m: 'rules', ms: DEFAULT_MS.slice(), pair: null, sn: null,
       st: null, own: null, mk: null, tv: 'list', mm: 'practice', sol: 0,
-      sd: null, lv: 'medium', gp: null, ask: DEFAULT_ASK.slice(), xm: 'practice', ans: null, xd: 0, gv: null,
+      sd: null, lv: 'medium', gp: null, ask: DEFAULT_ASK.slice(), xm: 'practice', ans: null, xd: 0, gv: null, lgv: null,
       cx: null, sv: null, xt: 0,
       um: 'm5', ue: 'mec', ut: null, ua: null, uc: 0, ux: 'exam', ud: null, up: null, uk: null, us: null, uw: 0,
       ug: 'pert', uf: null, uq: null, ur: 4, uv: 95, uo: 'p', uy: 'dist', ui: 'cr', uz: 'c', uh: 't',
@@ -336,6 +336,9 @@
   // un enlace copiado hoy abriría otro ejercicio sin avisar si el generador cambia). tests/f6k-errores-portal.test.js la ata a
   // generator.VERSION.
   const GEN_VERSION = 1;
+  // T056 (12): la de core/gprgen, el generador de «Desfases»: la llevan sus enlaces (lgv), también los de Moodle.
+  // tests/t056-portal.test.js la ata a gprgen.VERSION.
+  const LAG_GEN_VERSION = 1;
   const pairIn = (x, lo, hi) => Array.isArray(x) && x.length === 2 && x.every(Number.isInteger) && x[0] >= lo && x[0] <= x[1] && x[1] <= hi;
   // Parámetros de «Personalizar»: solo los límites de la forma (generator.check dice lo que es imposible).
   function cleanGp(gp) {
@@ -952,6 +955,7 @@
       }
       if (s.xd) q.set('xd', '1');
       if (Number.isInteger(s.gv) && s.gv >= 1) q.set('gv', String(s.gv));
+      if (xk === 'lag' && Number.isInteger(s.lgv) && s.lgv >= 1) q.set('lgv', String(s.lgv));   // T056 (12)
       // Con el enunciado, también la versión de su generador (plan P7; revisión de la F3c, ronda 2, F2).
       if (s.xt && s.lv !== 'custom' && xk === 'calc') { q.set('xt', '1'); q.set('sv', String(verOk(s.sv) ? s.sv : STMT_VERSION)); }
     }
@@ -1073,6 +1077,7 @@
       if (q.has('ask')) { const a = decodeAsk(q.get('ask')); if (a) state.ask = a; else malformed = true; }
       if (q.has('ans')) { const a = unpackAns(q.get('ans')); if (a) state.ans = a; else malformed = true; }
       if (q.has('gv')) { const v = q.get('gv'); if (/^\d{1,3}$/.test(v) && Number(v) >= 1) state.gv = Number(v); else malformed = true; }
+      if (q.has('lgv')) { const v = q.get('lgv'); if (/^\d{1,3}$/.test(v) && Number(v) >= 1) state.lgv = Number(v); else malformed = true; }
       // F3c (ronda 2, F2): la versión del enunciado. Los enlaces con xt=1 de antes no la guardaban: eran de la versión 1.
       if (state.xt) {
         if (!q.has('sv')) state.sv = 1;
@@ -1120,7 +1125,7 @@
   }
 
   const api = { EXAMPLES, STRUCTURE_ONLY, METHODS, LIMITS, MAX_MARKS: MK.marks, MAX_DM: DM_MAX, STATEMENTS, DEFAULT_ST, defaults, encode, encodeSafe, decode, hasNota, langNota, cleanMarks,
-    ASK, DEFAULT_ASK, EX, STMT_VERSION, GEN_VERSION, cleanGp, cleanAsk, cleanAns, DET_TYPES, cleanRn, cleanDm, PA, paKind, cleanPa, cleanGa,
+    ASK, DEFAULT_ASK, EX, STMT_VERSION, GEN_VERSION, LAG_GEN_VERSION, cleanGp, cleanAsk, cleanAns, DET_TYPES, cleanRn, cleanDm, PA, paKind, cleanPa, cleanGa,
     UNC: { M6_ONLY: UNC_M6_ONLY, M7_ONLY: UNC_M7_ONLY, cleanUf, cleanUq, pctOk, cleanUk, cleanUt, deadlineOk, probOk, actOk, seedOk },
     GPR: { DEFAULTS: GPR_DEFAULTS, cleanQt, qrOk, qwOk }, CT: { DEFAULTS: CT_DEFAULTS, cleanKt, cleanKc, kdOk },
     RS: { DEFAULTS: RS_DEFAULTS, OPENS: RS_OPENS, LIMITS: RS, cleanWt, cleanWr, cleanWq } };

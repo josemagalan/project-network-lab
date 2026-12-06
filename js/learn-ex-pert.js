@@ -15,7 +15,7 @@
         ['Correcta, con k ficticias de más', '100 − 5k, sin bajar de 80'],
         ['Incorrecta', 'el porcentaje de precedencias inmediatas que representa, como mucho 60'],
       ]],
-      'El mínimo es el exacto o, en las tablas más grandes, el mejor conocido. En Practicar, «Ver la red mínima» y «Ver la red de las reglas» enseñan dos soluciones correctas: la de menos ficticias y la que sale con las reglas de M2.',
+      'El mínimo es el exacto o, en las tablas más grandes, el mejor conocido. En Practicar, «Ver una solución» enseña una red correcta y deja elegir el método: «Mínimo exacto» da la de menos ficticias y «Reglas de los conjuntos», la que sale con las reglas de M2. En Examen, al entregar, «Ver la red mínima» y «Ver la red de las reglas» enseñan esas dos.',
       ['links', [['Reto de ficticias', { v: 'route', graph: 'aoa', view: 'reto', ex: 'ej6' }]]],
     ] },
     en: { title: 'Build the AOA', blocks: [
@@ -26,7 +26,7 @@
         ['Correct, with k extra dummies', '100 − 5k, never below 80'],
         ['Wrong', 'the percentage of immediate precedences it represents, at most 60'],
       ]],
-      'The minimum is the exact one or, for the larger tables, the best known. In Practice, «See the minimum network» and «See the network of the rules» show two correct solutions: the one with the fewest dummies and the one the M2 rules give.',
+      'The minimum is the exact one or, for the larger tables, the best known. In Practice, «See a solution» shows a correct network and lets you pick the method: «Exact minimum» gives the one with the fewest dummies and «Set rules», the one the M2 rules give. In Exam, once you hand in, «See the minimum network» and «See the network of the rules» show those two.',
       ['links', [['Dummy challenge', { v: 'route', graph: 'aoa', view: 'reto', ex: 'ej6' }]]],
     ] },
   };

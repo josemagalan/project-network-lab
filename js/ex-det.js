@@ -32,7 +32,7 @@
   const CELL_TYPE = { ES: 'calcES', EF: 'calcES', LS: 'calcLF', LF: 'calcLF', TF: 'calcFloat', TE: 'calcTE', TL: 'calcTL', slack: 'calcSlack' };
   const tt = (lang, k, p) => I.t(lang, `det.${k}`, p);
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-  const num = (v, lang) => NR.fmt(lang, v);
+  const num = (v, lang) => NR.fmt(lang, v).replace(/^-/, '−');   // T056 (2): con el signo menos, como «Ejercicios» (numFmt)
 
   // ---------- Elementos y su menú ----------
 

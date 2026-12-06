@@ -85,7 +85,8 @@ test('F5j T001 · AC12: los bancos de Moodle de las etapas 18–22 y el ejercici
       h.update(JSON.stringify([level, sd, g, g.ok ? GR.solve(g.rows).sol : null]));
     }
   }
-  assert.equal(h.digest('hex'), '4c53be2c68f9401c90d9924bb72f935e01eda24bee46a18ed2332c7216802feb');
+  // T056 (12): los 60 enlaces a «Ejercicios» llevan ahora &lgv=1; sin él, la huella es la de f602375 (4c53be2c…, comprobado).
+  assert.equal(h.digest('hex'), 'a74990f59493fa4c23e695df18b00fb9d6846346f00210f2c02a0d06de54a78e');
 });
 
 // ---------- T003 (P3): views/net-svg con labelPx y stats ----------

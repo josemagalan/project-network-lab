@@ -68,7 +68,7 @@ test('T011 · Ejercicio 6: explicaciones de los errores típicos, con la notaci�
   const pe = ctxOf(ej6, 'aoa', { pert: D.seed(ej6, { sd: 1, level: 'easy', graph: 'aoa', kind: 'calc' }).shown.pert, values: null }, 'es');
   assert.equal(XD.explainText({ type: 'pertMissingDummy', element: 'd:2-3', accept: ['e2', 'e3'], data: { dummy: 'F1', from: 2, to: 3 } }, pe),
     'Falta la ficticia F1, del suceso 2 al 3: sin ella, lo que sale del suceso 3 no espera a lo que acaba en el 2.');
-  assert.equal(XD.explainText({ type: 'calcSlack', element: 'e4.slack', accept: ['e4.slack'], wrong: -2, right: 2 }, pe), 'Holgura del suceso 4: -2 tiene el signo cambiado; es TL − TE = 2.');
+  assert.equal(XD.explainText({ type: 'calcSlack', element: 'e4.slack', accept: ['e4.slack'], wrong: -2, right: 2 }, pe), 'Holgura del suceso 4: −2 tiene el signo cambiado; es TL − TE = 2.');
   assert.equal(XD.explainText({ type: 'calcTE', element: 'e3.TE', accept: ['e3.TE'], wrong: 2, right: 3 }, Object.assign({}, pe, { nota: 'es' })),
     'Temprano del suceso 3: 2 toma el camino más corto que llega al suceso; es el más largo, 3.');
 });

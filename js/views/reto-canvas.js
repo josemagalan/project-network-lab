@@ -240,7 +240,7 @@
       } else if (ev.key === 'Escape' && pending) { ev.preventDefault(); pending = null; say('reto.did.cancel'); again(); }
     });
 
-    if (!net.events.length) svg.appendChild(s('text', { x: w / 2, y: hgt / 2, 'text-anchor': 'middle', class: 'reto-empty' }, [t('reto.canvasEmpty')]));
+    if (!net.events.length) svg.appendChild(s('text', { x: w / 2, y: hgt / 2, 'text-anchor': 'middle', class: 'reto-empty', 'data-fx-skip': '' }, [t('reto.canvasEmpty')]));
     const box = h('div', { class: 'reto-canvas-box' });
     box.appendChild(svg);
     container.appendChild(box);

@@ -33,7 +33,7 @@
     return {
       inh,
       style: {
-        hidden: inh.display === 'none' || own.visibility === 'hidden' || own.opacity === '0',
+        hidden: inh.display === 'none' || own.visibility === 'hidden' || own.opacity === '0' || own['data-fx-skip'] != null,
         anchor: inh['text-anchor'] === 'middle' ? 'middle' : inh['text-anchor'] === 'end' ? 'end' : 'start',
         size: parseFloat(inh['font-size']) || 12,
         weight: inh['font-weight'] === 'bold' ? 700 : parseFloat(inh['font-weight']) || 400,

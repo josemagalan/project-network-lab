@@ -1082,7 +1082,8 @@
     mode: 'Modo', practice: 'Practicar', exam: 'Examen',
     levels: { easy: 'Fácil', medium: 'Media', hard: 'Difícil', custom: 'Personalizar' },
     sum: { acts: '{lo}–{hi} actividades', actsOne: '{n} actividades', pred: '{p} predecesoras de media', dummies: '{lo}–{hi} ficticias', dummiesOne: '{n} ficticias', dummyOne: '1 ficticia',
-      dummiesFree: 'ficticias libres', crit: '{lo}–{hi} caminos críticos', critOne: '1 camino crítico', critN: '{n} caminos críticos', dmax: 'd de 1 a {max}' },
+      dummiesFree: 'ficticias libres', crit: '{lo}–{hi} caminos críticos', critOne: '1 camino crítico', critN: '{n} caminos críticos', dmax: 'd de 1 a {max}',
+      errOne: '1 error', errN: '{n} errores' },
     ask: 'Qué se pide', asks: { times: 'Tiempos de actividad', events: 'Tiempos de suceso', floats: 'Holguras', sf: 'Holgura de seguridad', critical: 'Caminos críticos' },
     given: 'Datos del proyecto', preds: 'Predecesoras', succs: 'Posteriores', act: 'Act.', d: 'd',
     roy: 'Red ROY, sin cifras', pert: 'Red PERT de las reglas, sin cifras', fold: 'Plegar la red', unfold: 'Mostrar la red',
@@ -1139,7 +1140,8 @@
     mode: 'Mode', practice: 'Practice', exam: 'Exam',
     levels: { easy: 'Easy', medium: 'Medium', hard: 'Hard', custom: 'Customise' },
     sum: { acts: '{lo}–{hi} activities', actsOne: '{n} activities', pred: '{p} predecessors on average', dummies: '{lo}–{hi} dummies', dummiesOne: '{n} dummies', dummyOne: '1 dummy',
-      dummiesFree: 'any dummies', crit: '{lo}–{hi} critical paths', critOne: '1 critical path', critN: '{n} critical paths', dmax: 'd from 1 to {max}' },
+      dummiesFree: 'any dummies', crit: '{lo}–{hi} critical paths', critOne: '1 critical path', critN: '{n} critical paths', dmax: 'd from 1 to {max}',
+      errOne: '1 error', errN: '{n} errors' },
     ask: 'What to find', asks: { times: 'Activity times', events: 'Event times', floats: 'Floats', sf: 'Safety float', critical: 'Critical paths' },
     given: 'Project data', preds: 'Predecessors', succs: 'Successors', act: 'Act.', d: 'd',
     roy: 'AON network, no figures', pert: 'AOA network (set rules), no figures', fold: 'Fold the network', unfold: 'Show the network',
@@ -1195,10 +1197,18 @@
   // Solo lo que se ve sin el grupo xb: lo demás de construir la ROY está en i18n-build (plan P1).
   Object.assign(dict.es.ex, { kind: { label: 'Tipo', calc: 'Cálculo', roy: 'Construir la ROY', pert: 'Construir la PERT', det: 'Detective', tcl: 'Probabilidad (TCL)', mc: 'Montecarlo', lag: 'Desfases' },
     loseKind: 'Se perderá lo que llevas en este ejercicio. ¿Cambiar de tipo?', loseKindYes: 'Sí, cambiar de tipo',
-    loseWork: 'Tienes trabajo hecho: el ejercicio nuevo lo borra.' });
+    loseWork: 'Tienes trabajo hecho: el ejercicio nuevo lo borra.',
+    // T056 (8): el modo, qué se pide o «La otra ruta» no cambian la tabla: solo se borra lo escrito.
+    loseRestart: 'Se borrará lo que has escrito. ¿Empezar de nuevo?', loseRestartWork: 'Se borrará lo que has hecho. ¿Empezar de nuevo?',
+    loseRestartYes: 'Sí, empezar de nuevo',
+    // T056 (7): «Más opciones» dice lo que tiene dentro cada tipo («more» es el de «Cálculo»).
+    moreAsk: 'Más opciones: semilla, Personalizar y qué se pide', moreCustom: 'Más opciones: semilla y Personalizar', moreSeed: 'Más opciones: semilla' });
   Object.assign(dict.en.ex, { kind: { label: 'Type', calc: 'Calculation', roy: 'Build the AON', pert: 'Build the AOA', det: 'Detective', tcl: 'Probability (CLT)', mc: 'Monte Carlo', lag: 'Lags' },
     loseKind: 'What you have done in this exercise will be lost. Change the type?', loseKindYes: 'Yes, change the type',
-    loseWork: 'You have work done: the new exercise clears it.' });
+    loseWork: 'You have work done: the new exercise clears it.',
+    loseRestart: 'What you have written will be cleared. Start again?', loseRestartWork: 'What you have done will be cleared. Start again?',
+    loseRestartYes: 'Yes, start again',
+    moreAsk: 'More options: seed, Customise and what to find', moreCustom: 'More options: seed and Customise', moreSeed: 'More options: seed' });
 
   // ---------- F3c · enunciado al azar en M0 (T009) ----------
   dict.es.m0.gen = {

@@ -28,7 +28,8 @@
   const ACT_F = ['ES', 'EF', 'LS', 'LF', 'TF', 'FF', 'IF', 'SF'];
   const EV_F = ['TE', 'TL', 'slack'];
   const SEED_MAX = 999999;
-  const fmt = (lang, v) => NR.fmt(lang, v);
+  // T056 (2): los negativos, con el signo menos (−), como las cuentas («Has escrito −2», no «-2»).
+  const fmt = (lang, v) => NR.fmt(lang, v).replace(/^-/, '−');
   const t = (lang, k, p) => I.t(lang, k, p);
 
   // ---------- Parámetros y modelo ----------
@@ -63,7 +64,8 @@
     const ask = U.cleanAsk(state.ask) || U.DEFAULT_ASK.slice();
     const base = { params: prm, issues: chk.issues, notFound: null, rows: null, project: null, sol: null, ask, ans: answersOf(state),
       mode: state.xm === 'exam' ? 'exam' : 'practice', delivered: state.xm === 'exam' && !!state.xd, seed: state.sd, lang, kind: kindOf(state),
-      oldVersion: state.gv != null && state.gv !== GEN.VERSION, grading: null, text: null, textPending: false, textOld: false };
+      // T056 (12): «Desfases» tiene su propio generador y su versión, lgv.
+      oldVersion: kindOf(state) === 'lag' ? state.lgv != null && state.lgv !== U.LAG_GEN_VERSION : state.gv != null && state.gv !== GEN.VERSION, grading: null, text: null, textPending: false, textOld: false };
     if (!chk.ok || !state.sd) return base;
     const gen = generated(state.sd, prm);
     if (!gen.g.ok) return Object.assign(base, { notFound: gen.g });
@@ -94,6 +96,15 @@
       pair('crit', 'critN', prm.critical, 'critOne'),
       t(lang, 'ex.sum.dmax', { max: prm.dmax }),
     ].join(' · ');
+  }
+
+  // T056 (9): el resumen del nivel del detective, corto para que «Ejercicios» siga cabiendo a 1280×720 (F3d T015 AC18):
+  // «1 error · 6–7 actividades».
+  function detSummary(prm, lv, lang) {
+    const D = root.PNL && root.PNL.detective;
+    const n = D ? D.COUNT[lv] || 2 : null;
+    const acts = prm.n[0] === prm.n[1] ? t(lang, 'ex.sum.actsOne', { n: prm.n[0] }) : t(lang, 'ex.sum.acts', { lo: prm.n[0], hi: prm.n[1] });
+    return (n == null ? [] : [n === 1 ? t(lang, 'ex.sum.errOne') : t(lang, 'ex.sum.errN', { n })]).concat(acts).join(' · ');
   }
 
   function issueText(issue, prm, lang) {
@@ -241,22 +252,30 @@
     const f = (x) => fmt(lang, x);
     const L = (k) => `${keyLabel(k, lang, nota)} = ${f(usedVal(m, ans, k))}`;
     const fn = (op, ks) => (ks.length > 1 ? `${t(lang, `ex.${op}`)}(${ks.map(L).join(', ')})` : ks.length ? L(ks[0]) : '0');
+    // T056 (1): con una resta o una suma, primero la fórmula y luego las cifras («EF de C = ES de C + d de C = 5 + 1 = 6»),
+    // no «ES de C = 5 + 1», que se leía como si EF fuera igual a ES.
+    const K = (k) => keyLabel(k, lang, nota);
+    const V = (k) => f(usedVal(m, ans, k));
+    // Las cifras, con «; » en español (la coma es la de los decimales: «mín(8,5; 11)», como en «Desfases»).
+    const grp = (op, ks, g) => (ks.length > 1 ? `${t(lang, `ex.${op}`)}(${ks.map(g).join(g === V && lang === 'es' ? '; ' : ', ')})` : ks.length ? g(ks[0]) : '0');
     const [a] = key.split('.');
     const p = m.project;
     const act = p.activities.find((x) => x.id === a);
     const d = act ? act.d : 0;
     const nS = act ? (p.succs[a].length || 1) : 0;
+    const dl = t(lang, 'ex.lab.act', { f: 'd', a });
     const u = c.uses;
     switch (c.formula) {
       // F6g (G2): con un solo valor, sin repetir la cifra («fᵢ*(I) = tᵢ*(J) = 6», no «= 6 = 6»).
       case 'ES': case 'dur': return u.length === 1 ? keyLabel(u[0], lang, nota) : fn('max', u);
       case 'LF': return u.length === 1 ? keyLabel(u[0], lang, nota) : fn('min', u);
-      case 'EF': return `${L(u[0])} + ${f(d)}`;
-      case 'LS': return `${L(u[0])} − ${f(d)}`;
-      case 'TF': case 'slack': return `${L(u[0])} − ${L(u[1])}`;
-      case 'FF': return `${fn('min', u.slice(0, nS))} − ${L(u[nS])}`;
-      case 'IF': return `${t(lang, 'ex.max')}(0, ${fn('min', u.slice(0, nS))} − ${fn('max', u.slice(nS))} − ${f(d)})`;
-      case 'SF': return `${L(u[0])} − ${fn('max', u.slice(1))} − ${f(d)}`;
+      case 'EF': return `${K(u[0])} + ${dl} = ${V(u[0])} + ${f(d)}`;
+      case 'LS': return `${K(u[0])} − ${dl} = ${V(u[0])} − ${f(d)}`;
+      case 'TF': case 'slack': return `${K(u[0])} − ${K(u[1])} = ${V(u[0])} − ${V(u[1])}`;
+      case 'FF': return `${grp('min', u.slice(0, nS), K)} − ${K(u[nS])} = ${grp('min', u.slice(0, nS), V)} − ${V(u[nS])}`;
+      case 'IF': { const mx = t(lang, 'ex.max');
+        return `${mx}(0, ${grp('min', u.slice(0, nS), K)} − ${grp('max', u.slice(nS), K)} − ${dl}) = ${mx}(0, ${grp('min', u.slice(0, nS), V)} − ${grp('max', u.slice(nS), V)} − ${f(d)})`; }
+      case 'SF': return `${K(u[0])} − ${grp('max', u.slice(1), K)} − ${dl} = ${V(u[0])} − ${grp('max', u.slice(1), V)} − ${f(d)}`;
       case 'TE': case 'TL': {
         const n = Number(/^e(\d+)/.exec(key)[1]);
         const dd = Object.fromEntries(p.activities.map((x) => [x.id, x.d]));
@@ -367,7 +386,7 @@
     const vis = () => visibility(state());
     const grading = () => (m && m.grading ? m.grading : checked ? checked.grading : null);
     const marksOn = () => { const v = vis(); return v.marks === 'always' || (v.marks === 'checked' && !!checked && !stale); };
-    const keyOf = (s) => JSON.stringify([s.sd, s.lv, s.gp, s.ask, s.xm, s.xd, s.gv, kindOf(s), s.dg, s.dk, s.xo, s.mv]);
+    const keyOf = (s) => JSON.stringify([s.sd, s.lv, s.gp, s.ask, s.xm, s.xd, s.gv, s.lgv, kindOf(s), s.dg, s.dk, s.xo, s.mv]);
     // Los grupos de Montecarlo de una variante (F3e, T011): mx y, además, mxr («Leer») o mxh (las dos a mano).
     const mcGroups = (mv) => ['mx', mv === 'disc' || mv === 'rep' ? 'mxh' : 'mxr'];
     const mcReady = (mv) => !!root.PNL.exMc && !!root.PNL[mcGroups(mv)[1] === 'mxh' ? 'exMcHand' : 'exMcRead'];
@@ -494,14 +513,16 @@
           button(tt('ex.another'), another, { attrs: { id: 'exAnother' } }),
         ]);
         r1.querySelector('.seg').classList.add('ex-kind-seg');
-        // F3d (T011, P5; tableros 86 y 92): en el detective, en vez de la descripción del nivel, «Red» y «Errores».
+        // F3d (T011, P5; tableros 86 y 92): en el detective, «Red» y «Errores» tras el nivel; T056 (9): y detrás, su resumen.
         // F6e (E7): «Más opciones» va al final de la fila del nivel: cerrado no añade alto (1280×720).
         const r2 = kind === 'det'
           ? h('div', { class: 'ex-row' }, [h('span', { class: 'ex-cap' }, [tt('ex.level')]), levels,
             h('span', { class: 'ex-sep', 'aria-hidden': 'true' }), h('span', { class: 'ex-cap' }, [tt('det.net')]),
             seg(['aon', 'aoa'].map((g) => [tt(`det.graph.${g}`), (s.dg || 'aon') === g, () => { if ((s.dg || 'aon') !== g) newExercise({ dg: g }); }, `dtNet-${g}`]), tt('det.net')),
             h('span', { class: 'ex-cap' }, [tt('det.errors')]),
-            seg(['net', 'calc', 'all'].map((k) => [tt(`det.kind.${k}`), (s.dk || 'all') === k, () => { if ((s.dk || 'all') !== k) newExercise({ dk: k }); }, `dtKind-${k}`]), tt('det.errors'))])
+            seg(['net', 'calc', 'all'].map((k) => [tt(`det.kind.${k}`), (s.dk || 'all') === k, () => { if ((s.dk || 'all') !== k) newExercise({ dk: k }); }, `dtKind-${k}`]), tt('det.errors')),
+            // T056 (9): como los demás tipos, la línea que resume el nivel, con los errores sembrados delante.
+            h('span', { class: 'muted small ex-sum dt-sum', id: 'dtSum' }, [detSummary(prm, s.lv, lang())])])
           : h('div', { class: 'ex-row' }, [h('span', { class: 'ex-cap' }, [tt('ex.level')]), levels,
             h('span', { class: 'muted small ex-sum' }, [kind === 'tcl' ? root.PNL.exProb.levelText(prm, s.lv, lang()) : kind === 'mc' ? root.PNL.exMc.levelText(prm, s.lv, s.mv, lang())
               : kind === 'lag' ? root.PNL.exGpr.levelText(s.lv, lang(), nota()) : levelSummary(prm, lang())])]);
@@ -515,7 +536,7 @@
         // respuestas, y abierto con todo pedido «Ejercicios» dejaba de caber en 1280×720 (F3a AC16).
         const auto = s.lv === 'custom' || customOpen || !!s.xt || (kind === 'tcl' && !!s.xo);
         const more = h('details', { class: 'more-opts ex-more', id: 'exMore', open: (moreOpen === null ? auto : moreOpen || auto) || null, ontoggle: (e) => { moreOpen = e.target.open; } }, [
-          h('summary', { id: 'exMoreSum' }, [tt('ex.more')]),
+          h('summary', { id: 'exMoreSum' }, [tt(kind === 'calc' ? 'ex.more' : kind === 'tcl' ? 'ex.moreAsk' : kind === 'lag' ? 'ex.moreSeed' : 'ex.moreCustom')]),
           // Todo en una fila (se parte si no cabe): abierto, «Ejercicios» sigue cabiendo en 1280×720 (F3a AC16, F3e AC20).
           h('div', { class: 'ex-row' }, [h('label', { class: 'ex-seed' }, [tt('ex.seed'), seedIn]), customBtn, kind === 'calc' ? textCtl : null, r3]),
           kind === 'calc' ? textOff : null, customOpen && kind !== 'lag' ? customPanel() : null]);
@@ -566,7 +587,7 @@
     function customPanel() {
       const d = draft;
       const chk = GEN.check(d);
-      const num = (id, val, set, o = {}) => h('input', { id, type: 'text', inputmode: o.dec ? 'decimal' : 'numeric', autocomplete: 'off', size: '4', value: o.dec ? fmt(lang(), val) : String(val),
+      const num = (id, val, set, o = {}) => h('input', { id, type: 'text', inputmode: o.dec ? 'decimal' : 'numeric', autocomplete: 'off', size: '4', value: o.dec ? NR.fmt(lang(), val) : String(val),
         'aria-invalid': o.bad ? 'true' : null, 'aria-describedby': o.bad ? 'exCustIssue' : null, 'aria-label': o.label,
         onchange: (e) => { const v = Number(String(e.target.value).trim().replace(',', '.')); set(Number.isFinite(v) ? v : NaN); draw(); focus(id); } });
       const bad = (key) => chk.issues.some((i) => i.key === key);
@@ -796,13 +817,20 @@
       container.appendChild(bar());
       if (pending) {
         const toKind = pending.xk && pending.xk !== kindOf(state());
-        const text = toKind ? tt('ex.loseKind') : kindOf(state()) === 'calc' ? tt('ex.lose') : tt('ex.loseWork');
+        // T056 (8): si la acción no cambia la tabla (el modo, qué se pide, «La otra ruta»), no se habla de un ejercicio nuevo.
+        const cur = state();
+        const restart = !toKind && Object.keys(pending).filter((k) => k !== 'type' && JSON.stringify(pending[k]) !== JSON.stringify(cur[k]))
+          .every((k) => ['xm', 'ask', 'xo'].includes(k));
+        const calc = kindOf(cur) === 'calc';
+        const text = toKind ? tt('ex.loseKind') : restart ? tt(calc ? 'ex.loseRestart' : 'ex.loseRestartWork') : calc ? tt('ex.lose') : tt('ex.loseWork');
         container.appendChild(h('div', { class: 'banner ex-lose', role: 'alertdialog', 'aria-labelledby': 'exLoseText' }, [h('span', { id: 'exLoseText' }, [text]),
-          button(toKind ? tt('ex.loseKindYes') : tt('ex.loseYes'), () => { const a = pending; pending = null; hooks.dispatch(a, { push: true }); if (a.xo !== undefined) focus('exRoute'); if (a.mv) focus(`exMv-${a.mv}`); }, { primary: true, attrs: { id: 'exLoseYes' } }),
+          button(toKind ? tt('ex.loseKindYes') : restart ? tt('ex.loseRestartYes') : tt('ex.loseYes'), () => { const a = pending; pending = null; hooks.dispatch(a, { push: true }); if (a.xo !== undefined) focus('exRoute'); if (a.mv) focus(`exMv-${a.mv}`); }, { primary: true, attrs: { id: 'exLoseYes' } }),
           button(tt('ex.loseNo'), () => { pending = null; draw(); focus('exAnother'); }, { attrs: { id: 'exLoseNo' } })]));
       }
-      // F5h (T007): «Desfases» lo pinta exGpr con su generador (core/gprgen), sin la tabla ni la versión de «Cálculo».
+      // F5h (T007): «Desfases» lo pinta exGpr con su generador (core/gprgen), sin la tabla ni la versión de «Cálculo» (gv).
       if (m.kind === 'lag') {
+        // T056 (12): un enlace con otra versión de su generador (lgv) lo dice, como «Cálculo» con gv.
+        if (m.oldVersion) container.appendChild(h('p', { class: 'banner', role: 'status', id: 'xgOldVersion' }, [tt('ex.oldVersion')]));
         if (!lags) {
           lags = root.PNL.exGpr.create({ state, lang, dispatch: hooks.dispatch, announce: hooks.announce, another, learn: learnOf('lag') });
           root.PNL.exGpr.state = () => lags.debug();

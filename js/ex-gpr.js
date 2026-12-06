@@ -119,14 +119,24 @@
     return Object.keys(g.cells).filter((k) => !k.endsWith('.cls') && g.cells[k].state === 'blank').length + a.crit.filter((id) => !a.cls[id]).length;
   }
 
-  function counts(g) {
+  /**
+   * T056 (6): con las respuestas, «sin contestar» cuenta lo mismo que el aviso de «Entregar» (blanks): las casillas vacías
+   * y las actividades marcadas sin clase. La clase de una crítica que no se marcó no tenía casilla: cuenta como mal.
+   */
+  function counts(g, a) {
     const c = { ok: 0, carried: 0, wrong: 0, blank: 0, invalid: 0 };
-    for (const k of Object.keys(g.cells)) c[g.cells[k].state]++;
+    const marked = new Set(a ? a.crit : []);
+    for (const k of Object.keys(g.cells)) {
+      const st = g.cells[k].state;
+      if (a && st === 'blank' && k.endsWith('.cls') && !marked.has(k.slice(0, -4))) c.wrong++;
+      else c[st]++;
+    }
+    if (a) c.blank += a.crit.filter((id) => !a.cls[id] && !g.cells[`${id}.cls`]).length;
     return c;
   }
   const scoreText = (g, lang) => tt(lang, 'ex.score', { pct: num(lang, g.score.pct), got: g.score.got, total: g.score.total });
-  function countText(g, lang) {
-    const c = counts(g);
+  function countText(g, lang, a) {
+    const c = counts(g, a);
     return ['wrong', 'carried', 'blank', 'invalid'].filter((k) => c[k]).map((k) => (c[k] === 1 ? tt(lang, `ex.cnt.${k}One`) : tt(lang, `ex.cnt.${k}`, { n: c[k] }))).join(' · ');
   }
 
@@ -439,7 +449,7 @@
       if (hooks.learn) actions.push(h('button', { type: 'button', class: 'ghost', id: 'xgLearn', onclick: () => hooks.learn() }, [t('learn.button')]));
 
       const head = [h('h2', {}, [t('ex.answers')])];
-      if (g) head.push(h('p', { class: 'ex-score', role: 'status' }, [h('strong', { id: 'xgScore' }, [scoreText(g, lg)]), ' ', h('span', { class: 'muted small', id: 'xgCount' }, [countText(g, lg)])]));
+      if (g) head.push(h('p', { class: 'ex-score', role: 'status' }, [h('strong', { id: 'xgScore' }, [scoreText(g, lg)]), ' ', h('span', { class: 'muted small', id: 'xgCount' }, [countText(g, lg, ans)])]));
       const explainBox = h('div', { class: 'ex-explain', id: 'xgExplain', 'aria-live': 'polite', hidden: true });
       const answersCard = h('section', { class: 'card ex-answers xg-answers', id: 'xgAnswers', 'aria-label': t('ex.answers') }, [
         h('div', { class: 'ex-head' }, head),
@@ -504,13 +514,13 @@
       checked = { key: JSON.stringify(cur || {}), g: grade(view.ex, cur) };
       focusAfter = 'xgCheck';
       redraw();
-      hooks.announce(`${scoreText(checked.g, lang())}. ${countText(checked.g, lang())}`);
+      hooks.announce(`${scoreText(checked.g, lang())}. ${countText(checked.g, lang(), answers(cur))}`);
     }
     function deliver() {
       confirmOpen = false;
       focusAfter = 'xgSol';
       hooks.dispatch({ type: 'exDeliver' });
-      if (view) { const g = grade(view.ex, ga()); hooks.announce(`${scoreText(g, lang())}. ${countText(g, lang())}`); }
+      if (view) { const g = grade(view.ex, ga()); hooks.announce(`${scoreText(g, lang())}. ${countText(g, lang(), answers(ga()))}`); }
     }
 
     function debug() {

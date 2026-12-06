@@ -1,11 +1,12 @@
 /*
- * portal — cambia el idioma de la portada y mantiene los enlaces al laboratorio en ese idioma.
+ * portal — cambia el idioma de la portada y mantiene los enlaces al laboratorio en ese idioma (y en la notación de ?nota=,
+ * si el enlace la lleva).
  * Sin JavaScript la portada sigue siendo navegable en español (los enlaces ya están en el HTML).
  * Los textos entran siempre con textContent. En el pie, el total de páginas vistas de la portada (GoatCounter).
  */
 (function () {
   'use strict';
-  const { messages, resolveLanguage, labHref, COUNTER, visitsText } = window.PNLPortal;
+  const { messages, resolveLanguage, resolveNota, labHref, COUNTER, visitsText } = window.PNLPortal;
   const KEY = 'pnl-language';
   let visits = null;   // total de páginas vistas de la portada, si GoatCounter lo da
 
@@ -33,7 +34,9 @@
       button.disabled = false;
       button.setAttribute('aria-pressed', String(button.dataset.lang === language));
     });
-    document.querySelectorAll('[data-lab]').forEach((link) => { link.href = labHref(link.dataset.lab, language); });
+    // T056 (11): la notación del enlace con el que se llegó (?nota=), si la lleva, pasa a los botones.
+    const nota = resolveNota(location.search);
+    document.querySelectorAll('[data-lab]').forEach((link) => { link.href = labHref(link.dataset.lab, language, nota); });
     try { localStorage.setItem(KEY, language); } catch { /* El idioma también va en la URL. */ }
     renderVisits(language);
   }

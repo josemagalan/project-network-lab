@@ -297,11 +297,19 @@
   // La página del profesorado, como la portada, lee el idioma de la consulta (?lang=).
   const QUERY = { teach: true, home: true };
 
-  function labHref(target, lang) {
+  // T056 (11): si la portada o profesorado.html se abren con ?nota=en|es, sus enlaces la llevan; sin ella, no llevan nota
+  // y el laboratorio abre la del idioma (F6d).
+  const NOTAS = ['en', 'es'];
+  function resolveNota(search) {
+    const q = new URLSearchParams(search || '').get('nota');
+    return NOTAS.includes(q) ? q : null;
+  }
+  function labHref(target, lang, nota) {
     if (!Object.prototype.hasOwnProperty.call(TARGETS, target)) throw new Error('unknown target: ' + target);
     if (!LANGS.includes(lang)) throw new Error('unknown language: ' + lang);
-    if (QUERY[target]) return `${PAGES[target]}?lang=${lang}`;
-    return `${PAGES[target] || 'cpm.html'}#${[TARGETS[target], `lang=${lang}`].filter(Boolean).join('&')}`;
+    const n = NOTAS.includes(nota) ? `nota=${nota}` : '';
+    if (QUERY[target]) return `${PAGES[target]}?${[`lang=${lang}`, n].filter(Boolean).join('&')}`;
+    return `${PAGES[target] || 'cpm.html'}#${[TARGETS[target], `lang=${lang}`, n].filter(Boolean).join('&')}`;
   }
 
   // Contador de la portada (constitución v2.1.0): GoatCounter cuenta las vistas de la ruta de la portada (portal.js añade el
@@ -318,7 +326,7 @@
     return messages[lang].visits.replace('{n}', n);
   }
 
-  const api = { messages, resolveLanguage, labHref, TARGETS, LANGS, COUNTER, visitsText };
+  const api = { messages, resolveLanguage, resolveNota, labHref, TARGETS, LANGS, COUNTER, visitsText };
   root.PNLPortal = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
