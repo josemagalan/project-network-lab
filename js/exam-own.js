@@ -157,12 +157,17 @@
         const area = h('textarea', { id: 'exOwnPasteText', rows: '4', 'aria-describedby': 'exOwnPasteHint', 'aria-label': t('exam.page.own.paste') });
         return h('div', { class: 'xo-panel', id: 'exOwnPanel' }, [h('p', { class: 'xm-hint', id: 'exOwnPasteHint' }, [t('exam.page.own.pasteHint')]), area,
           h('div', {}, [h('button', { type: 'button', class: 'ghost', id: 'exOwnPasteApply', onclick: () => {
-            const c = clip(EO().pasteRows(area.value));
-            if (!c.rows.length) return;
+            // «Añadir» añade las filas pegadas detrás de las que ya hay, como en el taller; la tabla del principio (solo
+            // la fila «A», sin nada escrito) se sustituye (revisión del cap. 18).
+            const pasted = (EO().pasteRows(area.value) || []).filter((r) => !blank(r));
+            if (!pasted.length) return;
+            const now = readRows();
+            const kept = untouched(now) ? [] : now.filter((r) => !blank(r));
+            const c = clip(kept.concat(pasted));
             panel = null;
             notice = c.cut ? () => ({ kind: 'ok', title: null, lines: [t('exam.page.own.clipped', { n: c.cut })] }) : null;
             commit(c.rows, true);
-            focus('exOwn-0-id');
+            focus(`exOwn-${Math.min(kept.length, c.rows.length - 1)}-id`);
           } }, [t('exam.page.own.pasteApply')])])]);
       }
       if (panel === 'link') {

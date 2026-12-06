@@ -23,6 +23,7 @@
       level: 'Nivel', seed: 'Semilla', models: 'Modelos',
       parts: 'Partes, apartados y puntos', partsHint: 'En el orden del recorrido; cada parte usa lo que el alumno hizo antes. Desmarca un apartado para quitarlo.',
       pertEvents: 'Con «Construir la red PERT» y «Tiempos de los sucesos», cada alumno numera su propia red: sus sucesos se corrigen con su red, examen a examen.',
+      stmtEvents: 'Con «Del enunciado a la tabla» y «Tiempos de los sucesos», cada alumno dibuja y numera la red PERT de su propia tabla: sus sucesos se corrigen con su red, examen a examen.',
       group: { calc: 'Lo determinista', build: 'Construir las redes', det: 'Detective', prob: 'Probabilidad y Montecarlo', lag: 'Precedencias generalizadas' },
       itemsOf: 'Apartados de «{part}»', pointsOf: 'Puntos de «{part}»',
       total: 'Total: {n} puntos', sumWarn: 'Los puntos suman {n}, no 10. Puedes imprimir igual.', reset: 'Volver a la propuesta',
@@ -139,6 +140,7 @@
     },
     // ---------- bloque 2 (T011): partes, enunciados y solución; bloque 3: la rúbrica ----------
     data: 'Un proyecto tiene las actividades, las duraciones (en días) y las precedencias de esta tabla.',
+    dataWeeks: 'Un proyecto tiene las actividades, las duraciones (en semanas) y las precedencias de esta tabla.',
     dataStruct: 'Un proyecto tiene las actividades y las precedencias de esta tabla.',
     dataTcl: 'Un proyecto tiene las actividades y las precedencias de esta tabla. Las duraciones son beta-PERT, con la estimación optimista (a), la más probable (m) y la pesimista (b), en semanas.',
     means: 'En los tiempos y las holguras, usa como duración de cada actividad su media tₑ = (a + 4m + b) / 6, con dos decimales.',
@@ -248,6 +250,7 @@
       level: 'Level', seed: 'Seed', models: 'Versions',
       parts: 'Parts, items and points', partsHint: 'In course order; each part uses what the student did before. Untick an item to leave it out.',
       pertEvents: 'With “Build the AOA network” and “Event times”, each student numbers their own network: their events are marked against it, exam by exam.',
+      stmtEvents: 'With “From statement to table” and “Event times”, each student draws and numbers the AOA network of their own table: their events are marked against it, exam by exam.',
       group: { calc: 'Deterministic', build: 'Build the networks', det: 'Detective', prob: 'Probability and Monte Carlo', lag: 'Generalised precedences' },
       itemsOf: 'Items of “{part}”', pointsOf: 'Points for “{part}”',
       total: 'Total: {n} points', sumWarn: 'The points add up to {n}, not 10. You can still print.', reset: 'Back to the proposal',
@@ -363,6 +366,7 @@
     },
     // ---------- bloques 2 y 3 (T011) ----------
     data: 'A project has the activities, durations (in days) and precedences of this table.',
+    dataWeeks: 'A project has the activities, durations (in weeks) and precedences of this table.',
     dataStruct: 'A project has the activities and precedences of this table.',
     dataTcl: 'A project has the activities and precedences of this table. Durations are beta-PERT, with the optimistic (a), most likely (m) and pessimistic (b) estimates, in weeks.',
     means: 'For times and floats, use as each activity’s duration its mean tₑ = (a + 4m + b) / 6, to two decimals.',

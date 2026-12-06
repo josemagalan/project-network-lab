@@ -520,7 +520,8 @@
         student.push({ p: tr('exam.dataStruct') }, table([tr('col.act'), tr('col.preds')], acts.map((id) => [id, none(preds[id])])));
       } else {
         const dur = Object.fromEntries(project.activities.map((a) => [a.id, a.d]));
-        student.push({ p: tr('exam.data') }, table([tr('col.act'), tr('col.dur'), tr('col.preds')], acts.map((id) => [id, dur[id], none(preds[id])])));
+        // Con «Discretas a mano» o «Réplicas a mano», el mismo proyecto va en semanas, como en esas partes (revisión del cap. 18).
+        student.push({ p: tr(has('disc') || has('rep') ? 'exam.dataWeeks' : 'exam.data') }, table([tr('col.act'), tr('col.dur'), tr('col.preds')], acts.map((id) => [id, dur[id], none(preds[id])])));
       }
     }
     // Con un ejemplo citado (T013), su nombre en vez de la semilla. Con solo «Desfases», el proyecto común no sale: la

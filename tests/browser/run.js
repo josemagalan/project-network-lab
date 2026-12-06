@@ -11019,6 +11019,78 @@ check('F3f T010 AC9 · la cabecera del enunciado: se conserva al recargar, <scri
   await close(page);
 });
 
+check('F3f T010 AC9 (revisión del cap. 18) · la cabecera del enunciado se rellena seguida: con Tab o con el ratón, el foco pasa al campo siguiente y no se pierde nada de lo escrito', async () => {
+  const page = await exOpen('lang=es');
+  await page.locator('.xm-more > summary').click();
+  const vals = { subject: 'Dirección de proyectos', call: 'Ordinaria', date: '12-01-2027', duration: '2 horas', instructions: 'Sin apuntes.' };
+  const keys = Object.keys(vals);
+  // Con el teclado: se escribe, Tab, y se sigue escribiendo; cada Tab deja el foco en el campo siguiente.
+  await page.locator('#exHead-subject').focus();
+  for (const [i, k] of keys.entries()) {
+    assert.equal(await page.evaluate(() => document.activeElement && document.activeElement.id), `exHead-${k}`, `foco en ${k}`);
+    await page.keyboard.type(vals[k]);
+    if (i < keys.length - 1) await page.keyboard.press('Tab');
+  }
+  await page.keyboard.press('Tab');
+  for (const k of keys) assert.equal(await page.locator(`#exHead-${k}`).inputValue(), vals[k], k);
+  assert.deepEqual((await exState(page)).state.eh, vals);
+  // Mayús+Tab vuelve al campo anterior.
+  await page.locator('#exHead-duration').focus();
+  await page.keyboard.press('Shift+Tab');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'exHead-date');
+  // Con el ratón: escribir, pulsar en el campo siguiente y seguir escribiendo.
+  const more = { subject: ' I', call: ' (enero)', date: ' 9:00', duration: ' y media', instructions: ' Calculadora.' };
+  await page.locator('#exHead-subject').click();
+  await page.keyboard.press('End');
+  for (const [i, k] of keys.entries()) {
+    await page.keyboard.type(more[k]);
+    if (i < keys.length - 1) {
+      await page.locator(`#exHead-${keys[i + 1]}`).click();
+      await page.keyboard.press('End');
+    }
+  }
+  await page.locator('#exHead-subject').click();
+  for (const k of keys) assert.equal(await page.locator(`#exHead-${k}`).inputValue(), vals[k] + more[k], `ratón: ${k}`);
+  assert.equal((await exState(page)).state.eh.instructions, vals.instructions + more.instructions);
+  // La vista previa lleva la cabecera nueva.
+  await page.waitForFunction(() => document.querySelector('#exPreview').textContent.includes('Calculadora.'));
+  await close(page);
+});
+
+check('F3f T010 AC9 (revisión del cap. 18) · la semilla y los puntos: al salir con Tab o pulsando otro control, el foco llega a ese control y el clic no se pierde', async () => {
+  const page = await exOpen('lang=es&sd=1');
+  const active = () => page.evaluate(() => document.activeElement && document.activeElement.id);
+  const settle = () => page.waitForTimeout(150);
+  // Semilla → Tab → «Modelos».
+  await page.locator('#exSeed').fill('7');
+  await page.keyboard.press('Tab'); await settle();
+  assert.equal(await active(), 'exModels');
+  assert.equal((await exState(page)).state.sd, 7);
+  // Puntos → Tab → la casilla de la parte siguiente; Mayús+Tab vuelve a los puntos, con el valor nuevo.
+  await page.locator('#exPts-times').fill('3');
+  await page.keyboard.press('Tab'); await settle();
+  assert.equal(await active(), 'exPart-floats');
+  assert.equal((await exState(page)).state.pt.times, 3);
+  await page.keyboard.press('Shift+Tab'); await settle();
+  assert.equal(await active(), 'exPts-times');
+  assert.equal(await page.locator('#exPts-times').inputValue(), '3');
+  // Un valor que no vale se deshace igual, y el foco sigue su camino.
+  await page.locator('#exPts-times').fill('x');
+  await page.keyboard.press('Tab'); await settle();
+  assert.equal(await active(), 'exPart-floats');
+  assert.equal(await page.locator('#exPts-times').inputValue(), '3');
+  // Con el ratón: de los puntos a una casilla de marcar, que se marca al primer clic; de la semilla a los puntos, donde se sigue escribiendo.
+  await page.locator('#exPts-times').fill('6');
+  await page.locator('#exPart-roy').click(); await settle();
+  assert.equal(await page.locator('#exPart-roy').isChecked(), true);
+  assert.equal((await exState(page)).state.pt.times, 6);
+  await page.locator('#exSeed').fill('9');
+  await page.locator('#exPts-times').click(); await settle();
+  assert.equal(await active(), 'exPts-times');
+  assert.equal((await exState(page)).state.sd, 9);
+  await close(page);
+});
+
 check('F3f T010 AC17 · examen.html carga su base sin el laboratorio ni el exportador, y cada familia al marcar su parte (una sola vez)', async () => {
   const page = await exOpen('lang=es');
   await page.waitForLoadState('networkidle');
@@ -16883,7 +16955,11 @@ check('F5g T007 · AC4 AC5 AC9 · los errores por fila (casilla y lista; la vist
   assert.equal(await page.locator('#exOwn-2-links').getAttribute('aria-invalid'), 'true');
   assert.equal(await page.locator('#exOwn tbody tr').nth(2).getAttribute('class'), 'bad');
   assert.equal(await page.locator('#exStatus').textContent(), '');
-  // Pegar (reemplaza): con a, m y b, Duración se apaga y sale tₑ.
+  // Pegar añade detrás de lo que hay y la tabla del principio se sustituye (revisión del cap. 18): para pegar una tabla
+  // entera, se quitan las filas y se vacía la que queda. Con a, m y b, Duración se apaga y sale tₑ.
+  while (await page.locator('#exOwn tbody tr').count() > 1) await page.locator('#exOwnDel-0').click();
+  await page.locator('#exOwn-0-duration').fill('');
+  await page.locator('#exOwn-0-links').fill('');
   await page.locator('#exOwn-pasteBtn').click();
   assert.equal(await page.locator('#exOwn-pasteBtn').getAttribute('aria-expanded'), 'true');
   await page.locator('#exOwnPasteText').fill('A\t2\t4\t6\t\nB\t3\t5\t13\t\nC\t1\t2\t3\tA\nD\t4\t6\t14\tA\nE\t2\t3\t4\tB, C\nF\t5\t8\t11\tD, E\nG\t1\t3\t5\tC\nH\t2\t2\t8\tF, G');
@@ -16901,16 +16977,18 @@ check('F5g T007 · AC4 AC5 AC9 · los errores por fila (casilla y lista; la vist
   await page.waitForFunction(() => !document.getElementById('exOwnErrors').hidden);
   assert.equal(await page.locator('#exOwnErrors').innerText(), 'Fila 3 · C: tiene que ser a ≤ m ≤ b.');
   assert.deepEqual(await page.locator('#exOwn tbody tr').nth(2).locator('input[aria-invalid="true"]').evaluateAll((xs) => xs.map((x) => x.dataset.f)), ['a', 'm']);
-  // Pegar 18 filas: caben 16, con aviso.
+  // Pegar 18 filas detrás de las 8 que hay: caben 16, con aviso (revisión del cap. 18: pegar añade).
   await page.locator('#exOwn-pasteBtn').click();
   await page.locator('#exOwnPasteText').fill(Array.from({ length: 18 }, (_, i) => `A${i}\t1\t${i ? `A${i - 1}` : ''}`).join('\n'));
   await page.locator('#exOwnPasteApply').click();
   await page.waitForFunction(() => document.querySelectorAll('#exOwn tbody tr').length === 16);
-  assert.equal(await xoNotice(page), 'Solo caben 16 actividades: se han quedado fuera 2 filas.');
+  assert.equal(await page.locator('#exOwn-0-id').inputValue(), 'A');
+  assert.equal(await page.locator('#exOwn-8-id').inputValue(), 'A0');
+  assert.equal(await xoNotice(page), 'Solo caben 16 actividades: se han quedado fuera 10 filas.');
   // Con 16 filas, «+ Añadir actividad» se apaga (revisión F3).
   assert.equal(await page.locator('#exOwnAdd').isDisabled(), true);
-  // Al editar, la caja se va.
-  await page.locator('#exOwn-0-duration').fill('2');
+  // Al editar, la caja se va (con a, m y b en la tabla, Duración está apagada: se edita la a).
+  await page.locator('#exOwn-0-a').fill('1');
   assert.equal(await xoNotice(page), '');
   await close(page);
 });
@@ -17848,6 +17926,47 @@ check('F6a A8 · el aviso de la red PERT del alumno y los sucesos, solo con las 
     if (want) assert.equal(await page.locator('#exPertEvents').textContent(), 'Con «Construir la red PERT» y «Tiempos de los sucesos», cada alumno numera su propia red: sus sucesos se corrigen con su red, examen a examen.');
     await close(page);
   }
+});
+
+check('Revisión del cap. 18 · el aviso de la red propia también con «Del enunciado a la tabla»; las duraciones en semanas con las discretas o las réplicas; «Añadir» al pegar añade filas', async () => {
+  const STMT = 'Con «Del enunciado a la tabla» y «Tiempos de los sucesos», cada alumno dibuja y numera la red PERT de su propia tabla: sus sucesos se corrigen con su red, examen a examen.';
+  const PERT = 'Con «Construir la red PERT» y «Tiempos de los sucesos», cada alumno numera su propia red: sus sucesos se corrigen con su red, examen a examen.';
+  for (const [hash, want] of [['ep=stmt-times', STMT], ['ep=stmt-times&eq=times.events', null], ['ep=stmt-pert-times', PERT], ['ep=stmt-floats', null]]) {
+    const page = await exOpen(`lang=es&${hash}&sd=4`);
+    await exReady(page);
+    assert.equal(await page.locator('#exPertEvents').count(), want ? 1 : 0, hash);
+    if (want) assert.equal(await page.locator('#exPertEvents').textContent(), want, hash);
+    await close(page);
+  }
+  // Un mismo proyecto, en una sola unidad: con «Discretas a mano» o «Réplicas a mano», la tabla de datos va en semanas.
+  for (const [hash, unit] of [['ep=times-rep', 'semanas'], ['ep=floats-disc', 'semanas'], ['ep=times-floats', 'días']]) {
+    const page = await exOpen(`lang=es&${hash}&sd=1`);
+    await exReady(page);
+    const text = await page.locator('#exPreview').innerText();
+    assert.ok(text.includes(`Un proyecto tiene las actividades, las duraciones (en ${unit}) y las precedencias de esta tabla.`), hash);
+    if (unit === 'semanas') assert.ok(!/en días/.test(text), hash);
+    await close(page);
+  }
+  // «Añadir» añade las filas pegadas detrás de las que hay, y el foco va a la primera pegada.
+  const page = await xoOpen('lang=es&ee=own&et=A,4;B,3,A');
+  await xoStatus(page, /tabla del profesor/);
+  await page.locator('#exOwn-pasteBtn').click();
+  await page.locator('#exOwnPasteText').fill('C\t2\tA\nD\t1\tB, C');
+  await page.locator('#exOwnPasteApply').click();
+  await page.waitForFunction(() => document.querySelectorAll('#exOwn tbody tr').length === 4);
+  assert.deepEqual(await page.locator('#exOwn tbody input[data-f="id"]').evaluateAll((xs) => xs.map((x) => x.value)), ['A', 'B', 'C', 'D']);
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'exOwn-2-id');
+  await xoStatus(page, /tabla del profesor/);
+  assert.equal((await exState(page)).state.et.length, 4);
+  await close(page);
+  // Con la tabla del principio (la fila «A» sin nada escrito), lo pegado la sustituye.
+  const fresh = await xoOpen('lang=es&ee=own');
+  await fresh.locator('#exOwn-pasteBtn').click();
+  await fresh.locator('#exOwnPasteText').fill('P\t2\t\nQ\t1\tP');
+  await fresh.locator('#exOwnPasteApply').click();
+  await fresh.waitForFunction(() => document.querySelector('#exOwn-0-id') && document.querySelector('#exOwn-0-id').value === 'P');
+  assert.deepEqual(await fresh.locator('#exOwn tbody input[data-f="id"]').evaluateAll((xs) => xs.map((x) => x.value)), ['P', 'Q']);
+  await close(fresh);
 });
 
 check('F5k K3 · la red de «Desfases» del examen tiene «Exportar», en el enunciado y en la solución, y su TikZ es el de la red del documento, con las etiquetas de las relaciones', async () => {

@@ -376,11 +376,25 @@
       const hash = encode(state, { seed: true });
       if (root.location.hash !== hash) root.history.replaceState(null, '', hash);
     }
-    function set(patch) {
+    /** o.left: el cambio llega al salir de una casilla (su «change»); la página se rehace cuando el foco ya está en el control siguiente. */
+    function set(patch, o) {
       state = Object.assign({}, state, patch);
       if (state.mi >= state.em) state.mi = 0;
       writeHash();
-      render();
+      if (o && o.left) renderLater(); else render();
+    }
+    // El «change» de una casilla de texto llega cuando el foco ya está saliendo de ella (con Tab o con el ratón): rehacer la
+    // página entonces quita el control al que va el foco, y el foco se pierde. Se rehace en cuanto el foco ha llegado y, con
+    // el ratón, después del clic (si no, se perdería el clic en una casilla de marcar o en un botón). render() lo vuelve a poner
+    // en el control que lo tenga (revisión del cap. 18).
+    let leaveTimer = null;
+    let pointerDown = false;
+    doc.addEventListener('pointerdown', () => { pointerDown = true; }, true);
+    doc.addEventListener('pointerup', () => { pointerDown = false; }, true);
+    doc.addEventListener('pointercancel', () => { pointerDown = false; }, true);
+    function renderLater() {
+      root.clearTimeout(leaveTimer);
+      leaveTimer = root.setTimeout(function go() { if (pointerDown) leaveTimer = root.setTimeout(go, 30); else render(); }, 0);
     }
     function read() {
       const { state: s, warning } = load(root.location.hash, root.location.search, root.navigator.language);
@@ -431,8 +445,8 @@
       const pts = on ? h('input', { type: 'text', inputmode: 'decimal', id: `exPts-${p}`, class: 'xm-pts-in', size: 4, value: num(value), 'aria-label': t('exam.page.pointsOf', { part: name }),
         onchange: (e) => {
           const x = String(e.target.value).trim().replace(',', '.');
-          if (!ptsOk(x)) { announce(t('exam.page.pointsBad')); render(); return; }
-          set({ pt: Object.assign({}, state.pt, { [p]: Number(x) }) });
+          if (!ptsOk(x)) { announce(t('exam.page.pointsBad')); renderLater(); return; }
+          set({ pt: Object.assign({}, state.pt, { [p]: Number(x) }) }, { left: true });
         } }) : null;
       return h('div', { class: on ? 'xm-prow on' : 'xm-prow' }, [
         h('label', { class: 'xm-pcheck' }, [h('input', { type: 'checkbox', id: `exPart-${p}`, checked: on, disabled: barred && !on, onchange: toggle, 'aria-describedby': why ? `exWhy-${p}` : null }), name]),
@@ -459,7 +473,7 @@
       const top = h('div', { class: 'xm-row' }, [
         select('exLevel', t('exam.page.level'), levels, state.lv, (v) => set({ lv: v })),
         h('label', { class: 'xm-field' }, [t('exam.page.seed'), h('input', { type: 'number', id: 'exSeed', min: 1, max: E.SEED_MAX, step: 1, inputmode: 'numeric', value: String(state.sd),
-          onchange: (e) => { const v = intIn(String(e.target.value).trim(), 1, E.SEED_MAX); if (v === undefined) { render(); return; } set({ sd: v }); } })]),
+          onchange: (e) => { const v = intIn(String(e.target.value).trim(), 1, E.SEED_MAX); if (v === undefined) { renderLater(); return; } set({ sd: v }, { left: true }); } })]),
         select('exModels', t('exam.page.models'), Array.from({ length: E.MAX_MODELS }, (_, i) => [i + 1, String(i + 1)]), state.em, (v) => set({ em: Number(v) })),
         project,
       ]);
@@ -479,8 +493,9 @@
       else if (state.ee) out.push(h('p', { id: 'exExampleNote', class: 'xm-hint', role: 'status' }, [t('exam.page.exampleNote')]));
       out.push(parts);
       // F6a (D4): con la red PERT del alumno y los tiempos de los sucesos, cada examen se corrige con su propia red.
-      if (c.parts && c.parts.includes('pert') && c.parts.includes('times') && c.items.times.includes('events')) {
-        out.push(h('p', { class: 'xm-hint', id: 'exPertEvents', role: 'status' }, [t('exam.page.pertEvents')]));
+      // Con el enunciado y sin «Construir la red PERT», también: el alumno dibuja la red de su propia tabla (revisión del cap. 18).
+      if (c.parts && c.parts.includes('times') && c.items.times.includes('events') && (c.parts.includes('pert') || c.parts.includes('stmt'))) {
+        out.push(h('p', { class: 'xm-hint', id: 'exPertEvents', role: 'status' }, [t(c.parts.includes('pert') ? 'exam.page.pertEvents' : 'exam.page.stmtEvents')]));
       }
       for (const k of ['detOwn', 'detOwnEx', 'detOwnTable', 'detOwnPaper']) if (c.warnings.some((x) => x.key === k)) out.push(h('p', { class: 'xm-warn', role: 'status' }, [t(`exam.page.${k}`)]));
       // F5g (AC19): el enlace de la tabla que no cabe en un QR de la versión 20 va solo escrito, y se avisa.
@@ -508,7 +523,14 @@
         if (others + e.target.value.length > HEADER_MAX) e.target.value = clipText(e.target.value, HEADER_MAX - others);
         count.textContent = t('exam.page.headerCount', { n: others + e.target.value.length, max: HEADER_MAX });
       }
-      function setHead(k, v) { set({ eh: Object.assign({}, state.eh, { [k]: v }) }); }
+      // La cabecera no cambia el formulario: se guarda en el «#» y se rehace solo la vista previa. Rehacer toda la página
+      // en el «change», que llega al salir del campo, quitaba el campo al que iba el foco (con Tab o con el ratón) y lo
+      // que se escribía después no llegaba a ninguna parte (revisión del cap. 18).
+      function setHead(k, v) {
+        state = Object.assign({}, state, { eh: Object.assign({}, state.eh, { [k]: v }) });
+        writeHash();
+        preview();
+      }
       const instr = h('label', { class: 'xm-field xm-head-field xm-wide-field' }, [t('exam.page.instructions'), h('textarea', { id: 'exHead-instructions', rows: 3, placeholder: t('exam.head.instructions'),
         oninput: limit, onchange: (e) => setHead('instructions', e.target.value) })]);
       instr.lastChild.value = state.eh.instructions;
@@ -557,8 +579,9 @@
     function render() {
       const ae = doc.activeElement;
       const focused = ae && ae.id;
-      const caret = ae && ae.tagName === 'INPUT' && ae.type === 'text' ? [ae.selectionStart, ae.selectionEnd] : null;
+      const caret = ae && ((ae.tagName === 'INPUT' && ae.type === 'text') || ae.tagName === 'TEXTAREA') ? [ae.selectionStart, ae.selectionEnd] : null;
       root.clearTimeout(typeTimer);
+      root.clearTimeout(leaveTimer);
       if (isOwn()) {
         if (!ownReady()) {
           if (!ownLoading) ownLoading = (loader.need(familiesOf(state.ep, state.ee)) || Promise.resolve()).then(() => { ownLoading = null; render(); }, () => { ownLoading = null; });
