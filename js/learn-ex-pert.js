@@ -1,5 +1,5 @@
 /*
- * learn-ex-pert — la sección «Construir la PERT» de «Aprende más» de «Ejercicios» (spec f3e-probabilidad-montecarlo, AC22; plan
+ * learn-ex-pert — la sección «Construir el PERT» de «Aprende más» de «Ejercicios» (spec f3e-probabilidad-montecarlo, AC22; plan
  * P8; bloque 4 de textos; tablero 99). Grupo lxpert.
  */
 (function (root) {
@@ -7,7 +7,7 @@
 
   const LX = typeof module !== 'undefined' && module.exports ? require('./learn-ex.js') : root.PNL.learnEx;
   LX.s.pert = {
-    es: { title: 'Construir la PERT', blocks: [
+    es: { title: 'Construir el PERT', blocks: [
       'Dibujas la red de actividades en los arcos (PERT) de la tabla, como en el reto de ficticias del taller: sucesos, una flecha por actividad y las ficticias que hagan falta. La red es correcta si representa todas las precedencias de la tabla, sin añadir ninguna, y si no hay dos actividades con el mismo suceso de inicio y el mismo de fin.',
       ['h', 'Cómo se corrige'],
       ['table', ['Tu red', 'Nota'], [

@@ -68,7 +68,7 @@
       cycle: 'Tu red tiene un ciclo, así que no se puede ordenar: la nota se queda en el 50 %.',
       cycleBelow: 'Tu red tiene un ciclo, así que no se puede ordenar: la nota no puede pasar del 50 %.',
     },
-    // T010: construir la PERT en «Ejercicios» (el reto de ficticias con nota).
+    // T010: construir el PERT en «Ejercicios» (el reto de ficticias con nota).
     pert: {
       seeMin: 'Ver la red mínima', seeRules: 'Ver la red de las reglas',
       min: 'Red correcta con el mínimo de ficticias ({min}): 80 + 20 = 100 %.',

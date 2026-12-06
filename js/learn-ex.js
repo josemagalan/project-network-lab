@@ -21,7 +21,7 @@
     es: { title: 'Aprende más · Ejercicios', tabs: 'Tipos de ejercicio', refs: 'Referencias', review: 'Para repasarlo',
       moodle: 'Para un examen con nota, usa Moodle: el laboratorio genera bancos de preguntas por etapas con estos mismos niveles.', moodleLink: 'Para profesorado: bancos de preguntas para Moodle',
       exam: 'Para un examen en papel, el laboratorio prepara el enunciado, la solución y la rúbrica de un examen sobre un solo proyecto, con estos mismos tipos.', examLink: 'Para profesorado: examen imprimible',
-      kinds: { calc: 'Cálculo', roy: 'Construir la ROY', pert: 'Construir la PERT', det: 'Detective', tcl: 'Probabilidad (TCL)', mc: 'Montecarlo', lag: 'Desfases' } },
+      kinds: { calc: 'Cálculo', roy: 'Construir el ROY', pert: 'Construir el PERT', det: 'Detective', tcl: 'Probabilidad (TCL)', mc: 'Montecarlo', lag: 'Desfases' } },
     en: { title: 'Learn more · Exercises', tabs: 'Exercise types', refs: 'References', review: 'To review it',
       moodle: 'For a graded exam, use Moodle: the lab generates question banks in stages with these same levels.', moodleLink: 'For teachers: question banks for Moodle',
       exam: 'For a paper exam, the lab prepares the statement, the solution and the marking guide of an exam on a single project, with these same types.', examLink: 'For teachers: printable exam',

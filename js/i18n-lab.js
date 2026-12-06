@@ -382,7 +382,7 @@
       number: 'Los sucesos se numeran de modo que cada flecha vaya de un número menor a uno mayor: un suceso recibe número cuando ya lo tienen todos los sucesos de los que le llegan flechas.',
       numberEnd: 'Este ejemplo no tiene duraciones: la construcción termina aquí.',
       eventFirst: 'El suceso inicial ocurre en el instante 0.',
-      // F6d (E8): solo con la notación de los apuntes, donde tᵢ también es el comienzo de una actividad en la ROY.
+      // F6d (E8): solo con la notación de los apuntes, donde tᵢ también es el comienzo de una actividad en el ROY.
       eventNote: 'En la red PERT, tᵢ y tᵢ* son los tiempos del suceso i (un nudo de la red), no los de una actividad.',
       eventForward: 'Al suceso {n} llegan {arcs}. No ocurre hasta que termine todo lo que llega a él: manda {chosen}.',
       eventForwardOne: 'Al suceso {n} solo llega {arcs}: el suceso ocurre cuando termina.',
@@ -1194,8 +1194,8 @@
   };
 
   // ---------- F3d · tipo de ejercicio en «Ejercicios» y «Reto ROY» del taller (T008, bloque 1; H11) ----------
-  // Solo lo que se ve sin el grupo xb: lo demás de construir la ROY está en i18n-build (plan P1).
-  Object.assign(dict.es.ex, { kind: { label: 'Tipo', calc: 'Cálculo', roy: 'Construir la ROY', pert: 'Construir la PERT', det: 'Detective', tcl: 'Probabilidad (TCL)', mc: 'Montecarlo', lag: 'Desfases' },
+  // Solo lo que se ve sin el grupo xb: lo demás de construir el ROY está en i18n-build (plan P1).
+  Object.assign(dict.es.ex, { kind: { label: 'Tipo', calc: 'Cálculo', roy: 'Construir el ROY', pert: 'Construir el PERT', det: 'Detective', tcl: 'Probabilidad (TCL)', mc: 'Montecarlo', lag: 'Desfases' },
     loseKind: 'Se perderá lo que llevas en este ejercicio. ¿Cambiar de tipo?', loseKindYes: 'Sí, cambiar de tipo',
     loseWork: 'Tienes trabajo hecho: el ejercicio nuevo lo borra.',
     // T056 (8): el modo, qué se pide o «La otra ruta» no cambian la tabla: solo se borra lo escrito.

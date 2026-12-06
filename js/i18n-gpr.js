@@ -83,24 +83,24 @@
       zero: '{id} dura 0: no se puede acortar, y por eso no tiene clase.',
       more: 'Qué quiere decir cada clase y dónde sale cada una:',
     },
-    // T013 (tablero 117): la PERT equivalente, el resumen de las dos redes y la relación elegida.
+    // T013 (tablero 117): el PERT equivalente, el resumen de las dos redes y la relación elegida.
     nets: { label: 'Redes', roy: 'ROY', pert: 'PERT', both: 'Las dos' },
     pert: {
       title: 'Red PERT equivalente', wait: 'espera',
-      note: 'Los trozos de una actividad pueden separarse en el tiempo: la PERT admite calendarios que la ROY no admite y puede durar menos (Aprende más).',
+      note: 'Los trozos de una actividad pueden separarse en el tiempo: el PERT admite calendarios que el ROY no admite y puede durar menos (Aprende más).',
       legend: 'Trozos con subíndice (Y₁, Y₂…); en discontinuo, las ficticias y los trozos de duración 0; «espera», el desfase que no cabe en la actividad.',
-      table: 'La PERT como tabla',
-      inPert: 'En la PERT: {path}{dm}.',
-      inPertStart: 'En la PERT: {path} empieza en el mismo suceso que {id}{dm}.',
+      table: 'El PERT como tabla',
+      inPert: 'En el PERT: {path}{dm}.',
+      inPertStart: 'En el PERT: {path} empieza en el mismo suceso que {id}{dm}.',
       withDummy: ', con la ficticia {list}', withDummies: ', con las ficticias {list}',
       split: '{id} se parte en {list}.',
-      gap: 'En el calendario temprano de la PERT hay un hueco de {g} entre {a} y {b}.',
-      omittedRel: 'Esta relación no se puede dibujar en la PERT sin un arco de duración negativa: queda fuera, y por eso la PERT puede durar menos.',
+      gap: 'En el calendario temprano del PERT hay un hueco de {g} entre {a} y {b}.',
+      omittedRel: 'Esta relación no se puede dibujar en el PERT sin un arco de duración negativa: queda fuera, y por eso el PERT puede durar menos.',
     },
     rel: {
       title: 'La relación en las dos redes', label: 'Relación', none: '— ninguna —',
-      hint: 'Elige una relación en la lista, o pulsa una flecha o una etiqueta de la ROY o un arco de la PERT, y se resalta en las dos redes.',
-      keys: 'Al pulsar un arco de una red se resalta su relación en la otra; si un trozo está en varias relaciones, cada pulsación pasa a la siguiente. Con el teclado: la lista «Relación» o la tabla de la PERT.',
+      hint: 'Elige una relación en la lista, o pulsa una flecha o una etiqueta del ROY o un arco del PERT, y se resalta en las dos redes.',
+      keys: 'Al pulsar un arco de una red se resalta su relación en la otra; si un trozo está en varias relaciones, cada pulsación pasa a la siguiente. Con el teclado: la lista «Relación» o la tabla del PERT.',
     },
     sum: {
       caption: 'Las dos redes en cifras', elems: 'Elementos', T: 'Duración', gaps: 'Partidas', omitted: 'No representables', none: 'ninguna',
@@ -110,9 +110,9 @@
       rule: 'Las ficticias salen de las reglas de los conjuntos: no siempre son las mínimas.',
     },
     note: {
-      less: 'Aquí la PERT da {tp} y la ROY {T}: en la PERT, {ids} puede pararse entre sus trozos, y en la ROY no.',
-      lessOmitted: 'Aquí la PERT da {tp} y la ROY {T}: la PERT deja fuera las relaciones que no puede dibujar.',
-      other: 'En el ejemplo «{name}» la PERT da {tp} y la ROY {T}: allí {ids} puede pararse entre sus trozos.',
+      less: 'Aquí el PERT da {tp} y el ROY {T}: en el PERT, {ids} puede pararse entre sus trozos, y en el ROY no.',
+      lessOmitted: 'Aquí el PERT da {tp} y el ROY {T}: el PERT deja fuera las relaciones que no puede dibujar.',
+      other: 'En el ejemplo «{name}» el PERT da {tp} y el ROY {T}: allí {ids} puede pararse entre sus trozos.',
       see: 'Ver ese ejemplo',
     },
     // T012 (tablero 118): el Gantt con las relaciones.

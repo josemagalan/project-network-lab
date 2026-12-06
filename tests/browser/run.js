@@ -12589,7 +12589,7 @@ check('F5a T013 · AC10: al elegir una relación (en la lista o en la ROY) se re
   assert.equal(await page.locator('#gprRoy path.edge.chosen').count(), 1);
   assert.equal(await page.locator('#gprRoy .elab-g.chosen text').textContent(), 'FF+6');
   assert.deepEqual(await gprPertChosen(page), ['V₂ 4', 'Y₂ 3']);
-  assert.match(await page.locator('#gprRelText').innerText(), /En la PERT: V₂ → Y₂\./);
+  assert.match(await page.locator('#gprRelText').innerText(), /En el PERT: V₂ → Y₂\./);
   assert.match(page.url(), new RegExp(`qr=${vy}`));
   // La etiqueta de la ROY elige su relación; G → L CC+3 (notación anglosajona: SS+3).
   await page.locator('#gprRoy .elab-g', { hasText: 'SS+3' }).dispatchEvent('click');
@@ -12624,7 +12624,7 @@ check('F5a T013 · AC9: ROSEBUD dura 24 en las dos redes con L, Y y W partidas e
   await page.locator('#gprPertNote button').click();
   await page.waitForFunction(() => PNL.gprTab.state().src.id === 'rv');
   assert.deepEqual((await gprSummary(page)).T, ['14', '10']);
-  assert.match(await page.locator('#gprPertNote').innerText(), /Aquí la PERT da 10 y la ROY 14.*B/);
+  assert.match(await page.locator('#gprPertNote').innerText(), /Aquí el PERT da 10 y el ROY 14.*B/);
   assert.equal(await page.locator('#gprPertNote button').count(), 0);
   await close(page);
   const en = await gprLab(gprHash({ qe: 'rv', lang: 'en' }));

@@ -53,7 +53,7 @@
       seedNote: 'Cada descarga usa una semilla nueva, así que el banco no se puede volver a generar desde aquí. El nombre de cada pregunta (que el alumnado no ve) lleva su semilla y la versión del generador, para reproducir el ejercicio ante una reclamación.',
       file: 'banco-redes',
       stageHint: {
-        minDummy: 'Un número: las ficticias de la red PERT mínima. El enunciado enlaza el ejercicio «Construir la PERT» en modo Examen.',
+        minDummy: 'Un número: las ficticias de la red PERT mínima. El enunciado enlaza el ejercicio «Construir el PERT» en modo Examen.',
         succ: 'La red PERT de las reglas como lista de sucesos numerados con lo que llega a cada uno; se marca lo que sale.',
         immPred: 'La tabla con 1, 2 o 3 precedencias redundantes añadidas; se marcan las inmediatas (marcar una redundante resta).',
         detective: 'Una red con un error, como imagen y como tabla; opción múltiple.',

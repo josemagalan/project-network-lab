@@ -260,11 +260,11 @@ test('F5a T013 (AC9 y AC10): la explicación de la relación elegida: cómo est�
   const idx = (f, t, ty) => m.gp.rels.findIndex((r) => r.from === f && r.to === t && r.type === ty);
   const vy = T.relExplain(m, idx('V', 'Y', 'FF'), 'en', 'es');
   assert.equal(vy.head, 'V → Y FF+6');
-  assert.deepEqual(vy.lines, ['En la PERT: V₂ → Y₂.', 'V se parte en V₁ (2) y V₂ (4).', 'Y se parte en Y₁ (2), Y₂ (3) y Y₃ (3).',
-    'En el calendario temprano de la PERT hay un hueco de 2 entre Y₁ y Y₂.']);
-  assert.deepEqual(T.relExplain(m, idx('G', 'L', 'FF'), 'en', 'es').lines.slice(0, 1), ['En la PERT: G₂ → L₂, con la ficticia F2.']);
+  assert.deepEqual(vy.lines, ['En el PERT: V₂ → Y₂.', 'V se parte en V₁ (2) y V₂ (4).', 'Y se parte en Y₁ (2), Y₂ (3) y Y₃ (3).',
+    'En el calendario temprano del PERT hay un hueco de 2 entre Y₁ y Y₂.']);
+  assert.deepEqual(T.relExplain(m, idx('G', 'L', 'FF'), 'en', 'es').lines.slice(0, 1), ['En el PERT: G₂ → L₂, con la ficticia F2.']);
   assert.deepEqual(T.relExplain(m, idx('W', 'X', 'FS'), 'en', 'en').lines.slice(0, 1), ['In the AOA network: W₂ → wait 1 → X.']);
-  assert.deepEqual(T.relExplain(m, idx('G', 'M', 'FS'), 'en', 'es').lines, ['En la PERT: G₂ → M.', 'G se parte en G₁ (3) y G₂ (3).']);
+  assert.deepEqual(T.relExplain(m, idx('G', 'M', 'FS'), 'en', 'es').lines, ['En el PERT: G₂ → M.', 'G se parte en G₁ (3) y G₂ (3).']);
   const om = T.model(st({ qe: 'own', qt: [{ id: 'A', duration: '5', links: '' }, { id: 'B', duration: '2', links: 'A SF-6' }] }), 'es');
   assert.match(T.relExplain(om, 0, 'en', 'es').lines[0], /no se puede dibujar/);
 });

@@ -18,7 +18,7 @@
     tooMany: 'Como mucho {n} marcas: quita alguna antes de poner otra.',
     svgAon: 'Red ROY con errores', svgAoa: 'Red PERT con errores',
     legendAon: 'Caja: {ES} d {EF} / {LS} {TF} {LF} · ★ = crítica', legendAoa: 'Bajo cada suceso: {TE} | {TL} | holgura · ★ = crítica',
-    // F6d (E8): con la notación de los apuntes, tᵢ también es el comienzo de una actividad en la ROY.
+    // F6d (E8): con la notación de los apuntes, tᵢ también es el comienzo de una actividad en el ROY.
     legendAoaEs: 'Bajo cada suceso: {TE} | {TL} | holgura (tiempos del suceso, no de una actividad) · ★ = crítica', noFigures: 'Solo errores de la red: la red va sin cifras.',
     marks: 'Tus marcas', none: 'Aún no has marcado nada.', remove: 'Quitar', removeOf: 'Quitar la marca de {x}',
     help: 'Selecciona un nodo, un arco o una casilla (clic, o Tab e Intro) y elige qué le pasa. Lo que falta no se puede pulsar: marca uno de sus dos extremos.',

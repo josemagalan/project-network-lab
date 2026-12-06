@@ -294,7 +294,7 @@ test('F3d T008: los textos de construir (i18n-build) están en los dos idiomas, 
     assert.ok(I.dict[lang].view.retoRoy);
     for (const t of ['activity', 'join', 'move', 'delete']) { assert.ok(IB[lang].tool[t]); assert.ok(IB[lang].hint[t]); }
   }
-  assert.equal(I.t('es', 'ex.kind.roy'), 'Construir la ROY');
+  assert.equal(I.t('es', 'ex.kind.roy'), 'Construir el ROY');
   assert.equal(I.t('en', 'view.retoRoy'), 'AON challenge');
 });
 

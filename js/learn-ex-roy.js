@@ -1,5 +1,5 @@
 /*
- * learn-ex-roy — la sección «Construir la ROY» de «Aprende más» de «Ejercicios» (spec f3e-probabilidad-montecarlo, AC22; plan
+ * learn-ex-roy — la sección «Construir el ROY» de «Aprende más» de «Ejercicios» (spec f3e-probabilidad-montecarlo, AC22; plan
  * P8; bloque 4 de textos; tablero 99). Grupo lxroy.
  */
 (function (root) {
@@ -7,7 +7,7 @@
 
   const LX = typeof module !== 'undefined' && module.exports ? require('./learn-ex.js') : root.PNL.learnEx;
   LX.s.roy = {
-    es: { title: 'Construir la ROY', blocks: [
+    es: { title: 'Construir el ROY', blocks: [
       'Dibujas la red de actividades en los nodos (ROY) de la tabla: un nodo por actividad, Inicio y Fin, y un arco por cada precedencia inmediata. Los nodos se colocan y se unen en el lienzo, con el ratón o con el teclado, o se escriben las predecesoras en «Tu red como tabla»: las dos vistas son la misma red, y el enlace la guarda.',
       ['h', 'Cómo se corrige'],
       'El laboratorio compara tu red con la tabla, sin mirar dónde has puesto los nodos. Cada precedencia inmediata tiene que estar representada por un arco o por un camino de arcos; cada actividad sin predecesoras sale de Inicio y cada una sin posteriores llega a Fin.',
