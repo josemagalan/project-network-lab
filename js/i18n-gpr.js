@@ -83,10 +83,10 @@
       zero: '{id} dura 0: no se puede acortar, y por eso no tiene clase.',
       more: 'Qué quiere decir cada clase y dónde sale cada una:',
     },
-    // T013 (tablero 117): el PERT equivalente, el resumen de las dos redes y la relación elegida.
+    // T013 (tablero 117): el PERT con actividades partidas (F6q: antes, «equivalente»), el resumen de las dos redes y la relación elegida.
     nets: { label: 'Redes', roy: 'ROY', pert: 'PERT', both: 'Las dos' },
     pert: {
-      title: 'Red PERT equivalente', wait: 'espera',
+      title: 'Red PERT con actividades partidas', wait: 'espera',
       note: 'Los trozos de una actividad pueden separarse en el tiempo: el PERT admite calendarios que el ROY no admite y puede durar menos (Aprende más).',
       legend: 'Trozos con subíndice (Y₁, Y₂…); en discontinuo, las ficticias y los trozos de duración 0; «espera», el desfase que no cabe en la actividad.',
       table: 'El PERT como tabla',
@@ -277,7 +277,7 @@
     },
     nets: { label: 'Networks', roy: 'AON', pert: 'AOA', both: 'Both' },
     pert: {
-      title: 'Equivalent AOA network', wait: 'wait',
+      title: 'AOA network with split activities', wait: 'wait',
       note: 'The pieces of an activity can drift apart in time: the AOA network allows schedules the AON network does not, and it can be shorter (Learn more).',
       legend: 'Pieces with a subscript (Y₁, Y₂…); dashed, the dummies and the pieces of duration 0; “wait”, the lag that does not fit in the activity.',
       table: 'The AOA network as a table',

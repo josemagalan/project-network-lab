@@ -303,6 +303,8 @@
   }
   const deadlineFor = (sorted, prob) => percentile(sorted, prob);
 
+  // F6q: además de los puntos logarítmicos, siempre las potencias de 10 que caben (10, 100, 1000…), para leer la
+  // convergencia en números redondos.
   function checkpoints(n, count) {
     if (n <= 10) return [n];
     const out = [];
@@ -311,7 +313,8 @@
       if (!out.length || v > out[out.length - 1]) out.push(v);
     }
     out[out.length - 1] = n;
-    return out;
+    for (let p = 10; p < n; p *= 10) if (!out.includes(p)) out.push(p);
+    return out.sort((a, b) => a - b);
   }
   // Intervalo al 95 % de una proporción estimada con n réplicas (revisión del libro, cap. 9): el de Wald, p ± z·√(p(1 − p)/n),
   // si hay al menos 10 casos de cada clase (n·p y n·(1 − p)); si no, el de Wilson, que no se queda en ± 0 cuando el suceso

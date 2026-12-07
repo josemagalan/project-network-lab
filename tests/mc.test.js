@@ -249,7 +249,9 @@ test('AC8: percentil = el menor valor con F ≥ p; plazo para una probabilidad c
 test('AC10: convergencia: el error estándar de la media decrece como 1/√n y el intervalo rodea la estimación', () => {
   const model = modelOf('kl'); const res = sim(model, 20000, 6);
   const cv = MC.convergence(res, model, { deadline: 25, p: 0.8 });
-  assert.equal(cv.length, 20);
+  // F6q: los 20 puntos logarítmicos y, además, 100, 1000 y 10 000 (las potencias de 10 que caben).
+  assert.equal(cv.length, 23);
+  for (const p of [10, 100, 1000, 10000]) assert.ok(cv.some((c) => c.n === p), String(p));
   assert.equal(cv[0].n, 10); assert.equal(cv[cv.length - 1].n, 20000);
   assert.ok(cv.every((c, i) => i === 0 || c.n > cv[i - 1].n));
   const k = cv.slice(5).map((c) => c.se * Math.sqrt(c.n));

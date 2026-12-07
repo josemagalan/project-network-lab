@@ -119,15 +119,17 @@
   // ---------- Convergencia (T011) ----------
   /**
    * Las cuatro series de «Convergencia» (core/mc.convergence en 20 puntos logarítmicos): media y P(≤ plazo) con su
-   * intervalo al 95 %, el percentil elegido (sin intervalo) y la criticidad de una actividad (ua; si no vale, la primera
-   * que no es crítica siempre ni nunca). ref: la cuenta exacta si la hay; si no, la normal de M6 (la criticidad, sin ella).
+   * intervalo al 95 %, el percentil elegido (sin intervalo) y la criticidad de una actividad (ua; si no vale, la de
+   * criticidad final más cercana a 0,5). ref: la cuenta exacta si la hay; si no, la normal de M6 (la criticidad, sin ella).
    */
   function convergence(state, m, res) {
     const rows = MC.convergence(res, m.sim.model, { deadline: m.deadline, p: m.pct });
     const last = rows[rows.length - 1];
     const ids = m.acts.map((a) => a.id);
+    // F6q: sin actividad elegida, la de criticidad final más cercana a 0,5 (la que más tarda en estabilizarse); a
+    // igualdad, la primera. Antes, la primera que no era crítica siempre ni nunca.
     let i = ids.indexOf(state.ua);
-    if (i < 0) { i = last.crit.findIndex((c) => c > 0 && c < 1); if (i < 0) i = 0; }
+    if (i < 0) i = last.crit.reduce((b, c, j) => (Math.abs(c - 0.5) < Math.abs(last.crit[b] - 0.5) - 1e-12 ? j : b), 0);
     const ex = m.exact && m.exact.dist ? m.exact : null;
     const exQ = ex ? (() => { let c = 0; for (const e of ex.dist) { c += e.p; if (c >= m.pct - 1e-9) return e.t; } return ex.dist[ex.dist.length - 1].t; })() : null;
     const band = (v, se) => ({ v, lo: v - 1.96 * se, hi: v + 1.96 * se });

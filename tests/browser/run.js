@@ -6000,7 +6000,11 @@ check('F4a T017 · en M6, al dejar válida la tabla propia escribiendo, se ve el
 check('F4a T017 · M5: la tabla comparativa dice 4,89 de la curva frente a 4 del PERT (F8, AC4); con notación española, tₒ tₘ tₚ (F19)', async () => {
   const p = await uncLab('lang=es');
   const rows = await p.locator('#uncCmp tbody tr').evaluateAll((trs) => trs.map((tr) => [...tr.querySelectorAll('td')].map((td) => td.textContent)));
-  assert.deepEqual(rows, [['6,67', '6,67', '7,33'], ['4', '4,89', '6,22']]);
+  assert.deepEqual(rows.slice(0, 2), [['6,67', '6,67', '7,33'], ['4', '4,89', '6,22']]);
+  // F6q: P(≤ m) y P(≤ media del PERT), con tres decimales; las fórmulas del PERT no son una curva («—»).
+  assert.equal(rows.length, 4);
+  for (const r of rows.slice(2)) { assert.equal(r[0], '—'); assert.ok(r.slice(1).every((v) => /^[01],\d{3}$/.test(v)), r.join(' ')); }
+  assert.deepEqual(await p.locator('#uncCmp tbody th').allInnerTexts(), ['Media', 'Varianza', 'P(≤ m)', 'P(≤ media del PERT)']);
   // La red con las medias resalta el camino crítico A–C–E–F (F20).
   assert.equal(await p.locator('#uncNet rect.box.crit').count(), 4);
   await close(p);
@@ -12659,7 +12663,7 @@ const gprPertChosen = async (page) => (await page.locator('#gprPert text.elabel.
 const gprSummary = (page) => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#gprSummary tbody tr')]
   .map((tr) => [tr.getAttribute('data-row'), [...tr.querySelectorAll('td')].map((td) => td.textContent)])));
 
-check('F5a T013 · AC9: «Redes» enseña la ROY, la PERT equivalente o las dos (qn, por defecto las dos); la PERT de cada ejemplo tiene sus trozos, esperas y ficticias y el resumen dice sus cifras (ES y EN)', async () => {
+check('F5a T013 · AC9: «Redes» enseña la ROY, la PERT (con actividades partidas) o las dos (qn, por defecto las dos); la PERT de cada ejemplo tiene sus trozos, esperas y ficticias y el resumen dice sus cifras (ES y EN)', async () => {
   for (const lang of ['es', 'en']) {
     const page = await gprLab(gprHash({ qe: 'rb', lang }));
     assert.equal(await page.locator('#gprNetBoth').getAttribute('aria-pressed'), 'true');
@@ -18479,7 +18483,7 @@ check('F6c C6 · «Aprende más»: el pseudocódigo hasta el tramo (M1, M3, M4; 
     assert.equal(await page.locator('#learnDialog pre.code span').count(), lines, hash);
     const txt = await page.locator('#learnDialog').innerText();
     if (note) assert.ok(txt.includes(note), hash); else assert.ok(!/El resto del pseudocódigo/.test(txt), hash);
-    if (lines === 2) assert.match(await page.locator('#learnDialog pre.code span.on').innerText(), /^nivel\(j\)/);
+    if (lines === 2) assert.match(await page.locator('#learnDialog pre.code span.on').innerText(), /^nivel\(Inicio\) ← 0;\s+nivel\(j\)/);   // F6q
     await close(page);
   }
   // Revisión F6: el tema de una regla (una ficticia elegida en la PERT) abierto desde la ROY en M1 enseña su pseudocódigo entero.

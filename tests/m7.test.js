@@ -197,12 +197,16 @@ test('convergence: las cuatro series (media, P del plazo, percentil y criticidad
   const se = (r) => (r.hi - r.lo) / 3.92;
   const a = mean.rows.find((r) => r.n >= 1000); const b = mean.rows[mean.rows.length - 1];
   assert.ok(Math.abs(se(a) * Math.sqrt(a.n) / (se(b) * Math.sqrt(b.n)) - 1) < 0.15);
-  // Sin cuenta exacta, la referencia es la normal de M6 (salvo la criticidad); una actividad mala, la primera que varía.
+  // Sin cuenta exacta, la referencia es la normal de M6 (salvo la criticidad). F6q: una actividad mala, la de criticidad
+  // final más cercana a 0,5.
   const k = M7.model(st({ uy: 'conv', ua: 'Z' }), 'es');
   const ck = M7.convergence(st({ uy: 'conv', ua: 'Z' }), k, S.run({ kind: 'project', model: k.sim.model, n: 1000, us: 3, track: true }));
   close(ck.series.mean.ref, 23.833333333333332, 1e-9);
   assert.equal(ck.series.crit.ref, null);
-  assert.equal(ck.act, 'B', 'A es crítica siempre: la primera que no lo es');
+  const lastK = ck.rows[ck.rows.length - 1].crit; const idsK = k.acts.map((x) => x.id);
+  const near = idsK.reduce((b, id, j) => (Math.abs(lastK[j] - 0.5) < Math.abs(lastK[idsK.indexOf(b)] - 0.5) - 1e-12 ? id : b), idsK[0]);
+  assert.equal(ck.act, near);
+  assert.equal(ck.act, 'C', 'la de criticidad más cercana a 0,5 (antes, B: la primera que no era crítica siempre)');
 });
 
 // ---------- Revisión de la F4b (T017, ronda 1): la convergencia y los gráficos de M7 ----------

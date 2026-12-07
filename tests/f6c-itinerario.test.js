@@ -117,7 +117,8 @@ test('F6c C4 · los títulos de la barra son los de las tarjetas de la portada',
 test('F6c C6 · el pseudocódigo por tramos: M1 hasta el nivel, M3 hasta la pasada hacia atrás, M2 hasta numerar', () => {
   for (const lang of ['es', 'en']) {
     assert.equal(Lrn.pseudo[lang].length, 13);
-    assert.match(Lrn.pseudo[lang][1], lang === 'es' ? /^nivel\(j\) ← 1 \+ máx/ : /^level\(j\) ← 1 \+ max/);
+    // F6q: la línea del nivel empieza por el de Inicio (sin máximos de conjuntos vacíos).
+    assert.match(Lrn.pseudo[lang][1], lang === 'es' ? /^nivel\(Inicio\) ← 0;\s+nivel\(j\) ← 1 \+ máx/ : /^level\(Start\) ← 0;\s+level\(j\) ← 1 \+ max/);
     assert.match(Lrn.pseudo[lang][Lrn.PSEUDO_UPTO.m3 - 1], /LS\(i\) ← LF\(i\) − d\(i\)/);
     assert.match(Lrn.pseudoPert[lang][Lrn.PSEUDO_UPTO.m2 - 1], lang === 'es' ? /^numerar/ : /^numbering/);
   }

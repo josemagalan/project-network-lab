@@ -43,7 +43,7 @@
           'Hillier y Lieberman (cap. 22) resumen el método en tres aproximaciones: el camino crítico de las medias es el más largo del proyecto; las duraciones de sus actividades son independientes; y la duración del proyecto sigue una normal. Cada caso de M6 pone a prueba una de ellas.',
         ] },
         { head: 'La fusión de caminos', paras: [
-          'Si varios caminos casi críticos llegan al final, el proyecto termina cuando termina el último: su duración es el máximo de varios caminos, mayor que la de cualquiera de ellos. La normal de un solo camino sobrestima la probabilidad de cumplir el plazo (MacCrimmon y Ryavec, 1964).',
+          'Si varios caminos casi críticos llegan al final, el proyecto termina cuando termina el último: su duración es el máximo de varios caminos, nunca menor que la de cualquiera de ellos. La normal de un solo camino suele sobrestimar la probabilidad de cumplir el plazo (MacCrimmon y Ryavec, 1964).',
           'Con caminos independientes y normales, la probabilidad exacta es el producto de las probabilidades de cada camino; es la «cuenta exacta» que se ve en la fusión y en el ejemplo de las dos rutas.',
           'Schonberger (1981) mostró con una simulación hecha a mano por qué los proyectos «siempre» se retrasan: con varios caminos en paralelo, la duración esperada del proyecto supera la del camino crítico, y más cuanta más varianza tienen.',
         ] },
@@ -97,7 +97,7 @@
           'Hillier and Lieberman (ch. 22) sum the method up in three approximations: the critical path of the means is the longest path of the project; the durations of its activities are independent; and the project duration follows a normal. Each case in M6 puts one of them to the test.',
         ] },
         { head: 'Merging paths', paras: [
-          'If several near-critical paths reach the end, the project finishes when the last one does: its duration is the maximum of several paths, longer than any of them. The normal of a single path overestimates the probability of meeting the deadline (MacCrimmon and Ryavec, 1964).',
+          'If several near-critical paths reach the end, the project finishes when the last one does: its duration is the maximum of several paths, never shorter than any of them. The normal of a single path tends to overestimate the probability of meeting the deadline (MacCrimmon and Ryavec, 1964).',
           'With independent normal paths, the exact probability is the product of the probabilities of each path; that is the “exact count” shown in the merge case and in the two-routes example.',
           'Schonberger (1981) showed with a simulation done by hand why projects are “always” late: with several parallel paths, the expected project duration exceeds that of the critical path, and the more so the more variance they have.',
         ] },

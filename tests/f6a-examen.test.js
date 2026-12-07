@@ -45,7 +45,9 @@ test('F6a A9 · con semilla y extras en el enlace, el enunciado (sin hojas para 
   // dos pasos, ejemplos, preguntas y errores típicos de las holguras, rawIF y traps); sin ellos sale la de antes (comprobado).
   // F6g: renovada; cambian los nombres de las ficticias con una actividad F (f1, f2…) y la etapa 4a (una fila de casillas);
   // con los nombres en minúscula en las dos versiones y sin la 4a, sale la de antes (comprobado).
-  assert.equal(H.digest('hex'), 'd5ace1602de24f9adbab91a03b9f346fab8c387516100f2c573d39db4c1c247e');
+  // F6q: renovada; cambia la pregunta del plazo del 90 % de «Leer» («de probabilidad», no «de confianza»); con el texto de
+  // antes, sale la de antes (comprobado).
+  assert.equal(H.digest('hex'), '96ce5a1fe2365c8e8363dd6c989141b663f7d47c0d55556a962344483deeb622');
 });
 
 // ---------- A1 y A3: la semilla en el enlace y el pie ----------

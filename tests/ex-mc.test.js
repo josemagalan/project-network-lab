@@ -132,11 +132,11 @@ test('T011 · explicaciones de «Leer»: lo que se lee en los gráficos, con su 
   assert.equal(E('pct', 'es', bad, gb), `Has escrito 30. La función de distribución llega a 0,80 hacia 40,39: ese es el percentil 80. Se acepta ± una clase del histograma (${String(Math.round(sol.classW * 100) / 100).replace('.', ',')}).`);
   assert.equal(E('crit', 'en', bad, gb), `You wrote 0.2. In the tornado, the criticality bar of H reaches about ${sol.act.crit.toFixed(2)} (the share of runs in which it is critical); within ±0.05 is right.`);
   assert.equal(E('q.mostCruc', 'en', bad, gb), 'The answer is G: its cruciality bar is the longest (0.71); the next one is that of D (0.42).');
-  assert.equal(E('q.promise', 'es', bad, gb), 'La respuesta es 41,4: con un 90 % de confianza se promete el percentil 90 de la simulación, donde la función de distribución llega a 0,9.');
+  assert.equal(E('q.promise', 'es', bad, gb), 'La respuesta es 41,4: para cumplir el plazo con un 90 % de probabilidad se promete el percentil 90 de la simulación, donde la función de distribución llega a 0,9.');
   assert.equal(E('pT', 'es', bad, gb), I.t('es', 'ex.explain.blank'));
   // Las preguntas: el texto y las opciones (los plazos, con un decimal; la normal, con su texto).
   assert.deepEqual(ex.questions.map((q) => XM.question(ex, q, 'es').options), [['C', 'D', 'G', 'H'], ['A', 'C', 'F', 'H'], ['38,6', '40,0', '41,4', '43,8']]);
-  assert.equal(XM.question(ex, ex.questions[2], 'en').text, 'Which deadline would you promise with 90% confidence?');
+  assert.equal(XM.question(ex, ex.questions[2], 'en').text, 'Which deadline would you promise so as to meet it with 90% probability?');
   // Las cinco preguntas tienen texto y explicación en los dos idiomas (en ejercicios que las tengan).
   const seen = new Set();
   for (const sd of [3, 41, 1009, 2026, 7]) {

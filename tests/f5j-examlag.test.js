@@ -68,7 +68,9 @@ test('F5j T001 · AC12: los exámenes sin la parte «Desfases» salen como antes
   // dos pasos, ejemplos, preguntas y errores típicos de las holguras, rawIF y traps); sin ellos sale la de antes (comprobado).
   // F6g: renovada; cambian los nombres de las ficticias con una actividad F (f1, f2…) y la etapa 4a (una fila de casillas);
   // con los nombres en minúscula en las dos versiones y sin la 4a, sale la de antes (comprobado).
-  assert.equal(examPrint(), '23d1195d270b7024de36951fe7f89c8b6abc64b41d17657af26f29868ca9e884');
+  // F6q: renovada; cambia la pregunta del plazo del 90 % de «Leer» («de probabilidad»); con el texto de antes, la de antes
+  // (comprobado).
+  assert.equal(examPrint(), '3dc81fdbc68e7e477ae0ddb5701fbf1b61b7d571b53a385ccdb9dca6bc3b02e3');
 });
 
 test('F5j T001 · AC12: los bancos de Moodle de las etapas 18–22 y el ejercicio de «Desfases» salen como antes (huella tomada con f602375)', () => {

@@ -30,7 +30,7 @@ test('Ecos del libro: c·δ en M7, con duraciones continuas y Williams (2002, p.
   assert.match(all(L7, 'm7', 'en'), /falls by about c·δ \(Williams, 2002, p\. 110\), as long as the durations are continuous/);
 });
 
-test('Ecos del libro: la «Red PERT equivalente» lleva su nota bajo el título (cap. 11)', () => {
+test('Ecos del libro: la «Red PERT con actividades partidas» (antes, «equivalente») lleva su nota bajo el título (cap. 11)', () => {
   const G = require('../js/i18n-gpr.js');
   const es = JSON.stringify(G.es || G); const en = JSON.stringify(G.en || G);
   assert.match(es, /Los trozos de una actividad pueden separarse en el tiempo/);

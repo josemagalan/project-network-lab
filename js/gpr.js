@@ -4,7 +4,7 @@
  * ejemplos; editable con «Tabla propia», con el error o el aviso de cada fila) y la red ROY con la relación escrita en cada
  * arco, sus tiempos y su tabla de tiempos y holguras (la alternativa en texto de la red). T011: el paso a paso con
  * predicción (tablero 116), del paso 1 en adelante: en el paso 0 (la tabla) se ve la pestaña de siempre. La PERT
- * equivalente (T013, tablero 117: «Redes», la PERT por piezas, la relación elegida en las dos redes y el resumen) y el
+ * con actividades partidas (T013; antes, «equivalente», tablero 117: «Redes», la PERT por piezas, la relación elegida en las dos redes y el resumen) y el
  * «¿Y si…?» (T014). T012: el Gantt con las relaciones (tablero 118, views/gpr-gantt), con su
  * nota, su leyenda y su tabla; no se ve en el paso a paso. La pestaña no se ve en la barra hasta T015.
  *
@@ -340,12 +340,12 @@
   /** Las actividades críticas con el efecto de alargarlas y de acortarlas ('+', '-', '0'; null si no se puede) y su clase. */
   const classRows = (m) => m.solution.critical.map((id) => { const c = m.solution.classes[id]; return { id, up: c.up, down: c.down, cls: c.cls }; });
 
-  // ---------- La PERT equivalente y la sincronía (T013, tablero 117) ----------
+  // ---------- La PERT con actividades partidas y la sincronía (T013, tablero 117) ----------
 
   /** Una relación como se nombra fuera de la tabla: «V → Y FF+6» (las FS sin desfase, «G → M»). */
   const relName = (r, nota, lang) => `${r.from} → ${r.to}${plain(r) ? '' : ` ${relTag(r, nota, lang)}`}`;
   let pertCache = { key: null, b: null };
-  /** La PERT equivalente de core/gprpert (la última, guardada: no se rehace al cambiar de relación o de vista). */
+  /** La PERT con actividades partidas de core/gprpert (la última, guardada: no se rehace al cambiar de relación o de vista). */
   function pertOf(m) {
     if (!m.solution) return null;
     const key = JSON.stringify([m.gp.activities.map((a) => [a.id, a.d]), m.gp.rels.map((r) => [r.from, r.to, r.type, r.lag])]);
@@ -486,7 +486,7 @@
         hooks.ext ? hooks.ext('gpr') : null,
         h('label', { class: 'gpr-field' }, [tg('project'), ' ', sel]),
         button(tg('fromWork'), fromWork, { id: 'gprFromWork' }),
-        // «Redes» (T013, tablero 117): la ROY, la PERT equivalente o las dos (qn, por defecto las dos). No sale en el paso a paso,
+        // «Redes» (T013, tablero 117): la ROY, la PERT con actividades partidas o las dos (qn, por defecto las dos). No sale en el paso a paso,
         // que solo enseña la ROY (T016: así la barra cabe en una línea a 1280 px con «Modo predicción»).
         on ? null : h('div', { class: 'seg', role: 'group', 'aria-label': tg('nets.label') }, [h('span', { class: 'gpr-seglab', 'aria-hidden': 'true' }, [tg('nets.label')]),
           ...[['roy', 'gprNetRoy'], ['pert', 'gprNetPert'], ['both', 'gprNetBoth']].map(([v, id]) => h('button', { type: 'button', id, 'aria-pressed': String(nets() === v),
@@ -800,7 +800,7 @@
       return h('section', { class: 'card gpr-card', id: 'gprWhatIf', 'aria-labelledby': 'gprWhatIfHead' }, parts);
     }
 
-    // ---------- La PERT equivalente y la relación en las dos redes (T013, tablero 117) ----------
+    // ---------- La PERT con actividades partidas y la relación en las dos redes (T013, tablero 117) ----------
     let pertLay = { b: null, lay: null };
     let pertTableOpen = false;
     function pertCard() {

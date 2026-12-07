@@ -14,7 +14,7 @@
  *   predTable(el, ctx): la tabla de precedentes del dibujo progresivo (ctx.project; ctx.act, la actividad del paso).
  *   succTable(el, ctx): la tabla de posteriores de los pasos de construcción, con el papel de cada actividad.
  *   arcTable(el, ctx): la alternativa en texto (un arco por fila), con botones para seleccionar.
- * F5a (T013, PERT equivalente por piezas): ctx.marks = Map(etiqueta → clase) resalta los arcos de una relación; ctx.zero
+ * F5a (T013, PERT con actividades partidas por piezas): ctx.marks = Map(etiqueta → clase) resalta los arcos de una relación; ctx.zero
  * (trozos de duración 0, en trazo discontinuo como las ficticias) y ctx.wait (esperas) dan clase a su etiqueta;
  * ctx.arcText(etiqueta, ficticia) escribe la etiqueta de un arco y ctx.arcName(etiqueta), su nombre en arcTable
  * (sin ellos, lo de siempre). T016: con ctx.declutter, las etiquetas que se pisan o cruzan otra flecha se corren por su

@@ -1,5 +1,5 @@
 /*
- * core/gprpert — la red PERT equivalente de un proyecto con precedencias generalizadas (spec f5a-precedencias-generalizadas,
+ * core/gprpert — la red PERT con actividades partidas de un proyecto con precedencias generalizadas (spec f5a-precedencias-generalizadas,
  * AC9 y AC10; plan §2, §3, P3, P4; prototipo spikes/f5a-precedencias-generalizadas/pert-equiv.js).
  *
  * Cada actividad se parte en piezas por donde se engancha una relación, y la red sale de core/aoa (reglas de los

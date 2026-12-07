@@ -23,7 +23,7 @@
       { head: 'ROY frente a PERT', paras: [
         'En la red ROY una relación generalizada es solo una etiqueta en la flecha («CC+2»): los nodos no cambian. El método de Roy (o de los potenciales) las admite desde el principio, y por eso se suelen estudiar en ROY: Nicholas y Steyn las presentan con el método de diagramas de precedencias (§6.5, p. 212), que es la red ROY (p. 198).',
         'En la red PERT las actividades son arcos entre sucesos, y un suceso solo puede ser el comienzo o el fin de una actividad. Para que otra actividad se enganche a mitad de una, hay que partirla en trozos (Y₁, Y₂…) por donde se engancha; un desfase que no cabe en la actividad se dibuja como una espera, y un fin que solo marca una relación FF o CF, como un trozo de duración 0.',
-        'El PERT equivalente deja que los trozos de una actividad se separen en el tiempo: es como si la actividad se pudiera interrumpir. Por eso dura lo mismo que el ROY o menos (en el ejemplo de la crítica al revés, 10 frente a 14). Un adelanto que no cabe en ninguna de las dos actividades necesitaría un arco de duración negativa, y el PERT lo deja fuera.',
+        'El PERT con actividades partidas deja que los trozos de una actividad se separen en el tiempo: es como si la actividad se pudiera interrumpir. Por eso dura lo mismo que el ROY o menos (en el ejemplo de la crítica al revés, 10 frente a 14). Un adelanto que no cabe en ninguna de las dos actividades necesitaría un arco de duración negativa, y el PERT lo deja fuera.',
       ] },
       { head: 'Las seis clases de actividad crítica', paras: [
         'Con FC sin desfase, alargar una actividad crítica siempre alarga el proyecto, y acortarla nunca lo alarga (lo acorta lo mismo, menos o nada). Con relaciones generalizadas eso deja de ser verdad (Wiest, 1981). Valls y Lino (2001) clasifican cada actividad crítica que no se interrumpe por el efecto de alargarla un poco y de acortarla un poco. La pestaña lo calcula así, y el «¿Y si…?» deja probar cambios más grandes.',
@@ -36,7 +36,7 @@
       { head: 'ROSEBUD y la actividad Y', paras: [
         'En el ejemplo 6.1 de Nicholas y Steyn, ROSEBUD dura 24 con las relaciones generalizadas, y no 26 como con FC. Y es crítica, y el libro comenta que acortarla alargaría el proyecto.',
         'Con actividades que no se interrumpen, como en esta pestaña, Y es neutra: el camino crítico le llega por el fin (la FF+6 de V) y sale por el fin (la FF con W). Con Y de 6, 7, 9 o 10, la duración sigue en 24: pruébalo con el «¿Y si…?».',
-        'El resultado depende de si las actividades se pueden interrumpir. La figura 6.21 del libro las parte en trozos, y con actividades partidas las cuentas son otras; el PERT equivalente de esta pestaña también las parte.',
+        'El resultado depende de si las actividades se pueden interrumpir. La figura 6.21 del libro las parte en trozos, y con actividades partidas las cuentas son otras; el PERT de esta pestaña también las parte.',
       ] },
       { head: 'Por qué solo dos holguras', paras: [
         'La holgura total (lo que una actividad puede retrasarse sin retrasar el proyecto) y la libre (lo que puede retrasarse sin mover el comienzo temprano de ninguna sucesora ni el fin del proyecto) se generalizan sin problema: la libre es el menor margen que deja cada relación que sale de la actividad.',
@@ -68,7 +68,7 @@
       { head: 'AON versus AOA', paras: [
         'In the AON network a generalized relation is just a label on the arrow (“SS+2”): the nodes do not change. Roy’s method (the potentials method) allows them from the start, and that is why they are usually studied in AON: Nicholas and Steyn present them with the precedence diagramming method (§6.5, p. 212), which is the AON network (p. 198).',
         'In the AOA network activities are arrows between events, and an event can only be the start or the finish of an activity. For another activity to hook onto the middle of one, it must be split into pieces (Y₁, Y₂…) where it hooks on; a lag that does not fit in the activity is drawn as a wait, and a finish marked only by an FF or SF relation, as a piece of duration 0.',
-        'The equivalent AOA network lets the pieces of an activity drift apart in time: it is as if the activity could be interrupted. That is why it lasts the same as the AON network or less (in the reverse critical example, 10 against 14). A lead that fits in neither activity would need an arrow of negative duration, and the AOA network leaves it out.',
+        'The AOA network with split activities lets the pieces of an activity drift apart in time: it is as if the activity could be interrupted. That is why it lasts the same as the AON network or less (in the reverse critical example, 10 against 14). A lead that fits in neither activity would need an arrow of negative duration, and the AOA network leaves it out.',
       ] },
       { head: 'The six classes of critical activity', paras: [
         'With FS and no lag, lengthening a critical activity always lengthens the project, and shortening it never lengthens it (it shortens it by the same amount, by less, or not at all). With generalized relations that is no longer true (Wiest, 1981). Valls and Lino (2001) classify each non-interruptible critical activity by the effect of lengthening it a little and of shortening it a little. The tab computes it that way, and “What if…?” lets you try larger changes.',
@@ -81,7 +81,7 @@
       { head: 'ROSEBUD and activity Y', paras: [
         'In example 6.1 of Nicholas and Steyn, ROSEBUD lasts 24 with the generalized relations, not 26 as with FS. Y is critical, and the book remarks that shortening it would lengthen the project.',
         'With activities that are not interrupted, as in this tab, Y is neutral: the critical path reaches it at its finish (the FF+6 from V) and leaves at its finish (the FF to W). With Y at 6, 7, 9 or 10, the duration stays at 24: try it with “What if…?”.',
-        'The result depends on whether activities can be interrupted. Figure 6.21 of the book splits them into pieces, and with split activities the figures are different; the equivalent AOA network of this tab splits them too.',
+        'The result depends on whether activities can be interrupted. Figure 6.21 of the book splits them into pieces, and with split activities the figures are different; the AOA network of this tab splits them too.',
       ] },
       { head: 'Why only two floats', paras: [
         'Total float (how long an activity can be delayed without delaying the project) and free float (how long it can be delayed without moving the early start of any successor or the end of the project) generalize without trouble: free float is the smallest margin left by each relation leaving the activity.',

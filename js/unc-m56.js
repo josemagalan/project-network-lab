@@ -80,8 +80,11 @@
       const cols = ['exam', 'pert'].concat(uc ? ['classic'] : []).concat(['tri']);
       const head = h('tr', {}, [h('td', {})].concat(cols.map((c) => h('th', { scope: 'col' }, [tu(`cmp.${c}`)]))));
       const row = (k) => h('tr', {}, [h('th', { scope: 'row' }, [tu(`cmp.${k}`)])].concat(cols.map((c) => h('td', { class: 'num' }, [num(st[c][k])]))));
+      // F6q: P(≤ m) y P(≤ media del PERT) con cada curva (core/threept.cdf), con tres decimales; las fórmulas no son una curva.
+      const p3 = (v) => { const x = Number(v).toFixed(3); return lang() === 'en' ? x : x.replace('.', ','); };
+      const prow = (k, x) => h('tr', {}, [h('th', { scope: 'row' }, [tu(`cmp.${k}`)])].concat(cols.map((c) => h('td', { class: 'num' }, [c === 'exam' ? '—' : p3(Tp.cdf(c, act.dist, x))]))));
       return h('table', { class: 'data unc-table unc-cmp', id: 'uncCmp' }, [h('caption', { class: 'muted small' }, [tu('cmp.caption', { id: act.id })]),
-        h('thead', {}, [head]), h('tbody', {}, [row('mean'), row('var')])]);
+        h('thead', {}, [head]), h('tbody', {}, [row('mean'), row('var'), prow('pM', act.dist.m), prow('pMean', st.exam.mean)])]);
     }
 
 
