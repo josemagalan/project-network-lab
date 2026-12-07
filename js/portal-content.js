@@ -121,6 +121,9 @@
       featPredictTitle: 'Predice el resultado', featPredictDesc: 'Escribe el valor antes de verlo y comprueba tu respuesta en el modo predicción.',
       featWhatIfTitle: 'Pregunta «¿y si…?»', featWhatIfDesc: 'Cambia una duración y mira qué tiempos, holguras y caminos críticos se mueven.',
       featNotationTitle: 'Usa tu notación', featNotationDesc: 'Español o inglés, siglas anglosajonas o españolas y la caja de nodo que uses en clase.',
+      // F6n: el capítulo del libro de cada tarjeta y de la página del profesorado.
+      bookCh2: 'En el libro: cap. 2', bookCh3: 'En el libro: cap. 3', bookCh4: 'En el libro: cap. 4', bookCh5: 'En el libro: cap. 5', bookCh6: 'En el libro: cap. 6', bookCh7: 'En el libro: cap. 7', bookCh8: 'En el libro: cap. 8', bookCh9: 'En el libro: cap. 9', bookCh11: 'En el libro: cap. 11', bookCh12: 'En el libro: cap. 12', bookCh13: 'En el libro: cap. 13', bookCh16: 'En el libro: cap. 16', bookCh17: 'En el libro: cap. 17', bookCh18: 'En el libro: cap. 18', bookCh19: 'En el libro: cap. 19', bookCh15to20: 'En el libro: caps. 15 a 20',
+      tBook: 'El libro lo explica con calma en su segunda parte: del recorrido por el portal (cap. 15) a preparar una asignatura (cap. 20)',
       bookCoverAlt: 'Portada del libro Proyectos a la vista',
       manualEyebrow: 'El libro · versión 0.8, borrador completo en revisión', manualTitle: 'Proyectos a la vista, el libro del laboratorio',
       manualDesc: 'Teoría, ejemplos resueltos y actividades para hacer en el laboratorio, con la red de la ruta guiada como hilo conductor. Los 20 capítulos están ya en borrador, en español; la edición inglesa vendrá después.',
@@ -253,6 +256,9 @@
       featPredictTitle: 'Predict the result', featPredictDesc: 'Type the value before you see it and check your answer in prediction mode.',
       featWhatIfTitle: 'Ask “what if…?”', featWhatIfDesc: 'Change a duration and see which times, floats and critical paths move.',
       featNotationTitle: 'Use your notation', featNotationDesc: 'Spanish or English, English or Spanish abbreviations, and the node box you use in class.',
+      // F6n: the book chapter of each card and of the teachers’ page.
+      bookCh2: 'In the book (in Spanish): ch. 2', bookCh3: 'In the book (in Spanish): ch. 3', bookCh4: 'In the book (in Spanish): ch. 4', bookCh5: 'In the book (in Spanish): ch. 5', bookCh6: 'In the book (in Spanish): ch. 6', bookCh7: 'In the book (in Spanish): ch. 7', bookCh8: 'In the book (in Spanish): ch. 8', bookCh9: 'In the book (in Spanish): ch. 9', bookCh11: 'In the book (in Spanish): ch. 11', bookCh12: 'In the book (in Spanish): ch. 12', bookCh13: 'In the book (in Spanish): ch. 13', bookCh16: 'In the book (in Spanish): ch. 16', bookCh17: 'In the book (in Spanish): ch. 17', bookCh18: 'In the book (in Spanish): ch. 18', bookCh19: 'In the book (in Spanish): ch. 19', bookCh15to20: 'In the book (in Spanish): chs. 15 to 20',
+      tBook: 'The book explains it at length in its second part (in Spanish): from the tour of the portal (ch. 15) to preparing a course (ch. 20)',
       bookCoverAlt: 'Cover of the book Proyectos a la vista',
       manualEyebrow: 'The book · version 0.8, complete draft under review', manualTitle: 'Proyectos a la vista, the lab’s companion book',
       manualDesc: 'Theory, worked examples and activities to do in the lab, with the guided-route network as the common thread. All 20 chapters are already drafted, in Spanish; the English edition will follow.',

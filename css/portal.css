@@ -107,6 +107,7 @@ h1 .accent { color: var(--accent); }
 .card-art svg { max-width: 100%; }
 .module-card h3, .module-card h4 { margin-top: 6px; font-size: 22px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.2; }
 .module-card p { font-size: 14.5px; line-height: 1.55; color: var(--soft-ink); }
+p.book-ref, .module-card p.book-ref { font-size: 13px; line-height: 1.4; margin: 0; }   /* F6n: «En el libro: cap. N» */
 .module-card .topics, .topics { font-size: 12px; color: var(--accent); }
 .card-foot { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line-2); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .card-foot.plain { border-top: 0; padding-top: 4px; }

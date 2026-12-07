@@ -1294,6 +1294,10 @@
   }
   const leaveRoyReto = () => { if (royW) royW.leave($('royRetoView')); };
 
+  // F6n: la línea «En el libro: …» de cada «Aprende más» (dom.bookLine, con core/booklinks).
+  const bookLine = (key) => G.dom.bookLine(key, lang());
+  function addBook(body, key) { const p = bookLine(key); if (p) body.appendChild(p); }
+
   // «Aprende más» de un método (AC17): qué hace, qué garantiza, cómo lo aplica el laboratorio y sus referencias.
   function openMethodLearn(m) {
     if (!READY.lr()) { need('lr').then(() => openMethodLearn(m), noop); return; }
@@ -1301,6 +1305,7 @@
     const L = LR.methods[m];
     const body = clear($('learnBody'));
     $('learnTitle').textContent = L.title[lang()];
+    addBook(body, `cmp-${m}`);
     L.what[lang()].forEach((p) => body.appendChild(h('p', {}, [p])));
     body.appendChild(h('h3', {}, [t('cmp.learnGuarantee')]));
     body.appendChild(h('p', {}, [L.guarantee[lang()]]));
@@ -1582,6 +1587,7 @@
     const body = clear($('learnBody'));
     $('learnTitle').textContent = own ? t('count.learnTitle')
       : NR.narrate(step, { lang: lang(), nota: state.nota, solution: model.solution, project: model.project, unit: model.unit, net: model.net }).title;
+    addBook(body, topic);
     LR.topics[topic][lang()].forEach((p) => body.appendChild(h('p', {}, [p])));
     if (LR.schemes[topic]) renderScheme(body, LR.schemes[topic], topic);
     if (['table', 'build', 'succTable'].includes(topic)) { body.appendChild(h('h3', {}, [t('learn.history')])); body.appendChild(h('p', {}, [LR.history[lang()]])); }
@@ -1618,6 +1624,7 @@
     const c = LU[lang()][topic];
     const body = clear($('learnBody'));
     $('learnTitle').textContent = c.title;
+    addBook(body, topic);
     for (const sec of c.sections) {
       body.appendChild(h('h3', {}, [sec.head]));
       sec.paras.forEach((p) => body.appendChild(h('p', {}, [p])));
@@ -1629,16 +1636,17 @@
   }
   // «Aprende más» de «Precedencias generalizadas» (F5a, T014): su grupo (gl) se carga al abrirlo.
   // «Aprende más» de coste–tiempo (F5b, T014): el mismo diálogo, con learn-ct (grupo cl).
-  function openCtLearn() { openSectionsLearn('learnCt', 'cl', openCtLearn); }
+  function openCtLearn() { openSectionsLearn('learnCt', 'cl', openCtLearn, 'ct'); }
   // «Aprende más» de recursos (F5c, T013): el mismo diálogo, con learn-rs (grupo rl).
-  function openRsLearn() { openSectionsLearn('learnRs', 'rl', openRsLearn); }
-  function openGprLearn() { openSectionsLearn('learnGpr', 'gl', openGprLearn); }
-  function openSectionsLearn(name, group, again) {
+  function openRsLearn() { openSectionsLearn('learnRs', 'rl', openRsLearn, 'rs'); }
+  function openGprLearn() { openSectionsLearn('learnGpr', 'gl', openGprLearn, 'gpr'); }
+  function openSectionsLearn(name, group, again, book) {
     const LG = G[name];
     if (!LG) { need(group).then(again, noop); return; }
     const c = LG[lang()];
     const body = clear($('learnBody'));
     $('learnTitle').textContent = c.title;
+    addBook(body, book);
     for (const sec of c.sections) {
       body.appendChild(h('h3', {}, [sec.head]));
       sec.paras.forEach((p) => body.appendChild(h('p', {}, [p])));
@@ -1653,12 +1661,13 @@
   // «Aprende más» de M0 (F2c, T018): precedencias inmediatas, transitivas y redundantes, depurar y leer el texto.
   function openM0Learn() { openTopicLearn('m0Narr.learnTitle', 'm0'); }
   // «Aprende más» de «Ejercicios» (F3a, T015; F3e, T012): el mismo diálogo, con la sección del tipo (learn-ex).
-  function openExLearn(k) { need(`lx${k}`).then(() => G.learnEx.open(k, { need, lang: lang(), nota: state.nota, dlg: $('learnDialog'), body: clear($('learnBody')), title: $('learnTitle') }), noop); }
+  function openExLearn(k) { need(`lx${k}`).then(() => G.learnEx.open(k, { need, lang: lang(), nota: state.nota, dlg: $('learnDialog'), body: clear($('learnBody')), title: $('learnTitle'), book: (x) => bookLine(`ex-${x}`) }), noop); }
   function openTopicLearn(titleKey, topic) {
     if (!READY.lr()) { need('lr').then(() => openTopicLearn(titleKey, topic), noop); return; }
     const LR = G.learn;
     const body = clear($('learnBody'));
     $('learnTitle').textContent = t(titleKey);
+    addBook(body, topic);
     LR.topics[topic][lang()].forEach((p) => body.appendChild(h('p', {}, [p])));
     body.appendChild(h('h3', {}, [t('learn.refs')]));
     body.appendChild(h('ul', {}, LR.refs.map((r) => h('li', {}, [r]))));

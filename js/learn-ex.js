@@ -3,7 +3,7 @@
  * y P9, bloque 4; reserva R1 de T001; tablero 99). Grupo lx<tipo>: este archivo, su hoja (css/learn-ex.css) y el de la sección del tipo abierto
  * (learn-ex-calc, -roy, -pert, -det, -tcl y -mc), que se registra en s[tipo]. Así cada vista paga solo su sección.
  *
- * open(k, c) pinta el diálogo de app.js (c: { need, lang, nota, dlg, body, title }): las pestañas de los seis tipos a la
+ * open(k, c) pinta el diálogo de app.js (c: { need, lang, nota, dlg, body, title, book? }; book(k) da la línea del libro): las pestañas de los seis tipos a la
  * izquierda (role="tablist", flechas arriba y abajo, Inicio y Fin) y, a la derecha, la sección del tipo, el párrafo del
  * banco de Moodle (F3b, T012), el del examen imprimible (F3f, T016) y las referencias. Cambiar de pestaña carga su sección (c.need) y repinta.
  * Cada sección: { es, en } con { title, blocks }; un bloque es un párrafo (texto), ['h', título], ['table', cabecera,
@@ -74,6 +74,8 @@
       } }, [tx.kinds[x]]));
     const sec = section(k, L);
     const out = [h('h3', { id: 'lxHead' }, [sec.title])];
+    const book = c.book && c.book(k);   // F6n: «En el libro: …», de app.js (core/booklinks)
+    if (book) out.push(book);
     for (const b of sec.blocks) {
       if (typeof b === 'string') out.push(h('p', {}, [fill(b, c.nota)]));
       else if (b[0] === 'h') out.push(h('h4', {}, [b[1]]));

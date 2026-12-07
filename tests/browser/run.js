@@ -3983,7 +3983,8 @@ check('F3a AC7 · «Aprende más» de «Ejercicios» abre su tema en el idioma d
     // F3e (T012): el diálogo de «Ejercicios» es el de learn-ex, abierto en la sección del cálculo (el tema de la F3a).
     assert.equal(await page.locator('#learnTitle').innerText(), LX0.TX[lang].title);
     assert.equal(await page.locator('#lxTab-calc').getAttribute('aria-selected'), 'true');
-    const ps = await page.locator('#lxPanel > p').allInnerTexts();
+    const ps = await page.locator('#lxPanel > p:not(.book-line)').allInnerTexts();   // F6n: la línea del libro, aparte
+    assert.match(await page.locator('#lxPanel > p.book-line').innerText(), lang === 'es' ? /^En el libro: la teoría/ : /^In the book \(in Spanish\): the theory/);
     // F3b (T012): el tema termina con el párrafo del banco de Moodle y su enlace; F3f (T016): y el del examen imprimible.
     assert.deepEqual(ps, [...LX0.section('calc', lang).blocks, `${LX0.TX[lang].moodle} ${LX0.TX[lang].moodleLink}.`, `${LX0.TX[lang].exam} ${LX0.TX[lang].examLink}.`]);
     await page.locator('#btnLearnClose').click();
@@ -3991,6 +3992,26 @@ check('F3a AC7 · «Aprende más» de «Ejercicios» abre su tema en el idioma d
     assert.equal(await activeId(page), 'exLearn', 'el foco vuelve al botón');
     assert.equal((await state(page)).xd, 0, 'abrir la ayuda no entrega el examen');
     await close(page);
+  }
+});
+
+check('F6n · «Aprende más» empieza con el enlace al libro (sección del paso o capítulo), en otra pestaña, en ES y EN', async () => {
+  const want = [
+    ['v=route&ex=ej6&step=7&rl=1', '#btnLearn', 'https://josemagalan.github.io/project-network-lab-book/05-tiempos.html#sec-tiempos-delante'],
+    ['v=ct', '#ctLearn', 'https://josemagalan.github.io/project-network-lab-book/12-coste-tiempo.html'],
+  ];
+  for (const lang of ['es', 'en']) {
+    for (const [hash, btn, href] of want) {
+      const page = await lab(`${hash}&lang=${lang}`);
+      const b = page.locator(btn);
+      if (await b.count()) await b.click(); else await page.locator('button', { hasText: lang === 'es' ? 'Aprende más' : 'Learn more' }).first().click();
+      await page.locator('#learnDialog[open] .book-line').waitFor();
+      const a = page.locator('#learnBody > p.book-line:first-child a');
+      assert.equal(await a.getAttribute('href'), href);
+      assert.deepEqual([await a.getAttribute('target'), await a.getAttribute('rel'), await a.getAttribute('hreflang')], ['_blank', 'noopener', 'es']);
+      assert.match(await page.locator('#learnBody > p.book-line').innerText(), lang === 'es' ? /^En el libro: / : /^In the book \(in Spanish\): /);
+      await close(page);
+    }
   }
 });
 
@@ -5620,7 +5641,7 @@ check('F4a T013 · portada y pestaña abren M5 y M6 en ES y EN (y M7 desde F4b T
       const p = await open(`index.html?lang=${lang}`);
       const card = p.locator('article').filter({ has: p.locator(`a[data-lab="${um}"]`) });
       assert.equal(await card.locator('.ok').count(), 0, 'sin «Disponible» (F6b T2)');
-      await card.locator('a').click();
+      await card.locator(`a[data-lab="${um}"]`).click();   // F6n: la tarjeta lleva también el enlace al libro
       await p.waitForFunction(() => window.PNL && PNL.unc && PNL.unc.state && PNL.unc.state());
       assert.deepEqual([(await state(p)).v, (await state(p)).um, (await state(p)).lang], ['unc', um, lang]);
       assert.equal(await p.locator('#navUnc').getAttribute('aria-current'), 'page');
@@ -9631,7 +9652,7 @@ check('F3e T012 AC22 · «Aprende más» en cada tipo de «Ejercicios»: se abre
     assert.equal(await page.locator('#lxHead').innerText(), LX0.section(k, lang).title);
     const sec = LX0.section(k, lang);
     // F5h: los códigos de la notación ({fs}…) los pone learn-ex (la notación del enlace, la inglesa).
-    assert.deepEqual(await page.locator('#lxPanel > p').allInnerTexts(), sec.blocks.filter((b) => typeof b === 'string').map((b) => LX0.fill(b, 'en'))
+    assert.deepEqual(await page.locator('#lxPanel > p:not(.book-line)').allInnerTexts(), sec.blocks.filter((b) => typeof b === 'string').map((b) => LX0.fill(b, 'en'))
       .concat(sec.blocks.filter((b) => Array.isArray(b) && b[0] === 'links').map((b) => b[1].map((x) => x[0]).join(' · ')), [`${LX0.TX[lang].moodle} ${LX0.TX[lang].moodleLink}.`, `${LX0.TX[lang].exam} ${LX0.TX[lang].examLink}.`]), k);
     assert.deepEqual(await lxFiles(page), ['learn-ex.css', 'learn-ex.js', `learn-ex-${k}.js`].sort(), `${k}: solo su sección`);
     assert.equal(await page.evaluate(() => performance.getEntriesByType('resource').some((e) => /\/js\/learn\.js/.test(e.name))), false, `${k}: sin learn.js`);
@@ -11146,8 +11167,9 @@ check('F3f T010 · teclado: Tab llega a los controles en orden; las pestañas de
   const k = await exOpen('lang=es');
   const order = [];
   // T013: el proyecto, detrás de los modelos.
-  for (let i = 0; i < 10; i++) { await k.keyboard.press('Tab'); order.push(await k.evaluate(() => document.activeElement.id || document.activeElement.className)); }
-  assert.deepEqual(order, ['skip', 'selLang', 'selNota', 'backLink', 'exLevel', 'exSeed', 'exModels', 'exProject', 'exPart-stmt', 'exPart-times']);
+  for (let i = 0; i < 11; i++) { await k.keyboard.press('Tab'); order.push(await k.evaluate(() => document.activeElement.id || document.activeElement.className)); }
+  // F6n: el enlace al cap. 18 del libro, detrás de la entrada.
+  assert.deepEqual(order, ['skip', 'selLang', 'selNota', 'backLink', 'exBookLink', 'exLevel', 'exSeed', 'exModels', 'exProject', 'exPart-stmt', 'exPart-times']);
   // Una casilla cambiada con el teclado conserva el foco tras rehacer la página.
   await k.keyboard.press('Space');
   assert.equal(await k.evaluate(() => document.activeElement.id), 'exPart-times');

@@ -488,7 +488,7 @@
       const reset = h('button', { type: 'button', id: 'exReset', class: 'ghost', disabled: !Object.keys(state.pt).length, onclick: () => set({ pt: {} }) }, [t('exam.page.reset')]);
       const parts = h('fieldset', { class: 'xm-parts' }, [h('legend', {}, [t('exam.page.parts')]), h('p', { class: 'xm-hint' }, [t('exam.page.partsHint')]), ...groups,
         h('div', { class: 'xm-sum' }, [total, reset])]);
-      const out = [h('p', { class: 'xm-lead' }, [t('exam.page.lead')]), top];
+      const out = [h('p', { class: 'xm-lead' }, [t('exam.page.lead')]), root.PNL.dom.bookLine('exam', state.lang, 'exBookLink'), top].filter(Boolean);   // F6n
       if (own) out.push(ready ? ownEditor().el : h('section', { class: 'xo', id: 'exOwnBox', 'aria-busy': 'true' }, [h('h2', {}, [t('exam.page.own.title')])]));
       else if (state.ee) out.push(h('p', { id: 'exExampleNote', class: 'xm-hint', role: 'status' }, [t('exam.page.exampleNote')]));
       out.push(parts);

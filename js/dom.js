@@ -91,7 +91,18 @@
     return { buttons: [exportBtn, openBtn, file], extra: h('div', { class: 'xch' }, [why, slot]), update };
   }
 
-  const api = { h, clear, figButton, xchTools };
+  // F6n: la línea «En el libro: …» (core/booklinks). key: clave del mapa; null si no hay mapa o la clave no está.
+  // Los enlaces abren en otra pestaña, para no perder el paso. id (opcional): el del primer enlace.
+  function bookLine(key, lang, id) {
+    const B = root.PNL && root.PNL.booklinks;
+    const ps = B && B.parts(key, lang);
+    if (!ps) return null;
+    return h('p', { class: 'book-line muted small' }, ps.flatMap((p) => (p.href
+      ? [h('a', { id: p === ps.find((x) => x.href) ? id : null, href: p.href, hreflang: 'es', target: '_blank', rel: 'noopener' }, [p.text]), h('span', { 'aria-hidden': 'true' }, [' ↗'])]
+      : [p.text])));
+  }
+
+  const api = { h, clear, figButton, xchTools, bookLine };
   root.PNL = root.PNL || {};
   root.PNL.figButton = figButton;
   root.PNL = root.PNL || {};

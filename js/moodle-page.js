@@ -390,6 +390,7 @@
       const size = fieldset(t('sizeTitle'), [h('label', { for: 'mqCount', class: 'mq-count' }, [t('count')]), count, h('span', { class: 'mq-hint' }, [t('countHint')])], 'mq-size');
       return [
         h('p', { class: 'mq-lead' }, [t('lead')]),
+        root.PNL.dom.bookLine('moodle', lang(), 'mqBookLink'),   // F6n: el cap. 19 del libro
         h('div', { class: 'mq-box' }, [actions()]),
         stagesFieldset(),
         h('div', { class: 'mq-two' }, [levels, size]),
