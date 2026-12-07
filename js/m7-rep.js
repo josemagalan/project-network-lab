@@ -39,10 +39,10 @@
         tableTitle: 'Réplicas vistas', tableRegion: 'Tabla de las réplicas vistas', colRun: 'Réplica', colT: 'Duración', colPath: 'Camino crítico', colRuns: 'Réplicas', none: 'Todavía ninguna.',
       },
       conv: {
-        mean: 'Media · {v} ± {e}', pT: 'P(duración ≤ {T}) · {v} ± {e}', q: 'Percentil {p} · {v}', crit: 'Criticidad de', critOf: 'Criticidad de {id}', actLabel: 'Actividad',
+        mean: 'Media · {v} ± {e}', pT: 'P(duración ≤ {T}) · {v} ± {e}', pTCI: 'P(duración ≤ {T}) · {v} (de {lo} a {hi})', q: 'Percentil {p} · {v}', crit: 'Criticidad de', critOf: 'Criticidad de {id}', actLabel: 'Actividad',
         refExact: 'exacta {v}', refNormal: 'normal de M6 {v}',
         meanNote: 'Banda: intervalo al 95 % (± 1,96·s/√n). Con 100 veces más réplicas, 10 veces más estrecha.',
-        pTNote: 'Una proporción: su intervalo es ± 1,96·√(p(1 − p)/n).', qNote: 'El percentil no lleva intervalo: se ve cómo se asienta.',
+        pTNote: 'Una proporción: su intervalo es ± 1,96·√(p(1 − p)/n). Con menos de 10 casos de una clase (cerca de 0 o de 1), el de Wilson, que no se queda en ± 0.', qNote: 'El percentil no lleva intervalo: se ve cómo se asienta.',
         critNote: 'La criticidad también es una proporción, con su intervalo al 95 %.',
         axis: 'Eje horizontal: réplicas, en escala logarítmica', label: '{what} frente a las réplicas: {list}.', tableLabel: 'Convergencia en cifras',
       },
@@ -66,10 +66,10 @@
         tableTitle: 'Runs so far', tableRegion: 'Table of the runs so far', colRun: 'Run', colT: 'Duration', colPath: 'Critical path', colRuns: 'Runs', none: 'None yet.',
       },
       conv: {
-        mean: 'Mean · {v} ± {e}', pT: 'P(duration ≤ {T}) · {v} ± {e}', q: 'Percentile {p} · {v}', crit: 'Criticality of', critOf: 'Criticality of {id}', actLabel: 'Activity',
+        mean: 'Mean · {v} ± {e}', pT: 'P(duration ≤ {T}) · {v} ± {e}', pTCI: 'P(duration ≤ {T}) · {v} ({lo} to {hi})', q: 'Percentile {p} · {v}', crit: 'Criticality of', critOf: 'Criticality of {id}', actLabel: 'Activity',
         refExact: 'exact {v}', refNormal: 'normal of M6 {v}',
         meanNote: 'Band: 95 % interval (± 1.96·s/√n). With 100 times more runs, 10 times narrower.',
-        pTNote: 'A proportion: its interval is ± 1.96·√(p(1 − p)/n).', qNote: 'The percentile has no interval: watch it settle.',
+        pTNote: 'A proportion: its interval is ± 1.96·√(p(1 − p)/n). With fewer than 10 cases of either kind (near 0 or 1), the Wilson interval, which does not shrink to ± 0.', qNote: 'The percentile has no interval: watch it settle.',
         critNote: 'Criticality is a proportion too, with its 95 % interval.',
         axis: 'Horizontal axis: runs, on a log scale', label: '{what} against the runs: {list}.', tableLabel: 'Convergence in figures',
       },
@@ -131,13 +131,15 @@
     const ex = m.exact && m.exact.dist ? m.exact : null;
     const exQ = ex ? (() => { let c = 0; for (const e of ex.dist) { c += e.p; if (c >= m.pct - 1e-9) return e.t; } return ex.dist[ex.dist.length - 1].t; })() : null;
     const band = (v, se) => ({ v, lo: v - 1.96 * se, hi: v + 1.96 * se });
+    // Las proporciones, con MC.propCI: Wald si hay 10 casos de cada clase; si no, Wilson, que no se queda en ± 0.
+    const pband = (p, n) => { const ci = MC.propCI(p, n); return { v: p, lo: ci.lo, hi: ci.hi }; };
     return {
       act: ids[i], rows,
       series: {
         mean: { rows: rows.map((r) => Object.assign({ n: r.n }, band(r.mean, r.se))), ref: ex ? ex.mean : m.normal.mu },
-        pT: { rows: rows.map((r) => Object.assign({ n: r.n }, band(r.pT, r.seP))), ref: ex ? ex.pLE(m.deadline) : L.exam(m.examModel, { deadline: m.deadline }).exact },
+        pT: { rows: rows.map((r) => Object.assign({ n: r.n }, pband(r.pT, r.n))), ref: ex ? ex.pLE(m.deadline) : L.exam(m.examModel, { deadline: m.deadline }).exact },
         q: { rows: rows.map((r) => ({ n: r.n, v: r.q })), ref: ex ? exQ : L.exam(m.examModel, { prob: m.pct }).deadline },
-        crit: { rows: rows.map((r) => { const p = r.crit[i]; return Object.assign({ n: r.n }, band(p, Math.sqrt(p * (1 - p) / r.n))); }), ref: ex ? ex.crit[i] : null },
+        crit: { rows: rows.map((r) => { const p = r.crit[i]; return Object.assign({ n: r.n }, pband(p, r.n)); }), ref: ex ? ex.crit[i] : null },
       },
     };
   }
@@ -325,9 +327,12 @@
       const actSel = h('select', { id: 'm7ConvAct', 'aria-label': tm('conv.actLabel'), onchange: (e) => { go({ ua: e.target.value }); focus('m7ConvAct'); } },
         m.acts.map((a) => h('option', { value: a.id, selected: a.id === c.act }, [a.id])));
       const iAct = m.acts.findIndex((a) => a.id === c.act);
+      // P(duración ≤ T) con su intervalo: ± con el de Wald; cerca de 0 o de 1, de … a … con el de Wilson (MC.propCI).
+      const propCell = (p, n) => { const ci = MC.propCI(p, n); return ci.method === 'wald' ? tm('pm', { v: fx(p, 3), e: fx(ci.half, 3) }) : tm('pmCI', { v: fx(p, 3), lo: fx(ci.lo, 3), hi: fx(ci.hi, 3) }); };
+      const propLine = (p, n) => { const ci = MC.propCI(p, n); return ci.method === 'wald' ? tm('conv.pT', { T: num4(m.deadline), v: fx(p, 3), e: fx(ci.half, 3) }) : tm('conv.pTCI', { T: num4(m.deadline), v: fx(p, 3), lo: fx(ci.lo, 3), hi: fx(ci.hi, 3) }); };
       const grid = h('div', { class: 'm7-conv' }, [
         card('mean', tm('conv.mean', { v: fx(last.mean, 2), e: fx(1.96 * last.se, 2) }), S4.mean, false, 2, refName, tm('conv.meanNote')),
-        card('pT', tm('conv.pT', { T: num4(m.deadline), v: fx(last.pT, 3), e: fx(1.96 * last.seP, 3) }), S4.pT, true, 3, refName, tm('conv.pTNote')),
+        card('pT', propLine(last.pT, last.n), S4.pT, true, 3, refName, tm('conv.pTNote')),
         card('q', tm('conv.q', { p: Math.round(m.pct * 100), v: fx(last.q, 2) }), S4.q, false, 2, refName, tm('conv.qNote')),
         card('crit', [tm('conv.crit'), ' ', actSel, ` · ${fx(last.crit[iAct], 3)}`], S4.crit, true, 3, 'conv.refExact', tm('conv.critNote')),
       ]);
@@ -336,7 +341,7 @@
       const out = [grid, h('p', { class: 'muted small' }, [tm('conv.axis'), ' · ', toggle])];
       if (convOpen) {
         const rowsC = c.rows.map((r) => h('tr', {}, [h('th', { scope: 'row' }, [big(r.n)]), h('td', { class: 'num' }, [tm('pm', { v: fx(r.mean, 2), e: fx(1.96 * r.se, 2) })]),
-          h('td', { class: 'num' }, [tm('pm', { v: fx(r.pT, 3), e: fx(1.96 * r.seP, 3) })]), h('td', { class: 'num' }, [fx(r.q, 2)]), h('td', { class: 'num' }, [fx(r.crit[iAct], 3)])]));
+          h('td', { class: 'num' }, [propCell(r.pT, r.n)]), h('td', { class: 'num' }, [fx(r.q, 2)]), h('td', { class: 'num' }, [fx(r.crit[iAct], 3)])]));
         out.push(h('div', { class: 'unc-scroll unc-bins', tabindex: '0', role: 'region', 'aria-label': tm('conv.tableLabel'), id: 'm7ConvRows' }, [h('table', { class: 'data unc-table' }, [
           h('thead', {}, [h('tr', {}, [tm('rep.colRuns'), tm('rowMean'), tm('rowP', { T: num4(m.deadline) }), `P${Math.round(m.pct * 100)}`, tm('conv.critOf', { id: c.act })].map((x) => h('th', { scope: 'col' }, [x])))]),
           h('tbody', {}, rowsC)])]));

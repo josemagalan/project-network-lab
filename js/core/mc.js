@@ -313,6 +313,20 @@
     out[out.length - 1] = n;
     return out;
   }
+  // Intervalo al 95 % de una proporción estimada con n réplicas (revisión del libro, cap. 9): el de Wald, p ± z·√(p(1 − p)/n),
+  // si hay al menos 10 casos de cada clase (n·p y n·(1 − p)); si no, el de Wilson, que no se queda en ± 0 cuando el suceso
+  // no ha salido ninguna vez (con 0 de 1 000, de 0 a 0,0038). half es el semiancho de Wald (null con Wilson).
+  function propCI(p, n, z) {
+    const zz = z == null ? 1.96 : z;
+    if (!(n > 0)) return { lo: 0, hi: 1, half: null, method: 'none' };
+    if (n * p >= 10 && n * (1 - p) >= 10) {
+      const e = zz * Math.sqrt(p * (1 - p) / n);
+      return { lo: Math.max(0, p - e), hi: Math.min(1, p + e), half: e, method: 'wald' };
+    }
+    const z2 = zz * zz; const d = 1 + z2 / n; const c = (p + z2 / (2 * n)) / d;
+    const w = (zz / d) * Math.sqrt(Math.max(0, p * (1 - p)) / n + z2 / (4 * n * n));
+    return { lo: Math.max(0, c - w), hi: Math.min(1, c + w), half: null, method: 'wilson' };
+  }
   function convergence(res, model, opts) {
     const o = opts || {};
     const Td = res.durations; const n = Td.length; const k = model.acts.length;
@@ -358,7 +372,7 @@
     return { k, d, es, ef, T: Tk, crit };
   }
 
-  const api = { KINDS, LETTER, PATH_LIMIT, EXACT_LIMIT, distFor, moments, checkDisc, pearson, spearman, ranks, indices, startIndices, stepIndices, resultIndices, exact,
+  const api = { propCI, KINDS, LETTER, PATH_LIMIT, EXACT_LIMIT, distFor, moments, checkDisc, pearson, spearman, ranks, indices, startIndices, stepIndices, resultIndices, exact,
     percentile, deadlineFor, convergence, toJSON, replicaTrace };
   root.PNL = root.PNL || {};
   root.PNL.mc = api;

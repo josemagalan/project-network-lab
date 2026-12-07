@@ -426,10 +426,12 @@
       const cols = [tm('colSim'), tm('colNormal')].concat(ex ? [tm('colExact')] : []);
       const row = (label, cells, cls) => h('tr', { class: cls || '' }, [h('th', { scope: 'row' }, [label])].concat(cells.map((c) => h('td', { class: 'num' }, [c]))));
       const wait = '…';
+      // La probabilidad con su intervalo al 95 %: ± con el de Wald; cerca de 0 o de 1, de … a … con el de Wilson (MC.propCI).
+      const propText = (p, n) => { const ci = MC.propCI(p, n); return ci.method === 'wald' ? tm('pm', { v: fx(p, 3), e: fx(ci.half, 3) }) : tm('pmCI', { v: fx(p, 3), lo: fx(ci.lo, 3), hi: fx(ci.hi, 3) }); };
       const body = [
         row(tm('rowMean'), [r ? tm('pm', { v: fx(r.mean, 2), e: fx(1.96 * r.seMean, 2) }) : wait, fx(m.normal.mu, 2)].concat(ex ? [fx(ex.mean, 2)] : [])),
         row(tm('rowSd'), [r ? fx(r.sd, 2) : wait, fx(m.normal.sd, 2)].concat(ex ? [fx(ex.sd, 2)] : [])),
-        row(tm('rowP', { T: T0 }), [r ? tm('pm', { v: fx(r.pT, 3), e: fx(1.96 * r.seP, 3) }) : wait, r ? fx(r.pN, 3) : wait].concat(ex ? [fx(ex.pT, 3)] : []), 'strong'),
+        row(tm('rowP', { T: T0 }), [r ? propText(r.pT, r.n) : wait, r ? fx(r.pN, 3) : wait].concat(ex ? [fx(ex.pT, 3)] : []), 'strong'),
       ];
       if (r) for (const q of r.q) body.push(row(`P${Math.round(q.p * 100)}${q.chosen ? ` ${tm('chosen')}` : ''}`, [fx(q.sim, 2), fx(q.normal, 2)].concat(ex ? ['—'] : []), q.chosen ? 'sel' : ''));
       const parts = [h('h2', { id: 'm7ResHead' }, [tm('resTitle')]),

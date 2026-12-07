@@ -46,7 +46,7 @@
         ] },
         { head: 'El error del Montecarlo', paras: [
           'Una simulación da estimaciones, no valores exactos. El error de la media baja como s/√n: con 100 veces más réplicas, el intervalo al 95 % (± 1,96·s/√n) es 10 veces más estrecho. En el proyecto informático de seis tareas de Klastorin, con la beta-PERT y la semilla 2026 (las de partida), 100 réplicas dan una duración media de 24,76 ± 0,58 semanas, y 10 000 réplicas, 24,67 ± 0,06: el intervalo es unas 10 veces más estrecho.',
-          'Una probabilidad o una criticidad es una proporción, con un intervalo de ± 1,96·√(p(1 − p)/n): con 10 000 réplicas, como mucho ± 0,0098. Por eso, en el ejemplo discreto, la simulación y la cuenta exacta difieren en la segunda o la tercera cifra decimal.',
+          'Una probabilidad o una criticidad es una proporción, con un intervalo de ± 1,96·√(p(1 − p)/n): con 10 000 réplicas, como mucho ± 0,0098. Por eso, en el ejemplo discreto, la simulación y la cuenta exacta difieren en la segunda o la tercera cifra decimal. Esa fórmula falla cerca de 0 o de 1: si ninguna de 1 000 réplicas se retrasa, daría 0 ± 0. Con menos de 10 casos de una clase, el laboratorio da el intervalo de Wilson (con 0 de 1 000, de 0 a 0,0038); de cabeza, con 0 casos en n réplicas, la probabilidad no pasa de 3/n. Y todos estos intervalos miden el error de la simulación, no el de los supuestos del modelo.',
           'La misma semilla da siempre los mismos números, en la web y en Python; «Otra simulación» elige otra semilla y enseña cuánto cambian. La vista «Convergencia» enseña cómo se estrechan los intervalos al añadir réplicas.',
         ] },
         { head: 'La hipótesis de Schonberger', paras: [
@@ -100,7 +100,7 @@
         ] },
         { head: 'The Monte Carlo error', paras: [
           'A simulation gives estimates, not exact values. The error of the mean falls as s/√n: with 100 times more runs, the 95% interval (± 1.96·s/√n) is 10 times narrower. In Klastorin’s six-task IT project, with the beta-PERT and seed 2026 (the defaults), 100 runs give a mean duration of 24.76 ± 0.58 weeks, and 10,000 runs, 24.67 ± 0.06: the interval is about 10 times narrower.',
-          'A probability or a criticality is a proportion, with an interval of ± 1.96·√(p(1 − p)/n): with 10,000 runs, ± 0.0098 at most. That is why, in the discrete example, the simulation and the exact count differ in the second or third decimal place.',
+          'A probability or a criticality is a proportion, with an interval of ± 1.96·√(p(1 − p)/n): with 10,000 runs, ± 0.0098 at most. That is why, in the discrete example, the simulation and the exact count differ in the second or third decimal place. The formula fails near 0 or 1: if none of 1,000 runs is late, it would give 0 ± 0. With fewer than 10 cases of either kind, the lab gives the Wilson interval (with 0 of 1,000, 0 to 0.0038); as a rule of thumb, with 0 cases in n runs the probability is at most 3/n. And all these intervals measure the error of the simulation, not that of the model’s assumptions.',
           'The same seed always gives the same numbers, on the web and in Python; “Simulate again” picks another seed and shows how much they change. The “Convergence” view shows how the intervals narrow as runs are added.',
         ] },
         { head: 'Schonberger’s hypothesis', paras: [

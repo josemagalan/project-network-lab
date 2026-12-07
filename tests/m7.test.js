@@ -207,7 +207,7 @@ test('convergence: las cuatro series (media, P del plazo, percentil y criticidad
 
 // ---------- Revisión de la F4b (T017, ronda 1): la convergencia y los gráficos de M7 ----------
 
-test('Revisión F4b I-F6: «Convergencia»: las bandas de la media, de P(≤ plazo) y de la criticidad son v ± 1,96·EE en cada punto', () => {
+test('Revisión F4b I-F6 (con Wilson, revisión del cap. 9): «Convergencia»: la banda de la media es v ± 1,96·EE; las de P(≤ plazo) y la criticidad, MC.propCI en cada punto', () => {
   const m = M7.model(st({ ue: 'kd', ua: 'C' }), 'es');
   const res = S.run({ kind: 'project', model: m.sim.model, n: m.sim.n, us: m.sim.us, track: true });
   const cv = M7.convergence(st({ ue: 'kd', ua: 'C' }), m, res);
@@ -215,8 +215,12 @@ test('Revisión F4b I-F6: «Convergencia»: las bandas de la media, de P(≤ pla
   cv.rows.forEach((r, j) => {
     const b = (s, v, se) => { const x = cv.series[s].rows[j]; assert.equal(x.n, r.n); close(x.v, v, 1e-12, s); close(x.lo, v - 1.96 * se, 1e-12, `${s} lo`); close(x.hi, v + 1.96 * se, 1e-12, `${s} hi`); };
     b('mean', r.mean, r.se);
-    b('pT', r.pT, Math.sqrt(r.pT * (1 - r.pT) / r.n));
-    b('crit', r.crit[2], Math.sqrt(r.crit[2] * (1 - r.crit[2]) / r.n));
+    // Las proporciones: Wald con 10 casos de cada clase; si no, Wilson (MC.propCI), dentro de [0, 1].
+    const bp = (s, v) => { const x = cv.series[s].rows[j]; const ci = MC.propCI(v, r.n); assert.equal(x.n, r.n); close(x.v, v, 1e-12, s); close(x.lo, ci.lo, 1e-12, `${s} lo`); close(x.hi, ci.hi, 1e-12, `${s} hi`);
+      assert.ok(x.lo >= 0 && x.hi <= 1, `${s} en [0, 1]`);
+      if (ci.method === 'wald') { close(x.lo, v - 1.96 * Math.sqrt(v * (1 - v) / r.n), 1e-12, `${s} Wald`); } };
+    bp('pT', r.pT);
+    bp('crit', r.crit[2]);
     assert.equal(cv.series.q.rows[j].v, r.q);
   });
   // Las referencias: la cuenta exacta (el ejemplo es discreto).
