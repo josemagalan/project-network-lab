@@ -11283,6 +11283,9 @@ check('F3f T011 AC6 AC7 AC23 · puntos propios y apartados quitados: la rúbrica
   const page = await exOpen('lang=es&ep=times-floats-tcl&lv=easy&dv=r');
   await exDoc(page);
   await page.fill('#exPts-tcl', '3'); await page.press('#exPts-tcl', 'Enter');
+  // Revisión de la CI (7-12-2026): exDoc podía leer el documento de antes si el cambio aún no había marcado «pending»
+  // (falló en la CI de c1ef09d y una de cada tres o cuatro veces en la nube, también sin la F6l): se espera al nuevo.
+  await page.waitForFunction(() => { const s = PNL.examApp.state(); return s.doc && !s.pending && s.doc.points.tcl.pts === 3; }, null, { timeout: 60000 });
   let st = await exDoc(page);
   assert.equal(st.doc.points.tcl.pts, 3);
   let pv = await exPreview(page);
@@ -11293,6 +11296,7 @@ check('F3f T011 AC6 AC7 AC23 · puntos propios y apartados quitados: la rúbrica
   assert.equal(tclItems.reduce((s, x) => s + x, 0), 3);
   // Quitar «Plazo de una probabilidad»: fuera de la rúbrica y del enunciado.
   await page.locator('#exItem-tcl-deadline').uncheck();
+  await page.waitForFunction(() => { const s = PNL.examApp.state(); return s.doc && !s.pending && !('deadline' in s.doc.points.tcl.items); }, null, { timeout: 60000 });
   st = await exDoc(page);
   pv = await exPreview(page);
   assert.equal(pv.h3.some((x) => x.startsWith('Plazo de una probabilidad')), false);
