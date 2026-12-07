@@ -11660,7 +11660,7 @@ check('F3f T013 AC11 · el enlace del alumno abre en el laboratorio el mismo pro
   }
 });
 
-check('F3f T013 AC24 · «Proyecto»: un ejemplo de los apuntes como modelo A, con sus cifras (las de Node) y su nombre; las partes que no permite no se pueden marcar; carga sus archivos solo al elegirlo', async () => {
+check('F3f T013 AC24 · «Proyecto»: un ejemplo del portal como modelo A, con sus cifras (las de Node) y su nombre; las partes que no permite no se pueden marcar; carga sus archivos solo al elegirlo', async () => {
   const page = await exOpen('lang=es&ep=stmt-times-floats-tcl&lv=medium&sd=3&em=2&dv=o');
   await exReady(page);
   const res = () => exRes(page);
@@ -11676,7 +11676,7 @@ check('F3f T013 AC24 · «Proyecto»: un ejemplo de los apuntes como modelo A, c
   for (const p of ['stmt', 'read', 'disc']) assert.equal(await page.locator(`#exPart-${p}`).isDisabled(), true, p);
   for (const p of ['roy', 'pert', 'det', 'times', 'rep']) assert.equal(await page.locator(`#exPart-${p}`).isDisabled(), false, p);
   assert.equal(await page.locator('#exItem-tcl-route').isDisabled(), true, 'sin la otra ruta');
-  assert.match(await page.locator('#exExampleNote').textContent(), /^Con un ejemplo de los apuntes, el modelo A es ese ejemplo/);
+  assert.match(await page.locator('#exExampleNote').textContent(), /^Con un ejemplo del portal, el modelo A es ese ejemplo/);
   const node = exNodeModels('#lang=es&ep=times-floats-tcl&lv=medium&sd=3&em=2&ee=kl');
   const dA = E0.document(node[0], EA0.optsOf(EA0.load('#lang=es&ep=times-floats-tcl&lv=medium&sd=3&em=2&ee=kl', '', 'es').state), EA0.docCtx('es', 'en', { netSvg: NSx, chartSvg: CSx }));
   assert.deepEqual(st.doc.values, JSON.parse(JSON.stringify(dA.values)));
