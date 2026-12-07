@@ -7,7 +7,7 @@
 //   itemPoints(parte, puntos, apartados) → { [apartado]: puntos }: a partes iguales, a 0,25, el resto al primero; suman los
 //     de la parte. Una parte sin apartados: { [parte]: puntos }.
 //   check(opts): opts.points = { [parte]: puntos } (de 0 a 10, de 0,25 en 0,25; la que falta, la propuesta) → error
-//     «points» si no vale; aviso { key: 'pointsSum', params: { sum } } si no suman 10 (se puede imprimir igual).
+//     «points» si no vale; aviso { key: 'pointsSum', params: { sum, scale } } si no suman la escala (se puede imprimir igual).
 //   document(model, opts, ctx) → { ok, meta, student, solution, rubric, values, points, link } | { ok: false, reason }
 //     model: el de project() o models(); ctx = { lang, nota, labels, tr, svg?, chart? } (svg: views/net-svg; chart:
 //     views/chart-svg; sin ellos, el bloque lleva su modelo y svg null). Los textos nuevos llegan con tr('exam.…').
@@ -436,7 +436,7 @@ test('exam-doc · puntos del profesor: se usan, se avisa si no suman 10 y se rec
   const o = opts({ parts: ['times', 'floats'], points: { times: 5, floats: 4 } });
   const c = E.check(o);
   assert.equal(c.ok, true);
-  assert.deepEqual(c.warnings, [{ key: 'pointsSum', params: { sum: 9 } }]);
+  assert.deepEqual(c.warnings, [{ key: 'pointsSum', params: { sum: 9, scale: 10 } }]);   // F6p: con la escala
   const { d } = make(o);
   assert.equal(d.points.times.pts, 5);
   assert.equal(d.points.floats.pts, 4);

@@ -16,8 +16,9 @@
  * - Modelos: el k parte de modelSeed(sd, k) = 1 + ((sd − 1 + k · MODEL_STEP) mod SEED_MAX); si su tabla repite la de un
  *   modelo anterior, sigue buscando. Con un ejemplo citado (EXAMPLES), el modelo A es el ejemplo y los demás, tablas
  *   generadas; las partes que permite cada ejemplo salen de sus datos (partsOf).
- * - Puntos: points (la propuesta: 10 según los apartados que quedan; stmt, minDummy y succ cuentan 1 y roy, pert y det,
- *   2; a 0,25 con el resto a la parte más grande) e itemPoints (los de una parte entre sus apartados, a partes iguales).
+ * - Puntos: points (la propuesta: la escala, 10 por defecto, según los apartados que quedan; stmt, minDummy y succ cuentan 1
+ *   y roy, pert y det, 2; en pasos de la escala, con el resto a la parte más grande) e itemPoints (los de una parte entre
+ *   sus apartados, según su trabajo). F6p: escala 10 (cuartos de punto), 20 (medios) o 100 (enteros): o.scale, SCALES.
  * - document(model, opts, ctx) → { meta, student, solution, rubric, values, points, link }: listas de bloques sin DOM
  *   (marca de parte, apartado de la rúbrica, ejemplo de error consecuente, anexo, enlace, salto, encabezado, párrafo,
  *   cita, tabla con celdas en blanco, dibujo SVG con su modelo y su texto alternativo, recuadro y rejilla). Las cifras
@@ -126,13 +127,16 @@
         if (items.tcl && items.tcl.includes('route')) errors.push({ key: 'exampleRoute' });
       }
     }
-    if (o.points != null) {
-      const bad = typeof o.points !== 'object' || Object.entries(o.points).some(([p, v]) => !PARTS.includes(p) || typeof v !== 'number' || !(v >= 0 && v <= 10) || !Number.isInteger(v * 4));
+    const scale = o.scale == null ? 10 : o.scale;
+    if (!SCALES.includes(scale)) errors.push({ key: 'scale' });
+    else if (o.points != null) {
+      const u = UNITS[scale];
+      const bad = typeof o.points !== 'object' || Object.entries(o.points).some(([p, v]) => !PARTS.includes(p) || typeof v !== 'number' || !(v >= 0 && v <= scale) || !Number.isInteger(Math.round(v * u * 1e6) / 1e6));
       if (bad) errors.push({ key: 'points' });
       else if (parts.length && !errors.length) {
-        const prop = proposal(parts, items);
+        const prop = proposal(parts, items, scale);
         const sum = parts.reduce((t, p) => t + (p in o.points ? o.points[p] : prop[p]), 0);
-        if (Math.abs(sum - 10) > 1e-9) warnings.push({ key: 'pointsSum', params: { sum: Math.round(sum * 100) / 100 } });
+        if (Math.abs(sum - scale) > 1e-9) warnings.push({ key: 'pointsSum', params: { sum: Math.round(sum * 100) / 100, scale } });
       }
     }
     let det = null;
@@ -309,35 +313,38 @@
 
   // ---------- puntos (plan §0; análisis H9) ----------
   const WEIGHT = { stmt: 1, minDummy: 1, succ: 1, roy: 2, pert: 2, det: 2 };
-  const q4 = (x) => Math.round(x * 4) / 4;
+  // F6p: las escalas y cuántos pasos tiene cada punto (sobre 10, cuartos; sobre 20, medios; sobre 100, enteros).
+  const SCALES = [10, 20, 100];
+  const UNITS = { 10: 4, 20: 2, 100: 1 };
   /**
-   * Reparte total entre claves con pesos: cada una a 0,25 (la más cercana) y el resto a la de más peso (la primera si
-   * empatan). Si así alguna quedara por debajo de 0 (pocos puntos entre muchos apartados), por restos mayores en cuartos.
+   * Reparte total entre claves con pesos: cada una al paso más cercano (1/u) y el resto a la de más peso (la primera si
+   * empatan). Si así alguna quedara por debajo de 0 (pocos puntos entre muchos apartados), por restos mayores en pasos.
    */
-  function share(keys, w, total) {
+  function share(keys, w, total, u = 4) {
+    const q = (x) => Math.round(x * u) / u;
     const W = keys.reduce((t, k) => t + w[k], 0);
-    const out = Object.fromEntries(keys.map((k) => [k, W ? q4(total * w[k] / W) : 0]));
-    const rest = Math.round((total - keys.reduce((t, k) => t + out[k], 0)) * 4) / 4;
+    const out = Object.fromEntries(keys.map((k) => [k, W ? q(total * w[k] / W) : 0]));
+    const rest = q(total - keys.reduce((t, k) => t + out[k], 0));
     if (rest && keys.length) {
       const big = keys.reduce((b, k) => (w[k] > w[b] ? k : b), keys[0]);
-      out[big] = Math.round((out[big] + rest) * 4) / 4;
+      out[big] = q(out[big] + rest);
     }
     if (keys.every((k) => out[k] >= 0)) return out;
-    const U = Math.round(total * 4);
+    const U = Math.round(total * u);
     const exact = keys.map((k) => U * w[k] / W);
     const units = exact.map(Math.floor);
     let left = U - units.reduce((t, x) => t + x, 0);
     const order = keys.map((k, i) => i).sort((i, j) => (exact[j] - units[j]) - (exact[i] - units[i]) || w[keys[j]] - w[keys[i]] || i - j);
     for (const i of order) { if (!left) break; units[i]++; left--; }
-    return Object.fromEntries(keys.map((k, i) => [k, units[i] / 4]));
+    return Object.fromEntries(keys.map((k, i) => [k, units[i] / u]));
   }
-  function proposal(parts, items) {
-    return share(parts, Object.fromEntries(parts.map((p) => [p, WEIGHT[p] || (items[p] || []).length])), 10);
+  function proposal(parts, items, scale = 10) {
+    return share(parts, Object.fromEntries(parts.map((p) => [p, WEIGHT[p] || (items[p] || []).length])), scale, UNITS[scale] || 4);
   }
-  /** La propuesta de puntos: 10 repartidos según los apartados que quedan de cada parte. */
+  /** La propuesta de puntos: la escala (10 por defecto) repartida según los apartados que quedan de cada parte. */
   function points(o) {
     const c = check(o);
-    return proposal(c.parts, c.items);
+    return proposal(c.parts, c.items, o.scale == null ? 10 : o.scale);
   }
   // F6a (D2): el trabajo de cada apartado, las columnas (o casillas por fila) que hay que rellenar; 1 si no está aquí.
   const WORK = {
@@ -346,22 +353,22 @@
     tcl: { moments: 2, path: 1, project: 2, prob: 2, deadline: 2, route: 4 },
     lag: { lagTimes: 4, lagFloats: 2, lagCrit: 2, lagCls: 1 },
   };
-  /** Los puntos de una parte repartidos entre sus apartados según su trabajo (WORK), en cuartos de punto, por restos
-   *  mayores. F6a (D2): antes, a partes iguales (el resto, al primero). */
-  function itemPoints(part, pts, items) {
+  /** Los puntos de una parte repartidos entre sus apartados según su trabajo (WORK), en pasos de 1/u (cuartos de punto
+   *  sobre 10), por restos mayores. F6a (D2): antes, a partes iguales (el resto, al primero). */
+  function itemPoints(part, pts, items, u = 4) {
     if (!items || !items.length) return { [part]: pts };
     const W = WORK[part] || {};
     const w = items.map((x) => W[x] || 1);
     const tot = w.reduce((a, b) => a + b, 0);
     // Por restos mayores en cuartos: cada apartado, su parte entera de cuartos; los que sobran, a los de mayor resto (a
     // igualdad, al de más peso y luego al primero).
-    const U = Math.round(pts * 4);
+    const U = Math.round(pts * u);
     const exact = w.map((x) => (U * x) / tot);
     const units = exact.map((x) => Math.floor(x + 1e-9));
     let left = U - units.reduce((a, b) => a + b, 0);
     const order = items.map((x, i) => i).sort((i, j) => (exact[j] - units[j]) - (exact[i] - units[i]) || w[j] - w[i] || i - j);
     for (const i of order) { if (left <= 0) break; units[i]++; left--; }
-    return Object.fromEntries(items.map((x, i) => [x, units[i] / 4]));
+    return Object.fromEntries(items.map((x, i) => [x, units[i] / u]));
   }
 
   // ---------- documentos (plan §0, §3, P2 y P3; análisis H2, H3 y H7) ----------
@@ -493,8 +500,10 @@
     const table = (head, rows) => { const t = { table: { head, rows } }; if (rows.some((r) => r.includes(null))) t.fill = true; return t; };
     const extras = Object.assign({ id: true, normal: true, grid: true, qr: true }, o.extras || {});
     const ptsOf = Object.fromEntries(c.parts.map((p) => [p, p in (o.points || {}) ? o.points[p] : null]));
-    const prop = proposal(c.parts, it);
-    const points = Object.fromEntries(c.parts.map((p) => { const pts = ptsOf[p] == null ? prop[p] : ptsOf[p]; return [p, { pts, items: itemPoints(p, pts, it[p]) }]; }));
+    const scale = o.scale == null ? 10 : o.scale;
+    const U = UNITS[scale] || 4;
+    const prop = proposal(c.parts, it, scale);
+    const points = Object.fromEntries(c.parts.map((p) => { const pts = ptsOf[p] == null ? prop[p] : ptsOf[p]; return [p, { pts, items: itemPoints(p, pts, it[p], U) }]; }));
     const svgBlock = (m, alt, chart) => {
       const svg = chart ? (ctx.chart ? ctx.chart(m) : null) : (ctx.svg ? ctx.svg(m) : null);
       return { svg, model: m, alt, wide: !!svg && widthOf(svg) > WIDE };
@@ -1060,7 +1069,7 @@
       const mPts = points.tcl.items.moments;
       return p === 'tclM'
         ? { part: { s: S.slice(0, mEnd.s), o: O.slice(0, mEnd.o), r: { moments: R.moments }, v: V }, title: tr(tclRestOn ? 'exam.part.tclMoments' : 'exam.part.tcl'), pts: mPts, items: ['moments'], piece: tclRestOn ? 1 : undefined }
-        : { part: { s: S.slice(mEnd.s), o: O.slice(mEnd.o), r: R, v: V }, title: tr('exam.part.tclRest'), pts: Math.round((points.tcl.pts - mPts) * 4) / 4, items: it.tcl.filter((x) => x !== 'moments'), piece: 2 };
+        : { part: { s: S.slice(mEnd.s), o: O.slice(mEnd.o), r: R, v: V }, title: tr('exam.part.tclRest'), pts: Math.round((points.tcl.pts - mPts) * U) / U, items: it.tcl.filter((x) => x !== 'moments'), piece: 2 };
     };
     // Sin más apartados de probabilidad que las medias, la parte entera va delante (no hay resto).
     const tclRestOn = splitT && it.tcl.some((x) => x !== 'moments');
@@ -1159,7 +1168,7 @@
   }
 
   const api = { PARTS, ITEMS, LEVELS, MAX_MODELS, TRIES_EXAM, MODEL_STEP, SEED_MAX, EXAMPLES, STRUCT_ONLY, partsOf, detOwnEx, check, stagesOf,
-    modelSeed, start, step, result, project, models, APP, PAPER_DX, PAPER_MAX, WIDE, GRID, OWN, gridLevel, points, itemPoints, document,
+    modelSeed, start, step, result, project, models, APP, PAPER_DX, PAPER_MAX, WIDE, GRID, OWN, gridLevel, points, itemPoints, document, SCALES, UNITS,
     PAPER_BODY, fitsPaper, paperFit, WORK, DRAWS };
   root.PNL = root.PNL || {};
   root.PNL.exam = api;

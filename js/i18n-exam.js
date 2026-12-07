@@ -26,8 +26,8 @@
       stmtEvents: 'Con «Del enunciado a la tabla» y «Tiempos de los sucesos», cada alumno dibuja y numera la red PERT de su propia tabla: sus sucesos se corrigen con su red, examen a examen.',
       group: { calc: 'Lo determinista', build: 'Construir las redes', det: 'Detective', prob: 'Probabilidad y Montecarlo', lag: 'Precedencias generalizadas' },
       itemsOf: 'Apartados de «{part}»', pointsOf: 'Puntos de «{part}»',
-      total: 'Total: {n} puntos', sumWarn: 'Los puntos suman {n}, no 10. Puedes imprimir igual.', reset: 'Volver a la propuesta',
-      pointsBad: 'Los puntos van de 0 a 10, de 0,25 en 0,25.', empty: 'Marca al menos una parte.',
+      total: 'Total: {n} puntos', sumWarn: 'Los puntos suman {n}, no {scale}. Puedes imprimir igual.', reset: 'Volver a la propuesta',
+      pointsBad: 'Los puntos van de 0 a {max}, en múltiplos de {step}.', scale: 'Escala', scaleOf: 'Sobre {n}', empty: 'Marca al menos una parte.',
       detOwn: 'Con «Del enunciado a la tabla» o con las dos redes que construir, el detective lleva un proyecto aparte.',
       detOwnEx: 'En la red PERT de este ejemplo no caben los errores del detective de este nivel: el detective lleva un proyecto aparte.',
       detOwnTable: 'La red de tu tabla no admite los errores del detective de este nivel: el detective lleva un proyecto aparte.',
@@ -119,7 +119,7 @@
     },
     // T013: los ejemplos citados como proyecto del modelo A (sus títulos de core/examples y core/stochex).
     ex: {
-      ej1: 'Nave almacén (Ejercicio 1)', ej2: 'Ejercicio 2', ej3: 'Ejercicio 3', ej4: 'Proyecto industrial (Ejercicio 4)', ej6: 'Mecánicas del Sureste (Ejercicio 6)', ej7: 'Ejercicio 7',
+      ej1: 'Nave almacén (Ejercicio 1)', ej2: 'Trece actividades sin duraciones (Ejercicio 2)', ej3: 'Catorce actividades sin duraciones (Ejercicio 3)', ej4: 'Proyecto industrial (Ejercicio 4)', ej6: 'Mecánicas del Sureste (Ejercicio 6)', ej7: 'Nueve actividades con duraciones (Ejercicio 7)',
       kl: 'Proyecto informático de 6 tareas (Klastorin)', hl: 'Reliable Construction Co. con tres tiempos (Hillier y Lieberman)', kd: 'Cuatro tareas con tiempos discretos (Klastorin)',
       own: 'tabla del profesor',
     },
@@ -253,8 +253,8 @@
       stmtEvents: 'With “From statement to table” and “Event times”, each student draws and numbers the AOA network of their own table: their events are marked against it, exam by exam.',
       group: { calc: 'Deterministic', build: 'Build the networks', det: 'Detective', prob: 'Probability and Monte Carlo', lag: 'Generalised precedences' },
       itemsOf: 'Items of “{part}”', pointsOf: 'Points for “{part}”',
-      total: 'Total: {n} points', sumWarn: 'The points add up to {n}, not 10. You can still print.', reset: 'Back to the proposal',
-      pointsBad: 'Points go from 0 to 10, in steps of 0.25.', empty: 'Tick at least one part.',
+      total: 'Total: {n} points', sumWarn: 'The points add up to {n}, not {scale}. You can still print.', reset: 'Back to the proposal',
+      pointsBad: 'Points go from 0 to {max}, in multiples of {step}.', scale: 'Scale', scaleOf: 'Out of {n}', empty: 'Tick at least one part.',
       detOwn: 'With “From statement to table” or with both networks to build, the detective uses a separate project.',
       detOwnEx: 'This example’s AOA network has no room for the detective’s mistakes at this level: the detective uses a separate project.',
       detOwnTable: 'Your table’s network has no room for the detective’s mistakes at this level: the detective uses a separate project.',
@@ -346,7 +346,7 @@
     },
     // T013: the cited examples as version A's project (their titles in core/examples and core/stochex).
     ex: {
-      ej1: 'Warehouse (Exercise 1)', ej2: 'Exercise 2', ej3: 'Exercise 3', ej4: 'Industrial project (Exercise 4)', ej6: 'Mecánicas del Sureste (Exercise 6)', ej7: 'Exercise 7',
+      ej1: 'Warehouse (Exercise 1)', ej2: 'Thirteen activities, no durations (Exercise 2)', ej3: 'Fourteen activities, no durations (Exercise 3)', ej4: 'Industrial project (Exercise 4)', ej6: 'Mecánicas del Sureste (Exercise 6)', ej7: 'Nine activities with durations (Exercise 7)',
       kl: '6-task IT project (Klastorin)', hl: 'Reliable Construction Co. with three-point estimates (Hillier & Lieberman)', kd: 'Four tasks with discrete durations (Klastorin)',
       own: 'teacher’s table',
     },

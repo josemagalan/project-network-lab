@@ -68,7 +68,7 @@
     ['p7', 'K precede a M', 'K precedes M', g('K > M')]];
   const ej2 = {
     id: 'ej2', example: 'ej2', structureOnly: true, unit: null, source: src(2),
-    title: { es: 'Ejercicio 2', en: 'Exercise 2' },
+    title: { es: 'Trece actividades sin duraciones (Ejercicio 2)', en: 'Thirteen activities, no durations (Exercise 2)' },
     text: { es: [INTRO.es, ...lineSegs(EJ2_PREC, 'es', '.\n', '.')], en: [INTRO.en, ...lineSegs(EJ2_PREC, 'en', '.\n', '.')] },
     frags: lineFrags(EJ2_PREC), ref: fromExample('ej2'),
   };
@@ -80,7 +80,7 @@
     ['p7', 'I precede a J y K', 'I precedes J and K', g('I > J K')], ['p8', 'J, K y L preceden a N', 'J, K and L precede N', g('J K L > N')]];
   const ej3 = {
     id: 'ej3', example: 'ej3', structureOnly: true, unit: null, source: src(3),
-    title: { es: 'Ejercicio 3', en: 'Exercise 3' },
+    title: { es: 'Catorce actividades sin duraciones (Ejercicio 3)', en: 'Fourteen activities, no durations (Exercise 3)' },
     text: { es: [INTRO.es, ...lineSegs(EJ3_PREC, 'es', '.\n', '.')], en: [INTRO.en, ...lineSegs(EJ3_PREC, 'en', '.\n', '.')] },
     frags: lineFrags(EJ3_PREC), ref: fromExample('ej3'),
   };
@@ -133,7 +133,7 @@
     ['p3', 'E < G, H, I', 'E < G, H, I', g('E > G H I')], ['p4', 'C, D, H < J', 'C, D, H < J', g('C D H > J')]];
   const ej7 = {
     id: 'ej7', example: 'ej7', structureOnly: false, unit: DAYS, source: src(7),
-    title: { es: 'Ejercicio 7', en: 'Exercise 7' },
+    title: { es: 'Nueve actividades con duraciones (Ejercicio 7)', en: 'Nine activities with durations (Exercise 7)' },
     text: {
       es: ['Construir el grafo y determinar el camino crítico y la duración del proyecto cuyas actividades, duraciones e interrelaciones se expresan en la tabla.\n\nDuraciones: ',
         ...durSegs(EJ7_D), '.\nPrecedencias: ', ...lineSegs(EJ7_PREC, 'es', '; ', '.\n\n'),

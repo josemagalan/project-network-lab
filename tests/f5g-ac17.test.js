@@ -23,6 +23,7 @@ const CS = require('../js/views/chart-svg.js');
   // F6f: renovado el archivo; cambian solo los datos internos de la traza y de la solución que van dentro de los documentos (colocar en
   // dos pasos, ejemplos, preguntas y errores típicos de las holguras, rawIF y traps); sin ellos sale la de antes (comprobado).
 // F6g: renovado; cambian los nombres de las ficticias con una actividad F (f1, f2…); con ellos en minúscula, el de antes (comprobado).
+// F6o: renovado; cambian las 12 claves de los ejemplos 2, 3 y 7 (sus nombres nuevos); con los nombres de antes, las de antes (comprobado).
 const WANT = require(path.join(__dirname, 'fixtures', 'f5g-ac17-huella.json'));
 
 test('F5g AC17 · los documentos de los ejemplos y de las tablas generadas son los de antes de la F5g (huella de cb4980e)', () => {

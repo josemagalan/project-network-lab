@@ -35,13 +35,13 @@
   const EO = isNode ? require('./core/examown.js') : root.PNL.examown;
 
   // ---------- estado del enlace (§3) ----------
-  const KEYS = ['lang', 'nota', 'ep', 'lv', 'sd', 'em', 'eq', 'pt', 'ee', 'et', 'ed', 'ea', 'eh', 'pp', 'dv', 'mi'];
+  const KEYS = ['lang', 'nota', 'ep', 'lv', 'sd', 'em', 'eq', 'es', 'pt', 'ee', 'et', 'ed', 'ea', 'eh', 'pp', 'dv', 'mi'];   // F6p: es, la escala
   const HEAD_FIELDS = ['subject', 'call', 'date', 'duration', 'instructions'];
   const HEADER_MAX = 600;
   const EXTRAS = 'ingq';
   // F6a (D1): ea por defecto sin «q» (el enlace y el QR del enunciado, desmarcados).
   const DEFAULTS = {
-    lang: 'es', nota: 'en', ep: ['times', 'floats'], lv: 'medium', sd: 1, em: 1, eq: [], pt: {}, ee: '', et: null, ed: 'aon', ea: 'ing',
+    lang: 'es', nota: 'en', ep: ['times', 'floats'], lv: 'medium', sd: 1, em: 1, eq: [], es: 10, pt: {}, ee: '', et: null, ed: 'aon', ea: 'ing',
     eh: { subject: '', call: '', date: '', duration: '', instructions: '' }, pp: 'a4', dv: 's', mi: 0,
   };
   /** Los grupos de la tabla de partes (tablero 107). */
@@ -62,7 +62,8 @@
   /** Sin sustitutos sueltos, que encodeURIComponent no admite (por si llegan de otro sitio que la cabecera). */
   const wellFormed = (v) => String(v).replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '\uFFFD');
   const allItems = () => E.PARTS.flatMap((p) => (E.ITEMS[p] || []).map((x) => `${p}.${x}`));
-  const ptsOk = (x) => /^\d{1,2}(\.\d{1,2})?$/.test(x) && Number(x) <= 10 && Number.isInteger(Number(x) * 4);
+  // F6p: los puntos de una parte, en pasos de la escala (sobre 10, cuartos; sobre 20, medios; sobre 100, enteros).
+  const ptsOk = (x, scale = 10) => /^\d{1,3}(\.\d{1,2})?$/.test(x) && Number(x) <= scale && Number.isInteger(Number(x) * E.UNITS[scale]);
   const intIn = (x, lo, hi) => (/^\d+$/.test(x) && Number(x) >= lo && Number(x) <= hi ? Number(x) : undefined);
   /** Cada clave: su valor a partir del texto del «#», o undefined si no vale. */
   const PARSE = {
@@ -82,11 +83,13 @@
       // Ninguna parte se queda sin apartados (la página no deja quitar el último; un enlace tampoco; I-F6).
       return bareParts(xs).length ? undefined : ok.filter((x) => xs.includes(x));
     },
-    pt: (v) => {
+    es: (v) => (E.SCALES.map(String).includes(v) ? Number(v) : undefined),
+    // Con la escala del enlace (decode lee pt al final; sin escala, 10).
+    pt: (v, s) => {
       const out = {};
       for (const kv of v ? v.split('-') : []) {
         const [p, x] = kv.split(':');
-        if (!E.PARTS.includes(p) || x == null || !ptsOk(x)) return undefined;
+        if (!E.PARTS.includes(p) || x == null || !ptsOk(x, (s && s.es) || 10)) return undefined;
         out[p] = Number(x);
       }
       return Object.fromEntries(E.PARTS.filter((p) => p in out).map((p) => [p, out[p]]));
@@ -112,7 +115,7 @@
   /** El estado del «#» (sin idioma si no lo trae) y si había algo que no valía. */
   function decode(hash) {
     const s = clone(DEFAULTS); s.lang = null;
-    let warning;
+    let warning; let ptRaw;
     for (const pair of String(hash || '').replace(/^#/, '').split('&')) {
       if (!pair) continue;
       const i = pair.indexOf('=');
@@ -120,9 +123,14 @@
       const raw = i < 0 ? null : pair.slice(i + 1);
       if (!KEYS.includes(k) || raw == null) { warning = true; continue; }
       const v = k === 'eh' || k === 'et' ? raw : dec(raw);
+      if (k === 'pt') { ptRaw = v; continue; }   // F6p: los puntos, al final, con la escala del enlace
       const r = v == null ? undefined : PARSE[k](v);
       if (r === undefined) { warning = true; s[k] = k === 'lang' ? null : clone(DEFAULTS[k]); continue; }
       s[k] = r;
+    }
+    if (ptRaw !== undefined) {
+      const r = ptRaw == null ? undefined : PARSE.pt(ptRaw, s);
+      if (r === undefined) warning = true; else s.pt = r;
     }
     if (s.mi >= s.em) { if (s.mi) warning = true; s.mi = 0; }
     return { state: s, warning };
@@ -166,6 +174,7 @@
     if (s.sd !== DEFAULTS.sd || (o && o.seed)) out.push(`sd=${s.sd}`);
     if (s.em !== DEFAULTS.em) out.push(`em=${s.em}`);
     if (s.eq.length) out.push(`eq=${s.eq.join('-')}`);
+    if (s.es !== DEFAULTS.es) out.push(`es=${s.es}`);
     const pt = E.PARTS.filter((p) => p in s.pt);
     if (pt.length) out.push(`pt=${pt.map((p) => `${p}:${s.pt[p]}`).join('-')}`);
     if (s.ee) out.push(`ee=${s.ee}`);
@@ -197,7 +206,7 @@
     }
     const pts = s.ep.filter((p) => p in s.pt);
     const o = {
-      parts: s.ep.slice(), items, level: s.lv, seed: s.sd, models: s.em,
+      parts: s.ep.slice(), items, level: s.lv, seed: s.sd, models: s.em, scale: s.es,
       points: pts.length ? Object.fromEntries(pts.map((p) => [p, s.pt[p]])) : null,
       example: s.ee || null, det: s.ed, paper: s.pp, header: Object.assign({}, s.eh),
       extras: { id: s.ea.includes('i'), normal: s.ea.includes('n'), grid: s.ea.includes('g'), qr: s.ea.includes('q') },
@@ -445,7 +454,7 @@
       const pts = on ? h('input', { type: 'text', inputmode: 'decimal', id: `exPts-${p}`, class: 'xm-pts-in', size: 4, value: num(value), 'aria-label': t('exam.page.pointsOf', { part: name }),
         onchange: (e) => {
           const x = String(e.target.value).trim().replace(',', '.');
-          if (!ptsOk(x)) { announce(t('exam.page.pointsBad')); renderLater(); return; }
+          if (!ptsOk(x, state.es)) { announce(t('exam.page.pointsBad', { max: state.es, step: num(1 / E.UNITS[state.es]) })); renderLater(); return; }
           set({ pt: Object.assign({}, state.pt, { [p]: Number(x) }) }, { left: true });
         } }) : null;
       return h('div', { class: on ? 'xm-prow on' : 'xm-prow' }, [
@@ -475,6 +484,8 @@
         h('label', { class: 'xm-field' }, [t('exam.page.seed'), h('input', { type: 'number', id: 'exSeed', min: 1, max: E.SEED_MAX, step: 1, inputmode: 'numeric', value: String(state.sd),
           onchange: (e) => { const v = intIn(String(e.target.value).trim(), 1, E.SEED_MAX); if (v === undefined) { renderLater(); return; } set({ sd: v }, { left: true }); } })]),
         select('exModels', t('exam.page.models'), Array.from({ length: E.MAX_MODELS }, (_, i) => [i + 1, String(i + 1)]), state.em, (v) => set({ em: Number(v) })),
+        // F6p: la escala de la nota; al cambiarla, los puntos propios vuelven a la propuesta.
+        select('exScale', t('exam.page.scale'), E.SCALES.map((x) => [x, t('exam.page.scaleOf', { n: x })]), state.es, (v) => set({ es: Number(v), pt: {} })),
         project,
       ]);
       const groups = GROUPS.map((g) => h('div', { class: 'xm-group' }, [h('p', { class: 'xm-group-name' }, [t(`exam.page.group.${g.id}`)]), ...g.parts.map((p) => partRow(p, c, prop, why))]));
@@ -482,8 +493,8 @@
       if (!state.ep.length) total = h('p', { class: 'xm-warn', role: 'status' }, [t('exam.page.empty')]);
       else {
         const w = c.warnings.find((x) => x.key === 'pointsSum');
-        total = w ? h('p', { class: 'xm-warn', role: 'status' }, [t('exam.page.sumWarn', { n: num(w.params.sum) })])
-          : h('p', { class: 'xm-total', role: 'status' }, [t('exam.page.total', { n: 10 })]);
+        total = w ? h('p', { class: 'xm-warn', role: 'status' }, [t('exam.page.sumWarn', { n: num(w.params.sum), scale: state.es })])
+          : h('p', { class: 'xm-total', role: 'status' }, [t('exam.page.total', { n: state.es })]);
       }
       const reset = h('button', { type: 'button', id: 'exReset', class: 'ghost', disabled: !Object.keys(state.pt).length, onclick: () => set({ pt: {} }) }, [t('exam.page.reset')]);
       const parts = h('fieldset', { class: 'xm-parts' }, [h('legend', {}, [t('exam.page.parts')]), h('p', { class: 'xm-hint' }, [t('exam.page.partsHint')]), ...groups,
@@ -686,7 +697,7 @@
     }
     /** El documento k (en caché por modelo, idioma, notación, puntos, extras y apartados). */
     function docOf(k, o) {
-      const dk = JSON.stringify([search.key, k, state.lang, state.nota, o.points, o.extras, E.check(o).items]);
+      const dk = JSON.stringify([search.key, k, state.lang, state.nota, o.scale, o.points, o.extras, E.check(o).items]);   // F6p: con la escala
       let d = docs.get(dk);
       if (!d) { d = E.document(search.models[k], o, docCtx(state.lang, state.nota, root.PNL)); docs.set(dk, d); }
       return d;

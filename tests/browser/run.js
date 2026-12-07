@@ -10977,7 +10977,7 @@ check('F3f T010 AC9 · cada control escribe su clave en el «#»; al recargar se
   assert.equal((await exChecked(page)).sum, 'Total: 10 puntos');
   // Unos puntos que no valen no se aceptan: se avisa y se vuelve al valor de antes.
   await page.fill('#exPts-times', '3,3'); await page.press('#exPts-times', 'Enter');
-  await page.waitForFunction(() => document.getElementById('live').textContent === 'Los puntos van de 0 a 10, de 0,25 en 0,25.');
+  await page.waitForFunction(() => document.getElementById('live').textContent === 'Los puntos van de 0 a 10, en múltiplos de 0,25.');   // F6p: con la escala
   assert.doesNotMatch(await page.evaluate(() => location.hash), /pt=/);
   // Con menos modelos, el modelo a la vista vuelve al A.
   await page.selectOption('#exModels', '2');
@@ -10987,6 +10987,24 @@ check('F3f T010 AC9 · cada control escribe su clave en el «#»; al recargar se
   await page.waitForFunction(() => document.documentElement.lang === 'en' && document.querySelector('header h1').textContent === 'Printable exam');
   assert.equal(await page.evaluate(() => window.exMark), 1);
   assert.deepEqual((await exChecked(page)).parts, ['roy', 'det']);
+  await close(page);
+});
+
+check('F6p · la escala: sobre 20, medios puntos; sobre 100, enteros; al cambiarla, los puntos vuelven a la propuesta y el enlace lleva es', async () => {
+  const page = await exOpen('lang=es&ep=times-floats-roy-tcl');
+  await page.fill('#exPts-tcl', '3'); await page.press('#exPts-tcl', 'Enter');
+  assert.match(await page.evaluate(() => location.hash), /pt=tcl:3/);
+  await page.selectOption('#exScale', '20');
+  await page.waitForFunction(() => /&es=20/.test(location.hash) && !/pt=/.test(location.hash));
+  assert.deepEqual((await exChecked(page)).pts, { roy: '3,5', times: '3,5', floats: '5', tcl: '8' });
+  assert.equal((await exChecked(page)).sum, 'Total: 20 puntos');
+  await page.fill('#exPts-times', '3,25'); await page.press('#exPts-times', 'Enter');
+  await page.waitForFunction(() => document.getElementById('live').textContent === 'Los puntos van de 0 a 20, en múltiplos de 0,5.');
+  await page.selectOption('#exScale', '100');
+  await page.waitForFunction(() => /&es=100/.test(location.hash));
+  assert.equal((await exChecked(page)).sum, 'Total: 100 puntos');
+  await page.reload(); await exWait(page);
+  assert.equal(await page.locator('#exScale').inputValue(), '100');
   await close(page);
 });
 
@@ -11167,9 +11185,9 @@ check('F3f T010 · teclado: Tab llega a los controles en orden; las pestañas de
   const k = await exOpen('lang=es');
   const order = [];
   // T013: el proyecto, detrás de los modelos.
-  for (let i = 0; i < 11; i++) { await k.keyboard.press('Tab'); order.push(await k.evaluate(() => document.activeElement.id || document.activeElement.className)); }
-  // F6n: el enlace al cap. 18 del libro, detrás de la entrada.
-  assert.deepEqual(order, ['skip', 'selLang', 'selNota', 'backLink', 'exBookLink', 'exLevel', 'exSeed', 'exModels', 'exProject', 'exPart-stmt', 'exPart-times']);
+  for (let i = 0; i < 12; i++) { await k.keyboard.press('Tab'); order.push(await k.evaluate(() => document.activeElement.id || document.activeElement.className)); }
+  // F6n: el enlace al cap. 18 del libro, detrás de la entrada. F6p: la escala, detrás de los modelos.
+  assert.deepEqual(order, ['skip', 'selLang', 'selNota', 'backLink', 'exBookLink', 'exLevel', 'exSeed', 'exModels', 'exScale', 'exProject', 'exPart-stmt', 'exPart-times']);
   // Una casilla cambiada con el teclado conserva el foco tras rehacer la página.
   await k.keyboard.press('Space');
   assert.equal(await k.evaluate(() => document.activeElement.id), 'exPart-times');
@@ -11691,7 +11709,7 @@ check('F3f T013 AC24 · «Proyecto»: un ejemplo del portal como modelo A, con s
   await exReady(page);
   const res = () => exRes(page);
   assert.equal((await res()).some((r) => /examples\.js|stochex\.js|statements\.js/.test(r)), false, 'sin los ejemplos al abrir');
-  assert.deepEqual(await page.locator('#exProject option').allTextContents(), ['Tabla generada con la semilla', 'Nave almacén (Ejercicio 1)', 'Ejercicio 2', 'Ejercicio 3', 'Proyecto industrial (Ejercicio 4)', 'Mecánicas del Sureste (Ejercicio 6)', 'Ejercicio 7',
+  assert.deepEqual(await page.locator('#exProject option').allTextContents(), ['Tabla generada con la semilla', 'Nave almacén (Ejercicio 1)', 'Trece actividades sin duraciones (Ejercicio 2)', 'Catorce actividades sin duraciones (Ejercicio 3)', 'Proyecto industrial (Ejercicio 4)', 'Mecánicas del Sureste (Ejercicio 6)', 'Nueve actividades con duraciones (Ejercicio 7)',
     'Proyecto informático de 6 tareas (Klastorin)', 'Reliable Construction Co. con tres tiempos (Hillier y Lieberman)', 'Cuatro tareas con tiempos discretos (Klastorin)', 'Tabla propia']);
   await page.selectOption('#exProject', 'kl');
   await page.waitForFunction(() => PNL.examApp.state().state.ee === 'kl' && PNL.examApp.state().doc && PNL.examApp.state().doc.meta.example === 'kl', null, { timeout: 60000 });

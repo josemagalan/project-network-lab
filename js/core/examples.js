@@ -145,7 +145,7 @@
     },
     {
       id: 'ej7',
-      title: { es: 'Ejercicio 7', en: 'Exercise 7' },
+      title: { es: 'Nueve actividades con duraciones (Ejercicio 7)', en: 'Nine activities with durations (Exercise 7)' },
       source: { es: 'J. M. Galán, Gestión de Proyectos (UBU), hoja de ejercicios del Tema 6, ejercicio 7, y su solución en «Ejercicios CPM PERT»',
                 en: 'J. M. Galán, Project Management (University of Burgos), Unit 6 exercise sheet, exercise 7, and its solution in «Ejercicios CPM PERT»' },
       unit: { es: 'días', en: 'days' },
@@ -194,7 +194,7 @@
     {
       id: 'ej2',
       structureOnly: true,
-      title: { es: 'Ejercicio 2', en: 'Exercise 2' },
+      title: { es: 'Trece actividades sin duraciones (Ejercicio 2)', en: 'Thirteen activities, no durations (Exercise 2)' },
       source: { es: 'J. M. Galán, Gestión de Proyectos (UBU), hoja de ejercicios del Tema 6, ejercicio 2, y su solución en «Ejercicios CPM PERT»',
                 en: 'J. M. Galán, Project Management (University of Burgos), Unit 6 exercise sheet, exercise 2, and its solution in «Ejercicios CPM PERT»' },
       unit: { es: '—', en: '—' },
@@ -215,7 +215,7 @@
     {
       id: 'ej3',
       structureOnly: true,
-      title: { es: 'Ejercicio 3', en: 'Exercise 3' },
+      title: { es: 'Catorce actividades sin duraciones (Ejercicio 3)', en: 'Fourteen activities, no durations (Exercise 3)' },
       source: { es: 'J. M. Galán, Gestión de Proyectos (UBU), hoja de ejercicios del Tema 6, ejercicio 3, y su solución en «Ejercicios CPM PERT»',
                 en: 'J. M. Galán, Project Management (University of Burgos), Unit 6 exercise sheet, exercise 3, and its solution in «Ejercicios CPM PERT»' },
       unit: { es: '—', en: '—' },
