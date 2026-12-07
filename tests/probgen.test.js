@@ -294,7 +294,7 @@ test('TCL: la semilla pasada la última vuelve a 1 y la usada queda en el rango 
   assert.equal(r.ex.sdUsed, PG.seedAt(SEED_MAX, r.info.tries - 1));
 });
 
-test('TCL: solve da el cálculo de examen de core/tcl (medias, camino, μ, σ², z y P de tabla y exactas, plazo y la otra ruta)', () => {
+test('TCL: solve da el cálculo del PERT de core/tcl (medias, camino, μ, σ², z y P de tabla y exactas, plazo y la otra ruta)', () => {
   for (const level of LEVELS) {
     for (const r of sweep(level).route.slice(0, 50)) {
       const { ex } = r;

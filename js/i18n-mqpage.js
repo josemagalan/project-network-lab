@@ -58,7 +58,7 @@
         immPred: 'La tabla con 1, 2 o 3 precedencias redundantes añadidas; se marcan las inmediatas (marcar una redundante resta).',
         detective: 'Una red con un error, como imagen y como tabla; opción múltiple.',
       },
-      labNote: 'Las etapas 7 a 10 piden trabajar en el laboratorio: la misma tabla se puede abrir en M2 y ver allí la red. Sirven para practicar o para un examen en el aula; en uno a distancia, son menos seguras.',
+      labNote: 'La etapa 7 pide trabajar en el laboratorio (enlaza «Construir el PERT»), y las 8 a 10 se resuelven abriendo la misma tabla en M2 o en el taller. Sirven para practicar o para un examen en el aula; en uno a distancia, son menos seguras.',
     },
   };
   const en = {
@@ -107,7 +107,7 @@
         immPred: 'The table with 1, 2 or 3 redundant precedences added; students tick the immediate ones (ticking a redundant one subtracts).',
         detective: 'A network with one error, as an image and as a table; multiple choice.',
       },
-      labNote: 'Stages 7 to 10 ask students to work in the lab: the same table can be opened in M2 to see the network there. They are good for practice or for an exam in the classroom; in a remote exam they are less secure.',
+      labNote: 'Stage 7 asks students to work in the lab (it links to “Build the AOA”), and stages 8 to 10 can be solved by opening the same table in M2 or in the workshop. They are good for practice or for an exam in the classroom; in a remote exam they are less secure.',
     },
   };
   // F3e (T016; plan P2 y P7; tableros 100, 101 y 105): la página del exportador con las etapas 11 a 17 y las series.

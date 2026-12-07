@@ -193,7 +193,7 @@
         s.v = 'unc';
         const V = U.UNC;
         if (['m5', 'm6', 'm7'].includes(action.um)) s.um = action.um;
-        if (['mec', 'kl', 'hl', 'tr', 'pa'].includes(action.ue) || V.M7_ONLY.includes(action.ue) || (action.ue === 'own' && s.ut)) s.ue = action.ue;
+        if (['mec', 'elec', 'kl', 'hl', 'tr', 'pa'].includes(action.ue) || V.M7_ONLY.includes(action.ue) || (action.ue === 'own' && s.ut)) s.ue = action.ue;
         if (s.um === 'm5' && V.M6_ONLY.includes(s.ue)) s.ue = 'mec';
         if (s.um !== 'm7' && V.M7_ONLY.includes(s.ue)) s.ue = 'mec';   // F4b: los ejemplos discretos, solo en M7
         if (s.um === 'm7' && V.M6_ONLY.includes(s.ue)) s.ue = 'mec';

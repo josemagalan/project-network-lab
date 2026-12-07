@@ -27,7 +27,7 @@
         noscript: 'Esta herramienta necesita JavaScript para funcionar.', skip: 'Saltar al contenido',
         urlWarning: 'El enlace estaba incompleto o dañado: se ha abierto lo que se ha podido recuperar.',
         structureOnlyWarning: 'Este ejemplo solo tiene precedencias, sin duraciones: se abre en la red PERT, donde se recorre su construcción.',
-        footer: 'Código con licencia MIT · contenido docente CC BY 4.0 · Universidad de Burgos',
+        footer: 'Código con licencia MIT · contenido docente CC BY 4.0 · Universidad de Burgos, Universidad de Salamanca y Universidad Politécnica de Madrid',
         // F6b (D8): el pie del laboratorio lleva a las herramientas del profesorado.
         footerTeach: 'Para el profesorado', footerMoodle: 'bancos de Moodle', footerExam: 'examen imprimible',
       },
@@ -71,7 +71,7 @@
         noscript: 'This tool needs JavaScript to work.', skip: 'Skip to content',
         urlWarning: 'The link was incomplete or damaged: what could be recovered has been opened.',
         structureOnlyWarning: 'This example only has precedences, no durations: it opens in the activity-on-arrow network, where you can follow its construction.',
-        footer: 'Code under the MIT licence · teaching content CC BY 4.0 · University of Burgos',
+        footer: 'Code under the MIT licence · teaching content CC BY 4.0 · University of Burgos, University of Salamanca and Universidad Politécnica de Madrid',
         footerTeach: 'For teachers', footerMoodle: 'Moodle question banks', footerExam: 'printable exam',
       },
       ctl: {

@@ -25,7 +25,7 @@
   const M6_READY = true;
   // F4b (T013): M7 publicado (oculto en T010–T012; con um=m7 en el enlace sí se veía su botón).
   const M7_READY = true;
-  const SECTION_EXAMPLES = { m5: ['mec', 'kl', 'hl'], m6: ['mec', 'kl', 'hl', 'tr', 'pa'], m7: ['mec', 'kl', 'hl', 'kd', 'wa', 'wb', 'wc', 'wd'] };
+  const SECTION_EXAMPLES = { m5: ['mec', 'elec', 'kl', 'hl'], m6: ['mec', 'elec', 'kl', 'hl', 'tr', 'pa'], m7: ['mec', 'elec', 'kl', 'hl', 'kd', 'wa', 'wb', 'wc', 'wd'] };
   const FIELDS = ['a', 'm', 'b'];
   // Notación (decisión del autor en clarify): a, m, b con μ y σ² / to, tm, tp con te y σ², como en los apuntes.
   const LABELS = { en: { a: 'a', m: 'm', b: 'b', mean: 'tₑ', var: 'σ²' }, es: { a: 'tₒ', m: 'tₘ', b: 'tₚ', mean: 'tₑ', var: 'σ²' } };
@@ -60,7 +60,7 @@
   /**
    * Comprueba la tabla: a, m y b de cada fila (falta, no es un número, a > m, m > b) y la estructura con core/project
    * (identificadores, precedencias desconocidas, ciclos). Sin errores, da el modelo de core/tcl (actividades con su
-   * beta-PERT) y el proyecto con las medias de examen como duraciones.
+   * beta-PERT) y el proyecto con las medias del PERT como duraciones.
    */
   function validate(src) {
     if (src.m6only) {
@@ -157,7 +157,7 @@
   const SLIDERS = { n: { lo: 1, hi: 8, step: 1 }, s: { lo: 0, hi: 6, step: 0.5 }, k: { lo: 1, hi: 30, step: 1 }, w: { lo: 0, hi: 1, step: 0.05 }, r: { lo: 0, hi: 0.95, step: 0.05 } };
   const SEED_DEFAULT = 2026;   // sin «us» en el enlace, la misma simulación (reproducible); «Otra simulación» la cambia
   const BINS = 40;
-  const TIES_SHOWN = 5;   // con más de 50 caminos críticos, los que se nombran en el primer paso del cálculo de examen
+  const TIES_SHOWN = 5;   // con más de 50 caminos críticos, los que se nombran en el primer paso del cálculo del PERT
   const PATHS_SHOWN = 8;  // los caminos del proyecto entero que se listan (los de más media)
   const ukOf = (state) => Object.assign({}, UK_DEFAULT, state.uk || {});
   const seedOf = (state) => (Number.isInteger(state.us) ? state.us : SEED_DEFAULT);
@@ -171,7 +171,7 @@
     return m.exam ? Math.ceil(m.exam.mu + m.exam.sd) : 0;
   }
 
-  /** El cálculo de examen de M6: plazo → P o, con «up», probabilidad → plazo. */
+  /** El cálculo del PERT de M6: plazo → P o, con «up», probabilidad → plazo. */
   function examOf(state, m) {
     if (!m.model) return null;
     const inverse = typeof state.up === 'number';
@@ -186,7 +186,7 @@
 
   /**
    * Lo que se simula en un caso de M6 (sin DOM; la vista lo corre a trozos y las pruebas, de una vez en Node):
-   * { key, kind, model, n, us, normal: { mu, var }, deadline, exact?, info }. null en el cálculo de examen o sin tabla.
+   * { key, kind, model, n, us, normal: { mu, var }, deadline, exact?, info }. null en el cálculo del PERT o sin tabla.
    */
   function simSpec(state, m) {
     const ux = state.ux; const us = seedOf(state); const n = S.DEFAULT_N;
@@ -222,8 +222,8 @@
   // ---------- Paso a paso con predicción (T011) ----------
 
   /**
-   * Los pasos que recorre el reproductor de app con «uw» (P10): en M5, la media y la varianza de examen de cada
-   * actividad, en el orden de la tabla; en M6, el cálculo de examen (core/tcl.trace). Cada valor va en «reveals», con
+   * Los pasos que recorre el reproductor de app con «uw» (P10): en M5, la media y la varianza del PERT de cada
+   * actividad, en el orden de la tabla; en M6, el cálculo del PERT (core/tcl.trace). Cada valor va en «reveals», con
    * su actividad (en M6, «P», el camino), para la predicción de siempre (predict.check), y la alternativa de tabla en «alt».
    * Sin «uw», sin tabla o en un caso simulado de M6: null.
    */
@@ -323,7 +323,7 @@
       if (m.m7) rows.push(...m7v().rows());
       return h('div', { class: 'card unc-bar' }, rows);
     }
-    // «Paso a paso» (T011): en M5 y en el cálculo de examen de M6, con la casilla de la predicción.
+    // «Paso a paso» (T011): en M5 y en el cálculo del PERT de M6, con la casilla de la predicción.
     function walkControls() {
       const s = state();
       if (!m || !m.model || s.um === 'm7' || (s.um === 'm6' && s.ux !== 'exam')) return [];
@@ -403,7 +403,7 @@
         return r;
       });
     }
-    // μ y σ² de examen de una fila de la tabla propia (T015); «—» mientras haya errores o si la fila no tiene actividad.
+    // μ y σ² del PERT de una fila de la tabla propia (T015); «—» mientras haya errores o si la fila no tiene actividad.
     function ownStat(r, k) {
       const a = m.model && !m.issues.length ? m.acts.find((x) => x.id === idOf(r.id)) : null;
       return a ? num(a[k]) : '—';

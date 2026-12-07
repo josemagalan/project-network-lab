@@ -2,7 +2,7 @@
  * core/tcl — el TCL aplicado al camino crítico y sus trampas (spec f4a-tres-tiempos-tcl; plan §0, §3 y P7).
  * model = { acts: [{ id, name?, preds: [ids], dist }] }, con dist como en core/sim: { kind: 'pert' | 'classic' | 'tri',
  * a, m, b }, { kind: 'normal', mu, var } o { kind: 'fixed', d }.
- * - exam(model, { deadline } | { prob }): el cálculo de examen. Media y varianza de cada actividad con las fórmulas de
+ * - exam(model, { deadline } | { prob }): el cálculo del PERT. Media y varianza de cada actividad con las fórmulas de
  *   examen (threept.exam; las normales, con su μ y σ²), camino crítico de las medias (core/cpm) y, si hay varios, el
  *   de mayor σ² (con la misma, el primero en orden natural de los ids); μ y σ² del camino; z y P «de tabla» (z a
  *   dos decimales) y exacta; o, al revés, el plazo para una probabilidad. Con σ² = 0, P es 0 o 1 (degenerate).

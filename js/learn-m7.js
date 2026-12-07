@@ -41,7 +41,7 @@
           'Una actividad crítica cuenta 1 en esa réplica; una con mucha holgura, casi 0. El factor T/E(T) da más peso a las réplicas en que el proyecto se alarga. En el ejemplo discreto de Klastorin, A, B, C y D tienen significación 0,603, 0,743, 0,817 y 0,790.',
         ] },
         { head: 'Las distribuciones', paras: [
-          'Todas salen de a, m y b. La beta-PERT, la beta clásica y la triangular son las de M5. La uniforme va de a a b y no usa m. La normal truncada en 0 y la lognormal tienen la media (a + 4m + b)/6 y la varianza ((b − a)/6)² de las fórmulas de examen; la truncada se aparta un poco si σ es grande frente a la media, porque pierde los valores negativos. La discreta empieza con a, m y b con probabilidades 1/6, 4/6 y 1/6, y se puede editar.',
+          'Todas salen de a, m y b. La beta-PERT, la beta clásica y la triangular son las de M5. La uniforme va de a a b y no usa m. La normal truncada en 0 y la lognormal tienen la media (a + 4m + b)/6 y la varianza ((b − a)/6)² de las fórmulas del PERT; la truncada se aparta un poco si σ es grande frente a la media, porque pierde los valores negativos. La discreta empieza con a, m y b con probabilidades 1/6, 4/6 y 1/6, y se puede editar.',
           'Con los mismos a, m y b, la uniforme tiene más varianza que la triangular, y la triangular, más que la beta-PERT. La lognormal tiene la cola larga a la derecha: sirve para actividades que casi nunca se adelantan, pero a veces se retrasan mucho.',
         ] },
         { head: 'El error del Montecarlo', paras: [
@@ -95,7 +95,7 @@
           'A critical activity counts 1 in that run; one with plenty of float, almost 0. The factor T/E(T) gives more weight to the runs in which the project takes longer. In Klastorin’s discrete example, A, B, C and D have significance 0.603, 0.743, 0.817 and 0.790.',
         ] },
         { head: 'The distributions', paras: [
-          'They all come from a, m and b. The beta-PERT, the classic beta and the triangular are those of M5. The uniform goes from a to b and does not use m. The normal truncated at 0 and the lognormal have the mean (a + 4m + b)/6 and the variance ((b − a)/6)² of the exam formulas; the truncated one moves away a little when σ is large compared with the mean, because it loses the negative values. The discrete one starts as a, m and b with probabilities 1/6, 4/6 and 1/6, and it can be edited.',
+          'They all come from a, m and b. The beta-PERT, the classic beta and the triangular are those of M5. The uniform goes from a to b and does not use m. The normal truncated at 0 and the lognormal have the mean (a + 4m + b)/6 and the variance ((b − a)/6)² of the PERT formulas; the truncated one moves away a little when σ is large compared with the mean, because it loses the negative values. The discrete one starts as a, m and b with probabilities 1/6, 4/6 and 1/6, and it can be edited.',
           'With the same a, m and b, the uniform has more variance than the triangular, and the triangular more than the beta-PERT. The lognormal has its long tail to the right: it suits activities that are hardly ever early but sometimes very late.',
         ] },
         { head: 'The Monte Carlo error', paras: [

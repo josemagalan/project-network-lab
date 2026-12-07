@@ -1,5 +1,5 @@
 'use strict';
-// core/threept: fórmulas de examen, beta-PERT, beta clásica y triangular, y la normal (spec f4a-tres-tiempos-tcl,
+// core/threept: fórmulas del PERT, beta-PERT, beta clásica y triangular, y la normal (spec f4a-tres-tiempos-tcl,
 // AC1 y AC4; plan §0, §3, P2 y P4). Referencias: Tema 6c (Klastorin, 2010) y Hillier y Lieberman (2015), cap. 22.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -31,13 +31,13 @@ function ternas(n, seed) {
   return out.concat([{ a: 2, m: 2, b: 9 }, { a: 2, m: 9, b: 9 }]);   // moda en un extremo
 }
 
-test('T003: fórmulas de examen, (a + 4m + b)/6 y ((b − a)/6)²', () => {
+test('T003: fórmulas del PERT, (a + 4m + b)/6 y ((b − a)/6)²', () => {
   assert.deepEqual(T.exam({ a: 2, m: 6, b: 14 }), { mean: 40 / 6, var: 4 });
   assert.deepEqual(T.exam({ a: 5, m: 5, b: 5 }), { mean: 5, var: 0 });
   close(T.exam({ a: 2, m: 3.5, b: 8 }).mean, 4, 1e-12, 'Hillier B');
 });
 
-test('T003: la beta-PERT da exactamente la media de examen; la clásica, la varianza de examen y la moda m', () => {
+test('T003: la beta-PERT da exactamente la media del PERT; la clásica, la varianza del PERT y la moda m', () => {
   for (const d of ternas(200, 11)) {
     const e = T.exam(d);
     close(T.moments('pert', d).mean, e.mean, 1e-12, `pert ${JSON.stringify(d)}`);
@@ -59,7 +59,7 @@ test('T003: momentos cerrados de las tres curvas iguales a los de su densidad in
   }
 });
 
-test('T003: actividad A de Klastorin (2, 6, 14): beta-PERT 4,89 frente a 4,00 de examen; triangular (a + m + b)/3', () => {
+test('T003: actividad A de Klastorin (2, 6, 14): beta-PERT 4,89 frente a 4,00 del PERT; triangular (a + m + b)/3', () => {
   const A = { a: 2, m: 6, b: 14 };
   close(T.moments('pert', A).var, 44 / 9, 1e-12);
   close(T.moments('classic', A).var, 4, 1e-9);
@@ -125,7 +125,7 @@ test('T003: probabilidad «de tabla»: z a dos decimales y Φ a cuatro (Klastori
   assert.deepEqual(T.tableP(2 / Math.sqrt(5)), { z2: 0.89, p4: 0.8133 });   // dos rutas, B–D, plazo 17
 });
 
-test('T011 (A5): traza de una actividad, media y varianza de examen con sus campos de predicción', () => {
+test('T011 (A5): traza de una actividad, media y varianza del PERT con sus campos de predicción', () => {
   const tr = T.trace({ a: 6, m: 9, b: 18 });
   assert.deepEqual(tr.map((s) => s.kind), ['unc.mean', 'unc.var']);
   assert.deepEqual(tr[0].values, [{ field: 'unc.mean', value: 10 }]);

@@ -1,9 +1,9 @@
 /*
  * core/threept — duraciones con tres estimaciones (spec f4a-tres-tiempos-tcl; plan §0, §3, P2 y P4).
- * - exam(d): las fórmulas de examen, media (a + 4m + b)/6 y varianza ((b − a)/6)².
+ * - exam(d): las fórmulas del PERT, media (a + 4m + b)/6 y varianza ((b − a)/6)².
  * - Tres curvas sobre [a, b] con los mismos a, m y b: 'pert' (beta-PERT, α = 1 + 4(m − a)/(b − a),
- *   β = 1 + 4(b − m)/(b − a): su media es la de examen), 'classic' (beta clásica de Malcolm et al. (1959): moda m y
- *   desviación (b − a)/6, con α + β resuelto por bisección: su varianza es la de examen) y 'tri' (triangular).
+ *   β = 1 + 4(b − m)/(b − a): su media es la del PERT), 'classic' (beta clásica de Malcolm et al. (1959): moda m y
+ *   desviación (b − a)/6, con α + β resuelto por bisección: su varianza es la del PERT) y 'tri' (triangular).
  *   Para cada una: params, moments (fórmulas cerradas), pdf, cdf (beta incompleta por fracción continua de Lentz)
  *   e invTable (la inversa en una rejilla, para la cópula de core/sim).
  * - La normal: phi (serie de Marsaglia, 2004; error absoluto < 1e-15 para |z| < 8), phiInv (Acklam con un paso de
@@ -21,7 +21,7 @@
     return { mean: (d.a + 4 * d.m + d.b) / 6, var: ((d.b - d.a) / 6) ** 2 };
   }
 
-  /** Los pasos de una actividad para el paso a paso de M5 (A5): la media y la varianza de examen, con su campo de predicción. */
+  /** Los pasos de una actividad para el paso a paso de M5 (A5): la media y la varianza del PERT, con su campo de predicción. */
   function trace(d) {
     const e = exam(d);
     return [{ kind: 'unc.mean', values: [{ field: 'unc.mean', value: e.mean }] }, { kind: 'unc.var', values: [{ field: 'unc.var', value: e.var }] }];

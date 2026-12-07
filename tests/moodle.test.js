@@ -1064,7 +1064,7 @@ test('F3e T014: las siete etapas van al final de STAGES_ALL; con todas marcadas,
   assert.deepEqual(all.missing, []);
 });
 
-test('F3e T014 · tclMoments, Klastorin: tₑ y σ² de la beta-PERT de examen (±0,01), con a, m y b y las predecesoras como datos', () => {
+test('F3e T014 · tclMoments, Klastorin: tₑ y σ² de la fórmulas del PERT (±0,01), con a, m y b y las predecesoras como datos', () => {
   const ex = PG.fromExample('kl');
   const q = M.question('tclMoments', ex, ctx(), tr);
   const c = cells(q);

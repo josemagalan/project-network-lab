@@ -548,7 +548,7 @@
   const natural = (a, b) => String(a).localeCompare(String(b), 'en', { numeric: true });
   const sameList = (x, y) => x.length === y.length && x.every((v, i) => v === y[i]);
 
-  /** tₑ y σ² de cada fila: las de la beta-PERT de examen con a, m y b, o μ y σ² dados (ejemplo de las dos rutas). */
+  /** tₑ y σ² de cada fila: las de la fórmulas del PERT con a, m y b, o μ y σ² dados (ejemplo de las dos rutas). */
   function momentsOf(rows) {
     return Object.fromEntries(rows.map((r) => {
       if (r.mu != null) return [r.id, { te: r.mu, var: r.var }];

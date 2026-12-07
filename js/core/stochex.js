@@ -51,6 +51,25 @@
       ],
       expected: { path: ['B', 'E', 'I', 'J', 'K'], deadline: 16 },
     },
+    // F6l (revisión detallada del libro, 7-12-2026): Electrona (Ejercicio 5, de M0) con los tres tiempos que propone el libro
+    // (cap. 10, D029: m = la duración del enunciado; F, de diseño nuevo, (5, 6, 18)). La tabla es la misma, y en el mismo orden, que
+    // la tabla propia con la que el libro la abría (ut), así que con la misma semilla da sus cifras. Nombres de M0.
+    {
+      id: 'elec',
+      title: { es: 'Electrona con tres tiempos (Ejercicio 5)', en: 'Electrona with three-point estimates (Exercise 5)' },
+      source: { es: 'Ejercicio 5 de J. M. Galán, Gestión de Proyectos (UBU); los tres tiempos los propone el libro Proyectos a la vista (cap. 10)',
+                en: 'Exercise 5 by J. M. Galán, Project Management (University of Burgos); the three-point estimates are proposed in the book Proyectos a la vista (ch. 10)' },
+      unit: { es: 'días', en: 'days' },
+      rows: [
+        tp('A', 2, 3, 6, '', 'Materiales de X e Y', 'Materials for X and Y'), tp('B', 1, 1, 3, '', 'Puesta a punto', 'Machinery set-up'),
+        tp('C', 1, 2, 5, '', 'Materiales de Z', 'Materials for Z'), tp('D', 6, 7, 9, 'A, B', 'Fabricar Y', 'Make Y'),
+        tp('E', 4, 5, 8, 'B, C', 'Fabricar Z', 'Make Z'), tp('F', 5, 6, 18, 'A, B', 'Fabricar X', 'Make X'),
+        tp('G', 1, 1, 1, 'F', 'Transportar X', 'Carry X'), tp('H', 2, 2, 3, 'D, E', 'Ensamblar YZ', 'Assemble YZ'),
+        tp('I', 1, 1, 1, 'H', 'Transportar YZ', 'Carry YZ'), tp('J', 2, 3, 5, 'G, I', 'Ensamblar XYZ', 'Assemble XYZ'),
+        tp('K', 1, 1, 1, 'J', 'Envasar', 'Package'),
+      ],
+      expected: { path: ['A', 'D', 'H', 'I', 'J', 'K'], deadline: 19 },
+    },
     {
       id: 'kl',
       title: { es: 'Proyecto informático de 6 tareas (Klastorin)', en: '6-task IT project (Klastorin)' },

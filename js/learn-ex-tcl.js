@@ -8,7 +8,7 @@
   const LX = typeof module !== 'undefined' && module.exports ? require('./learn-ex.js') : root.PNL.learnEx;
   LX.s.tcl = {
     es: { title: 'Probabilidad (TCL)', blocks: [
-      'Cada actividad trae tres duraciones: optimista (a), más probable (m) y pesimista (b). Con la beta-PERT de examen, su media es tₑ = (a + 4m + b) / 6 y su varianza σ² = ((b − a) / 6)². El camino crítico se busca con las medias; la duración del proyecto se aproxima con una normal de media y varianza las sumas sobre ese camino (teorema central del límite). Con ella salen la probabilidad de acabar en un plazo y el plazo que se cumple con una probabilidad. «La otra ruta» es un camino sin actividades en común con el crítico: como son independientes, la probabilidad de que las dos acaben a tiempo es el producto.',
+      'Cada actividad trae tres duraciones: optimista (a), más probable (m) y pesimista (b). Con las fórmulas del PERT, su media es tₑ = (a + 4m + b) / 6 y su varianza σ² = ((b − a) / 6)². El camino crítico se busca con las medias; la duración del proyecto se aproxima con una normal de media y varianza las sumas sobre ese camino (teorema central del límite). Con ella salen la probabilidad de acabar en un plazo y el plazo que se cumple con una probabilidad. «La otra ruta» es un camino sin actividades en común con el crítico: como son independientes, la probabilidad de que las dos acaben a tiempo es el producto.',
       ['h', 'Cómo se corrige'],
       'Casilla a casilla, como en «Cálculo». Una casilla es correcta si coincide con la solución, y correcta con error consecuente si no coincide pero está bien hecha con lo que escribiste antes: un error cuenta una vez.',
       ['table', ['Casilla', 'Se juzga con', 'Error consecuente'], [
@@ -23,7 +23,7 @@
       ['links', [['M5 · Tres tiempos', { v: 'unc', um: 'm5' }], ['M6 · El TCL y sus trampas', { v: 'unc', um: 'm6' }]]],
     ] },
     en: { title: 'Probability (CLT)', blocks: [
-      'Each activity comes with three durations: optimistic (a), most likely (m) and pessimistic (b). With the exam beta-PERT, its mean is tₑ = (a + 4m + b) / 6 and its variance σ² = ((b − a) / 6)². The critical path is found with the means; the project duration is approximated by a normal whose mean and variance are the sums along that path (central limit theorem). It gives the probability of finishing by a deadline and the deadline met with a given probability. «The other route» is a path with no activities in common with the critical one: as they are independent, the probability that both finish on time is the product.',
+      'Each activity comes with three durations: optimistic (a), most likely (m) and pessimistic (b). With the PERT formulas, its mean is tₑ = (a + 4m + b) / 6 and its variance σ² = ((b − a) / 6)². The critical path is found with the means; the project duration is approximated by a normal whose mean and variance are the sums along that path (central limit theorem). It gives the probability of finishing by a deadline and the deadline met with a given probability. «The other route» is a path with no activities in common with the critical one: as they are independent, the probability that both finish on time is the product.',
       ['h', 'How it is marked'],
       'Cell by cell, as in «Calculation». A cell is correct if it matches the solution, and correct with a carried error if it does not match but follows from what you wrote before: an error counts once.',
       ['table', ['Cell', 'Judged with', 'Carried error'], [

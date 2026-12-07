@@ -26,7 +26,7 @@ test('parseProb: decimales con coma o punto y fracciones; fmtProb las escribe co
   assert.equal(M7.fmtProb(1, 'es'), '1');
 });
 
-test('Klastorin por defecto: beta-PERT en todas, medias y varianzas de la distribución, normal de M6 con las fórmulas de examen (A2)', () => {
+test('Klastorin por defecto: beta-PERT en todas, medias y varianzas de la distribución, normal de M6 con las fórmulas del PERT (A2)', () => {
   const m = M7.model(st(), 'es');
   assert.equal(m.ok, true);
   assert.equal(m.src.id, 'kl');

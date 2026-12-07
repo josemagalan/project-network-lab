@@ -20,7 +20,7 @@
         { head: 'Dos betas para las mismas fórmulas', paras: [
           'Ninguna beta cumple siempre las dos fórmulas a la vez. El laboratorio dibuja y simula la beta-PERT, con α = 1 + 4(m − a)/(b − a) y β = 1 + 4(b − m)/(b − a): su media es exactamente (a + 4m + b)/6, pero su varianza no es ((b − a)/6)².',
           'La beta clásica de Malcolm y sus colegas fija la moda en m y la desviación típica en (b − a)/6; a cambio, su media se aparta un poco de la fórmula.',
-          'En la actividad A de Klastorin (2, 6, 14), la fórmula del examen da media 6,67 y varianza 4,00. La beta-PERT tiene la misma media y varianza 4,89; la beta clásica, varianza 4,00 y media 6,54. Son aproximaciones: lo importante es saber cuál se usa en cada cálculo.',
+          'En la actividad A de Klastorin (2, 6, 14), la fórmula del PERT da media 6,67 y varianza 4,00. La beta-PERT tiene la misma media y varianza 4,89; la beta clásica, varianza 4,00 y media 6,54. Son aproximaciones: lo importante es saber cuál se usa en cada cálculo.',
         ] },
         { head: 'La triangular', paras: [
           'Con los mismos a, m y b, la triangular tiene media (a + m + b)/3 y varianza (a² + b² + m² − ab − am − bm)/18. Da más peso a los extremos: si a, m y b son asimétricos, su media se aleja de m más que la del PERT (en la A de Klastorin, 7,33 frente a 6,67).',
@@ -37,7 +37,7 @@
       sections: [
         { head: 'Por qué una normal', paras: [
           'El teorema central del límite (TCL) dice que la suma de muchas duraciones independientes, sin que ninguna domine, se parece a una normal cuya media es la suma de las medias y cuya varianza es la suma de las varianzas.',
-          'Por eso el cálculo de examen toma la duración del proyecto como la normal N(μ, σ²) del camino crítico de las medias, calcula z = (plazo − μ)/σ y busca la probabilidad en la tabla de la normal.',
+          'Por eso el cálculo del PERT toma la duración del proyecto como la normal N(μ, σ²) del camino crítico de las medias, calcula z = (plazo − μ)/σ y busca la probabilidad en la tabla de la normal.',
         ] },
         { head: 'Las tres aproximaciones', paras: [
           'Hillier y Lieberman (cap. 22) resumen el método en tres aproximaciones: el camino crítico de las medias es el más largo del proyecto; las duraciones de sus actividades son independientes; y la duración del proyecto sigue una normal. Cada caso de M6 pone a prueba una de ellas.',
@@ -74,7 +74,7 @@
         { head: 'Two betas for the same formulas', paras: [
           'No beta meets both formulas at once in general. The lab draws and simulates the beta-PERT, with α = 1 + 4(m − a)/(b − a) and β = 1 + 4(b − m)/(b − a): its mean is exactly (a + 4m + b)/6, but its variance is not ((b − a)/6)².',
           'The classic beta of Malcolm and his colleagues sets the mode at m and the standard deviation at (b − a)/6; in exchange, its mean moves slightly away from the formula.',
-          'For Klastorin’s activity A (2, 6, 14), the exam formula gives mean 6.67 and variance 4.00. The beta-PERT has the same mean and variance 4.89; the classic beta, variance 4.00 and mean 6.54. They are approximations: what matters is knowing which one each calculation uses.',
+          'For Klastorin’s activity A (2, 6, 14), the PERT formula gives mean 6.67 and variance 4.00. The beta-PERT has the same mean and variance 4.89; the classic beta, variance 4.00 and mean 6.54. They are approximations: what matters is knowing which one each calculation uses.',
         ] },
         { head: 'The triangular', paras: [
           'With the same a, m and b, the triangular has mean (a + m + b)/3 and variance (a² + b² + m² − ab − am − bm)/18. It gives more weight to the extremes: if a, m and b are skewed, its mean moves further from m than the PERT one (for Klastorin’s A, 7.33 against 6.67).',
@@ -91,7 +91,7 @@
       sections: [
         { head: 'Why a normal', paras: [
           'The central limit theorem (CLT) says that the sum of many independent durations, none of them dominant, looks like a normal whose mean is the sum of the means and whose variance is the sum of the variances.',
-          'That is why the exam calculation takes the project duration as the normal N(μ, σ²) of the critical path of the means, computes z = (deadline − μ)/σ and looks the probability up in the normal table.',
+          'That is why the PERT calculation takes the project duration as the normal N(μ, σ²) of the critical path of the means, computes z = (deadline − μ)/σ and looks the probability up in the normal table.',
         ] },
         { head: 'The three approximations', paras: [
           'Hillier and Lieberman (ch. 22) sum the method up in three approximations: the critical path of the means is the longest path of the project; the durations of its activities are independent; and the project duration follows a normal. Each case in M6 puts one of them to the test.',

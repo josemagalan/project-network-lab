@@ -30,6 +30,9 @@
     document.querySelector('meta[name="description"]').content = text[document.body.dataset.description || 'description'];
     document.querySelectorAll('[data-i18n]').forEach((node) => { node.textContent = text[node.dataset.i18n]; });
     document.querySelectorAll('[data-i18n-aria]').forEach((node) => { node.setAttribute('aria-label', text[node.dataset.i18nAria]); });
+    // F6l: el texto alternativo y el de «al pasar el ratón» (el logo de los Goonies).
+    document.querySelectorAll('[data-i18n-alt]').forEach((node) => { node.setAttribute('alt', text[node.dataset.i18nAlt]); });
+    document.querySelectorAll('[data-i18n-title]').forEach((node) => { node.setAttribute('title', text[node.dataset.i18nTitle]); });
     document.querySelectorAll('[data-lang]').forEach((button) => {
       button.disabled = false;
       button.setAttribute('aria-pressed', String(button.dataset.lang === language));

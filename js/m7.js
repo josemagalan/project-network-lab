@@ -2,7 +2,7 @@
  * m7 — M7, Montecarlo e índices, el tercer apartado de «Duraciones inciertas» (spec f4b-montecarlo-indices; plan §3–§4,
  * P1–P8; tableros 72–80 aprobados en T009). Se carga bajo demanda solo con um=m7 (grupo u7) y unc.js le pasa la vista.
  * - Parte sin DOM (tests/m7.test.js): model(state, lang) da el proyecto con la distribución de cada actividad (desde a, m
- *   y b, la discreta escrita o la del ejemplo), sus errores, la normal de M6 con las fórmulas de examen (A2), el plazo, lo
+ *   y b, la discreta escrita o la del ejemplo), sus errores, la normal de M6 con las fórmulas del PERT (A2), el plazo, lo
  *   que se simula y la cuenta exacta; results(m, res) resume una simulación; parseProb/fmtProb leen y escriben las
  *   probabilidades (decimales o fracciones); tornadoOrder ordena el tornado en espejo (uz).
  * - create(hooks) pinta las filas de la barra y las vistas «Duración del proyecto» e «Índices» (T010). La simulación
@@ -22,7 +22,7 @@
   const MC = req('./core/mc.js', 'mc');
   const T = req('./core/threept.js', 'threept');
 
-  const EXAMPLES = ['mec', 'kl', 'hl', 'kd', 'wa', 'wb', 'wc', 'wd'];
+  const EXAMPLES = ['mec', 'elec', 'kl', 'hl', 'kd', 'wa', 'wb', 'wc', 'wd'];
   const KINDS = ['pert', 'classic', 'tri', 'unif', 'norm', 'logn', 'disc'];
   const FIXED_P = [0.5, 0.8, 0.9];
   const BINS = 40;
@@ -68,7 +68,7 @@
   /**
    * El modelo de M7: { src, issues, discrete, acts, discErrors, ok, normal, deadline, pct, corr, mixed, sim, exact }.
    * acts[i] = { id, name, preds, a, m, b (null en los ejemplos discretos), kind, dist (null con error), mean, var, edited,
-   * err }. normal = la de M6 (camino crítico de las medias; fórmulas de examen salvo las discretas escritas o de un
+   * err }. normal = la de M6 (camino crítico de las medias; fórmulas del PERT salvo las discretas escritas o de un
    * ejemplo, que aportan sus momentos; A2). sim = { model, n, us, key } (null si no se puede simular).
    */
   function model(state, lang) {
@@ -106,7 +106,7 @@
       pct: (Number.isInteger(state.uv) ? state.uv : 95) / 100, corr: state.uo === 's' ? 'spearman' : 'pearson',
       mixed: !discrete && new Set(acts.map((a) => a.kind)).size > 1, sim: null, exact: null, empty: !acts.length && !base.issues.length };
     if (!ok) return out;
-    // La normal de M6 (A2): las fórmulas de examen de a, m y b; las discretas escritas o de un ejemplo, con sus momentos.
+    // La normal de M6 (A2): las fórmulas del PERT de a, m y b; las discretas escritas o de un ejemplo, con sus momentos.
     const examModel = { acts: acts.map((a) => ({ id: a.id, preds: a.preds,
       dist: a.a != null && !a.edited ? { kind: 'pert', a: a.a, m: a.m, b: a.b } : { kind: 'normal', mu: a.mean, var: a.var } })) };
     const e = L.exam(examModel, { prob: 0.5 });

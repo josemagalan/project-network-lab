@@ -1,5 +1,5 @@
 /*
- * unc-m56 — la vista de M5 (la actividad elegida con sus curvas) y de M6 (los casos, la simulación, el cálculo de examen)
+ * unc-m56 — la vista de M5 (la actividad elegida con sus curvas) y de M6 (los casos, la simulación, el cálculo del PERT)
  * y el paso a paso de los dos, aparte de js/unc.js (spec f4b-montecarlo-indices; reserva 2 de la puerta T001, T012): con
  * um=m7 no se carga (grupo u56), para que M7 con «Aprende más» quepa con margen en el presupuesto de 1 MB (principio 27).
  * unc.js sigue con la parte pura (que se prueba en Node), la barra, la tabla del proyecto, la red y el reparto de la
@@ -175,7 +175,7 @@
       });
     }
 
-    // Cálculo de examen: los pasos (la predicción llega con T011) y la normal del camino crítico.
+    // Cálculo del PERT: los pasos (la predicción llega con T011) y la normal del camino crítico.
     function examSteps(e) {
       const unit = unitOf();
       const steps = [];
@@ -401,7 +401,7 @@
     }
     function pathsCard(spec) {
       const T = num4(spec.deadline); const all = spec.info.paths; const e = spec.info.exam; const crit = e.path.join('|');
-      // Con más de 50 caminos no hay lista: solo el crítico del cálculo de examen y cuántos hay (revisión F4a, F1).
+      // Con más de 50 caminos no hay lista: solo el crítico del cálculo del PERT y cuántos hay (revisión F4a, F1).
       const sd = Math.sqrt(e.var);
       const list = all.list ? all.list.slice().sort((x, y) => y.mu - x.mu)
         : [{ acts: e.path, mu: e.mu, var: e.var, p: sd > 0 ? Tp.phi((spec.deadline - e.mu) / sd) : (spec.deadline >= e.mu ? 1 : 0) }];

@@ -1,5 +1,5 @@
 'use strict';
-// core/tcl: el cálculo de examen con la normal del camino crítico de las medias, su traza y los contraejemplos de M6
+// core/tcl: el cálculo del PERT con la normal del camino crítico de las medias, su traza y los contraejemplos de M6
 // (spec f4a-tres-tiempos-tcl, AC1–AC3, AC6–AC9 y AC18; plan §0 y §3, P7). Referencias: Tema 6c (Klastorin, 2010) y
 // Hillier y Lieberman (2015), cap. 22, tablas 22.4 y 22.6.
 const test = require('node:test');
@@ -83,7 +83,7 @@ test('T006: σ² = 0 en el camino crítico: P es 0 o 1 y se marca degenerate', (
   assert.equal(L.exam(m, { prob: 0.9 }).deadline, 8);
 });
 
-test('T006: la traza del cálculo de examen lleva sus valores en orden (camino → μ → σ² → z → P; al revés, p → z → plazo)', () => {
+test('T006: la traza del cálculo del PERT lleva sus valores en orden (camino → μ → σ² → z → P; al revés, p → z → plazo)', () => {
   const m = L.fromExample(X.get('kl'));
   const tr = L.trace(m, { deadline: 25 });
   assert.deepEqual(tr.map((s) => s.kind), ['tcl.path', 'tcl.mu', 'tcl.var', 'tcl.z', 'tcl.p']);
@@ -199,7 +199,7 @@ test('F4a r1 (F8): la normal de pocas actividades, asimetría y correlación usa
     close(c.normal.mu, k * m.mean, 1e-12); close(c.normal.var, k * m.var, 1e-12);
     close(c.deadline, c.normal.mu + (k === 10 ? Math.sqrt(c.normal.var) : 0), 1e-12);
   }
-  // (0, 0, 12): la varianza de la beta-PERT es 20/7 = 2,857, no la de examen (4).
+  // (0, 0, 12): la varianza de la beta-PERT es 20/7 = 2,857, no la del PERT (4).
   close(L.cases.few({ k: 1 }).normal.var, 20 / 7, 1e-12);
 });
 

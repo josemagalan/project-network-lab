@@ -17,7 +17,7 @@ test('notación: a, m, b en la anglosajona; tₒ, tₘ, tₚ en la española (cl
   assert.deepEqual(U.labels('es'), { a: 'tₒ', m: 'tₘ', b: 'tₚ', mean: 'tₑ', var: 'σ²' });
 });
 
-test('Klastorin: medias y varianzas de examen y camino crítico de las medias A–C–E–F', () => {
+test('Klastorin: medias y varianzas del PERT y camino crítico de las medias A–C–E–F', () => {
   const m = U.model(base(), 'es');
   assert.equal(m.src.kind, 'example');
   const means = [6.67, 7.33, 7.83, 14.33, 5, 4.33]; const vars = [4, 1.78, 3.36, 1, 0.44, 0.44];
@@ -29,7 +29,7 @@ test('Klastorin: medias y varianzas de examen y camino crítico de las medias A�
   // La red con las medias: el camino crítico de CPM coincide con el de core/tcl.
   const crit = m.project.activities.map((a) => a.id).filter((id) => m.solution.floats[id].TF === 0);
   assert.deepEqual(crit, ['A', 'C', 'E', 'F']);
-  // Cada actividad lleva sus cuatro juegos de momentos; la beta-PERT clava la media de examen.
+  // Cada actividad lleva sus cuatro juegos de momentos; la beta-PERT clava la media del PERT.
   for (const a of m.acts) { near(a.stats.pert.mean, a.stats.exam.mean, `PERT ${a.id}`); assert.ok(a.stats.classic && a.stats.tri); }
 });
 
@@ -93,8 +93,8 @@ test('withValue cambia solo la actividad pedida y no muta las filas', () => {
 });
 
 test('M5 no ofrece los ejemplos solo de M6 (dos rutas y paralelización); M6 los ofrece todos; Mecánicas, el primero (D2)', () => {
-  assert.deepEqual(U.SECTION_EXAMPLES.m5, ['mec', 'kl', 'hl']);
-  assert.deepEqual(U.SECTION_EXAMPLES.m6, ['mec', 'kl', 'hl', 'tr', 'pa']);
+  assert.deepEqual(U.SECTION_EXAMPLES.m5, ['mec', 'elec', 'kl', 'hl']);   // F6l: Electrona con tres tiempos, detrás de Mecánicas
+  assert.deepEqual(U.SECTION_EXAMPLES.m6, ['mec', 'elec', 'kl', 'hl', 'tr', 'pa']);
   assert.equal(U.SECTION_EXAMPLES.m7[0], 'mec');   // D2 T008 (T-F3)
 });
 
@@ -112,7 +112,7 @@ const SIM = require('../js/core/sim.js');
 const m6 = (extra) => Object.assign(base(), { um: 'm6' }, extra || {});
 const runSpec = (spec) => U.simSummary(spec, SIM.run({ kind: spec.kind, model: spec.model, n: spec.n, us: spec.us }).durations);
 
-test('M6, cálculo de examen de Klastorin: plazo 25 → z 0,41, P 0,6591 de tabla y 0,6577 exacta; casi crítico A–B–E–F', () => {
+test('M6, cálculo del PERT de Klastorin: plazo 25 → z 0,41, P 0,6591 de tabla y 0,6577 exacta; casi crítico A–B–E–F', () => {
   const s = m6(); const e = U.examOf(s, U.model(s, 'es'));
   assert.deepEqual(e.path, ['A', 'C', 'E', 'F']);
   assert.equal(e.deadline, 25);
@@ -171,7 +171,7 @@ test('M6: la clave de la simulación cambia con el modelo y la semilla, no con e
   assert.equal(U.simSpec(Object.assign({}, s, { ud: 30 }), m).key, k);
   assert.notEqual(U.simSpec(Object.assign({}, s, { us: 7 }), m).key, k);
   assert.equal(U.simSpec(s, m).us, U.SEED_DEFAULT);
-  assert.equal(U.simSpec(m6(), m), null, 'el cálculo de examen no simula');
+  assert.equal(U.simSpec(m6(), m), null, 'el cálculo del PERT no simula');
 });
 
 test('M6: los recorridos de los deslizadores (bocetos) caben en la URL y los valores por defecto están dentro', () => {
@@ -192,7 +192,7 @@ test('T011: la traza de M5 son la media y la varianza de cada actividad, en el o
   assert.equal(U.trace(base(), U.model(base(), 'es')), null, 'sin «uw» no hay traza');
 });
 
-test('T011: la traza de M6 es la del cálculo de examen (camino, μ, σ², z y P, o z y plazo), con la alternativa de tabla', () => {
+test('T011: la traza de M6 es la del cálculo del PERT (camino, μ, σ², z y P, o z y plazo), con la alternativa de tabla', () => {
   const s = m6({ uw: 1 }); const tr = U.trace(s, U.model(s, 'es'));
   assert.deepEqual(tr.map((x) => x.kind), ['tcl.path', 'tcl.mu', 'tcl.var', 'tcl.z', 'tcl.p']);
   assert.deepEqual(tr[0].reveals, []);

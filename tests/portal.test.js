@@ -196,14 +196,14 @@ test('F3a T017 · AC17: «Ejercicios generados» está disponible y abre «Ejerc
   assert.equal((html.match(/data-i18n="soonPhase3"/g) || []).length, 0);
   const mStart = html.indexOf('data-i18n="moodleEyebrow"');
   const mCard = html.slice(mStart, html.indexOf('</article>', mStart));
-  assert.match(mCard, /data-lab="moodle"><span data-i18n="moodleOpen">Para profesorado: bancos de preguntas para Moodle<\/span>/);
+  assert.match(mCard, /data-lab="moodle"><span data-i18n="moodleOpen">Para el profesorado: bancos de preguntas para Moodle<\/span>/);
   // F3e (T017, P2; tablero 106): la tarjeta abre la página del exportador, moodle.html, y nombra lo nuevo.
   assert.equal(labHref('moodle', 'en'), 'moodle.html#v=moodle&lang=en');
   assert.equal(labHref('moodle', 'es'), 'moodle.html#v=moodle&lang=es');
   assert.match(mCard, /<a class="button" href="moodle\.html#v=moodle&amp;lang=es" data-lab="moodle">/);
-  assert.match(messages.es.moodleDesc, /probabilidad con el TCL y Montecarlo/);
+  assert.match(messages.es.moodleDesc, /probabilidad con el TCL, Montecarlo y desfases/);   // F6l: y los desfases
   assert.match(messages.es.moodleDesc, /series encadenadas/);
-  assert.match(messages.en.moodleDesc, /probability with the CLT and Monte Carlo/);
+  assert.match(messages.en.moodleDesc, /probability with the CLT, Monte Carlo and lags/);
   assert.match(messages.en.moodleDesc, /chained series/);
   assert.equal(messages.es.moodleTopics, 'Moodle XML · Cloze · Por etapas · Series');
   assert.equal(messages.en.moodleTopics, 'Moodle XML · Cloze · By stage · Series');

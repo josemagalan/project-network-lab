@@ -10,8 +10,8 @@ const P = require('../js/core/project.js');
 const exam = (r) => ({ mean: (r.a + 4 * r.m + r.b) / 6, var: ((r.b - r.a) / 6) ** 2 });
 const round2 = (x) => Math.round(x * 100) / 100;
 
-test('T002, F4b T003 y D2: diez ejemplos, en este orden (Mecánicas, el primero); dos rutas y paralelización solo en M6; los discretos solo en M7', () => {
-  assert.deepEqual(X.list().map((e) => e.id), ['mec', 'kl', 'hl', 'tr', 'pa', 'kd', 'wa', 'wb', 'wc', 'wd']);
+test('T002, F4b T003, D2 y F6l: once ejemplos, en este orden (Mecánicas, el primero, y Electrona con tres tiempos); dos rutas y paralelización solo en M6; los discretos solo en M7', () => {
+  assert.deepEqual(X.list().map((e) => e.id), ['mec', 'elec', 'kl', 'hl', 'tr', 'pa', 'kd', 'wa', 'wb', 'wc', 'wd']);
   assert.deepEqual(X.list().filter((e) => e.m6only).map((e) => e.id), ['tr', 'pa']);
   assert.deepEqual(X.list().filter((e) => e.m7only).map((e) => e.id), ['kd', 'wa', 'wb', 'wc', 'wd']);
   assert.equal(X.get('kl').id, 'kl');

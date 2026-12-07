@@ -5265,7 +5265,7 @@ function nodePrint(hash) {
   return { ps: su.ps, mean: su.mean, counts: su.hist.counts, us: spec.us };
 }
 
-check('F4a T010 · cálculo de examen de Klastorin: los cinco pasos, la normal con el plazo y el plazo para una probabilidad', async () => {
+check('F4a T010 · cálculo del PERT de Klastorin: los cinco pasos, la normal con el plazo y el plazo para una probabilidad', async () => {
   const p = await uncLab('um=m6&lang=es');
   assert.equal(await p.locator('#uncCase-exam').getAttribute('aria-pressed'), 'true');
   const steps = await p.locator('#uncSteps li').allInnerTexts();
@@ -5295,7 +5295,7 @@ check('F4a T010 · cálculo de examen de Klastorin: los cinco pasos, la normal c
   assert.match(inv[3], /con la tabla, 1,64/);
   assert.match(inv[4], /23,83 \+ 1,64·√8,25 = 28,54/);
   assert.equal(await activeId(p), 'uncAsk-t');
-  await axe(p, 'F4a · M6 · cálculo de examen');
+  await axe(p, 'F4a · M6 · cálculo del PERT');
   await p.locator('#uncToProj').click();
   await p.waitForFunction(() => PNL.app.state().ux === 'proj');
   await close(p);
@@ -5680,7 +5680,7 @@ check('F4a T013 · «Ajustes»: cerrado al abrir; se abre con el ratón y con el
 // ---------- F4a, T014: accesibilidad, teclado y tamaños de «Duraciones inciertas» (AC15 y AC16) ----------
 
 // Todas las vistas de la pestaña: M5 con Klastorin, Hillier (beta clásica y red PERT) y la tabla propia; M6 con cada caso,
-// y el cálculo de examen con los cuatro ejemplos (las dos rutas y la paralelización solo existen en M6).
+// y el cálculo del PERT con los cuatro ejemplos (las dos rutas y la paralelización solo existen en M6).
 const UNC_VIEWS = ['um=m5&ue=kl', 'um=m5&ue=hl&uc=1&graph=aoa', 'OWN',
   'um=m6&ux=exam', 'um=m6&ux=exam&ue=hl', 'um=m6&ux=exam&ue=tr', 'um=m6&ux=exam&ue=pa',
   'um=m6&ux=merge', 'um=m6&ux=few', 'um=m6&ux=skew', 'um=m6&ux=corr', 'um=m6&ux=proj', 'um=m6&ux=proj&ue=hl'];
@@ -5931,7 +5931,7 @@ check('F4a T017 · con más de 50 caminos, M6 calcula el examen y simula el proy
   assert.match((await p.locator('#uncSteps li').allInnerTexts())[0], /L0S1–L1S1–L2S1–L3S1–L4S1–L5S1/);
   await p.locator('#uncCase-proj').click();
   await uncAfter(p, () => PNL.unc.state().sim && PNL.unc.state().sim.done);
-  assert.equal(await p.locator('#uncPaths tbody tr').count(), 1, 'solo el crítico del cálculo de examen');
+  assert.equal(await p.locator('#uncPaths tbody tr').count(), 1, 'solo el crítico del cálculo del PERT');
   assert.equal(await p.locator('#uncPathsMany').innerText(), tuEs('proj.tooMany', { n: '64' }));
   await close(p);
   // 7 rombos en serie: 128 caminos críticos de las medias; se usa el de mayor σ² (el de todas las Y) y se dice cuántos hay.
@@ -5963,7 +5963,7 @@ check('F4a T017 · σ² = 0 en el proyecto entero: el gráfico sin NaN y la norm
   await close(p);
 });
 
-check('F4a T017 · en M6, al dejar válida la tabla propia escribiendo, se ve el cálculo de examen y no M5 (F14)', async () => {
+check('F4a T017 · en M6, al dejar válida la tabla propia escribiendo, se ve el cálculo del PERT y no M5 (F14)', async () => {
   const p = await uncLab('um=m6&lang=es');
   await p.locator('#uncProj').selectOption('own');
   await uncAfter(p, () => PNL.unc.state().src.kind === 'own' && document.getElementById('uncIssues'));
@@ -5976,7 +5976,7 @@ check('F4a T017 · en M6, al dejar válida la tabla propia escribiendo, se ve el
   await close(p);
 });
 
-check('F4a T017 · M5: la tabla comparativa dice 4,89 de la curva frente a 4 de examen (F8, AC4); con notación española, tₒ tₘ tₚ (F19)', async () => {
+check('F4a T017 · M5: la tabla comparativa dice 4,89 de la curva frente a 4 del PERT (F8, AC4); con notación española, tₒ tₘ tₚ (F19)', async () => {
   const p = await uncLab('lang=es');
   const rows = await p.locator('#uncCmp tbody tr').evaluateAll((trs) => trs.map((tr) => [...tr.querySelectorAll('td')].map((td) => td.textContent)));
   assert.deepEqual(rows, [['6,67', '6,67', '7,33'], ['4', '4,89', '6,22']]);
@@ -6993,7 +6993,7 @@ check('F4b T017 r2 · F1, F2 y F9: un grupo que falla en un script que no es el 
 });
 check('F4b T017 r2 · F3: el resumen y «Convergencia» siguen a la normal de M6 aunque la simulación no cambie; en gris, los índices con su correlación', async () => {
   const klRows = (mA) => [['A', 2, mA, 14, ''], ['B', 4, 7, 12, 'A'], ['C', 2, 8, 13, 'A'], ['D', 12, 14, 18, 'A'], ['E', 3, 5, 7, 'B, C'], ['F', 3, 4, 7, 'E']].map((x) => ownRow(...x));
-  // A uniforme: su m no cambia la simulación, pero sí la normal de M6 (a, m y b de examen).
+  // A uniforme: su m no cambia la simulación, pero sí la normal de M6 (a, m y b, con las fórmulas del PERT).
   const url = (mA, uy) => ownUrl(klRows(mA), { um: 'm7', ug: 'pert', uf: { A: 'unif' }, ud: 25, ur: 3, uy });
   for (const uy of ['dist', 'conv']) {
     const p = await uncLab(url(6, uy));
@@ -11898,7 +11898,7 @@ check('F3f T016 AC20 · la tarjeta «Examen imprimible» de la portada está dis
 });
 
 check('F3f T016 AC20 · «Aprende más» de «Ejercicios» abre examen.html con el idioma y la notación del laboratorio', async () => {
-  for (const [lang, nota, re] of [['es', 'en', /^Para un examen en papel, .*\. Para profesorado: examen imprimible\.$/], ['en', 'es', /^For a paper exam, .*\. For teachers: printable exam\.$/]]) {
+  for (const [lang, nota, re] of [['es', 'en', /^Para un examen en papel, .*\. Para el profesorado: examen imprimible\.$/], ['en', 'es', /^For a paper exam, .*\. For teachers: printable exam\.$/]]) {
     const page = await exLab({ sd: 14844, lang, nota });
     await page.locator('#exLearn').click();
     await page.locator('#learnDialog[open]').waitFor();
