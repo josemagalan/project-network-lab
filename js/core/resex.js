@@ -111,7 +111,7 @@
     },
     {
       id: 'mec6',
-      title: { es: 'Mecánicas con 6 operarios (Ejercicio 6)', en: 'Mecánicas with 6 workers (Exercise 6)' },
+      title: { es: 'Mecánicas con 6 operarios', en: 'Mecánicas with 6 workers' },
       source: {
         es: 'Ejercicio 6 de J. M. Galán, Gestión de Proyectos (UBU); los operarios por día los propone el libro Proyectos a la vista (cap. 13)',
         en: 'Exercise 6 by J. M. Galán, Project Management (University of Burgos); the workers per day are proposed in the book Proyectos a la vista (ch. 13)',

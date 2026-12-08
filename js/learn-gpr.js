@@ -98,22 +98,23 @@
   };
 
   // Referencias, con la puntuación de cada idioma.
+  // R4c: APA 7 en los dos idiomas; cambian solo los conectores («y»/«&», «cap.»/«ch.», «ed.ª»/«ed.», «En»/«In»).
   const refs = {
     es: [
-      'Roy, B. (Dir.) (1964). Les problèmes d’ordonnancement : applications et méthodes. Dunod.',
-      'Domínguez Machuca, J. A. et al. (1995). Dirección de operaciones: aspectos tácticos y operativos en la producción y los servicios. McGraw-Hill.',
-      'Nicholas, J. M. y Steyn, H. (2012). Project Management for Engineering, Business and Technology (4.ª ed.), cap. 6. Routledge.',
-      'Wiest, J. D. (1981). Precedence diagramming method: Some unusual characteristics and their implications for project managers. Journal of Operations Management, 1(3), 121–130.',
-      'Elmaghraby, S. E. y Kamburowski, J. (1992). The analysis of activity networks under generalized precedence relations (GPRs). Management Science, 38(9), 1245–1263.',
-      'Valls, V. y Lino, P. (2001). Criticality analysis in activity-on-node networks with minimal time lags. Annals of Operations Research, 102, 17–37.',
+      'Roy, B. (Ed.). (1964). Les problèmes d’ordonnancement : applications et méthodes. Dunod.',
+      'Domínguez Machuca, J. A., García González, S., Domínguez Machuca, M. Á., Ruiz Jiménez, A. y Álvarez Gil, M. J. (1995). Dirección de operaciones: aspectos tácticos y operativos en la producción y los servicios. McGraw-Hill/Interamericana de España.',
+      'Nicholas, J. M. y Steyn, H. (2012). Project management for engineering, business and technology (4.ª ed.). Routledge (cap. 6).',
+      'Wiest, J. D. (1981). Precedence diagramming method: Some unusual characteristics and their implications for project managers. Journal of Operations Management, 1(3), 121–130. https://doi.org/10.1016/0272-6963(81)90015-2',
+      'Elmaghraby, S. E. y Kamburowski, J. (1992). The analysis of activity networks under generalized precedence relations (GPRs). Management Science, 38(9), 1245–1263. https://doi.org/10.1287/mnsc.38.9.1245',
+      'Valls, V. y Lino, P. (2001). Criticality analysis in activity-on-node networks with minimal time lags. Annals of Operations Research, 102, 17–37. https://doi.org/10.1023/A:1010941729204',
     ],
     en: [
-      'Roy, B. (Ed.) (1964). Les problèmes d’ordonnancement : applications et méthodes [Scheduling problems: applications and methods]. Dunod.',
-      'Domínguez Machuca, J. A. et al. (1995). Dirección de operaciones: aspectos tácticos y operativos en la producción y los servicios [Operations management]. McGraw-Hill.',
-      'Nicholas, J. M. and Steyn, H. (2012). Project Management for Engineering, Business and Technology (4th ed.), ch. 6. Routledge.',
-      'Wiest, J. D. (1981). Precedence diagramming method: Some unusual characteristics and their implications for project managers. Journal of Operations Management, 1(3), 121–130.',
-      'Elmaghraby, S. E. and Kamburowski, J. (1992). The analysis of activity networks under generalized precedence relations (GPRs). Management Science, 38(9), 1245–1263.',
-      'Valls, V. and Lino, P. (2001). Criticality analysis in activity-on-node networks with minimal time lags. Annals of Operations Research, 102, 17–37.',
+      'Roy, B. (Ed.). (1964). Les problèmes d’ordonnancement : applications et méthodes [Scheduling problems: Applications and methods]. Dunod.',
+      'Domínguez Machuca, J. A., García González, S., Domínguez Machuca, M. Á., Ruiz Jiménez, A., & Álvarez Gil, M. J. (1995). Dirección de operaciones: aspectos tácticos y operativos en la producción y los servicios [Operations management: Tactical and operational aspects in manufacturing and services]. McGraw-Hill/Interamericana de España.',
+      'Nicholas, J. M., & Steyn, H. (2012). Project management for engineering, business and technology (4th ed.). Routledge (ch. 6).',
+      'Wiest, J. D. (1981). Precedence diagramming method: Some unusual characteristics and their implications for project managers. Journal of Operations Management, 1(3), 121–130. https://doi.org/10.1016/0272-6963(81)90015-2',
+      'Elmaghraby, S. E., & Kamburowski, J. (1992). The analysis of activity networks under generalized precedence relations (GPRs). Management Science, 38(9), 1245–1263. https://doi.org/10.1287/mnsc.38.9.1245',
+      'Valls, V., & Lino, P. (2001). Criticality analysis in activity-on-node networks with minimal time lags. Annals of Operations Research, 102, 17–37. https://doi.org/10.1023/A:1010941729204',
     ],
   };
 

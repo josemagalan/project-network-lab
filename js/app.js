@@ -1312,7 +1312,7 @@
     body.appendChild(h('p', {}, [L.guarantee[lang()]]));
     if (L.reading[lang()]) { body.appendChild(h('h3', {}, [t('cmp.learnReading')])); body.appendChild(h('p', {}, [L.reading[lang()]])); }
     body.appendChild(h('h3', {}, [t('learn.refs')]));
-    body.appendChild(h('ul', {}, L.refs.map((r) => h('li', {}, [r]))));
+    body.appendChild(h('ul', {}, L.refs[lang()].map((r) => h('li', {}, [r]))));
     if (L.open && L.open !== state.ex) {
       const href = U.encode(Object.assign({}, state, { v: 'route', t: null, ex: L.open, step: 0, wi: null, graph: 'aoa', view: 'cmp', ms: U.METHODS.slice(), pair: null, min: 0 }));
       body.appendChild(h('p', {}, [h('a', { href, onclick: () => $('learnDialog').close() }, [t('cmp.learnOpen')])]));
@@ -1611,7 +1611,7 @@
     body.appendChild(h('pre', { class: 'code', tabindex: '0', role: 'region', 'aria-label': t('learn.pseudo') }, code[lang()].slice(0, upto).map((line, i) => h('span', { class: on.has(i) ? 'on' : '' }, [relab(line)]))));
     if (upto < code[lang()].length) body.appendChild(h('p', { class: 'muted small' }, [t(graph === 'aoa' ? 'learn.laterPert' : mod === 'm1' ? 'learn.later' : 'learn.laterM4')]));
     body.appendChild(h('h3', {}, [t('learn.refs')]));
-    body.appendChild(h('ul', {}, LR.refs.map((r) => h('li', {}, [r]))));
+    body.appendChild(h('ul', {}, LR.refs[lang()].map((r) => h('li', {}, [r]))));
     const dlg = $('learnDialog');
     if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
   }
@@ -1671,7 +1671,7 @@
     addBook(body, topic);
     LR.topics[topic][lang()].forEach((p) => body.appendChild(h('p', {}, [p])));
     body.appendChild(h('h3', {}, [t('learn.refs')]));
-    body.appendChild(h('ul', {}, LR.refs.map((r) => h('li', {}, [r]))));
+    body.appendChild(h('ul', {}, LR.refs[lang()].map((r) => h('li', {}, [r]))));
     const dlg = $('learnDialog');
     if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
   }

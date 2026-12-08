@@ -119,7 +119,7 @@
     },
     // T013: los ejemplos citados como proyecto del modelo A (sus títulos de core/examples y core/stochex).
     ex: {
-      ej1: 'Nave almacén (Ejercicio 1)', ej2: 'Trece actividades sin duraciones (Ejercicio 2)', ej3: 'Catorce actividades sin duraciones (Ejercicio 3)', ej4: 'Proyecto industrial (Ejercicio 4)', ej6: 'Mecánicas del Sureste (Ejercicio 6)', ej7: 'Nueve actividades con duraciones (Ejercicio 7)',
+      ej1: 'Nave almacén', ej2: 'Trece actividades sin duraciones', ej3: 'Catorce actividades sin duraciones', ej4: 'Proyecto industrial', ej6: 'Mecánicas del Sureste', ej7: 'Nueve actividades con duraciones',
       kl: 'Proyecto informático de 6 tareas (Klastorin)', hl: 'Reliable Construction Co. con tres tiempos (Hillier y Lieberman)', kd: 'Cuatro tareas con tiempos discretos (Klastorin)',
       own: 'tabla del profesor',
     },
@@ -346,7 +346,7 @@
     },
     // T013: the cited examples as version A's project (their titles in core/examples and core/stochex).
     ex: {
-      ej1: 'Warehouse (Exercise 1)', ej2: 'Thirteen activities, no durations (Exercise 2)', ej3: 'Fourteen activities, no durations (Exercise 3)', ej4: 'Industrial project (Exercise 4)', ej6: 'Mecánicas del Sureste (Exercise 6)', ej7: 'Nine activities with durations (Exercise 7)',
+      ej1: 'Warehouse', ej2: 'Thirteen activities, no durations', ej3: 'Fourteen activities, no durations', ej4: 'Industrial project', ej6: 'Mecánicas del Sureste', ej7: 'Nine activities with durations',
       kl: '6-task IT project (Klastorin)', hl: 'Reliable Construction Co. with three-point estimates (Hillier & Lieberman)', kd: 'Four tasks with discrete durations (Klastorin)',
       own: 'teacher’s table',
     },

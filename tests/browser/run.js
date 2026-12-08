@@ -11713,7 +11713,7 @@ check('F3f T013 AC24 · «Proyecto»: un ejemplo del portal como modelo A, con s
   await exReady(page);
   const res = () => exRes(page);
   assert.equal((await res()).some((r) => /examples\.js|stochex\.js|statements\.js/.test(r)), false, 'sin los ejemplos al abrir');
-  assert.deepEqual(await page.locator('#exProject option').allTextContents(), ['Tabla generada con la semilla', 'Nave almacén (Ejercicio 1)', 'Trece actividades sin duraciones (Ejercicio 2)', 'Catorce actividades sin duraciones (Ejercicio 3)', 'Proyecto industrial (Ejercicio 4)', 'Mecánicas del Sureste (Ejercicio 6)', 'Nueve actividades con duraciones (Ejercicio 7)',
+  assert.deepEqual(await page.locator('#exProject option').allTextContents(), ['Tabla generada con la semilla', 'Nave almacén', 'Trece actividades sin duraciones', 'Catorce actividades sin duraciones', 'Proyecto industrial', 'Mecánicas del Sureste', 'Nueve actividades con duraciones',
     'Proyecto informático de 6 tareas (Klastorin)', 'Reliable Construction Co. con tres tiempos (Hillier y Lieberman)', 'Cuatro tareas con tiempos discretos (Klastorin)', 'Tabla propia']);
   await page.selectOption('#exProject', 'kl');
   await page.waitForFunction(() => PNL.examApp.state().state.ee === 'kl' && PNL.examApp.state().doc && PNL.examApp.state().doc.meta.example === 'kl', null, { timeout: 60000 });
@@ -15807,7 +15807,7 @@ check('F5d T006 · AC1, AC2 y AC9: en el taller, «Exportar» junto a la red ROY
   const H = '#panelMain .panel-head .fx-holder';
   assert.equal(await page.locator(`${H} > details.fx`).count(), 1);
   const solved = await fxCopy(page, H, 'solved');
-  assert.match(solved, /^% Red ROY · Mecánicas del Sureste \(Ejercicio 6\) · Project Network Lab\n/);
+  assert.match(solved, /^% Red ROY · Mecánicas del Sureste · Project Network Lab\n/);
   assert.ok(sameBody(solved, await screenTikz(page, '#netView svg')), 'resuelta = pantalla');
   const blank = await fxCopy(page, H, 'blank');
   assert.doesNotMatch(blank, /\[pnl thick/);
@@ -15831,7 +15831,7 @@ check('F5d T006 · AC1 y AC2: la red PERT del taller: «Resuelta» con sus 9 suc
   const solved = await fxCopy(page, H, 'solved');
   assert.ok(sameBody(solved, await screenTikz(page, '#netView svg')));
   const blank = await fxCopy(page, H, 'blank');
-  assert.match(blank, /^% Red PERT · Mecánicas del Sureste \(Ejercicio 6\)/);
+  assert.match(blank, /^% Red PERT · Mecánicas del Sureste/);
   assert.doesNotMatch(blank, /\[pnl thick/);
   assert.equal((blank.match(/circle\[radius=/g) || []).length, 9);
   const nums = tikzTexts(blank).filter((x) => /^\d+$/.test(x)).sort((a, b) => a - b);
@@ -15847,7 +15847,7 @@ check('F5d T006 · AC1, AC2 y P9: el Gantt de la ruta guiada lleva su botón; «
   const H = '#ganttView .fx-holder';
   await page.waitForSelector(`${H} > details.fx`);
   const solved = await fxCopy(page, H, 'solved');
-  assert.match(solved, /^% Diagrama de Gantt · Mecánicas del Sureste \(Ejercicio 6\)/);
+  assert.match(solved, /^% Diagrama de Gantt · Mecánicas del Sureste/);
   assert.equal((solved.match(/fill=black!(75|20)/g) || []).length, 11);
   const blank = await fxCopy(page, H, 'blank');
   assert.equal((blank.match(/fill=black!(75|20)/g) || []).length, 0);
@@ -16625,7 +16625,7 @@ check('F5f T005 · taller: «Exportar…» y «Abrir .xml» tras «Pegar»; el p
   await page.locator('#workXchStart').fill('2026-12-07');
   const got = await xchDownload(page, 'work');
   assert.equal(got.name, 'ej6-taller.xml');
-  assert.match(got.text, /<Title>Mecánicas del Sureste \(Ejercicio 6\)<\/Title>/);
+  assert.match(got.text, /<Title>Mecánicas del Sureste<\/Title>/);
   assert.match(got.text, /<StartDate>2026-12-07T08:00:00<\/StartDate>/);
   const r = MS5.read(got.text);
   assert.equal(r.view, 'work');
@@ -16883,7 +16883,7 @@ check('F5f T010 · taller: «Cargar un ejemplo» exporta con el nombre del ejemp
   await page.locator('#workXchStart').fill('2026-12-07');
   let got = await xchDownload(page, 'work');
   assert.equal(got.name, 'ej6-taller.xml');
-  assert.match(got.text, /<Title>Mecánicas del Sureste \(Ejercicio 6\)<\/Title>/);
+  assert.match(got.text, /<Title>Mecánicas del Sureste<\/Title>/);
   // Con otra duración, ya es «mi proyecto».
   await page.locator('#workshop tbody tr:first-child [data-f="duration"]').fill('5');
   await page.waitForFunction(() => PNL.app.state().t[0].duration === '5');
@@ -19136,7 +19136,7 @@ check('F6f F7 · revisión: enlaces de antes de los ejemplos sin duraciones y de
   const page = await lab('v=route&ex=ej6&graph=aoa&step=4&rl=2&lang=es');
   assert.ok(await page.locator('#btnTable').isHidden(), 'sin «Ver como tabla» antes de colocar las actividades');
   assert.equal(await page.locator('#netView svg.net').getAttribute('aria-label'),
-    'Red PERT de Mecánicas del Sureste (Ejercicio 6) sin numerar: 9 sucesos (los de los conjuntos { E, F, G }, { E }, { G }, { H, I }, { I }, { J } y { K }, el inicial y el final), 0 actividades y 3 ficticias');
+    'Red PERT de Mecánicas del Sureste sin numerar: 9 sucesos (los de los conjuntos { E, F, G }, { E }, { G }, { H, I }, { I }, { J } y { K }, el inicial y el final), 0 actividades y 3 ficticias');
   // Revisión F8: el conjunto de { G } (le llega F2 por arriba) va debajo del suceso.
   const g = await page.evaluate(() => { const t = [...document.querySelectorAll('#netView .evset')].find((x) => x.textContent === '{ G }'); return Number(t.getAttribute('y')); });
   assert.ok(g > 0, `{ G } debajo: y = ${g}`);

@@ -117,21 +117,22 @@
   };
 
   // Referencias, con la puntuación de cada idioma.
+  // R4c: APA 7 en los dos idiomas; cambian solo los conectores («y»/«&», «cap.»/«ch.», «ed.ª»/«ed.», «En»/«In»).
   const refs = {
     es: [
-      'Malcolm, D. G., Roseboom, J. H., Clark, C. E. y Fazar, W. (1959). Application of a technique for research and development program evaluation. Operations Research, 7(5), 646–669.',
+      'Malcolm, D. G., Roseboom, J. H., Clark, C. E. y Fazar, W. (1959). Application of a technique for research and development program evaluation. Operations Research, 7(5), 646–669. https://doi.org/10.1287/opre.7.5.646',
       'Klastorin, T. (2010). Gestión de proyectos. Profit Editorial.',
-      'Hillier, F. S. y Lieberman, G. J. (2015). Introduction to Operations Research (10.ª ed.), cap. 22. McGraw-Hill.',
+      'Hillier, F. S. y Lieberman, G. J. (2015). Introduction to operations research (10.ª ed.). McGraw-Hill Education (cap. 22).',
       'MacCrimmon, K. R. y Ryavec, C. A. (1964). An analytical study of the PERT assumptions. Operations Research, 12(1), 16–37.',
-      'Schonberger, R. J. (1981). Why projects are “always” late: A rationale based on manual simulation of a PERT/CPM network. Interfaces, 11(5), 66–70.',
+      'Schonberger, R. J. (1981). Why projects are “always” late: A rationale based on manual simulation of a PERT/CPM network. Interfaces, 11(5), 66–70. https://doi.org/10.1287/inte.11.5.66',
       'Vose, D. (2008). Risk analysis: A quantitative guide (3.ª ed.). Wiley.',
     ],
     en: [
-      'Malcolm, D. G., Roseboom, J. H., Clark, C. E. and Fazar, W. (1959). Application of a technique for research and development program evaluation. Operations Research, 7(5), 646–669.',
+      'Malcolm, D. G., Roseboom, J. H., Clark, C. E., & Fazar, W. (1959). Application of a technique for research and development program evaluation. Operations Research, 7(5), 646–669. https://doi.org/10.1287/opre.7.5.646',
       'Klastorin, T. (2010). Gestión de proyectos [Project management]. Profit Editorial.',
-      'Hillier, F. S. and Lieberman, G. J. (2015). Introduction to Operations Research (10th ed.), ch. 22. McGraw-Hill.',
-      'MacCrimmon, K. R. and Ryavec, C. A. (1964). An analytical study of the PERT assumptions. Operations Research, 12(1), 16–37.',
-      'Schonberger, R. J. (1981). Why projects are “always” late: A rationale based on manual simulation of a PERT/CPM network. Interfaces, 11(5), 66–70.',
+      'Hillier, F. S., & Lieberman, G. J. (2015). Introduction to operations research (10th ed.). McGraw-Hill Education (ch. 22).',
+      'MacCrimmon, K. R., & Ryavec, C. A. (1964). An analytical study of the PERT assumptions. Operations Research, 12(1), 16–37.',
+      'Schonberger, R. J. (1981). Why projects are “always” late: A rationale based on manual simulation of a PERT/CPM network. Interfaces, 11(5), 66–70. https://doi.org/10.1287/inte.11.5.66',
       'Vose, D. (2008). Risk analysis: A quantitative guide (3rd ed.). Wiley.',
     ],
   };

@@ -12,9 +12,9 @@ const E = require('../js/core/exam.js');
 const A = require('../js/exam-app.js');
 
 const NAMES = {
-  ej2: ['Trece actividades sin duraciones (Ejercicio 2)', 'Thirteen activities, no durations (Exercise 2)'],
-  ej3: ['Catorce actividades sin duraciones (Ejercicio 3)', 'Fourteen activities, no durations (Exercise 3)'],
-  ej7: ['Nueve actividades con duraciones (Ejercicio 7)', 'Nine activities with durations (Exercise 7)'],
+  ej2: ['Trece actividades sin duraciones', 'Thirteen activities, no durations'],
+  ej3: ['Catorce actividades sin duraciones', 'Fourteen activities, no durations'],
+  ej7: ['Nueve actividades con duraciones', 'Nine activities with durations'],
 };
 
 test('F6o · los tres ejemplos con su nombre nuevo, igual en ejemplos, enunciados, su índice y el examen', () => {

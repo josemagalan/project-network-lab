@@ -40,7 +40,7 @@
   const list = [
     {
       id: 'mec',
-      title: { es: 'Mecánicas con tres tiempos (Ejercicio 6)', en: 'Mecánicas with three-point estimates (Exercise 6)' },
+      title: { es: 'Mecánicas con tres tiempos', en: 'Mecánicas with three-point estimates' },
       source: { es: 'Ejercicio 6 de J. M. Galán, Gestión de Proyectos (UBU); los tres tiempos los propone el libro Proyectos a la vista (cap. 7)',
                 en: 'Exercise 6 by J. M. Galán, Project Management (University of Burgos); the three-point estimates are proposed in the book Proyectos a la vista (ch. 7)' },
       unit: { es: 'días', en: 'days' },
@@ -56,7 +56,7 @@
     // la tabla propia con la que el libro la abría (ut), así que con la misma semilla da sus cifras. Nombres de M0.
     {
       id: 'elec',
-      title: { es: 'Electrona con tres tiempos (Ejercicio 5)', en: 'Electrona with three-point estimates (Exercise 5)' },
+      title: { es: 'Electrona con tres tiempos', en: 'Electrona with three-point estimates' },
       source: { es: 'Ejercicio 5 de J. M. Galán, Gestión de Proyectos (UBU); los tres tiempos los propone el libro Proyectos a la vista (cap. 10)',
                 en: 'Exercise 5 by J. M. Galán, Project Management (University of Burgos); the three-point estimates are proposed in the book Proyectos a la vista (ch. 10)' },
       unit: { es: 'días', en: 'days' },

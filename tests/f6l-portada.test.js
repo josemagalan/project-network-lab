@@ -102,7 +102,7 @@ test('F6l · pies con las tres universidades; meta de cpm.html con todos los mó
   for (const f of ['cpm.html', 'examen.html', 'moodle.html']) assert.match(read(f), /Universidad de Burgos, Universidad de Salamanca y Universidad Politécnica de Madrid<\//, f);
   const meta = read('cpm.html').match(/<meta name="description" content="([^"]+)"/)[1];
   for (const w of ['PERT', 'Montecarlo', 'desfases', 'coste–tiempo', 'recursos', 'Monte Carlo', 'lags']) assert.ok(meta.includes(w), w);
-  assert.match(messages.es.sNote, /Electrona \(Ejercicio 5\)/); assert.match(messages.en.sNote, /Electrona \(Exercise 5\)/);
+  assert.match(messages.es.sNote, /empieza con Electrona, para pasar/); assert.match(messages.en.sNote, /opens with Electrona, to go/);
   for (const k of ['t4Desc', 't6Desc']) assert.doesNotMatch(messages.en[k], /follow-through|rubric/, k);
 });
 

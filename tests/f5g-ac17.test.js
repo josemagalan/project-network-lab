@@ -27,6 +27,8 @@ const CS = require('../js/views/chart-svg.js');
 // F6q: renovado; cambian 4 claves (la pregunta del plazo del 90 %, «de probabilidad»); con el texto de antes, las de antes (comprobado).
 // F6s: renovado; cambian las 22 claves en inglés (inglés americano, comillas “ ”, replication, error carried forward, Form A);
 // comparados documento a documento con eb8a332, solo cambian esos textos (comprobado).
+// R4a: renovado; cambian las 24 claves de los seis ejemplos con número (los títulos, sin «(Ejercicio N)» ni «(Exercise N)»);
+// comparados documento a documento con c1bde11, solo cambian los títulos (comprobado).
 const WANT = require(path.join(__dirname, 'fixtures', 'f5g-ac17-huella.json'));
 
 test('F5g AC17 · los documentos de los ejemplos y de las tablas generadas son los de antes de la F5g (huella de cb4980e)', () => {

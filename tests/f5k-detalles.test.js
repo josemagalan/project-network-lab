@@ -125,7 +125,8 @@ test('F5k K6 · sin la parte «Holguras», o con «Tiempos» y «Holguras» comp
   // F6g: renovada; cambian los nombres de las ficticias con una actividad F (f1, f2…) y la etapa 4a (una fila de casillas);
   // con los nombres en minúscula en las dos versiones y sin la 4a, sale la de antes (comprobado).
   // F6s: renovada; en inglés, solo cambian los textos de la terminología americana (comillas “ ”, replication, error carried forward, check, Form A; comprobado con eb8a332).
-  assert.equal(H.digest('hex'), '1a9f96114780d910f167ccdff3a428c6f7ce40109c8fa99e43026e6187ea631d');
+  // R4a: renovada; solo cambian los títulos de los ejemplos, sin «(Ejercicio N)» ni «(Exercise N)» (comprobado palabra a palabra con c1bde11).
+  assert.equal(H.digest('hex'), '81186048e09a0df192cf72770dbff482812cbf000e5f350f634ce6a3bd64b6c1');
 });
 
 test('F5k K6 · core/grade sin la opción del examen corrige como siempre (Ejercicios y Moodle): sin «floats», las marcas contra la solución', () => {

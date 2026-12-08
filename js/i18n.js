@@ -135,7 +135,8 @@
 
   const SAME_IN_BOTH = ['app.subtitle', 'ctl.notaEn', 'ctl.notaEs', 'formula.TF', 'formulaEs.TF', 'results.ganttTitle', 'cmp.names.kim', 'cmp.names.spinrad', 'cmp.selDummy', 'm0.diag.errorsOne',
     'unc.legend.pert', 'unc.cmp.pert', 'unc.legend.tri', 'unc.cmp.tri', 'unc.exam.tie', 'unc.sim.colNormal', 'ex.kind.det', 'mq.stage.detective', 'results.pred',
-    'ex.sum.errOne'];   // T056 (9): «1 error» en el resumen del detective
+    'ex.sum.errOne',   // T056 (9): «1 error» en el resumen del detective
+    'exam.ex.ej6'];   // R4a: «Mecánicas del Sureste», nombre propio, ya sin «(Ejercicio 6)»
 
   function lookup(lang, key) {
     const table = dict[lang] || dict.es;

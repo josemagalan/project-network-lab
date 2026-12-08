@@ -1,7 +1,7 @@
 'use strict';
 // D3 · Pista y segundo intento (spec d3-pista-segundo-intento; plan P1, T001): qué pasos de la predicción admiten un
 // segundo intento (predict.retries) y qué error típico explica el número escrito (predict.diagnose). Los valores
-// esperados son los de Mecánicas del Sureste (Ejercicio 6) en el libro, cap. 5: ES/EF/LS/LF A 0 2 1 3, B 0 3 0 3,
+// esperados son los de Mecánicas del Sureste en el libro, cap. 5: ES/EF/LS/LF A 0 2 1 3, B 0 3 0 3,
 // C 0 2 3 5, D 0 8 4 12, E 3 7 3 7, F 3 6 4 7, G 3 5 5 7, H 7 8 11 12, I 7 9 7 9, J 9 12 9 12, K 12 13 12 13; red PERT,
 // TE 1:0 2:3 3:3 4:3 5:7 6:7 7:9 8:12 9:13 y TL igual salvo 4:5.
 const test = require('node:test');

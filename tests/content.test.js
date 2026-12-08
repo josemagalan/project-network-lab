@@ -124,7 +124,7 @@ test('«Aprende más»: cada tema y el pseudocódigo existen en ES y EN', () => 
     assert.equal(Lrn.topics[k].es.length, Lrn.topics[k].en.length, `${k}: mismo número de párrafos`);
   }
   assert.equal(Lrn.pseudo.es.length, Lrn.pseudo.en.length);
-  assert.ok(Lrn.history.es && Lrn.history.en && Lrn.refs.length >= 4);
+  assert.ok(Lrn.history.es && Lrn.history.en && Lrn.refs.es.length >= 4 && Lrn.refs.en.length === Lrn.refs.es.length);
 });
 
 test('cada paso del Ejercicio 6 resalta líneas válidas del pseudocódigo', () => {
@@ -249,8 +249,8 @@ test('«Aprende más» de la red PERT: cada paso tiene tema y líneas válidas d
     }
   }
   // La holgura libre de I en el Ejercicio 7 (spec, Behaviour) y la complejidad del mínimo.
-  assert.match(Lrn.topics.pertFloats.es.join(' '), /Ejercicio 7/);
-  assert.ok(Lrn.refs.some((r) => /Krishnamoorthy/.test(r)));
+  assert.match(Lrn.topics.pertFloats.es.join(' '), /«Nueve actividades con duraciones»/);
+  assert.ok(Lrn.refs.es.some((r) => /Krishnamoorthy/.test(r)));
   // La fase 1 no cambia: sin graph, los temas y líneas de ROY.
   assert.equal(Lrn.topicFor({ kind: 'critical' }, 'net'), 'critical');
   assert.deepEqual(Lrn.pseudoLines({ kind: 'critical' }), [12]);   // F6c: una línea más (el nivel)
@@ -647,12 +647,12 @@ test('T016 · AC17: cada método tiene su «Aprende más» con autoría, referen
       assert.equal(t.what.es.length, t.what.en.length, `${m}: mismo número de párrafos`);
     }
     assert.equal(!!t.reading.es, !!t.reading.en, `${m}: lectura en los dos idiomas o en ninguno`);
-    assert.ok(t.refs.length >= 1, `${m}: referencia`);
+    assert.ok(t.refs.es.length >= 1, `${m}: referencia`);
   }
   const all = (m, lang) => [...Lrn.methods[m].what[lang], Lrn.methods[m].guarantee[lang], Lrn.methods[m].reading[lang] || ''].join(' ');
   // Autoría y referencia.
   for (const [m, who] of [['cs', /Cohen/], ['kim', /Kim/], ['spinrad', /Spinrad/], ['cgl', /Corneil/], ['min', /Krishnamoorthy/]]) {
-    assert.ok(Lrn.methods[m].refs.some((r) => who.test(r)), `${m}: referencia`);
+    assert.ok(Lrn.methods[m].refs.es.some((r) => who.test(r)), `${m}: referencia`);
   }
   for (const lang of ['es', 'en']) assert.match(all('rules', lang), /José Manuel Galán/);
   // Lecturas elegidas por la herramienta (spec, Behaviour).
@@ -677,7 +677,7 @@ test('T016 · AC4: «Aprende más» de Corneil, Gotlieb y Lee explica el contrae
     assert.match(s, /\b9\b/);
     assert.match(s, /\b8\b/);
   }
-  assert.ok(t.refs.some((r) => /Sysło/.test(r) && /1981/.test(r)));
+  assert.ok(t.refs.es.some((r) => /Sysło/.test(r) && /1981/.test(r)));
   assert.equal(t.open, 'syslo1981');
   for (const m of Cmp.METHODS) assert.ok(Lrn.methods[m].open === null || E.get(Lrn.methods[m].open), m);
 });

@@ -45,7 +45,7 @@
     ['p5', 'G y H preceden a J', 'G and H precede J', g('G H > J')]];
   const ej1 = {
     id: 'ej1', example: 'ej1', structureOnly: true, unit: null, source: src(1),
-    title: { es: 'Nave almacén (Ejercicio 1)', en: 'Warehouse (Exercise 1)' },
+    title: { es: 'Nave almacén', en: 'Warehouse' },
     text: {
       es: ['Una empresa va a construir una nave almacén en un solar de su propiedad para desarrollar su actividad comercial, proyecto que implica diversas actividades, cuya descripción e interrelaciones son las siguientes:\n\nActividades:',
         ...actSegs(EJ1_ACTS, 'es'), '\n\nPrecedencias:\n', ...lineSegs(EJ1_PREC, 'es', '.\n', '.\n\n'),
@@ -68,7 +68,7 @@
     ['p7', 'K precede a M', 'K precedes M', g('K > M')]];
   const ej2 = {
     id: 'ej2', example: 'ej2', structureOnly: true, unit: null, source: src(2),
-    title: { es: 'Trece actividades sin duraciones (Ejercicio 2)', en: 'Thirteen activities, no durations (Exercise 2)' },
+    title: { es: 'Trece actividades sin duraciones', en: 'Thirteen activities, no durations' },
     text: { es: [INTRO.es, ...lineSegs(EJ2_PREC, 'es', '.\n', '.')], en: [INTRO.en, ...lineSegs(EJ2_PREC, 'en', '.\n', '.')] },
     frags: lineFrags(EJ2_PREC), ref: fromExample('ej2'),
   };
@@ -80,7 +80,7 @@
     ['p7', 'I precede a J y K', 'I precedes J and K', g('I > J K')], ['p8', 'J, K y L preceden a N', 'J, K and L precede N', g('J K L > N')]];
   const ej3 = {
     id: 'ej3', example: 'ej3', structureOnly: true, unit: null, source: src(3),
-    title: { es: 'Catorce actividades sin duraciones (Ejercicio 3)', en: 'Fourteen activities, no durations (Exercise 3)' },
+    title: { es: 'Catorce actividades sin duraciones', en: 'Fourteen activities, no durations' },
     text: { es: [INTRO.es, ...lineSegs(EJ3_PREC, 'es', '.\n', '.')], en: [INTRO.en, ...lineSegs(EJ3_PREC, 'en', '.\n', '.')] },
     frags: lineFrags(EJ3_PREC), ref: fromExample('ej3'),
   };
@@ -94,7 +94,7 @@
     ['p7', 'I, J < L', 'I, J < L', g('I J > L')], ['p8', 'K < M', 'K < M', g('K > M')]];
   const ej4 = {
     id: 'ej4', example: 'ej4', structureOnly: false, unit: DAYS, source: src(4),
-    title: { es: 'Proyecto industrial (Ejercicio 4)', en: 'Industrial project (Exercise 4)' },
+    title: { es: 'Proyecto industrial', en: 'Industrial project' },
     text: {
       es: ['Un proyecto industrial consta de una serie de actividades, cuyas duraciones (en días) y relaciones de precedencia son las de la tabla.\n\nDuraciones: ',
         ...durSegs(EJ4_D), '.\nPrecedencias: ', ...lineSegs(EJ4_PREC, 'es', '; ', '.\n\n'),
@@ -113,7 +113,7 @@
     ['p7', 'H, J < K', 'H, J < K', g('H J > K')], ['p8', 'I < J', 'I < J', g('I > J')]];
   const ej6 = {
     id: 'ej6', example: 'ej6', structureOnly: false, unit: DAYS, source: src(6),
-    title: { es: 'Mecánicas del Sureste (Ejercicio 6)', en: 'Mecánicas del Sureste (Exercise 6)' },
+    title: { es: 'Mecánicas del Sureste', en: 'Mecánicas del Sureste' },
     text: {
       es: ['La empresa Mecánicas del Sureste, S.A., se dedica a la fabricación de cierto tipo de maquinaria industrial. Las actividades que componen el proceso productivo y la duración (en días) de cada una de ellas son las siguientes:\n\n',
         ...durSegs(EJ6_D), '\n\nSabiendo que el orden de ejecución de las actividades viene dado por las siguientes prelaciones:\n',
@@ -133,7 +133,7 @@
     ['p3', 'E < G, H, I', 'E < G, H, I', g('E > G H I')], ['p4', 'C, D, H < J', 'C, D, H < J', g('C D H > J')]];
   const ej7 = {
     id: 'ej7', example: 'ej7', structureOnly: false, unit: DAYS, source: src(7),
-    title: { es: 'Nueve actividades con duraciones (Ejercicio 7)', en: 'Nine activities with durations (Exercise 7)' },
+    title: { es: 'Nueve actividades con duraciones', en: 'Nine activities with durations' },
     text: {
       es: ['Construir el grafo y determinar el camino crítico y la duración del proyecto cuyas actividades, duraciones e interrelaciones se expresan en la tabla.\n\nDuraciones: ',
         ...durSegs(EJ7_D), '.\nPrecedencias: ', ...lineSegs(EJ7_PREC, 'es', '; ', '.\n\n'),
@@ -171,7 +171,7 @@
   const ej5Acts = (lang) => EJ5_ACTS.flatMap(([a, es, en]) => [`\n${a}) `, [`a${a}`, lang === 'es' ? es : en], '.']);
   const ej5 = {
     id: 'ej5', structureOnly: false, unit: DAYS, source: src(5),
-    title: { es: 'Electrona (Ejercicio 5)', en: 'Electrona (Exercise 5)' },
+    title: { es: 'Electrona', en: 'Electrona' },
     text: {
       es: ['La empresa Electrona, S.A., se dedica a la fabricación de productos electrónicos. Esta empresa se está planteando la posibilidad de fabricar un nuevo producto «XYZ» con los equipos que ya posee. Las fases de elaboración de dicho producto serían las siguientes:\n',
         ...ej5Acts('es'), '\n\nTras varias pruebas de fabricación se ha comprobado que la duración (en días) de estas actividades es la siguiente:\n\n',

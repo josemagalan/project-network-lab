@@ -48,7 +48,8 @@ test('F6a A9 · con semilla y extras en el enlace, el enunciado (sin hojas para 
   // F6q: renovada; cambia la pregunta del plazo del 90 % de «Leer» («de probabilidad», no «de confianza»); con el texto de
   // antes, sale la de antes (comprobado).
   // F6s: renovada; en inglés, solo cambian los textos de la terminología americana (comillas “ ”, replication, error carried forward, check, Form A; comprobado con eb8a332).
-  assert.equal(H.digest('hex'), '686d81246e761861003c50d95cfc6fa097d1b9be044914b9fdf40019a86ec129');
+  // R4a: renovada; solo cambian los títulos de los ejemplos, sin «(Ejercicio N)» ni «(Exercise N)» (comprobado palabra a palabra con c1bde11).
+  assert.equal(H.digest('hex'), '38ef83d9793b4b1fbe3fc4835d0bb00a38def6080bc5c2336a1d0186ef72db90');
 });
 
 // ---------- A1 y A3: la semilla en el enlace y el pie ----------

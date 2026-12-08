@@ -27,12 +27,21 @@
       exam: 'For a paper exam, the lab prepares the statement, the solution and the marking guide of an exam on a single project, with these same types.', examLink: 'For teachers: printable exam',
       kinds: { calc: 'Calculation', roy: 'Build the AON', pert: 'Build the AOA', det: 'Detective', tcl: 'Probability (CLT)', mc: 'Monte Carlo', lag: 'Lags' } },
   };
-  const REFS = [
-    'Hillier, F. S., & Lieberman, G. J. (2015). Introduction to operations research (10th ed.). McGraw-Hill.',
-    'Klastorin, T. (2010). Gestión de proyectos. Profit Editorial.',
-    'Malcolm, D. G., Roseboom, J. H., Clark, C. E., & Fazar, W. (1959). Application of a technique for research and development program evaluation. Operations Research, 7(5), 646–669.',
-    'Roy, B. (Dir.) (1964). Les problèmes d’ordonnancement : applications et méthodes. Dunod.',
-  ];
+  // R4c: APA 7 en los dos idiomas.
+  const REFS = {
+    es: [
+      'Hillier, F. S. y Lieberman, G. J. (2015). Introduction to operations research (10.ª ed.). McGraw-Hill Education.',
+      'Klastorin, T. (2010). Gestión de proyectos. Profit Editorial.',
+      'Malcolm, D. G., Roseboom, J. H., Clark, C. E. y Fazar, W. (1959). Application of a technique for research and development program evaluation. Operations Research, 7(5), 646–669. https://doi.org/10.1287/opre.7.5.646',
+      'Roy, B. (Ed.). (1964). Les problèmes d’ordonnancement : applications et méthodes. Dunod.',
+    ],
+    en: [
+      'Hillier, F. S., & Lieberman, G. J. (2015). Introduction to operations research (10th ed.). McGraw-Hill Education.',
+      'Klastorin, T. (2010). Gestión de proyectos [Project management]. Profit Editorial.',
+      'Malcolm, D. G., Roseboom, J. H., Clark, C. E., & Fazar, W. (1959). Application of a technique for research and development program evaluation. Operations Research, 7(5), 646–669. https://doi.org/10.1287/opre.7.5.646',
+      'Roy, B. (Ed.). (1964). Les problèmes d’ordonnancement : applications et méthodes [Scheduling problems: Applications and methods]. Dunod.',
+    ],
+  };
   const s = {};
   const lang = (l) => (TX[l] ? l : 'es');
   const hashOf = (st, c) => U.encode(Object.assign(U.defaults(), st, { lang: lang(c.lang), nota: c.nota }));
@@ -90,7 +99,7 @@
     }
     out.push(h('p', { class: 'lx-moodle' }, [tx.moodle, ' ', h('a', { id: 'exLearnMoodle', href: moodleHref(c), onclick: close }, [tx.moodleLink]), '.']));
     out.push(h('p', { class: 'lx-exam' }, [tx.exam, ' ', h('a', { id: 'exLearnExam', href: examHref(c), onclick: close }, [tx.examLink]), '.']));
-    out.push(h('h4', {}, [tx.refs]), h('ul', {}, REFS.map((r) => h('li', {}, [r]))));
+    out.push(h('h4', {}, [tx.refs]), h('ul', {}, REFS[lang(c.lang)].map((r) => h('li', {}, [r]))));
     body.appendChild(h('div', { class: 'lx' }, [h('div', { class: 'lx-tabs', role: 'tablist', 'aria-orientation': 'vertical', 'aria-label': tx.tabs }, tabs),
       h('div', { class: 'lx-panel', id: 'lxPanel', role: 'tabpanel', 'aria-labelledby': `lxTab-${k}`, tabindex: '0' }, out)]));
   }

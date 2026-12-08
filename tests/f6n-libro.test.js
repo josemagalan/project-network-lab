@@ -74,3 +74,21 @@ test('F6n · el mapa se carga en el laboratorio, el examen y Moodle, y ningún e
     assert.ok(!/project-network-lab-book\/\d\d-/.test(src), f);
   }
 });
+
+test('R4f · ediciones por idioma: sin edición inglesa todo enlaza al libro español; con ella, a /en/ con sus títulos', () => {
+  assert.equal(B.EDITIONS.en, null);
+  assert.equal(B.edition('en'), B.EDITIONS.es);
+  assert.equal(B.url('forward', 'en'), B.url('forward', 'es'));
+  B.EDITIONS.en = { base: `${B.BASE}en/`, ch: { 5: 'Computing the times', 12: 'Time–cost' }, s: { delante: 'The forward pass' } };
+  try {
+    assert.equal(B.url('forward', 'en'), `${B.BASE}en/05-tiempos.html#sec-tiempos-delante`);
+    assert.equal(B.url('forward', 'es'), `${B.BASE}05-tiempos.html#sec-tiempos-delante`);
+    assert.equal(text(B.parts('forward', 'en')), 'In the book: “The forward pass”, chapter 5');
+    assert.equal(text(B.parts('ct', 'en')), 'In the book: chapter 12, “Time–cost”');
+    assert.equal(text(B.parts('m7', 'en')), 'In the book: chapter 9, “Montecarlo e índices”');   // sin título inglés, el español
+    assert.equal(text(B.parts('exam', 'en')), 'How to prepare and mark an exam, in chapter 18 of the book');
+    assert.deepEqual(B.parts('ex-calc', 'en').filter((p) => p.href).map((p) => p.href),
+      [`${B.BASE}en/05-tiempos.html`, `${B.BASE}en/06-holguras.html`, `${B.BASE}en/17-ejercicios.html#sec-ejercicios-corregir`]);
+    assert.equal(text(B.parts('forward', 'es')), 'En el libro: «La pasada hacia delante», en el capítulo 5');
+  } finally { B.EDITIONS.en = null; }
+});

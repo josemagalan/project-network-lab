@@ -71,7 +71,8 @@ test('F5j T001 · AC12: los exámenes sin la parte «Desfases» salen como antes
   // F6q: renovada; cambia la pregunta del plazo del 90 % de «Leer» («de probabilidad»); con el texto de antes, la de antes
   // (comprobado).
   // F6s: renovada; en inglés, solo cambian los textos de la terminología americana (comillas “ ”, replication, error carried forward, check, Form A; comprobado con eb8a332).
-  assert.equal(examPrint(), 'c717b72212b56d433a846d269e0fea86e57f8587aae97f7068feb7093a517ea8');
+  // R4a: renovada; solo cambian los títulos de los ejemplos, sin «(Ejercicio N)» ni «(Exercise N)» (comprobado palabra a palabra con c1bde11).
+  assert.equal(examPrint(), 'dd87a0a3d5a5e29ed7936177c63f93de8b96b937e6667d74530f4f38fda96a89');
 });
 
 test('F5j T001 · AC12: los bancos de Moodle de las etapas 18–22 y el ejercicio de «Desfases» salen como antes (huella tomada con f602375)', () => {

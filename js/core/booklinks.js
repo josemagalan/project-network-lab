@@ -3,9 +3,14 @@
  * clave da el capítulo (número, archivo y título, tal como están en el libro) y, si la hay, la sección (ancla y título).
  * El libro comprueba desde su repositorio que las anclas, los títulos y los números siguen existiendo.
  *
- * url(key) → dirección · parts(key, lang) → trozos de la línea «En el libro: …» ([{ text } | { href, text }]), que
- * app.js, learn-ex, exam-app y la página de Moodle convierten en DOM. El libro solo está en español: en inglés la línea
- * lo dice y los títulos se quedan en español.
+ * url(key, lang) → dirección · parts(key, lang) → trozos de la línea «En el libro: …» ([{ text } | { href, text }]),
+ * que app.js, learn-ex, exam-app y la página de Moodle convierten en DOM.
+ *
+ * R4f (internacionalización): una edición por idioma (EDITIONS). Hoy solo existe la española; mientras EDITIONS.en sea
+ * null, en inglés la línea dice «(in Spanish)», enlaza al libro español y deja los títulos en español. La edición
+ * inglesa irá en BASE + 'en/' con los mismos archivos y las mismas anclas sec-…: al publicarla basta con rellenar
+ * EDITIONS.en con los títulos ingleses de CH y S (los que falten se quedan en español) y quitar «(in Spanish)» de los
+ * textos de la portada y del profesorado (portal-content.js, bookCh…, tBook, bookRead, heroBook, manualNav).
  */
 (function (root) {
   'use strict';
@@ -82,40 +87,56 @@
       exOne: 'the theory in chapter ', exTwo: 'the theory in chapters ', and: ' and ', exMark: ', and how it marks in chapter ',
       exam: 'How to prepare and mark an exam, in chapter 18 of the book (in Spanish)', moodle: 'How to generate and import a bank, in chapter 19 of the book (in Spanish)' },
   };
+  // Ediciones del libro por idioma. en: null mientras no exista; después, p. ej.
+  // { base: BASE + 'en/', ch: { 2: 'From statement to table', … }, s: { leer: 'Reading a statement', … } }.
+  const EDITIONS = {
+    es: { base: BASE, ch: {}, s: {} },
+    en: null,
+  };
+  // Lo que cambia en la línea inglesa cuando haya edición inglesa.
+  const TX_EN_BOOK = { lead: 'In the book: ', exam: 'How to prepare and mark an exam, in chapter 18 of the book',
+    moodle: 'How to generate and import a bank, in chapter 19 of the book' };
+
   const L = (lang) => (lang === 'en' ? 'en' : 'es');
   const fill = (s, v) => s.replace(/\{(\w)\}/g, (m, k) => (k in v ? v[k] : m));
+  /** La edición que se enlaza en un idioma: la suya si existe; si no, la española. */
+  const edition = (lang) => EDITIONS[L(lang)] || EDITIONS.es;
+  const own = (lang) => edition(lang) === EDITIONS[L(lang)];
+  const tx = (lang) => (L(lang) === 'en' && own('en') ? { ...TX.en, ...TX_EN_BOOK } : TX[L(lang)]);
+  const chTitle = (n, lang) => edition(lang).ch[n] || CH[n][1];
+  const secTitle = (k, lang) => edition(lang).s[k] || S[k][2];
 
-  const chUrl = (n) => `${BASE}${CH[n][0]}.html`;
-  const secUrl = (k) => `${chUrl(S[k][0])}#${S[k][1]}`;
+  const chUrl = (n, lang) => `${edition(lang).base}${CH[n][0]}.html`;
+  const secUrl = (k, lang) => `${chUrl(S[k][0], lang)}#${S[k][1]}`;
 
   function has(key) { return Object.prototype.hasOwnProperty.call(MAP, key); }
 
-  function url(key) {
+  function url(key, lang) {
     if (!has(key)) return null;
     const v = MAP[key];
-    if (typeof v === 'string') return secUrl(v);
-    if (typeof v === 'number') return chUrl(v);
-    return chUrl(v.theory[0]);
+    if (typeof v === 'string') return secUrl(v, lang);
+    if (typeof v === 'number') return chUrl(v, lang);
+    return chUrl(v.theory[0], lang);
   }
 
   function parts(key, lang) {
     if (!has(key)) return null;
-    const tx = TX[L(lang)];
+    const t = tx(lang);
     const v = MAP[key];
-    if (key === 'exam' || key === 'moodle') return [{ href: chUrl(v), text: tx[key] }];
-    const out = [{ text: tx.lead }];
-    if (typeof v === 'string') out.push({ href: secUrl(v), text: fill(tx.sec, { s: S[v][2], n: S[v][0] }) });
-    else if (typeof v === 'number') out.push({ href: chUrl(v), text: fill(tx.ch, { n: v, t: CH[v][1] }) });
+    if (key === 'exam' || key === 'moodle') return [{ href: chUrl(v, lang), text: t[key] }];
+    const out = [{ text: t.lead }];
+    if (typeof v === 'string') out.push({ href: secUrl(v, lang), text: fill(t.sec, { s: secTitle(v, lang), n: S[v][0] }) });
+    else if (typeof v === 'number') out.push({ href: chUrl(v, lang), text: fill(t.ch, { n: v, t: chTitle(v, lang) }) });
     else {
       const th = v.theory;
-      out.push({ text: th.length > 1 ? tx.exTwo : tx.exOne });
-      th.forEach((n, i) => { if (i) out.push({ text: tx.and }); out.push({ href: chUrl(n), text: String(n) }); });
-      out.push({ text: tx.exMark }, { href: secUrl('corregir'), text: '17' });
+      out.push({ text: th.length > 1 ? t.exTwo : t.exOne });
+      th.forEach((n, i) => { if (i) out.push({ text: t.and }); out.push({ href: chUrl(n, lang), text: String(n) }); });
+      out.push({ text: t.exMark }, { href: secUrl('corregir', lang), text: '17' });
     }
     return out;
   }
 
-  // Todas las direcciones del mapa (para las pruebas y para la comprobación del libro).
+  // Todas las direcciones del mapa, en la edición española (para las pruebas y para la comprobación del libro).
   function all() {
     const out = [];
     for (const n of Object.keys(CH)) out.push({ url: chUrl(n), ch: Number(n), title: CH[n][1] });
@@ -123,7 +144,7 @@
     return out;
   }
 
-  const api = { BASE, CH, S, MAP, TX, has, url, chUrl, parts, all };
+  const api = { BASE, CH, S, MAP, TX, EDITIONS, has, url, chUrl, parts, all, edition };
   root.PNL = root.PNL || {};
   root.PNL.booklinks = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

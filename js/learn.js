@@ -196,9 +196,9 @@
     },
     pertFloats: {
       es: ['Las holguras de una actividad son propiedades de la actividad, no del dibujo, así que son las mismas que en la red ROY.',
-        'Muchos manuales las calculan sobre los sucesos, con tⱼ − tᵢ − d y tⱼ − tᵢ* − d. Con ficticias de identidad, o con sucesos de los que solo salen ficticias, esas fórmulas pueden dar menos de lo que hay. En el Ejercicio 7, la holgura libre de I sale 0 sobre los sucesos y en realidad es 6.'],
+        'Muchos manuales las calculan sobre los sucesos, con tⱼ − tᵢ − d y tⱼ − tᵢ* − d. Con ficticias de identidad, o con sucesos de los que solo salen ficticias, esas fórmulas pueden dar menos de lo que hay. En «Nueve actividades con duraciones», la holgura libre de I sale 0 sobre los sucesos y en realidad es 6.'],
       en: ['The floats of an activity belong to the activity, not to the drawing, so they are the same as in the activity-on-node network.',
-        'Many textbooks compute them on the events, with tⱼ − tᵢ − d and tⱼ − tᵢ* − d. With uniqueness dummies, or with events that only dummies leave, those formulas can give less than the real float. In Exercise 7, the free float of I comes out as 0 on the events and is actually 6.'],
+        'Many textbooks compute them on the events, with tⱼ − tᵢ − d and tⱼ − tᵢ* − d. With uniqueness dummies, or with events that only dummies leave, those formulas can give less than the real float. In “Nine activities with durations”, the free float of I comes out as 0 on the events and is actually 6.'],
     },
   });
 
@@ -239,16 +239,29 @@
     en: 'CPM was born in 1957–1958 at DuPont and Remington Rand (Kelley and Walker); PERT, in 1958, at the US Navy Special Projects Office for the Polaris missile program. Both used networks with the activities on the arrows. Around the same time, in 1958, Bernard Roy developed the Metra potential method (MPM) at SEMA in Paris, with the activities on the nodes: the representation almost all project management software uses today.',
   };
 
-  const refs = [
-    'Domínguez Machuca, J. A. et al. (1995). Dirección de operaciones: aspectos tácticos y operativos en la producción y los servicios. McGraw-Hill.',
-    'Hillier, F. S., & Lieberman, G. J. (2015). Introduction to operations research (10th ed.). McGraw-Hill.',
-    'Kelley, J. E., & Walker, M. R. (1959). Critical-path planning and scheduling. Proceedings of the Eastern Joint Computer Conference, 160–173.',
-    'Klastorin, T. (2010). Gestión de proyectos. Profit Editorial.',
-    'Krishnamoorthy, M. S., & Deo, N. (1979). Complexity of the minimum-dummy-activities problem in a PERT network. Networks, 9, 189–194.',
-    'Malcolm, D. G., Roseboom, J. H., Clark, C. E., & Fazar, W. (1959). Application of a technique for research and development program evaluation. Operations Research, 7(5), 646–669.',
-    'Roy, B. (Dir.) (1964). Les problèmes d’ordonnancement : applications et méthodes. Dunod.',
-    'Sniedovich, M. (2005). Towards an AoA-free courseware for the critical path method. INFORMS Transactions on Education, 5(2), 47–63.',
-  ];
+  // R4c: APA 7 en los dos idiomas; cambian solo los conectores.
+  const refs = {
+    es: [
+      'Domínguez Machuca, J. A., García González, S., Domínguez Machuca, M. Á., Ruiz Jiménez, A. y Álvarez Gil, M. J. (1995). Dirección de operaciones: aspectos tácticos y operativos en la producción y los servicios. McGraw-Hill/Interamericana de España.',
+      'Hillier, F. S. y Lieberman, G. J. (2015). Introduction to operations research (10.ª ed.). McGraw-Hill Education.',
+      'Kelley, J. E. y Walker, M. R. (1959). Critical-path planning and scheduling. En Proceedings of the Eastern Joint Computer Conference (pp. 160–173).',
+      'Klastorin, T. (2010). Gestión de proyectos. Profit Editorial.',
+      'Krishnamoorthy, M. S. y Deo, N. (1979). Complexity of the minimum-dummy-activities problem in a PERT network. Networks, 9(3), 189–194. https://doi.org/10.1002/net.3230090302',
+      'Malcolm, D. G., Roseboom, J. H., Clark, C. E. y Fazar, W. (1959). Application of a technique for research and development program evaluation. Operations Research, 7(5), 646–669. https://doi.org/10.1287/opre.7.5.646',
+      'Roy, B. (Ed.). (1964). Les problèmes d’ordonnancement : applications et méthodes. Dunod.',
+      'Sniedovich, M. (2005). Towards an AoA-free courseware for the critical path method. INFORMS Transactions on Education, 5(2), 47–63. https://doi.org/10.1287/ited.5.2.47',
+    ],
+    en: [
+      'Domínguez Machuca, J. A., García González, S., Domínguez Machuca, M. Á., Ruiz Jiménez, A., & Álvarez Gil, M. J. (1995). Dirección de operaciones: aspectos tácticos y operativos en la producción y los servicios [Operations management: Tactical and operational aspects in manufacturing and services]. McGraw-Hill/Interamericana de España.',
+      'Hillier, F. S., & Lieberman, G. J. (2015). Introduction to operations research (10th ed.). McGraw-Hill Education.',
+      'Kelley, J. E., & Walker, M. R. (1959). Critical-path planning and scheduling. In Proceedings of the Eastern Joint Computer Conference (pp. 160–173).',
+      'Klastorin, T. (2010). Gestión de proyectos [Project management]. Profit Editorial.',
+      'Krishnamoorthy, M. S., & Deo, N. (1979). Complexity of the minimum-dummy-activities problem in a PERT network. Networks, 9(3), 189–194. https://doi.org/10.1002/net.3230090302',
+      'Malcolm, D. G., Roseboom, J. H., Clark, C. E., & Fazar, W. (1959). Application of a technique for research and development program evaluation. Operations Research, 7(5), 646–669. https://doi.org/10.1287/opre.7.5.646',
+      'Roy, B. (Ed.). (1964). Les problèmes d’ordonnancement : applications et méthodes [Scheduling problems: Applications and methods]. Dunod.',
+      'Sniedovich, M. (2005). Towards an AoA-free courseware for the critical path method. INFORMS Transactions on Education, 5(2), 47–63. https://doi.org/10.1287/ited.5.2.47',
+    ],
+  };
 
   // F2b (T016–T017): «Aprende más» de cada método del comparador (AC4 y AC17): qué hace, qué garantiza, cómo lo aplica
   // el laboratorio si ha elegido una lectura o añadido un paso, referencias y, si la hay, la tabla de la fuente.
@@ -267,10 +280,16 @@
         es: 'Las fuentes de aula solo enuncian las dos causas de ficticia; no dan un algoritmo. El laboratorio lo formaliza así: las actividades van en orden topológico (alfabético en caso de empate). Una actividad sin precedentes sale del suceso inicial; con una sola, del final de esa precedente; con varias, del suceso al que llegan exactamente sus precedentes, si ya existe, o de uno nuevo. La flecha de cada precedente termina directamente en ese suceso nuevo si su final sigue libre y todas sus posteriores dependen también de las demás precedentes; si no, se une con una ficticia de dependencia. Al final, las actividades sin posteriores van al suceso final y las paralelas llevan una ficticia de unicidad.',
         en: 'Classroom sources only state the two reasons for a dummy; they give no algorithm. The lab formalises it as follows: activities are taken in topological order (alphabetical on ties). An activity with no predecessors leaves the start event; with one, the end of that predecessor; with several, the event where exactly its predecessors arrive, if it already exists, or a new one. The arrow of each predecessor ends directly at that new event if its end is still free and all its successors also depend on the other predecessors; otherwise a dependency dummy joins them. Finally, activities with no successors go to the end event and parallel activities get a uniqueness dummy.',
       },
-      refs: [
-        'Pearson Edexcel. International A Level Mathematics: Decision Mathematics 1, Student Book. Pearson.',
-        'NSW Mathematics Standard 2, Year 12: Critical path analysis, dummy activities. classmathematics.com.au.',
-      ],
+      refs: {
+        es: [
+          'Crozier, M., Jameson, S., Pledger, K., Sherran, P., Skrakowski, J. y Smith, H. (2018). Pearson Edexcel International A Level decision mathematics 1: Student book. Pearson Education (cap. 6).',
+          'NSW Mathematics Standard 2, Year 12: Critical path analysis, dummy activities. classmathematics.com.au.',
+        ],
+        en: [
+          'Crozier, M., Jameson, S., Pledger, K., Sherran, P., Skrakowski, J., & Smith, H. (2018). Pearson Edexcel International A Level decision mathematics 1: Student book. Pearson Education (ch. 6).',
+          'NSW Mathematics Standard 2, Year 12: Critical path analysis, dummy activities. classmathematics.com.au.',
+        ],
+      },
       open: null,
     },
     rules: {
@@ -284,10 +303,20 @@
         en: 'A correct network, always. Not always the minimum one: on small random tables they reach the minimum in 85.5% of cases, because they work without implicit precedences.',
       },
       reading: { es: null, en: null },
-      refs: ['Galán, J. M., Díaz-de la Fuente, S., Ahedo, V., Pereda, M., & Santos, J. I. (2026). Proyectos a la vista. Redes PERT, CPM y ROY en un laboratorio interactivo (cap. 4). https://josemagalan.github.io/project-network-lab-book/',
-        'Dimsdale, B. (1963). Computer construction of minimal project networks. IBM Systems Journal, 2(1), 24–36.',
-        'Fisher, A. C., Liebman, J. S., & Nemhauser, G. L. (1968). Computer construction of project networks. Communications of the ACM, 11(7), 493–497.',
-        'Mouhoub, N. E., Benhocine, A., & Belouadah, H. (2011). A new method for constructing a minimal PERT network. Applied Mathematical Modelling, 35(9), 4575–4588.'],
+      refs: {
+        es: [
+          'Galán, J. M., Díaz-de la Fuente, S., Ahedo, V., Pereda, M. y Santos, J. I. (2026). Proyectos a la vista: redes PERT, CPM y ROY en un laboratorio interactivo (cap. 4). https://josemagalan.github.io/project-network-lab-book/',
+          'Dimsdale, B. (1963). Computer construction of minimal project networks. IBM Systems Journal, 2(1), 24–36. https://doi.org/10.1147/sj.21.0024',
+          'Fisher, A. C., Liebman, J. S. y Nemhauser, G. L. (1968). Computer construction of project networks. Communications of the ACM, 11(7), 493–497. https://doi.org/10.1145/363397.363497',
+          'Mouhoub, N. E., Benhocine, A. y Belouadah, H. (2011). A new method for constructing a minimal PERT network. Applied Mathematical Modelling, 35(9), 4575–4588. https://doi.org/10.1016/j.apm.2011.03.031',
+        ],
+        en: [
+          'Galán, J. M., Díaz-de la Fuente, S., Ahedo, V., Pereda, M., & Santos, J. I. (2026). Proyectos a la vista: redes PERT, CPM y ROY en un laboratorio interactivo [Projects made visible: PERT, CPM and activity-on-node networks in an interactive lab] (ch. 4). https://josemagalan.github.io/project-network-lab-book/',
+          'Dimsdale, B. (1963). Computer construction of minimal project networks. IBM Systems Journal, 2(1), 24–36. https://doi.org/10.1147/sj.21.0024',
+          'Fisher, A. C., Liebman, J. S., & Nemhauser, G. L. (1968). Computer construction of project networks. Communications of the ACM, 11(7), 493–497. https://doi.org/10.1145/363397.363497',
+          'Mouhoub, N. E., Benhocine, A., & Belouadah, H. (2011). A new method for constructing a minimal PERT network. Applied Mathematical Modelling, 35(9), 4575–4588. https://doi.org/10.1016/j.apm.2011.03.031',
+        ],
+      },
       open: 'tipo',
     },
     cs: {
@@ -299,14 +328,21 @@
           'It is easy to apply by hand, and its cost grows with the square of the number of activities.'],
       },
       guarantee: {
-        es: 'Una red correcta. No busca el mínimo de ficticias: en los ejercicios 2 y 6 pone 5 y 6 donde bastan 2 y 3.',
-        en: 'A correct network. It does not look for the minimum number of dummies: in exercises 2 and 6 it uses 5 and 6 where 2 and 3 are enough.',
+        es: 'Una red correcta. No busca el mínimo de ficticias: en «Trece actividades sin duraciones» y en Mecánicas del Sureste pone 5 y 6 donde bastan 2 y 3.',
+        en: 'A correct network. It does not look for the minimum number of dummies: in “Thirteen activities, no durations” and in Mecánicas del Sureste it uses 5 and 6 where 2 and 3 are enough.',
       },
       reading: {
         es: 'Se aplican sus pasos 1 a 7 tal como los da el artículo. Una nota: agrupar por precedentes es lo simétrico de las reglas de los conjuntos, que agrupan por posteriores. Si se agrupa por precedentes con el retículo de los conjuntos, como hacen las reglas, sale el mismo número de ficticias que con las reglas de los conjuntos en todas las tablas en que se ha probado (1487); por eso esa variante no tiene tarjeta propia.',
         en: 'Its steps 1 to 7 are applied as the paper gives them. A note: grouping by predecessors mirrors the set rules, which group by successors. Grouping by predecessors with the lattice of sets, as the rules do, gives the same number of dummies as the set rules on every table tried (1487); that is why this variant has no card of its own.',
       },
-      refs: ['Cohen, Y., & Sadeh, A. (2007). A new approach for constructing and generating AOA networks. Journal of Engineering, Computing and Architecture, 1(1), 1–13.'],
+      refs: {
+        es: [
+          'Cohen, Y. y Sadeh, A. (2007). A new approach for constructing and generating AOA networks. Journal of Engineering, Computing and Architecture, 1(1), 1–13.',
+        ],
+        en: [
+          'Cohen, Y., & Sadeh, A. (2007). A new approach for constructing and generating AOA networks. Journal of Engineering, Computing and Architecture, 1(1), 1–13.',
+        ],
+      },
       open: 'cs2007',
     },
     kim: {
@@ -323,7 +359,14 @@
         es: 'El laboratorio lee la condición así: una predecesora no necesita ficticia si sus sucesores están contenidos en los de cada una de las demás predecesoras. Es la lectura que reproduce el ejemplo del artículo; con «en los de alguna», la red sale incorrecta en algunas tablas. Kim deja fuera a propósito las ficticias de unicidad y admite varios sucesos iniciales y finales; aquí se funden en uno y se añaden las ficticias de unicidad, como en las demás redes.',
         en: 'The lab reads the condition as follows: a predecessor needs no dummy if its successors are contained in those of each of the other predecessors. This is the reading that reproduces the paper’s example; with “in those of some”, the network is wrong for some tables. Kim deliberately leaves out uniqueness dummies and allows several start and end events; here they are merged into one and uniqueness dummies are added, as in the other networks.',
       },
-      refs: ['Kim, K. (2008). Identifying logical dummy activities in an activity-on-arrow network. Canadian Journal of Civil Engineering, 35(7), 739–743.'],
+      refs: {
+        es: [
+          'Kim, K. (2008). Identifying logical dummy activities in an activity-on-arrow network. Canadian Journal of Civil Engineering, 35(7), 739–743. https://doi.org/10.1139/l08-007',
+        ],
+        en: [
+          'Kim, K. (2008). Identifying logical dummy activities in an activity-on-arrow network. Canadian Journal of Civil Engineering, 35(7), 739–743. https://doi.org/10.1139/l08-007',
+        ],
+      },
       open: 'kim2008',
     },
     spinrad: {
@@ -342,7 +385,14 @@
         es: 'La tarjeta muestra la red contraída: el laboratorio quita o funde, una a una y en un orden fijo, las ficticias que se pueden quitar sin cambiar las precedencias. Este paso no es del artículo. Debajo queda la cifra en su modelo. Las actividades paralelas llevan una ficticia de unicidad, como en las reglas.',
         en: 'The card shows the contracted network: the lab removes or merges, one at a time and in a fixed order, the dummies that can be removed without changing the precedences. This step is not in the paper. The figure in its own model is shown below. Parallel activities get a uniqueness dummy, as in the rules.',
       },
-      refs: ['Spinrad, J. P. (1986). The minimum dummy task problem. Networks, 16(3), 331–348.'],
+      refs: {
+        es: [
+          'Spinrad, J. (1986). The minimum dummy task problem. Networks, 16(3), 331–348. https://doi.org/10.1002/net.3230160308',
+        ],
+        en: [
+          'Spinrad, J. (1986). The minimum dummy task problem. Networks, 16(3), 331–348. https://doi.org/10.1002/net.3230160308',
+        ],
+      },
       open: null,
     },
     cgl: {
@@ -359,10 +409,16 @@
         es: 'Tal como lo describe el artículo. El artículo deja fuera las actividades paralelas; aquí llevan una ficticia de unicidad, como en las reglas de los conjuntos. Si el recubrimiento es demasiado grande, se resuelve de forma aproximada y la tarjeta lo dice.',
         en: 'As described in the paper. The paper leaves out parallel activities; here they get a uniqueness dummy, as in the set rules. If the covering problem is too large, it is solved approximately and the card says so.',
       },
-      refs: [
-        'Corneil, D. G., Gotlieb, C. C., & Lee, Y. M. (1973). Minimal event-node network of project precedence relations. Communications of the ACM, 16(5), 296–298.',
-        'Sysło, M. M. (1981). Optimal constructions of event-node networks. RAIRO – Operations Research, 15(3), 241–260.',
-      ],
+      refs: {
+        es: [
+          'Corneil, D. G., Gotlieb, C. C. y Lee, Y. M. (1973). Minimal event-node network of project precedence relations. Communications of the ACM, 16(5), 296–298. https://doi.org/10.1145/362041.362197',
+          'Sysło, M. M. (1981). Optimal constructions of event-node networks. RAIRO. Recherche opérationnelle, 15(3), 241–260. https://doi.org/10.1051/ro/1981150302411',
+        ],
+        en: [
+          'Corneil, D. G., Gotlieb, C. C., & Lee, Y. M. (1973). Minimal event-node network of project precedence relations. Communications of the ACM, 16(5), 296–298. https://doi.org/10.1145/362041.362197',
+          'Sysło, M. M. (1981). Optimal constructions of event-node networks. RAIRO. Recherche opérationnelle, 15(3), 241–260. https://doi.org/10.1051/ro/1981150302411',
+        ],
+      },
       open: 'syslo1981',
     },
     min: {
@@ -376,7 +432,14 @@
         en: 'The minimum, if the search finishes within its budget or reaches the lower bound. Otherwise, an interval, “between L and V”; and if another method finds a correct network with fewer dummies than the search, V becomes that method’s.',
       },
       reading: { es: null, en: null },
-      refs: ['Krishnamoorthy, M. S., & Deo, N. (1979). Complexity of the minimum-dummy-activities problem in a PERT network. Networks, 9, 189–194.'],
+      refs: {
+        es: [
+          'Krishnamoorthy, M. S. y Deo, N. (1979). Complexity of the minimum-dummy-activities problem in a PERT network. Networks, 9(3), 189–194. https://doi.org/10.1002/net.3230090302',
+        ],
+        en: [
+          'Krishnamoorthy, M. S., & Deo, N. (1979). Complexity of the minimum-dummy-activities problem in a PERT network. Networks, 9(3), 189–194. https://doi.org/10.1002/net.3230090302',
+        ],
+      },
       open: null,
     },
   };

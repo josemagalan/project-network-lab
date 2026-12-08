@@ -27,7 +27,7 @@ test('D2 T001 · mec: Mecánicas con los tres tiempos del libro, las predecesora
   for (const r of mec.rows) assert.deepEqual(split(r.links).sort(), (ej6.preds[r.id] || []).slice().sort(), r.id);
   assert.deepEqual(mec.unit, { es: 'días', en: 'days' });
   assert.deepEqual(mec.expected, { path: ['B', 'E', 'I', 'J', 'K'], deadline: 16 });
-  assert.deepEqual(mec.title, { es: 'Mecánicas con tres tiempos (Ejercicio 6)', en: 'Mecánicas with three-point estimates (Exercise 6)' });
+  assert.deepEqual(mec.title, { es: 'Mecánicas con tres tiempos', en: 'Mecánicas with three-point estimates' });
   assert.match(mec.source.es, /propone el libro/); assert.match(mec.source.en, /proposed in the book/);
 });
 

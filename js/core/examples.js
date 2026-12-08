@@ -15,7 +15,7 @@
   const list = [
     {
       id: 'ej6',
-      title: { es: 'Mecánicas del Sureste (Ejercicio 6)', en: 'Mecánicas del Sureste (Exercise 6)' },
+      title: { es: 'Mecánicas del Sureste', en: 'Mecánicas del Sureste' },
       source: { es: 'J. M. Galán, Gestión de Proyectos (UBU), Tema 6a y hoja de ejercicios del Tema 6, ejercicio 6',
                 en: 'J. M. Galán, Project Management (University of Burgos), Unit 6a and Unit 6 exercise sheet, exercise 6' },
       unit: { es: 'días', en: 'days' },
@@ -121,7 +121,7 @@
     },
     {
       id: 'ej4',
-      title: { es: 'Proyecto industrial (Ejercicio 4)', en: 'Industrial project (Exercise 4)' },
+      title: { es: 'Proyecto industrial', en: 'Industrial project' },
       source: { es: 'J. M. Galán, Gestión de Proyectos (UBU), Tema 6a y hoja de ejercicios del Tema 6, ejercicio 4',
                 en: 'J. M. Galán, Project Management (University of Burgos), Unit 6a and Unit 6 exercise sheet, exercise 4' },
       unit: { es: 'días', en: 'days' },
@@ -145,7 +145,7 @@
     },
     {
       id: 'ej7',
-      title: { es: 'Nueve actividades con duraciones (Ejercicio 7)', en: 'Nine activities with durations (Exercise 7)' },
+      title: { es: 'Nueve actividades con duraciones', en: 'Nine activities with durations' },
       source: { es: 'J. M. Galán, Gestión de Proyectos (UBU), hoja de ejercicios del Tema 6, ejercicio 7, y su solución en «Ejercicios CPM PERT»',
                 en: 'J. M. Galán, Project Management (University of Burgos), Unit 6 exercise sheet, exercise 7, and its solution in “Ejercicios CPM PERT”' },
       unit: { es: 'días', en: 'days' },
@@ -167,7 +167,7 @@
     {
       id: 'ej1',
       structureOnly: true,
-      title: { es: 'Nave almacén (Ejercicio 1)', en: 'Warehouse (Exercise 1)' },
+      title: { es: 'Nave almacén', en: 'Warehouse' },
       source: { es: 'J. M. Galán, Gestión de Proyectos (UBU), Tema 6a y hoja de ejercicios del Tema 6, ejercicio 1',
                 en: 'J. M. Galán, Project Management (University of Burgos), Unit 6a and Unit 6 exercise sheet, exercise 1' },
       unit: { es: '—', en: '—' },
@@ -194,7 +194,7 @@
     {
       id: 'ej2',
       structureOnly: true,
-      title: { es: 'Trece actividades sin duraciones (Ejercicio 2)', en: 'Thirteen activities, no durations (Exercise 2)' },
+      title: { es: 'Trece actividades sin duraciones', en: 'Thirteen activities, no durations' },
       source: { es: 'J. M. Galán, Gestión de Proyectos (UBU), hoja de ejercicios del Tema 6, ejercicio 2, y su solución en «Ejercicios CPM PERT»',
                 en: 'J. M. Galán, Project Management (University of Burgos), Unit 6 exercise sheet, exercise 2, and its solution in “Ejercicios CPM PERT”' },
       unit: { es: '—', en: '—' },
@@ -215,7 +215,7 @@
     {
       id: 'ej3',
       structureOnly: true,
-      title: { es: 'Catorce actividades sin duraciones (Ejercicio 3)', en: 'Fourteen activities, no durations (Exercise 3)' },
+      title: { es: 'Catorce actividades sin duraciones', en: 'Fourteen activities, no durations' },
       source: { es: 'J. M. Galán, Gestión de Proyectos (UBU), hoja de ejercicios del Tema 6, ejercicio 3, y su solución en «Ejercicios CPM PERT»',
                 en: 'J. M. Galán, Project Management (University of Burgos), Unit 6 exercise sheet, exercise 3, and its solution in “Ejercicios CPM PERT”' },
       unit: { es: '—', en: '—' },
