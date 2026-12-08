@@ -27,6 +27,9 @@
         noscript: 'Esta herramienta necesita JavaScript para funcionar.', skip: 'Saltar al contenido',
         urlWarning: 'El enlace estaba incompleto o dañado: se ha abierto lo que se ha podido recuperar.',
         structureOnlyWarning: 'Este ejemplo solo tiene precedencias, sin duraciones: se abre en la red PERT, donde se recorre su construcción.',
+        // F6s (R3): la primera vez que el laboratorio abre en español con la notación de los apuntes.
+        notaNotice: 'El laboratorio abre con la notación de muchos apuntes en español (tᵢ, fᵢ, tᵢ*, fᵢ*). El libro «Proyectos a la vista» usa la anglosajona (ES, EF, LS, LF), la de la guía del PMI y la de casi todos los programas. Se cambia en Ajustes → Notación.',
+        notaNoticeEn: 'Usar la anglosajona', notaNoticeOk: 'Seguir con esta',
         footer: 'Código con licencia MIT · contenido docente CC BY 4.0 · Universidad de Burgos, Universidad de Salamanca y Universidad Politécnica de Madrid',
         // F6b (D8): el pie del laboratorio lleva a las herramientas del profesorado.
         footerTeach: 'Para el profesorado', footerMoodle: 'bancos de Moodle', footerExam: 'examen imprimible',
@@ -71,7 +74,9 @@
         noscript: 'This tool needs JavaScript to work.', skip: 'Skip to content',
         urlWarning: 'The link was incomplete or damaged: what could be recovered has been opened.',
         structureOnlyWarning: 'This example only has precedences, no durations: it opens in the activity-on-arrow network, where you can follow its construction.',
-        footer: 'Code under the MIT licence · teaching content CC BY 4.0 · University of Burgos, University of Salamanca and Universidad Politécnica de Madrid',
+        notaNotice: 'The lab opens with the notation of many Spanish course notes (tᵢ, fᵢ, tᵢ*, fᵢ*). The book uses the English one (ES, EF, LS, LF), that of the PMI guide and of nearly every program. Change it in Settings → Notation.',
+        notaNoticeEn: 'Use ES, EF, LS, LF', notaNoticeOk: 'Keep this one',
+        footer: 'Code under the MIT license · teaching content CC BY 4.0 · University of Burgos, University of Salamanca and Universidad Politécnica de Madrid',
         footerTeach: 'For teachers', footerMoodle: 'Moodle question banks', footerExam: 'printable exam',
       },
       ctl: {

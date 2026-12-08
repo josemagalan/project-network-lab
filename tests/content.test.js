@@ -295,7 +295,7 @@ test('AC6: una ficticia seleccionada se nombra con su regla y dice qué preceden
 test('AC6: la ficticia de identidad no representa ninguna precedencia y lo dice', () => {
   for (const lang of ['es', 'en']) {
     const s = N.selection('F1', Object.assign(pertCtx('ej7', lang, 'en'), { numbered: true }));
-    assert.match(s.text, lang === 'es' ? /identidad/ : /identity/);
+    assert.match(s.text, lang === 'es' ? /identidad/ : /uniqueness/);
     assert.match(s.text, /\bG\b/);
     assert.match(s.text, /\bI\b/);
     assert.match(s.text, lang === 'es' ? /ninguna precedencia/ : /no precedence/);
@@ -913,7 +913,7 @@ test('T015 · AC5: el ciclo de la trampa de lectura da su recorrido y la frase d
     const ids = v.cycle.ids;
     assert.equal(new Set(ids).size, 3);
     assert.match(v.cycle.text, new RegExp(`${ids[0]} → ${ids[1]} → ${ids[2]} → ${ids[0]}`));
-    for (const e of v.cycle.edges) assert.match(e.text, /«.+»/, 'cada precedencia del ciclo está enlazada a una frase');
+    for (const e of v.cycle.edges) assert.match(e.text, /«.+»|“.+”/, 'cada precedencia del ciclo está enlazada a una frase');
     assert.equal(v.errors.length, 0, 'el ciclo no se repite como error genérico');
     assert.equal(v.ends, null, 'con un ciclo no hay iniciales ni finales');
     allTexts(v).forEach(noKeys);
@@ -955,9 +955,9 @@ test('T015 · AC7: la corrección nombra un error de cada tipo, con la frase del
     assert.doesNotMatch(by('duration').text, /\b4\b/, 'no da la duración correcta');
     assert.match(by('inverted').text, /T → A|A → T/);
     const falseBC = d.items.find((i) => i.code === 'falsePrecedence' && i.ids.join() === 'B,C');
-    assert.match(falseBC.text, /«.+»/, 'cita el subrayado del alumno');
-    assert.ok(d.items.filter((i) => i.code === 'missingPrecedence').some((i) => /«.+»/.test(i.text)), 'cita la frase del enunciado');
-    assert.match(by('missingActivity').text, /«.+»/);
+    assert.match(falseBC.text, /«.+»|“.+”/, 'cita el subrayado del alumno');
+    assert.ok(d.items.filter((i) => i.code === 'missingPrecedence').some((i) => /«.+»|“.+”/.test(i.text)), 'cita la frase del enunciado');
+    assert.match(by('missingActivity').text, /«.+»|“.+”/);
     assert.ok(d.warnings.length >= 1);
     assert.match(d.warnings[0].text, /→/);
     assert.match(d.head, /\d/);
@@ -1109,8 +1109,8 @@ test('F3a T014 · AC7: «Aprende más» de los ejercicios: error consecuente, c�
   const want = {
     es: [/error consecuente/, /tus datos|datos del alumno/, /vacía/, /holgura total/, /camino crítico/, /suceso/, /autoevaluación/, /semilla/, /no oculta|no esconde/,
       /Moodle/, /actividades/, /predecesoras/, /ficticias/, /caminos críticos/, /duraciones/, /Personalizar/],
-    en: [/carried error/, /your (own )?data/, /empty/, /total float/, /critical path/, /event/, /self-assessment/, /seed/, /does not hide/,
-      /Moodle/, /activities/, /predecessors/, /dummies/, /critical paths/, /durations/, /Customise/],
+    en: [/error carried forward/, /your (own )?data/, /empty/, /total float/, /critical path/, /event/, /self-assessment/, /seed/, /does not hide/,
+      /Moodle/, /activities/, /predecessors/, /dummies/, /critical paths/, /durations/, /Customize/],
   };
   // F3e (T012): el tema pasa a learn-ex (sección «Cálculo»), con el párrafo de Moodle en su pie.
   const LX = require('../js/learn-ex.js');
@@ -1146,6 +1146,6 @@ test('F3c T013 · «Aprende más» de M0 explica el enunciado al azar y el de «
     const ex = require('../js/learn-ex.js').section('calc', lang).blocks.find((p) => typeof p === 'string' && p.startsWith(I.t(lang, 'ex.text.asText')));
     assert.ok(ex, `${lang}: párrafo del proyecto como enunciado`);
     for (const key of ['ex.text.showTable', 'm0.gen.random']) assert.ok(ex.includes(I.t(lang, key)), `${lang}: ${key}`);
-    assert.match(ex, lang === 'es' ? /Personalizar/ : /Customise/);
+    assert.match(ex, lang === 'es' ? /Personalizar/ : /Customize/);
   }
 });

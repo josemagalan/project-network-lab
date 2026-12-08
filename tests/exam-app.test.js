@@ -336,15 +336,15 @@ test('F3f T012 · el pie de página (modelo, semilla usada y documento) y la lí
   const t = (lang) => (k, p) => I.t(lang, k, p);
   // F6a (D1): el pie del enunciado, sin la semilla; con full (el título de una figura exportada), con ella.
   assert.equal(EA.footOf({ letter: 'A', sdUsed: 7 }, 's', t('es')), 'Modelo A · Enunciado');
-  assert.equal(EA.footOf({ letter: 'A', sdUsed: 7 }, 's', t('en')), 'Version A · Statement');
+  assert.equal(EA.footOf({ letter: 'A', sdUsed: 7 }, 's', t('en')), 'Form A · Statement');
   assert.equal(EA.footOf({ letter: 'A', sdUsed: 7 }, 's', t('es'), true), 'Modelo A · semilla 7 · Enunciado');
   assert.equal(EA.footOf({ letter: 'A', sdUsed: 7 }, 'o', t('es')), 'Modelo A · semilla 7 · Solución');
-  assert.equal(EA.footOf({ letter: 'B', sdUsed: 1234 }, 'r', t('en')), 'Version B · seed 1234 · Marking guide');
+  assert.equal(EA.footOf({ letter: 'B', sdUsed: 1234 }, 'r', t('en')), 'Form B · seed 1234 · Marking guide');
   assert.equal(EA.statusOf({ letter: 'A', seed: 7, sdUsed: 7 }, 3, 'a4', t('es')), 'Modelo A · semilla 7 · 3 páginas en A4');
   assert.equal(EA.statusOf({ letter: 'B', seed: 7926, sdUsed: 7930 }, 1, 'letter', t('es')), 'Modelo B · semilla 7926 (usada: 7930) · 1 página en Carta');
-  assert.equal(EA.statusOf({ letter: 'A', seed: 2, sdUsed: 2 }, 1, 'letter', t('en')), 'Version A · seed 2 · 1 page on Letter');
+  assert.equal(EA.statusOf({ letter: 'A', seed: 2, sdUsed: 2 }, 1, 'letter', t('en')), 'Form A · seed 2 · 1 page on Letter');
   assert.equal(I.t('es', 'exam.page.printWait', { k: 2, n: 4 }), 'Preparando los enunciados: 2 de 4 modelos…');
-  assert.equal(I.t('en', 'exam.page.printWait', { k: 2, n: 4 }), 'Preparing the statements: 2 of 4 versions…');
+  assert.equal(I.t('en', 'exam.page.printWait', { k: 2, n: 4 }), 'Preparing the statements: 2 of 4 forms…');
   assert.equal(I.t('es', 'exam.page.previewNote'), 'exam.page.previewNote', 'la nota de la vista previa seguida ya no hace falta');
 });
 
@@ -376,7 +376,7 @@ test('F3f T013 · el pie y la línea de estado del modelo de un ejemplo llevan s
   const ex = { letter: 'A', example: 'kl', seed: null, sdUsed: null };
   assert.equal(EA.footOf(ex, 's', t('es')), 'Modelo A · Enunciado');   // F6a (D1): el enunciado no nombra el ejemplo
   assert.equal(EA.footOf(ex, 's', t('es'), true), 'Modelo A · Proyecto informático de 6 tareas (Klastorin) · Enunciado');
-  assert.equal(EA.footOf(ex, 'o', t('en')), 'Version A · 6-task IT project (Klastorin) · Solution');
+  assert.equal(EA.footOf(ex, 'o', t('en')), 'Form A · 6-task IT project (Klastorin) · Solution');
   assert.equal(EA.statusOf(ex, 4, 'a4', t('es')), 'Modelo A · Proyecto informático de 6 tareas (Klastorin) · 4 páginas en A4');
   assert.equal(EA.statusOf({ letter: 'B', example: null, seed: 7920, sdUsed: 7920 }, 2, 'a4', t('es')), 'Modelo B · semilla 7920 · 2 páginas en A4');
 });

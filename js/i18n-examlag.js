@@ -37,7 +37,7 @@
     linkOnly: 'Después del examen, repasa la parte «Desfases» en el laboratorio, con la misma tabla:',
   };
   const en = {
-    data: 'Project with generalised precedences. Each activity lists its predecessors with the relation and the lag («A» alone is {fs} with no lag; a negative lag is a lead). The AON network shows the relation on each arrow.',
+    data: 'Project with generalized precedences. Each activity lists its predecessors with the relation and the lag (“A” alone is {fs} with no lag; a negative lag is a lead). The AON network shows the relation on each arrow.',
     ask: {
       lagTimes: 'Work out the early and late start and finish of each activity and the project duration.',
       lagFloats: 'Work out the total float and the free float of each activity.',
@@ -46,20 +46,20 @@
     },
     classes: 'Classes: {list}.',
     colCrit: 'Critical',
-    solIntro: '«Lags» part: table generated with seed {sd}, the same one its link opens.',
+    solIntro: '“Lags” part: table generated with seed {sd}, the same one its link opens.',
     cellRel: 'the mark of relation {rel}',
     rub: {
-      lagTimes: 'Cell by cell, with carried errors: each early start is the largest of 0 and the terms of its relations with the student’s times (finish-to-start, the predecessor’s finish plus the lag; start-to-start, its start plus the lag; finish-to-finish and start-to-finish, the same minus the activity’s duration); each finish, the start plus the duration; the project duration, the largest early finish. Backwards, the same with late times.',
-      lagFloats: 'With carried errors: the total float, the student’s late minus early time; the free float, the smallest of the project duration minus the early finish and what each outgoing relation leaves spare, with their times.',
-      lagCrit: 'With carried errors: an activity marked as critical counts if the total float the student wrote is 0; a traced relation counts if it joins two of those activities and governs with their times.',
-      lagCritT: 'With carried errors: an activity marked as critical counts if, with the times the student wrote, its late start equals its early start (total float 0, even though it is not asked for); a traced relation counts if it joins two of those activities and governs with their times.',
+      lagTimes: 'Cell by cell, with errors carried forward: each early start is the largest of 0 and the terms of its relations with the student’s times (finish-to-start, the predecessor’s finish plus the lag; start-to-start, its start plus the lag; finish-to-finish and start-to-finish, the same minus the activity’s duration); each finish, the start plus the duration; the project duration, the largest early finish. Backwards, the same with late times.',
+      lagFloats: 'With errors carried forward: the total float, the student’s late minus early time; the free float, the smallest of the project duration minus the early finish and what each outgoing relation leaves spare, with their times.',
+      lagCrit: 'With errors carried forward: an activity marked as critical counts if the total float the student wrote is 0; a traced relation counts if it joins two of those activities and governs with their times.',
+      lagCritT: 'With errors carried forward: an activity marked as critical counts if, with the times the student wrote, its late start equals its early start (total float 0, even though it is not asked for); a traced relation counts if it joins two of those activities and governs with their times.',
       lagCritS: 'With no times or floats to mark, only against the solution: the activities and relations that really are critical count.',
       lagFloatsS: 'With no times in the exam, against the solution: each activity’s total and free float, the ones in the solution table.',
-      lagCritF: 'With carried errors: an activity marked as critical counts if the total float the student wrote is 0; a traced relation counts if it joins two of those activities and governs with the solution’s times (the exam does not ask for the times).',
+      lagCritF: 'With errors carried forward: an activity marked as critical counts if the total float the student wrote is 0; a traced relation counts if it joins two of those activities and governs with the solution’s times (the exam does not ask for the times).',
       lagCls: 'Only against the solution, and only for the activities that really are critical.',
     },
-    link: 'And the «Lags» part, with the same table, in «Exercises»:',
-    linkOnly: 'After the exam, review the «Lags» part in the lab, with the same table:',
+    link: 'And the “Lags” part, with the same table, in “Exercises”:',
+    linkOnly: 'After the exam, review the “Lags” part in the lab, with the same table:',
   };
 
   I.dict.es.exam.lag = es;

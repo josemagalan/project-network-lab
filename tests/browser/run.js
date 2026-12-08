@@ -2382,7 +2382,7 @@ check('F2c AC4 · redundancias con su camino y la frase de su subrayado, en la l
     assert.deepEqual(dg.path, ['D', 'F', 'G']);
     const text = await page.locator('#m0View .m0-val').innerText();
     assert.ok(text.includes(lang === 'es' ? 'D → G es redundante: D → F → G ya la implica.' : 'D → G'), text);
-    assert.match(text, lang === 'es' ? /Tu subrayado: «Ana insiste/ : /«Ana /, 'la frase subrayada que la dio');
+    assert.match(text, lang === 'es' ? /Tu subrayado: «Ana insiste/ : /“Ana /, 'la frase subrayada que la dio');
     assert.equal(v.errors.length, 0, 'una redundancia es un aviso');
     // En la lista: el campo de la redundante (discontinuo) y el camino elegido (continuo).
     const k = v.redundant.indexOf(dg);
@@ -2416,7 +2416,7 @@ check('F2c AC5 · ciclo de la trampa de lectura: su recorrido en la lista y en l
     assert.deepEqual(v.cycle.ids.slice().sort(), ['A', 'B', 'C']);
     const text = await page.locator('#m0View .m0-val').innerText();
     assert.match(text, lang === 'es' ? /Ciclo: [ABC] → [ABC] → [ABC] → [ABC]/ : /Cycle: [ABC] → [ABC] → [ABC] → [ABC]/, text);
-    assert.match(text, lang === 'es' ? /B → A, de tu subrayado «B sigue a A»/ : /B → A, .*«B follows A»/, text);
+    assert.match(text, lang === 'es' ? /B → A, de tu subrayado «B sigue a A»/ : /B → A, .*“B follows A”/, text);
     for (const id of ['A', 'B', 'C']) assert.match(await (await listLinks(page, id)).getAttribute('class'), /m0-cycle/, `fila ${id}`);
     assert.ok(await page.locator('#m0OpenM2').isDisabled(), 'con un ciclo no hay tabla depurada');
     await m0Seg(page, 1).click();
@@ -2843,7 +2843,7 @@ check('F2c T020 · AC20 (y F6b E5): la tarjeta M0 de la portada abre la ruta pas
   await close(noJs);
   const portal = await open('index.html?lang=en');
   const card = portal.locator('article.module-card').filter({ has: portal.locator('.card-num', { hasText: 'M0' }) });
-  assert.match(await card.innerText(), /Start step by step[\s\S]*Practise with a statement/);
+  assert.match(await card.innerText(), /Start step by step[\s\S]*Practice with a statement/);
   await card.locator('a[data-lab="m0p"]').click();
   await portal.waitForFunction(() => window.PNL && PNL.m0 && PNL.m0.state && PNL.m0.state() && PNL.m0.state().st === 'ej5');
   assert.deepEqual([(await state(portal)).lang, (await state(portal)).mm], ['en', 'practice']);
@@ -2859,7 +2859,7 @@ check('F2c T020 · AC20 (y F6b E5): la tarjeta M0 de la portada abre la ruta pas
 });
 
 check('F2c T020 · el taller lleva a practicar desde un enunciado y «Atrás» devuelve su tabla', async () => {
-  for (const [lang, label] of [['es', 'Practicar desde un enunciado (M0)'], ['en', 'Practise from a statement (M0)']]) {
+  for (const [lang, label] of [['es', 'Practicar desde un enunciado (M0)'], ['en', 'Practice from a statement (M0)']]) {
     const page = await workshop([R('A', 2), R('B', 3, 'A')], { lang });
     const btn = page.locator('#workshop .work-tools button', { hasText: label });
     assert.equal(await btn.count(), 1);
@@ -4271,7 +4271,7 @@ check('F3b AC9 · un banco grande no bloquea la página: avanza la barra y «Can
   assert.equal((await mq(page)).total, 1050);
   await axe(page, 'F3b · generando (EN, oscuro)');
   await page.locator('#mqCancel').click();
-  await page.waitForFunction(() => /cancelled/.test(document.querySelector('.mq-status').textContent));
+  await page.waitForFunction(() => /canceled/.test(document.querySelector('.mq-status').textContent));
   const st = await mq(page);
   assert.equal(st.running, false); assert.ok(st.made < 1050);
   assert.equal(downloaded, false);
@@ -4467,7 +4467,7 @@ check('F3b T016 · cambiar de idioma o salir de la vista mientras se genera la c
   let dl0 = false; p.on('download', () => { dl0 = true; });
   await mqBig(p, ['Fácil', 'Media', 'Difícil']);
   await setCtl(p, '#selLang', 'en');
-  await p.waitForFunction(() => document.querySelector('.mq-status').textContent === 'Generation cancelled: nothing was downloaded.');
+  await p.waitForFunction(() => document.querySelector('.mq-status').textContent === 'Generation canceled: nothing was downloaded.');
   assert.equal((await mq(p)).running, false);
   await p.waitForTimeout(1500);
   assert.equal(dl0, false);
@@ -4710,7 +4710,7 @@ check('F3c P8 y T013 · «Ejercicios» ofrece el enunciado (marcarlo lo pone); c
   await exMore(c);
   assert.equal(await c.locator('#exText').isDisabled(), true);
   await exMore(c);
-  assert.match(await c.locator('#exTextOff').innerText(), /Customise/);
+  assert.match(await c.locator('#exTextOff').innerText(), /Customize/);
   await exMore(c);
   assert.equal(await c.locator('#exText').getAttribute('aria-describedby'), 'exTextOff');
   await close(c);
@@ -9442,7 +9442,7 @@ check('F3e T011 AC7 y AC10 · «Discretas a mano» en Practicar (EN, media; tabl
   await page.locator('#mxCheck').click();
   assert.deepEqual(await mxMarks(page), mxWant(g));
   assert.equal(await page.locator('#mxScore').innerText(), 'Score: 95.2% (20 of 21)');
-  assert.equal(await page.locator('#mxCount').innerText(), '1 wrong · 1 with a carried error');
+  assert.equal(await page.locator('#mxCount').innerText(), '1 wrong · 1 with an error carried forward');
   for (const k of ['c6.T', 'mean']) {
     await exCell(page, k).focus();
     assert.equal(await page.locator('#mxExplain p').innerText(), XM0.explain(ex, pa, g, k, 'en'), k);
@@ -11312,7 +11312,7 @@ check('F3f T011 AC8 · varios modelos (EN, notación española): cada uno con su
   assert.equal(st.doc.meta.letter, 'B');
   assert.deepEqual(st.doc.values, JSON.parse(JSON.stringify(node[1].values)));
   const pv = await exPreview(page);
-  assert.match(pv.text, new RegExp(`Solution of version B \\(seed ${node[1].sdUsed}\\)`));
+  assert.match(pv.text, new RegExp(`Solution of Form B \\(seed ${node[1].sdUsed}\\)`));
   assert.ok(pv.imgs.some((a) => /^AON network of the project/.test(a)), pv.imgs.join(' | '));
   // El modelo A, con un clic: sin buscar otra vez.
   await page.locator('#exModel-0').click();
@@ -12070,13 +12070,13 @@ check('F3f T019 I-F2 · cambiar en la página el idioma, la notación o un extra
   let a = await now(); let b = await fresh();
   assert.equal(a.text, b.text, 'idioma: la misma solución');
   assert.match(a.st.doc.link, /[#&]lang=en$/); // la notación anglosajona, la de por defecto, no va en el enlace
-  assert.match(a.text, /Solution of version A \(seed 3\)/);
+  assert.match(a.text, /Solution of Form A \(seed 3\)/);
   await page.selectOption('#selNota', 'es');
   await page.waitForFunction(() => /nota=es/.test(location.hash) && PNL.examApp.state().doc && !PNL.examApp.state().pending);
   a = await now(); b = await fresh();
   assert.equal(a.text, b.text, 'idioma y notación: la misma solución');
   assert.match(a.st.doc.link, /lang=en&nota=es/);
-  assert.match(a.text, /Solution of version A \(seed 3\)/);
+  assert.match(a.text, /Solution of Form A \(seed 3\)/);
   await page.locator('#exDoc-s').click();
   await page.waitForFunction(() => PNL.examApp.state().state.dv === 's' && PNL.examApp.state().doc && !PNL.examApp.state().pending);
   await page.locator('.xm-more > summary').click();
@@ -17902,7 +17902,7 @@ check('F5j T008 · AC11: un examen difícil con todas las partes y «Desfases»,
 check('F5j revisión H1 · con solo «Desfases», la línea de estado y el pie de la página dan la semilla de su tabla, sin el ejemplo del proyecto común', async () => {
   for (const [hash, re] of [
     ['lang=es&ep=lag&ee=kl&lv=hard&sd=79', /^Modelo A · semilla 79 \(usada: 81\) · /],
-    ['lang=en&ep=lag&lv=hard&sd=79', /^Version A · seed 79 \(used: 81\) · /],
+    ['lang=en&ep=lag&lv=hard&sd=79', /^Form A · seed 79 \(used: 81\) · /],
   ]) {
     const page = await exOpen(hash);
     await lagReady(page);
@@ -19260,6 +19260,29 @@ check('F6h H1–H3 · profesorado.html (ES y EN, 1280 y 360 px): dos clases con 
 });
 
 // ---------- F6j: el libro, a la vista arriba de la portada (spec f6j-libro-arriba) ----------
+// F6s (R3): la primera vez que el laboratorio abre en español sin nota en el enlace, el aviso de la notación del libro.
+check('F6s · aviso de notación: sale una vez en español sin nota; «Usar la anglosajona» la cambia; no sale con nota ni en inglés', async () => {
+  const p = await open('cpm.html#v=route&ex=ej6&step=0&lang=es', { langNota: true });
+  assert.equal(await p.locator('#notaNotice').isVisible(), true);
+  assert.match(await p.locator('#notaNoticeText').innerText(), /usa la anglosajona \(ES, EF, LS, LF\)/);
+  await axe(p, 'F6s · aviso de notación');
+  await p.locator('#notaNoticeEn').click();
+  await p.waitForFunction(() => PNL.app.state().nota === 'en');
+  assert.equal(await p.locator('#notaNotice').isVisible(), false);
+  const p2 = await p.context().newPage();
+  await p2.goto(`${BASE}/cpm.html#v=route&ex=ej6&step=0&lang=es`);
+  await p2.waitForFunction(() => window.PNL && PNL.app && PNL.app.state());
+  assert.equal(await p2.evaluate(() => PNL.app.state().nota), 'es');
+  assert.equal(await p2.locator('#notaNotice').isVisible(), false, 'solo la primera vez');
+  await close(p);
+  const q = await open('cpm.html#v=route&ex=ej6&step=0&lang=es&nota=es', { langNota: true });
+  assert.equal(await q.locator('#notaNotice').isVisible(), false, 'con nota en el enlace');
+  await close(q);
+  const r = await open('cpm.html#v=route&ex=ej6&step=0&lang=en', { langNota: true, locale: 'en-US' });
+  assert.equal(await r.locator('#notaNotice').isVisible(), false, 'en inglés');
+  await close(r);
+});
+
 check('F6j L1–L3 · portada (ES y EN, 1280 y 360 px, claro y oscuro): «Leer el libro» junto a la ruta guiada, a la vista sin desplazarse; «Libro» de la barra abre el libro', async () => {
   const BOOK = 'https://josemagalan.github.io/project-network-lab-book/';
   for (const [lang, width, height, scheme] of [['es', 1280, 720, 'light'], ['en', 1280, 720, 'dark'], ['es', 360, 780, 'dark'], ['en', 360, 780, 'light']]) {

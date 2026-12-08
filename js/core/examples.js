@@ -147,7 +147,7 @@
       id: 'ej7',
       title: { es: 'Nueve actividades con duraciones (Ejercicio 7)', en: 'Nine activities with durations (Exercise 7)' },
       source: { es: 'J. M. Galán, Gestión de Proyectos (UBU), hoja de ejercicios del Tema 6, ejercicio 7, y su solución en «Ejercicios CPM PERT»',
-                en: 'J. M. Galán, Project Management (University of Burgos), Unit 6 exercise sheet, exercise 7, and its solution in «Ejercicios CPM PERT»' },
+                en: 'J. M. Galán, Project Management (University of Burgos), Unit 6 exercise sheet, exercise 7, and its solution in “Ejercicios CPM PERT”' },
       unit: { es: 'días', en: 'days' },
       mode: 'succ',   // «A < D, H; B < C, D; E < G, H, I; C, D, H < J»
       rows: [
@@ -196,7 +196,7 @@
       structureOnly: true,
       title: { es: 'Trece actividades sin duraciones (Ejercicio 2)', en: 'Thirteen activities, no durations (Exercise 2)' },
       source: { es: 'J. M. Galán, Gestión de Proyectos (UBU), hoja de ejercicios del Tema 6, ejercicio 2, y su solución en «Ejercicios CPM PERT»',
-                en: 'J. M. Galán, Project Management (University of Burgos), Unit 6 exercise sheet, exercise 2, and its solution in «Ejercicios CPM PERT»' },
+                en: 'J. M. Galán, Project Management (University of Burgos), Unit 6 exercise sheet, exercise 2, and its solution in “Ejercicios CPM PERT”' },
       unit: { es: '—', en: '—' },
       mode: 'succ',   // «A < D, E; B, E < F, G, H; C < I, K; D < G, H; F, H, I < J; J < L, M; K < M»
       rows: [
@@ -217,7 +217,7 @@
       structureOnly: true,
       title: { es: 'Catorce actividades sin duraciones (Ejercicio 3)', en: 'Fourteen activities, no durations (Exercise 3)' },
       source: { es: 'J. M. Galán, Gestión de Proyectos (UBU), hoja de ejercicios del Tema 6, ejercicio 3, y su solución en «Ejercicios CPM PERT»',
-                en: 'J. M. Galán, Project Management (University of Burgos), Unit 6 exercise sheet, exercise 3, and its solution in «Ejercicios CPM PERT»' },
+                en: 'J. M. Galán, Project Management (University of Burgos), Unit 6 exercise sheet, exercise 3, and its solution in “Ejercicios CPM PERT”' },
       unit: { es: '—', en: '—' },
       mode: 'succ',   // «A < D, E, F; B < D, E, F, G, H, I; C < H, I; D < L, M; E < L; F, G, H < J; I < J, K; J, K, L < N»
       rows: [
@@ -239,7 +239,7 @@
       structureOnly: true,
       title: { es: 'Kim (2008), tabla 1', en: 'Kim (2008), Table 1' },
       source: { es: 'K. Kim (2008), «Identifying logical dummy activities in an activity-on-arrow network», Canadian Journal of Civil Engineering 35(7): 739–743, tabla 1 y figura 4',
-                en: 'K. Kim (2008), "Identifying logical dummy activities in an activity-on-arrow network", Canadian Journal of Civil Engineering 35(7): 739–743, Table 1 and Fig. 4' },
+                en: 'K. Kim (2008), “Identifying logical dummy activities in an activity-on-arrow network”, Canadian Journal of Civil Engineering 35(7): 739–743, Table 1 and Fig. 4' },
       unit: { es: '—', en: '—' },
       mode: 'succ',
       rows: [
@@ -255,7 +255,7 @@
       structureOnly: true,
       title: { es: 'Cohen y Sadeh (2007), tabla 1', en: 'Cohen and Sadeh (2007), Table 1' },
       source: { es: 'Y. Cohen y A. Sadeh (2007), «A new approach for constructing and generating AOA networks», Journal of Engineering, Computing and Architecture 1(1): 1–13, tablas 1 y 4 (encofrado de hormigón)',
-                en: 'Y. Cohen and A. Sadeh (2007), "A new approach for constructing and generating AOA networks", Journal of Engineering, Computing and Architecture 1(1): 1–13, Tables 1 and 4 (concrete casting)' },
+                en: 'Y. Cohen and A. Sadeh (2007), “A new approach for constructing and generating AOA networks”, Journal of Engineering, Computing and Architecture 1(1): 1–13, Tables 1 and 4 (concrete casting)' },
       unit: { es: '—', en: '—' },
       mode: 'pred',
       rows: [
@@ -271,7 +271,7 @@
       structureOnly: true,
       title: { es: 'Sysło (1981), figura 2.3', en: 'Sysło (1981), Figure 2.3' },
       source: { es: 'M. M. Sysło (1981), «Optimal constructions of event-node networks», RAIRO – Operations Research 15(3): 241–260, figura 2.3; la actividad b′ del artículo es aquí B2',
-                en: 'M. M. Sysło (1981), "Optimal constructions of event-node networks", RAIRO – Operations Research 15(3): 241–260, Figure 2.3; activity b′ in the paper is B2 here' },
+                en: 'M. M. Sysło (1981), “Optimal constructions of event-node networks”, RAIRO – Operations Research 15(3): 241–260, Figure 2.3; activity b′ in the paper is B2 here' },
       unit: { es: '—', en: '—' },
       mode: 'succ',
       rows: [

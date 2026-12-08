@@ -672,6 +672,7 @@
     if (needsDt(state) && !READY.dt()) { need('dt').then(() => render(opts), noop); return; }
     if (missingU7(state)) { needU7(state).then(() => { compute(); render(opts); }, noop); return; }
     renderTexts();
+    notaNoticeRender();
     renderProject();
     renderItinerary();
     // F3d (T009): el reto ROY se vacía al salir (un solo lienzo con sus ids).
@@ -1756,6 +1757,10 @@
       dispatch({ type: 'set', key: 'lang', value: e.target.value });
     });
     $('selNota').addEventListener('change', (e) => dispatch({ type: 'set', key: 'nota', value: e.target.value }));
+    if ($('notaNotice')) {
+      $('notaNoticeEn').addEventListener('click', () => { notaNoticeOn = false; dispatch({ type: 'set', key: 'nota', value: 'en' }); });
+      $('notaNoticeOk').addEventListener('click', () => { notaNoticeOn = false; notaNoticeRender(); });
+    }
     $('selBox').addEventListener('change', (e) => dispatch({ type: 'set', key: 'box', value: e.target.value }));
     // Revisión de D3 (F11): quitar la predicción a mitad de un paso enseña su solución; ese paso queda revelado y, al volver
     // a activarla, no se puede seguir prediciendo (ni gastar el segundo intento) con la solución ya vista.
@@ -1880,6 +1885,30 @@
     const banner = $('urlWarning');
     banner.hidden = !warning;
     if (warning) banner.textContent = I.t(state.lang, warning === 'structureOnly' ? 'app.structureOnlyWarning' : 'app.urlWarning');
+    notaNoticeCheck();
+  }
+
+  // F6s (R3): la primera vez que el laboratorio abre en español sin notación en el enlace (la portada, un enlace escrito
+  // a mano), un aviso dice que el libro usa la anglosajona. Se recuerda en el navegador; sin localStorage sale cada vez.
+  const NOTA_KEY = 'pnl-aviso-notacion';
+  let notaNoticeOn = false;
+  function notaNoticeCheck() {
+    if (/(^#?|&)nota=(es|en)(&|$)/.test(location.hash) || state.lang !== 'es' || state.nota !== 'es') return;
+    let seen = null;
+    try { seen = localStorage.getItem(NOTA_KEY); localStorage.setItem(NOTA_KEY, '1'); } catch { /* Sin almacenamiento, el aviso sale. */ }
+    if (seen) return;
+    notaNoticeOn = true;
+    notaNoticeRender();
+  }
+  function notaNoticeRender() {
+    const box = $('notaNotice');
+    if (!box) return;
+    if (notaNoticeOn && (lang() !== 'es' || state.nota !== 'es')) notaNoticeOn = false;
+    box.hidden = !notaNoticeOn;
+    if (!notaNoticeOn) return;
+    $('notaNoticeText').textContent = t('app.notaNotice');
+    $('notaNoticeEn').textContent = t('app.notaNoticeEn');
+    $('notaNoticeOk').textContent = t('app.notaNoticeOk');
   }
 
   // Semilla nueva con crypto.getRandomValues (file:// y GitHub Pages); si faltara, con la hora (fuera del núcleo).

@@ -466,7 +466,7 @@
       floatsHead: 'Floats of {act}', floatsSelect: 'Show the floats of {act}',
       dummy: '{name} is a dummy from the “{rule}” rule, required by {because}. In the AON network it is just the arrows {precs}: no dummy is needed there.',
       dummyOne: '{name} is a dummy from the “{rule}” rule, required by {because}. In the AON network it is just the arrow {precs}: no dummy is needed there.',
-      dummyEqual: '{name} is an identity dummy (“{rule}” rule): {because} would run from the same event to the same event, and the dummy tells them apart. It represents no precedence: in the AON network they are two separate nodes and nothing else is needed.',
+      dummyEqual: '{name} is a uniqueness dummy (“{rule}” rule): {because} would run from the same event to the same event, and the dummy tells them apart. It represents no precedence: in the AON network they are two separate nodes and nothing else is needed.',
       act: 'In the AOA network, activity {act} is the arrow from event {from} to event {to}; in the AON network, it is node {act}.',
       actUnnumbered: 'Activity {act} is an arrow in the AOA network and a node in the AON network.',
       dummyDep: '{name} is a dependency dummy. In the AON network it is just the arrows {precs}: no dummy is needed there.',
@@ -582,7 +582,7 @@
       ariaEvent: 'Event {x}', ariaIn: '{list} end here', ariaOut: '{list} start here', ariaPicked: 'picked as start',
       ariaArc: 'Activity {x}, from event {from} to {to}', ariaDummy: 'Dummy {x}, from event {from} to {to}',
       did: {
-        event: 'Event {x} created.', move: 'Event {x} moved.', cancel: 'Cancelled.',
+        event: 'Event {x} created.', move: 'Event {x} moved.', cancel: 'Canceled.',
         pickFrom: 'Start: event {x}. Now click the end event (Esc to cancel).',
         pickMove: 'Event {x} picked: click the spot it goes to (Esc to cancel).',
         same: 'The start and end must be different events.',
@@ -674,7 +674,7 @@
       IF: 'max(0, min(tⱼ : j successor of i) − max(fₖ* : k predecessor of i) − dᵢ)', SF: 'fᵢ* − max(fₖ* : k predecessor of i) − dᵢ',
     },
     work: {
-      toM0: 'Practise from a statement (M0)',
+      toM0: 'Practice from a statement (M0)',
       example: 'Load an example', choose: '— Choose an example —', paste: 'Paste from a spreadsheet',
       more: 'More options: paste, MS Project and ProjectLibre',
       pasteHint: 'Paste the rows here (activity, name, duration, precedences) and press Add.',
@@ -748,15 +748,15 @@
     },
     pertNarr: {
       succTable: 'Each row is an activity with its immediate successors, without redundant precedences. Activities with the same successor set will end at the same event. Press → to apply the set rules.',
-      ruleEqual: 'Activities {acts} have the same successors and also the same predecessors: they would run from the same event to the same event. To tell them apart, an identity dummy is added: {dummies}.',
+      ruleEqual: 'Activities {acts} have the same successors and also the same predecessors: they would run from the same event to the same event. To tell them apart, a uniqueness dummy is added: {dummies}.',
       ruleEqualNone: 'No pair of activities has both the same successors and the same predecessors: this rule does not apply.',
-      ruleContained: 'Some successor sets are contained in others: those of {acts}. A dummy runs from the event of each larger set to the event of the set it contains, only between neighbouring sets: {dummies}.',
+      ruleContained: 'Some successor sets are contained in others: those of {acts}. A dummy runs from the event of each larger set to the event of the set it contains, only between neighboring sets: {dummies}.',
       ruleContainedNone: 'No successor set is contained in another: this rule does not apply.',
       ruleShared: 'Some successor sets overlap without one containing the other: those of {acts}. Each common part gets its own event, reached by a dummy from each set: {dummies}.',
       ruleSharedNone: 'No two successor sets overlap without one containing the other: this rule does not apply.',
-      ruleEqualHidden: 'Look for activities with the same successors and also the same predecessors: they would run from the same event to the same event. Tick the ones this rule applies to and say how many identity dummies are needed. If none qualifies, tick nothing and enter zero.',
-      ruleContainedHidden: 'Look for successor sets contained in others. Tick the activities whose sets take part and say how many dummies are needed: one from the event of each larger set to the event of the set it contains, only between neighbouring sets. If none qualifies, tick nothing and enter zero.',
-      ruleSharedHidden: 'Look for successor sets that overlap without one containing the other. Tick the activities whose sets take part and say how many dummies are needed: each common part gets its own event, reached by a dummy from each set. If none qualifies, tick nothing and enter zero.',
+      ruleEqualHidden: 'Look for activities with the same successors and also the same predecessors: they would run from the same event to the same event. Check the ones this rule applies to and say how many uniqueness dummies are needed. If none qualifies, check nothing and enter zero.',
+      ruleContainedHidden: 'Look for successor sets contained in others. Check the activities whose sets take part and say how many dummies are needed: one from the event of each larger set to the event of the set it contains, only between neighboring sets. If none qualifies, check nothing and enter zero.',
+      ruleSharedHidden: 'Look for successor sets that overlap without one containing the other. Check the activities whose sets take part and say how many dummies are needed: each common part gets its own event, reached by a dummy from each set. If none qualifies, check nothing and enter zero.',
       placeEvents: 'Each distinct set of successors is an event, plus the start and the end: {n} events, each shown with its set. The dummies from the rules already join them.',
       placeEventsNone: 'Each distinct set of successors is an event, plus the start and the end: {n} events, each shown with its set. This network needs no dummies.',
       placeActs: 'Each activity leaves the event of the smallest set that contains it and reaches the event of its successors; those with no successors reach the end. Dummies, dashed, take 0. Dummies in the network: {f}.',
@@ -889,8 +889,8 @@
       region: 'Underline',
       hint: 'Tap the first word of the fragment and then the last one, without dragging. With the keyboard: ← → to move, Shift + ← → to extend, Enter to choose the type and Esc to cancel.',
       pickEnd: 'Now tap the last word of the fragment (or the same one, if it is a single word).',
-      title: 'Underline «{frag}» as', titleEdit: 'Underline «{frag}»', kind: 'Type',
-      actId: 'Identifier', actName: 'Name', fromText: 'taken from «{id}» in the text', durAct: 'Activity', durValue: 'Duration',
+      title: 'Underline “{frag}” as', titleEdit: 'Underline “{frag}”', kind: 'Type',
+      actId: 'Identifier', actName: 'Name', fromText: 'taken from “{id}” in the text', durAct: 'Activity', durValue: 'Duration',
       linkExisting: 'Precedences in the table that this phrase gives', noEdges: 'The table has no precedences yet.',
       addEdge: 'Add a new precedence', from: 'Before', to: 'After', add: 'Add',
       declare: 'Start or end that the phrase states', declNone: 'None', declStart: 'is the first', declEnd: 'is the last',
@@ -909,21 +909,21 @@
       empty: 'Underline the text or write the table. The table is compared with the statement only when you press “Check”.',
       ok: 'No cycles and no redundant precedences.',
       cycle: 'Cycle: {path}. With a cycle there is no cleaned table and no network.',
-      cycleEdge: '{edge}: no phrase linked.', cycleEdgeFrom: '{edge}, from your underline «{frag}».',
-      redundant: '{edge} is redundant: {path} already implies it.', redundantFrom: '{text} Your underline: «{frag}».',
+      cycleEdge: '{edge}: no phrase linked.', cycleEdgeFrom: '{edge}, from your underline “{frag}”.',
+      redundant: '{edge} is redundant: {path} already implies it.', redundantFrom: '{text} Your underline: “{frag}”.',
       redundantNote: 'A redundant precedence is a warning, not an error: the table can still be used. Choose one to see its path.',
       ends: 'Start: {starts} · End: {ends}.',
       checkNote: 'The table is compared with the statement only when you press “Check”.',
-      declStartPreds: 'Your underline «{frag}» says that {act} is the first, but in the table {act} has predecessors: {list}.',
-      declStartOthers: 'Your underline «{frag}» says that {act} is the first, but in the table these are also start activities: {list}.',
-      declEndSuccs: 'Your underline «{frag}» says that {act} is the last, but in the table {act} has successors: {list}.',
-      declEndOthers: 'Your underline «{frag}» says that {act} is the last, but in the table these are also end activities: {list}.',
+      declStartPreds: 'Your underline “{frag}” says that {act} is the first, but in the table {act} has predecessors: {list}.',
+      declStartOthers: 'Your underline “{frag}” says that {act} is the first, but in the table these are also start activities: {list}.',
+      declEndSuccs: 'Your underline “{frag}” says that {act} is the last, but in the table {act} has successors: {list}.',
+      declEndOthers: 'Your underline “{frag}” says that {act} is the last, but in the table these are also end activities: {list}.',
       markedMissing: 'You have underlined activity {act} in the text, but it is not in the table.',
     },
     diag: {
       ok: 'The table is correct: it matches the statement.',
       errors: '{n} errors', errorsOne: '1 error', warnings: '{n} warnings', warningsOne: '1 warning',
-      missingActivity: 'An activity of the statement is missing: «{frag}».',
+      missingActivity: 'An activity of the statement is missing: “{frag}”.',
       extraActivity: '{a} is not an activity of the statement.',
       duration: 'The duration of {a} is not the one in the statement.',
       inverted: 'Inverted precedence: the statement says {a} → {b} and the table has the opposite.',
@@ -932,7 +932,7 @@
       cycle: 'The table has a cycle ({path}): break it and check again.',
       invalid: 'The table has errors (those in the validation): fix them and check again.',
       redundant: 'Warning: {a} → {b} is redundant ({path}); it does not count against you.',
-      fromFrag: '{text} In the statement: «{frag}».', fromMark: '{text} Your underline: «{frag}».',
+      fromFrag: '{text} In the statement: “{frag}”.', fromMark: '{text} Your underline: “{frag}”.',
       corresponds: 'Matches', corrMark: '= {id} (by the underline)',
       noRef: 'This statement has no reference table: the table is validated but not corrected.',
     },
@@ -946,9 +946,9 @@
     },
     matrix: {
       region: 'Precedence matrix',
-      caption: 'Row: activity · column: its predecessor. «r»: redundant; «!»: in a cycle; frame: the path of the chosen redundancy.',
+      caption: 'Row: activity · column: its predecessor. “r”: redundant; “!”: in a cycle; frame: the path of the chosen redundancy.',
       corner: 'Activity (row) / predecessor (column)', red: 'redundant', cycle: 'in a cycle', path: 'on the path of the chosen redundancy',
-      empty: 'The matrix appears when the table has at least one activity.', keys: 'Arrow keys to move around the matrix; Space to tick or untick.',
+      empty: 'The matrix appears when the table has at least one activity.', keys: 'Arrow keys to move around the matrix; Space to check or uncheck.',
     },
   };
 
@@ -963,9 +963,9 @@
     },
   });
   Object.assign(dict.en.m0, {
-    modes: 'Mode', practice: 'Practise', route: 'Step by step', learn: 'Learn more',
+    modes: 'Mode', practice: 'Practice', route: 'Step by step', learn: 'Learn more',
     rt: {
-      question: 'Which precedences does «{frag}» give?', none: 'None', redundant: 'Redundant with the ones already there',
+      question: 'Which precedences does “{frag}” give?', none: 'None', redundant: 'Redundant with the ones already there',
       add: 'Add', from: 'Before', to: 'After',
       tableTitle: 'Table up to this step', cleanTitle: 'Final table, without redundancies',
       missing: 'missing', extra: 'not needed', empty: 'The table is still empty.',
@@ -1009,7 +1009,7 @@
     prepare: 'Prepare a statement', own: 'Your own statement',
     prep: {
       textHead: 'Statement text', textLabel: 'Paste or type the statement text',
-      intro: 'Paste the text and press «Use this text». Then underline it and write the table, as in «Practise»: what you underline and write is the solution to the exercise.',
+      intro: 'Paste the text and press “Use this text”. Then underline it and write the table, as in “Practice”: what you underline and write is the solution to the exercise.',
       count: '{n} / {max} characters · always treated as plain text', textLang: 'Language of the text',
       use: 'Use this text', cancel: 'Cancel', edit: 'Edit the text',
       tooLong: 'The text has {n} characters and the maximum is {max}: shorten it to use it.',
@@ -1026,15 +1026,15 @@
       invalid: 'The table has errors (see the validation): fix them to be able to share the exercise.',
       redundant: '{edge} is redundant ({path}): this is a warning, the exercise can be shared anyway.',
       unjustified: '{edge} does not come from any underlined phrase: it counts for marking, but it is not in the step-by-step route.',
-      unknownAct: 'The underline «{frag}» names {list}, which is not in the table: add it or fix the underline to be able to share.',
-      fragNotInRef: 'The underline «{frag}» gives {edge}, but the table does not have it (not even through a path): fix the table or the underline to be able to share.',
-      badFrag: 'The underline «{frag}» is not valid: remove it and underline it again.',
+      unknownAct: 'The underline “{frag}” names {list}, which is not in the table: add it or fix the underline to be able to share.',
+      fragNotInRef: 'The underline “{frag}” gives {edge}, but the table does not have it (not even through a path): fix the table or the underline to be able to share.',
+      badFrag: 'The underline “{frag}” is not valid: remove it and underline it again.',
       noRef: 'Without a table, the exercise only has validation: no marking, no step-by-step route and no link with the solution.',
       emptyShare: 'First write the statement text.',
       linkTooLong: 'The link does not fit in a URL (more than 8000 characters): shorten the text or the activity names.',
       linkUnreadable: 'The link could not be opened: shorten the text, the underlines or the table.',
       tableTooBig: 'The table does not fit in the link: for each activity, the name can have at most 80 characters, the duration 12 and the precedences 200.',
-      durMismatch: 'The underline «{frag}» gives {act} a duration of {value} and the table does not say the same: fix the table or the underline to be able to share.',
+      durMismatch: 'The underline “{frag}” gives {act} a duration of {value} and the table does not say the same: fix the table or the underline to be able to share.',
       fileLink: 'This link points to a file on your computer and only opens there. To share the exercise, prepare it on the published lab website.',
     },
   });
@@ -1059,10 +1059,10 @@
   };
   dict.en.m0Narr = {
     text: 'We go through the statement fragment by fragment, in the order of the text ({n} fragments). Each step highlights one and says what it gives: an activity, a duration, precedences or nothing.',
-    hidden: 'Which precedences does «{frag}» give? Choose the ones it gives, “None” or “Redundant with the ones already there”, and check.',
-    activity: '«{frag}» is activity {act}.', activityGives: '«{frag}» is activity {act}, and it gives {list}.',
-    duration: '«{frag}»: the duration of {act} is {value}.', gives: '«{frag}» gives {list}.',
-    none: '«{frag}» gives no precedence.',
+    hidden: 'Which precedences does “{frag}” give? Choose the ones it gives, “None” or “Redundant with the ones already there”, and check.',
+    activity: '“{frag}” is activity {act}.', activityGives: '“{frag}” is activity {act}, and it gives {list}.',
+    duration: '“{frag}”: the duration of {act} is {value}.', gives: '“{frag}” gives {list}.',
+    none: '“{frag}” gives no precedence.',
     redundantOne: '{edge} is redundant: {path} already implies it.',
     already: '{edge} is already in the table.',
     redundantAll: 'They are all already in the table or implied by the ones there: they are redundant.',
@@ -1078,7 +1078,7 @@
     randomNotice: 'Tabla al azar de nivel {lv} ({n} actividades). «Atrás» del navegador recupera la tabla que tenías.',
     levelName: { easy: 'fácil', medium: 'medio', hard: 'difícil' } });
   Object.assign(dict.en.work, { random: 'Random table', randomLevel: 'Level', randomGroup: 'Random table and its level',
-    randomNotice: 'Random table, {lv} level ({n} activities). The browser’s «Back» brings back the table you had.',
+    randomNotice: 'Random table, {lv} level ({n} activities). The browser’s “Back” brings back the table you had.',
     levelName: { easy: 'easy', medium: 'medium', hard: 'hard' } });
   dict.es.nav.ex = 'Ejercicios';
   dict.en.nav.ex = 'Exercises';
@@ -1142,9 +1142,9 @@
   };
   dict.en.ex = {
     region: 'Exercises', level: 'Level', seed: 'Seed', another: 'New exercise',
-    more: 'More options: seed, Customise, what to find and statement',
+    more: 'More options: seed, Customize, what to find and statement',
     mode: 'Mode', practice: 'Practice', exam: 'Exam',
-    levels: { easy: 'Easy', medium: 'Medium', hard: 'Hard', custom: 'Customise' },
+    levels: { easy: 'Easy', medium: 'Medium', hard: 'Hard', custom: 'Customize' },
     sum: { acts: '{lo}–{hi} activities', actsOne: '{n} activities', pred: '{p} predecessors on average when drawn', dummies: '{lo}–{hi} dummies', dummiesOne: '{n} dummies', dummyOne: '1 dummy',
       dummiesFree: 'any dummies', crit: '{lo}–{hi} critical paths', critOne: '1 critical path', critN: '{n} critical paths', dmax: 'd from 1 to {max}',
       errOne: '1 error', errN: '{n} errors' },
@@ -1164,30 +1164,30 @@
     stale: 'You changed a cell: check again to see the marks.',
     enterHint: 'What you type is kept in the link. Enter moves down to the same column of the next row; Tab goes through the cells in reading order.',
     score: 'Score: {pct}% ({got} of {total})', legend: 'Correction marks',
-    st: { ok: 'Correct', carried: 'Carried error', wrong: 'Wrong', blank: 'Not answered', invalid: 'Not a number' },
-    cnt: { wrong: '{n} wrong', wrongOne: '1 wrong', carried: '{n} with a carried error', carriedOne: '1 with a carried error',
+    st: { ok: 'Correct', carried: 'Error carried forward', wrong: 'Wrong', blank: 'Not answered', invalid: 'Not a number' },
+    cnt: { wrong: '{n} wrong', wrongOne: '1 wrong', carried: '{n} with an error carried forward', carriedOne: '1 with an error carried forward',
       blank: '{n} not answered', blankOne: '1 not answered', invalid: '{n} not numbers', invalidOne: '1 not a number' },
     lab: { act: '{f} of {a}', dur: 'project duration', TE: 'earliest time of event {n}', TL: 'latest time of event {n}', slack: 'slack of event {n}' },
     max: 'max', min: 'min',
     explain: {
       wrong: 'You wrote {v}. With your data I expected {e}: {lab} = {calc} = {e}.',
-      carried: 'You wrote {v}, which follows from your data: {lab} = {calc} = {e}. It differs from the solution because it carries an earlier error{origin}: not penalised.',
+      carried: 'You wrote {v}, which follows from your data: {lab} = {calc} = {e}. It differs from the solution because it carries forward an earlier error{origin}: not penalized.',
       origin: ' (it starts at {lab})',
       blank: 'Not answered. The cells that depend on this one use the correct value.',
-      invalid: '«{v}» is not a number: write a figure with a decimal comma or point.',
-      critCarried: 'You marked {a} as critical and your {tf} of {a} is {v}: the mark agrees with your floats. The solution does not make it critical because that float is wrong, so it is not penalised.',
+      invalid: '“{v}” is not a number: write a figure with a decimal comma or point.',
+      critCarried: 'You marked {a} as critical and your {tf} of {a} is {v}: the mark agrees with your floats. The solution does not make it critical because that float is wrong, so it is not penalized.',
       critMarked: 'You marked {a} as critical, but your {tf} of {a} is {v}: an activity is critical when its total float is 0.',
       critUnmarked: 'You did not mark {a}, but your {tf} of {a} is {v}: an activity with total float 0 is critical.',
-      pathOk: '{p} is a critical path.', pathCarried: '{p} is critical with your marks and your project duration: not penalised.',
-      pathRepeat: '{p} is already written.', pathInvalid: '«{p}» is not a sequence of activities from the table.',
+      pathOk: '{p} is a critical path.', pathCarried: '{p} is critical with your marks and your project duration: not penalized.',
+      pathRepeat: '{p} is already written.', pathInvalid: '“{p}” is not a sequence of activities from the table.',
       pathNotDirect: 'In {p}, {a} does not directly precede {b}.', pathNotStart: '{p} does not start at a start activity: activity {a} has predecessors.',
       pathNotEnd: '{p} does not reach an end activity.', pathLength: '{p} lasts {sum} = {len}, not {dur}: a critical path lasts as long as the project.',
       pathNotMarked: '{p} goes through {a}, which you have not marked as critical.',
     },
     custom: {
-      region: 'Customise the exercise', acts: 'Activities', pred: 'Predecessors per activity (average, when drawn)', dummies: 'Dummies in the minimum AOA network',
+      region: 'Customize the exercise', acts: 'Activities', pred: 'Predecessors per activity (average, when drawn)', dummies: 'Dummies in the minimum AOA network',
       crit: 'Critical paths', dmax: 'Maximum duration', from: 'from', to: 'to', hintActs: '4 to 30', hintPred: '1.0 to 3.0', hintDummies: 'only up to 16 activities',
-      hintCrit: '1 to 3', hintDmax: 'whole numbers, 2 to 30', generate: 'Generate', back: 'Back to «{lv}»',
+      hintCrit: '1 to 3', hintDmax: 'whole numbers, 2 to 30', generate: 'Generate', back: 'Back to “{lv}”',
       range: 'A value is out of its limits: {field}.',
       dummiesNoExact: 'With more than 16 activities the number of dummies cannot be required, because the minimum is no longer certain. Untick the dummies or go down to 16 activities.',
       dummiesTooMany: 'With {n} activities you can require at most {max} dummies (a third of the activities). Lower the minimum number of dummies or raise the number of activities.',
@@ -1214,7 +1214,7 @@
     loseWork: 'You have work done: the new exercise clears it.',
     loseRestart: 'What you have written will be cleared. Start again?', loseRestartWork: 'What you have done will be cleared. Start again?',
     loseRestartYes: 'Yes, start again',
-    moreAsk: 'More options: seed, Customise and what to find', moreCustom: 'More options: seed and Customise', moreSeed: 'More options: seed' });
+    moreAsk: 'More options: seed, Customize and what to find', moreCustom: 'More options: seed and Customize', moreSeed: 'More options: seed' });
 
   // ---------- F3c · enunciado al azar en M0 (T009) ----------
   dict.es.m0.gen = {
@@ -1236,7 +1236,7 @@
   };
   dict.en.ex.text = {
     asText: 'Give the project as a statement', statement: 'Project statement', showTable: 'Show the table',
-    customOff: 'With “Customise” there is no statement: statements go with the three levels.',
+    customOff: 'With “Customize” there is no statement: statements go with the three levels.',
     none: 'This table has no statement: the project is given as a table.',
   };
 

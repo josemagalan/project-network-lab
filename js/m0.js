@@ -750,7 +750,7 @@
       clear(marksBox);
       const items = m.marks.map((mk, k) => {
         const l = markLabel(lang(), m.st, mk);
-        return h('li', {}, [h('span', {}, [`«${l.frag}»: ${l.what}`]),
+        return h('li', {}, [h('span', {}, [lang() === 'en' ? `“${l.frag}”: ${l.what}` : `«${l.frag}»: ${l.what}`]),
           h('button', { type: 'button', class: 'linklike', 'data-fk': `mk-e-${k}`, onclick: () => openPanel(mk.from, mk.to, k) }, [t('m0.marks.edit')]),
           h('button', { type: 'button', class: 'linklike', 'data-fk': `mk-r-${k}`, onclick: () => hooks.dispatch({ type: 'marks', value: removeMark(m.marks, k) }) }, [t('m0.marks.remove')])]);
       });

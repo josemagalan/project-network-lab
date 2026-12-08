@@ -137,7 +137,7 @@ test('F5j revisión F3 · la rúbrica de «críticas»: con «holguras», la HT 
           const rub = lagBlocks(docs[0].rubric).filter((b) => b.p).map((b) => b.p);
           const at = `${items} ${lv} ${sd} ${lang}`;
           for (const k of ['lagCrit', 'lagCritT', 'lagCritS', 'lagCritF']) assert.equal(rub.includes(T[lang].exam.lag.rub[k]), k === key, `${at}: ${k}`);
-          const ex = rub.find((p) => /^(Ejemplo de este modelo|Example from this version)/.test(p));
+          const ex = rub.find((p) => /^(Ejemplo de este modelo|Example from this form)/.test(p));
           assert.equal(!!ex, example, `${at}: ejemplo`);
           // «Holguras» sin «tiempos»: contra la solución (F5k, revisión M1).
           if (items.includes('lagFloats')) {

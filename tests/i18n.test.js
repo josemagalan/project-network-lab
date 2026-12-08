@@ -146,7 +146,7 @@ test('F2c T020: la pestaña de M0 y la entrada desde el taller, en los dos idiom
   assert.equal(I.t('es', 'nav.m0'), 'Del enunciado a la tabla');
   assert.equal(I.t('en', 'nav.m0'), 'From statement to table');
   assert.equal(I.t('es', 'work.toM0'), 'Practicar desde un enunciado (M0)');
-  assert.equal(I.t('en', 'work.toM0'), 'Practise from a statement (M0)');
+  assert.equal(I.t('en', 'work.toM0'), 'Practice from a statement (M0)');
 });
 
 test('F3a (T010): textos de «Ejercicios» en los dos idiomas: barra, «Personalizar», tablas, marcas, nota, explicaciones y avisos', () => {
@@ -322,7 +322,7 @@ test('F3f T010: los textos del examen (i18n-exam) están en los dos idiomas, con
   for (const lang of I.languages) assert.equal(I.dict[lang].exam, IE[lang]);
   assert.equal(I.t('es', 'exam.head.points', { n: '2,5' }), '(2,5 puntos)');
   // T012: las páginas van aparte, con «1 page» en singular.
-  assert.equal(I.t('en', 'exam.page.status', { l: 'B', s: 7, u: '', pages: I.t('en', 'exam.page.pages', { n: 3, paper: 'A4' }) }), 'Version B · seed 7 · 3 pages on A4');
+  assert.equal(I.t('en', 'exam.page.status', { l: 'B', s: 7, u: '', pages: I.t('en', 'exam.page.pages', { n: 3, paper: 'A4' }) }), 'Form B · seed 7 · 3 pages on A4');
 });
 
 test('F5d T005: los textos del menú «Exportar» (i18n-fx) están en los dos idiomas, con los mismos parámetros; el botón, en los textos comunes', () => {

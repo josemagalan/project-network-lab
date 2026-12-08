@@ -617,8 +617,9 @@ test('F3c: las siete etapas de la F3b dan el mismo XML que antes de la F3c (huel
   const crypto = require('crypto');
   const HUELLA = {   // calculadas sobre 8795bb2, antes de tocar core/moodle
     // F6g: renovadas; cambian la etapa 4a (una fila de casillas) y los nombres de las ficticias con una actividad F.
+    // F6s: renovada; en inglés, solo cambian los textos de la terminología americana (comillas “ ”, replication, error carried forward, check, Form A; comprobado con eb8a332).
     '1|es|en': '86c841cd216ee6be05d1b50051630738c7467881a05b3c7b8230d4cde15df333',
-    '123456789|en|es': '53e3fbda384c09fa6abb5059aa425ea12c3b8856d72953c58404d65b1fc35448',
+    '123456789|en|es': '8a7858637cf4654db648e13b560cd37ebf7ae38fe44578731519cfddbcac2595',
     '4242|es|es': 'ef861f2082d4d4d4f3e588ec782e7a29c6f1593735a4173713dfe3d1dfddc74e',
   };
   assert.deepEqual(M.STAGES, ['early', 'late', 'floats', 'critAct', 'critPath', 'evEarly', 'evLate']);
@@ -737,8 +738,9 @@ test('F3d T012: las cuatro etapas van al final de STAGES_ALL y las ocho de antes
   const OLD = [...M.STAGES, 'stmt'];
   const HUELLA = {   // M.generate con las ocho etapas de la F3b y la F3c, calculadas sobre 698cdff antes de tocar STAGES_ALL
     // F6g: renovadas; cambian la etapa 4a (una fila de casillas) y los nombres de las ficticias con una actividad F.
+    // F6s: renovada; en inglés, solo cambian los textos de la terminología americana (comillas “ ”, replication, error carried forward, check, Form A; comprobado con eb8a332).
     '1|es|en': 'aa3c8a497889d36c6cbad096690342c7eadc8e88bf685ea805fdf8bac972c82e',
-    '123456789|en|es': '6cfd148515e8eb000adfcb7624cdec257b90272f84f4d31fe6a07a5d6c0fd5ac',
+    '123456789|en|es': 'cc65882a501da05cc700480336b9c919f716dc76e588889dc71860afc656a271',
     '4242|es|es': '960ae73c4458de6a086858bbdd18cfb24083df9486a8103b2105967620550e03',
   };
   for (const [k, h] of Object.entries(HUELLA)) {
@@ -1420,7 +1422,7 @@ test('F3e T014: bancos en inglés y en español con los textos de i18n-moodle, s
     const words = xml.replace(/href="[^"]*"/g, '').replace(/<tags>.*?<\/tags>/g, '').replace(/<file [^>]*>[^<]*<\/file>/g, '');
     assert.ok(!/(^|[^\w.])(stem|col|sol|ask|mcq|chart|fold|link|stage|level)\.[a-z]/i.test(words.replace(/<name>.*?<\/name>/g, '')), lang);
     assert.ok(!/\{(path|mu|var|T|p|pe|z|route|list|pct|a|r|c|n2|c2|u|o|pn|ps|v|w|k|n|mean|pT|zp|zpe|Tp|sd|pc|pr|both|d)\}/.test(words), lang);
-    const other = lang === 'es' ? ['Activity', 'Predecessors', 'weeks', 'Solution', 'Run', 'Criticality'] : ['Actividad', 'Predecesoras', 'semanas', 'Solución', 'Réplica', 'Criticidad'];
+    const other = lang === 'es' ? ['Activity', 'Predecessors', 'weeks', 'Solution', 'Replication', 'Criticality'] : ['Actividad', 'Predecesoras', 'semanas', 'Solución', 'Réplica', 'Criticidad'];
     for (const w of other) assert.ok(!words.includes(w), `${lang}: ${w}`);
   }
   // Las mismas claves en los dos idiomas.

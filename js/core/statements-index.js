@@ -16,7 +16,7 @@
     { id: 'ej6', title: { es: 'Mecánicas del Sureste (Ejercicio 6)', en: 'Mecánicas del Sureste (Exercise 6)' } },
     { id: 'ej7', title: { es: 'Nueve actividades con duraciones (Ejercicio 7)', en: 'Nine activities with durations (Exercise 7)' } },
     { id: 'cocina', title: { es: 'Reforma de la cocina', en: 'Kitchen refit' } },
-    { id: 'congreso', title: { es: 'Organizar un congreso', en: 'Organising a conference' } },
+    { id: 'congreso', title: { es: 'Organizar un congreso', en: 'Organizing a conference' } },
     { id: 'mudanza', title: { es: 'Mudanza de un laboratorio', en: 'Moving a laboratory' } },
     { id: 'lanzamiento', title: { es: 'Lanzamiento de un producto', en: 'Product launch' } },
   ];

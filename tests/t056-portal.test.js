@@ -64,7 +64,7 @@ test('T056 (3) · «Aprende más» de Construir la PERT nombra los botones que h
   const src = read('js/learn-ex-pert.js');
   assert.match(src, /En Practicar, «Ver una solución» enseña una red correcta y deja elegir el método/);
   assert.match(src, /En Examen, al entregar, «Ver la red mínima» y «Ver la red de las reglas»/);
-  assert.match(src, /In Practice, «See a solution» shows a correct network/);
+  assert.match(src, /In Practice, “See a solution” shows a correct network/);
   // Los nombres citados son los de la interfaz.
   assert.equal(I.t('es', 'reto.solution'), 'Ver una solución');
   assert.equal(I.t('es', 'cmp.names.min'), 'Mínimo exacto');

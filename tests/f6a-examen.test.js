@@ -47,7 +47,8 @@ test('F6a A9 · con semilla y extras en el enlace, el enunciado (sin hojas para 
   // con los nombres en minúscula en las dos versiones y sin la 4a, sale la de antes (comprobado).
   // F6q: renovada; cambia la pregunta del plazo del 90 % de «Leer» («de probabilidad», no «de confianza»); con el texto de
   // antes, sale la de antes (comprobado).
-  assert.equal(H.digest('hex'), '96ce5a1fe2365c8e8363dd6c989141b663f7d47c0d55556a962344483deeb622');
+  // F6s: renovada; en inglés, solo cambian los textos de la terminología americana (comillas “ ”, replication, error carried forward, check, Form A; comprobado con eb8a332).
+  assert.equal(H.digest('hex'), '686d81246e761861003c50d95cfc6fa097d1b9be044914b9fdf40019a86ec129');
 });
 
 // ---------- A1 y A3: la semilla en el enlace y el pie ----------

@@ -78,7 +78,7 @@
     es: { lead: 'En el libro: ', sec: '«{s}», en el capítulo {n}', ch: 'capítulo {n}, «{t}»',
       exOne: 'la teoría, en el capítulo ', exTwo: 'la teoría, en los capítulos ', and: ' y ', exMark: ', y cómo corrige, en el ',
       exam: 'Cómo preparar y corregir un examen, en el capítulo 18 del libro', moodle: 'Cómo generar e importar un banco, en el capítulo 19 del libro' },
-    en: { lead: 'In the book (in Spanish): ', sec: '«{s}», chapter {n}', ch: 'chapter {n}, «{t}»',
+    en: { lead: 'In the book (in Spanish): ', sec: '“{s}”, chapter {n}', ch: 'chapter {n}, “{t}”',
       exOne: 'the theory in chapter ', exTwo: 'the theory in chapters ', and: ' and ', exMark: ', and how it marks in chapter ',
       exam: 'How to prepare and mark an exam, in chapter 18 of the book (in Spanish)', moodle: 'How to generate and import a bank, in chapter 19 of the book (in Spanish)' },
   };

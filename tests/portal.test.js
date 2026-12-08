@@ -166,7 +166,7 @@ test('T020 · AC20 y F6b (E1, E5): M0 abre Electrona en la ruta paso a paso y, c
   assert.match(card, /<a class="button" href="cpm\.html#v=m0&amp;st=ej5&amp;mm=route&amp;lang=es" data-lab="m0"><span data-i18n="m0Open">Empezar paso a paso<\/span>/);
   assert.match(card, /<a class="button secondary" href="cpm\.html#v=m0&amp;st=ej5&amp;lang=es" data-lab="m0p"><span data-i18n="m0Practice">Practicar con un enunciado<\/span>/);
   assert.equal(messages.en.m0Open, 'Start step by step');
-  assert.equal(messages.en.m0Practice, 'Practise with a statement');
+  assert.equal(messages.en.m0Practice, 'Practice with a statement');
   assert.ok(card.includes(`<p data-i18n="m0Desc">${messages.es.m0Desc}</p>`), 'index.html lleva el texto en español');
   assert.match(messages.es.m0Desc, /Electrona.*Mecánicas del Sureste/);
   assert.ok(html.includes(`<p data-i18n="fitNote">${messages.es.fitNote}</p>`));

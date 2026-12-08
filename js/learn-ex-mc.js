@@ -24,19 +24,19 @@
       ['links', [['M7 · Montecarlo', { v: 'unc', um: 'm7' }]]],
     ] },
     en: { title: 'Monte Carlo', blocks: [
-      'Three variants. «Read a simulation»: 10,000 runs with each activity’s beta-PERT, as in M7; you read a percentile, the probability of a deadline and the criticality of an activity on the charts, and answer interpretation questions. «Discrete by hand»: some activities have two or three durations with their probability; you list the combinations, the project duration in each one and its probability (the product, as they are independent), and from there E[T], P(T ≤ deadline) and the criticality. «Runs by hand»: a few runs with the durations already drawn; you work out the project duration and the critical activities of each one, and estimate the probability and the criticality as k/n.',
+      'Three variants. “Read a simulation”: 10,000 replications with each activity’s beta-PERT, as in M7; you read a percentile, the probability of a deadline and the criticality of an activity on the charts, and answer interpretation questions. “Discrete by hand”: some activities have two or three durations with their probability; you list the combinations, the project duration in each one and its probability (the product, as they are independent), and from there E[T], P(T ≤ deadline) and the criticality. “Replications by hand”: a few replications with the durations already drawn; you work out the project duration and the critical activities of each one, and estimate the probability and the criticality as k/n.',
       ['h', 'How it is marked'],
-      ['table', ['Cell', 'Tolerance', 'Carried error'], [
+      ['table', ['Cell', 'Tolerance', 'Error carried forward'], [
         ['Time read on a chart', '± one histogram class', '—'],
         ['Probability or index read', '±0.05', '—'],
         ['Interpretation question', 'the right option', '—'],
         ['T and p of a combination', '±0.001', '—'],
         ['E[T] and P(T ≤ deadline) of the discrete ones', '±0.001', 'yes, with your combinations'],
         ['Criticality of a discrete activity', '±0.001', 'yes, with your p'],
-        ['T and critical activities of a run', 'exact', '—'],
+        ['T and critical activities of a replication', 'exact', '—'],
         ['Estimates k/n', '±0.001', 'yes, with your T and your marks'],
       ]],
-      'Probabilities can be written as fractions (2/27). An activity with zero slack in a combination or a run is critical in it, ties included, as in M7.',
+      'Probabilities can be written as fractions (2/27). An activity with zero slack in a combination or a replication is critical in it, ties included, as in M7.',
       ['links', [['M7 · Monte Carlo', { v: 'unc', um: 'm7' }]]],
     ] },
   };

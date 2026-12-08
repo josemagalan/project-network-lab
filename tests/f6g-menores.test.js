@@ -77,7 +77,7 @@ test('F6g G8 · Moodle 4a: una fila de casillas con todas las actividades, +100/
       assert.ok(neg.every((x) => Math.abs(x + Number(M.critWrong(fr.length, pos.length))) < 1e-6), 'F6i: cada no crítica resta 100/(n − c)');
     }
     assert.doesNotMatch(xml, /\{1:MULTICHOICE:[^}]*(Sí|Yes)/, 'sin Sí/No');
-    assert.match(xml, lang === 'es' ? /marca las actividades críticas/ : /tick the critical activities/);
+    assert.match(xml, lang === 'es' ? /marca las actividades críticas/ : /check the critical activities/);
     const series = M.toXml(SR.generate({ lang, nota, sf: false, labels: IM.labels(nota), stages: ['early', 'critAct'], level: 'easy', count: 1, seed: 77 }, IM.tr(lang)), IM.tr(lang));
     assert.match(series, /\{1:MULTIRESPONSE_H:/);
     assert.doesNotMatch(series, /\{1:MULTICHOICE:[^}]*(Sí|Yes)/);

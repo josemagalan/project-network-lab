@@ -124,7 +124,8 @@ test('F5k K6 · sin la parte «Holguras», o con «Tiempos» y «Holguras» comp
   // dos pasos, ejemplos, preguntas y errores típicos de las holguras, rawIF y traps); sin ellos sale la de antes (comprobado).
   // F6g: renovada; cambian los nombres de las ficticias con una actividad F (f1, f2…) y la etapa 4a (una fila de casillas);
   // con los nombres en minúscula en las dos versiones y sin la 4a, sale la de antes (comprobado).
-  assert.equal(H.digest('hex'), 'bcb805227ee77f3e5d3bfe98e77b0efd92463867c3442bc7583ca59a69586186');
+  // F6s: renovada; en inglés, solo cambian los textos de la terminología americana (comillas “ ”, replication, error carried forward, check, Form A; comprobado con eb8a332).
+  assert.equal(H.digest('hex'), '1a9f96114780d910f167ccdff3a428c6f7ce40109c8fa99e43026e6187ea631d');
 });
 
 test('F5k K6 · core/grade sin la opción del examen corrige como siempre (Ejercicios y Moodle): sin «floats», las marcas contra la solución', () => {

@@ -229,7 +229,7 @@ test('T012 · AC11: «Tabla al azar» da la tabla del generador para la semilla 
 
 test('T012 · el aviso de «Tabla al azar» dice el nivel y el número de actividades, y que «Atrás» recupera la tabla anterior', () => {
   assert.equal(Ed.randomNotice('es', 'medium', 10), 'Tabla al azar de nivel medio (10 actividades). «Atrás» del navegador recupera la tabla que tenías.');
-  assert.equal(Ed.randomNotice('en', 'hard', 13), 'Random table, hard level (13 activities). The browser’s «Back» brings back the table you had.');
+  assert.equal(Ed.randomNotice('en', 'hard', 13), 'Random table, hard level (13 activities). The browser’s “Back” brings back the table you had.');
   for (const lang of ['es', 'en']) for (const lv of ['easy', 'medium', 'hard']) assert.doesNotMatch(Ed.randomNotice(lang, lv, 7), /\{|\}|undefined/);
 });
 

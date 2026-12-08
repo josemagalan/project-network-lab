@@ -31,7 +31,7 @@
   const list = [
     {
       id: 'k81',
-      title: { es: 'Nivelación de un recurso (Klastorin)', en: 'Levelling one resource (Klastorin)' },
+      title: { es: 'Nivelación de un recurso (Klastorin)', en: 'Smoothing one resource (Klastorin)' },
       source: KL({ es: 'figuras 8.1–8.4', en: 'Figs. 8.1–8.4' }),
       unit: WEEKS,
       mode: 'lev',

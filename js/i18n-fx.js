@@ -28,7 +28,7 @@
     label: 'Export the figure',
     show: 'Show', blank: 'Blank', solved: 'Solved',
     svg: 'Download SVG', png: 'Download PNG', pngExt: '(double size)', copy: 'Copy TikZ', tex: 'Download TikZ', texExt: '(standalone .tex)',
-    hint: 'Black-and-white TikZ with the on-screen layout; the critical path in thick lines. SVG and PNG with the light theme colours.',
+    hint: 'Black-and-white TikZ with the on-screen layout; the critical path in thick lines. SVG and PNG with the light theme colors.',
     route: 'In the guided route, “Solved” is what this step already shows.',
     exOnly: '“Solved” appears once you check, submit the exercise or ask for the solution.',
     exam: 'As in the document: blank in the statement, solved in the solution.',

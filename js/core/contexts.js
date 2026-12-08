@@ -18,9 +18,9 @@
 
   const CONTEXTS = {
     home: {
-      title: { es: 'Reformar una vivienda', en: 'Refurbishing a flat' },
+      title: { es: 'Reformar una vivienda', en: 'Refurbishing an apartment' },
       intro: { es: 'Marta y Luis van a reformar su piso. Han apuntado lo que hay que hacer y cuántos días lleva cada tarea.',
-        en: 'Marta and Luis are going to refurbish their flat. They have written down what needs doing and how many days each task takes.' },
+        en: 'Marta and Luis are going to refurbish their apartment. They have written down what needs doing and how many days each task takes.' },
       unit: DAYS,
       resource: { es: 'el mismo encargado de obra', en: 'the same site foreman' },
       acts: [
@@ -32,7 +32,7 @@
         [2, 'levantar el suelo viejo', 'take up the old floor', 'taking up the old floor'],
         [2, 'desmontar la cocina', 'strip out the kitchen', 'stripping out the kitchen'],
         [2, 'quitar los sanitarios', 'remove the bathroom fittings', 'removing the bathroom fittings'],
-        [3, 'renovar la instalación eléctrica', 'rewire the flat', 'rewiring the flat'],
+        [3, 'renovar la instalación eléctrica', 'rewire the apartment', 'rewiring the apartment'],
         [3, 'cambiar las tuberías', 'replace the pipes', 'replacing the pipes'],
         [3, 'levantar los tabiques nuevos', 'put up the new partitions', 'putting up the new partitions'],
         [3, 'cambiar las ventanas', 'replace the windows', 'replacing the windows'],
@@ -79,9 +79,9 @@
       ],
     },
     congress: {
-      title: { es: 'Organizar un congreso', en: 'Organising a conference' },
+      title: { es: 'Organizar un congreso', en: 'Organizing a conference' },
       intro: { es: 'Un grupo de investigación organiza un congreso internacional. Ha calculado en semanas lo que lleva cada tarea.',
-        en: 'A research group is organising an international conference. It has worked out how many weeks each task takes.' },
+        en: 'A research group is organizing an international conference. It has worked out how many weeks each task takes.' },
       unit: WEEKS,
       resource: { es: 'la misma persona de la secretaría', en: 'the same person from the secretariat' },
       acts: [
@@ -98,7 +98,7 @@
         [3, 'reservar los hoteles', 'book the hotels', 'booking the hotels'],
         [3, 'contratar el catering', 'hire the caterers', 'hiring the caterers'],
         [4, 'evaluar los trabajos', 'review the submissions', 'reviewing the submissions'],
-        [4, 'preparar el programa', 'draw up the programme', 'drawing up the programme'],
+        [4, 'preparar el programa', 'draw up the program', 'drawing up the program'],
         [4, 'diseñar los carteles', 'design the posters', 'designing the posters'],
         [5, 'imprimir el libro de resúmenes', 'print the book of abstracts', 'printing the book of abstracts'],
         [5, 'preparar las acreditaciones', 'prepare the badges', 'preparing the badges'],

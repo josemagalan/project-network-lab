@@ -26,7 +26,7 @@
         ['On the element of the error, with another type', '½'],
         ['On an element with no error', '−½'],
       ]],
-      'The score is the sum over the number of planted errors, never below zero. An error between two elements (a missing arc) is accepted on either of them. In Practice, «See the errors» shows them with their explanation.',
+      'The score is the sum over the number of planted errors, never below zero. An error between two elements (a missing arc) is accepted on either of them. In Practice, “See the errors” shows them with their explanation.',
       ['links', [['Guided tour', { v: 'route' }]]],
     ] },
   };

@@ -83,10 +83,10 @@ test('F5f T006 · «Aprende más»: «Del laboratorio a MS Project y ProjectLibr
     assert.equal(r.paras.length, 3);
     assert.deepEqual(r.paras.slice(0, 2), LW.xch[lang].paras.slice(0, 2), 'los comunes, iguales');
     assert.ok(r.paras[2].startsWith(LW.xch[lang].paras[2]), 'el tercero, con la frase de la disponibilidad (P-C)');
-    assert.match(r.paras[2], lang === 'es' ? /se lee como «sin límite»/ : /is read as «no limit»/);
+    assert.match(r.paras[2], lang === 'es' ? /se lee como «sin límite»/ : /is read as “no limit”/);
     assert.deepEqual(g.paras.slice(0, 3), LW.xch[lang].paras);
-    assert.match(LW.xch[lang].paras[0], lang === 'es' ? /«Laboratorio \(7 días, 8 h\)»/ : /«Lab \(7 days, 8 h\)»/);
-    assert.match(g.paras[3], /«\[G FF L\]»/);
+    assert.match(LW.xch[lang].paras[0], lang === 'es' ? /«Laboratorio \(7 días, 8 h\)»/ : /“Lab \(7 days, 8 h\)”/);
+    assert.match(g.paras[3], lang === 'es' ? /«\[G FF L\]»/ : /“\[G FF L\]”/);
   }
   // En recursos, antes de «Lo que queda fuera», que sigue siendo la última.
   assert.equal(LR.es.sections[LR.es.sections.length - 1].head, 'Lo que queda fuera');

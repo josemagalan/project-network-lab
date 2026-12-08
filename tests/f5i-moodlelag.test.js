@@ -194,7 +194,8 @@ test('F5i AC8 · los bancos de las etapas 0–17 y las series salen como antes (
   // con los nombres en minúscula en las dos versiones y sin la 4a, sale la de antes (comprobado).
   // F6r: renovada; solo cambia el enunciado de la etapa 11 («Con las fórmulas del PERT», no «Con la beta-PERT»), en los dos
   // idiomas (comprobado con el banco de 6b26058 frente al nuevo).
-  assert.equal(h.digest('hex'), '32626bbc10ca443dd009231567aa1f399b848481490b55f2904da0f6f9262d4f');
+  // F6s: renovada; en inglés, solo cambian los textos de la terminología americana (comillas “ ”, replication, error carried forward, check, Form A; comprobado con eb8a332).
+  assert.equal(h.digest('hex'), '6fbe9344c68b2858b5e2696509afd414ce3f9bc90030b1070a6e95ec3ee6e5d3');
 });
 
 test('F5i T010 · la imagen de la red se encoge al ancho de la pregunta solo en las etapas 18–22 (decisión del autor: las de 0–17, iguales)', () => {

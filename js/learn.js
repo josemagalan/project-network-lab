@@ -57,7 +57,7 @@
     en: [
       'post(a) ← immediate successors of a, without redundant precedences',
       'activities with the same post(a) → end at the same event',
-      'if they also have the same predecessors → identity dummy     // equal',
+      'if they also have the same predecessors → uniqueness dummy     // equal',
       'if post(x) ⊂ post(y), with no set in between → dummy from y to x   // contained',
       'if post(x) and post(y) overlap → event for the common part and a dummy from each   // shared',
       'each activity leaves the event of the smallest set containing it and reaches that of post(a)',
@@ -145,14 +145,14 @@
     ruleEqual: {
       es: ['Dos actividades con las mismas precedentes y los mismos posteriores irían del mismo suceso al mismo suceso: serían dos flechas paralelas, y el par de sucesos (i, j) ya no identificaría cada actividad. Se resuelve con una ficticia de identidad: una de las dos termina en un suceso propio, unido al común por una ficticia.',
         'Aquí la ficticia la lleva la actividad que va después en orden alfabético. Es una convención: el número de ficticias es el mismo.'],
-      en: ['Two activities with the same predecessors and the same successors would run from the same event to the same event: they would be two parallel arrows, and the pair of events (i, j) would no longer identify each activity. An identity dummy solves it: one of the two ends at an event of its own, joined to the common one by a dummy.',
+      en: ['Two activities with the same predecessors and the same successors would run from the same event to the same event: they would be two parallel arrows, and the pair of events (i, j) would no longer identify each activity. An uniqueness dummy solves it: one of the two ends at an event of its own, joined to the common one by a dummy.',
         'Here the dummy goes on the activity that comes later in alphabetical order. It is a convention: the number of dummies is the same.'],
     },
     ruleContained: {
       es: ['Si los posteriores de X están contenidos en los de Y, lo que sigue a X también sigue a Y, pero no al revés. X e Y terminan en sucesos distintos y una ficticia va del suceso de Y al de X: así, lo que sale del suceso de X espera también a Y. Es una ficticia de dependencia.',
         'En una cadena de contenidos (X dentro de Y e Y dentro de Z) solo se unen los vecinos: Z con Y e Y con X. La ficticia de Z a X sobraría, porque ya está implicada por las otras dos.'],
       en: ['If the successors of X are contained in those of Y, whatever follows X also follows Y, but not the other way round. X and Y end at different events and a dummy runs from the event of Y to that of X: so whatever leaves the event of X also waits for Y. It is a dependency dummy.',
-        'In a chain of contained sets (X inside Y and Y inside Z) only neighbours are joined: Z to Y and Y to X. A dummy from Z to X would be redundant, because the other two already imply it.'],
+        'In a chain of contained sets (X inside Y and Y inside Z) only neighbors are joined: Z to Y and Y to X. A dummy from Z to X would be redundant, because the other two already imply it.'],
     },
     ruleShared: {
       es: ['Si dos conjuntos de posteriores se solapan sin que uno contenga al otro, la parte común necesita su propio suceso: de él salen las actividades comunes, y a él llega una ficticia desde el suceso de cada conjunto.',
@@ -198,7 +198,7 @@
       es: ['Las holguras de una actividad son propiedades de la actividad, no del dibujo, así que son las mismas que en la red ROY.',
         'Muchos manuales las calculan sobre los sucesos, con tⱼ − tᵢ − d y tⱼ − tᵢ* − d. Con ficticias de identidad, o con sucesos de los que solo salen ficticias, esas fórmulas pueden dar menos de lo que hay. En el Ejercicio 7, la holgura libre de I sale 0 sobre los sucesos y en realidad es 6.'],
       en: ['The floats of an activity belong to the activity, not to the drawing, so they are the same as in the activity-on-node network.',
-        'Many textbooks compute them on the events, with tⱼ − tᵢ − d and tⱼ − tᵢ* − d. With identity dummies, or with events that only dummies leave, those formulas can give less than the real float. In Exercise 7, the free float of I comes out as 0 on the events and is actually 6.'],
+        'Many textbooks compute them on the events, with tⱼ − tᵢ − d and tⱼ − tᵢ* − d. With uniqueness dummies, or with events that only dummies leave, those formulas can give less than the real float. In Exercise 7, the free float of I comes out as 0 on the events and is actually 6.'],
     },
   });
 
@@ -236,7 +236,7 @@
 
   const history = {
     es: 'CPM nació en 1957–1958 en DuPont y Remington Rand (Kelley y Walker); PERT, en 1958, en la oficina de proyectos especiales de la Marina de EE. UU. para el programa del misil Polaris. Los dos usaban redes con las actividades en las flechas. Por las mismas fechas, en 1958, Bernard Roy desarrolló en la SEMA (París) el método de los potenciales Metra (MPM), con las actividades en los nodos: es la representación que hoy usan casi todos los programas de gestión de proyectos.',
-    en: 'CPM was born in 1957–1958 at DuPont and Remington Rand (Kelley and Walker); PERT, in 1958, at the US Navy Special Projects Office for the Polaris missile programme. Both used networks with the activities on the arrows. Around the same time, in 1958, Bernard Roy developed the Metra potential method (MPM) at SEMA in Paris, with the activities on the nodes: the representation almost all project management software uses today.',
+    en: 'CPM was born in 1957–1958 at DuPont and Remington Rand (Kelley and Walker); PERT, in 1958, at the US Navy Special Projects Office for the Polaris missile program. Both used networks with the activities on the arrows. Around the same time, in 1958, Bernard Roy developed the Metra potential method (MPM) at SEMA in Paris, with the activities on the nodes: the representation almost all project management software uses today.',
   };
 
   const refs = [
@@ -277,7 +277,7 @@
       title: { es: 'Reglas de los conjuntos', en: 'Set rules' },
       what: {
         es: ['Son una formulación de José Manuel Galán para sus clases de la Universidad de Burgos, pensada para aplicarla a mano. Las ideas vienen de los primeros programas que dibujaban la red por ordenador (Dimsdale, 1963; Fisher, Liebman y Nemhauser, 1968), y Mouhoub, Benhocine y Belouadah (2011) proponen unas reglas parecidas. Se parte de la tabla de posteriores de cada actividad y se aplican tres reglas, en este orden: conjuntos iguales (ficticia de identidad), conjuntos contenidos (ficticia del conjunto mayor al menor) y conjuntos compartidos (un suceso propio para la parte común). Es el método que se sigue paso a paso en la red PERT del laboratorio.'],
-        en: ['They are a formulation by José Manuel Galán for his classes at the University of Burgos, meant to be applied by hand. The ideas come from the first programs that drew the network by computer (Dimsdale, 1963; Fisher, Liebman and Nemhauser, 1968), and Mouhoub, Benhocine and Belouadah (2011) propose similar rules. Starting from the table of successors of each activity, three rules are applied in this order: equal sets (identity dummy), contained sets (a dummy from the larger set to the smaller one) and shared sets (an event of its own for the common part). This is the method followed step by step in the lab’s activity-on-arrow network.'],
+        en: ['They are a formulation by José Manuel Galán for his classes at the University of Burgos, meant to be applied by hand. The ideas come from the first programs that drew the network by computer (Dimsdale, 1963; Fisher, Liebman and Nemhauser, 1968), and Mouhoub, Benhocine and Belouadah (2011) propose similar rules. Starting from the table of successors of each activity, three rules are applied in this order: equal sets (uniqueness dummy), contained sets (a dummy from the larger set to the smaller one) and shared sets (an event of its own for the common part). This is the method followed step by step in the lab’s activity-on-arrow network.'],
       },
       guarantee: {
         es: 'Una red correcta, siempre. No siempre la mínima: en tablas pequeñas al azar llegan al mínimo en el 85,5 % de los casos, porque trabajan sin las precedencias implícitas.',
@@ -397,7 +397,7 @@
       'How to read the statement: “A precedes B”, “B follows A”, “B cannot start until A finishes” and “before B, A has to be done” all say the same, A → B. Watch the direction: read backwards it gives B → A and, sometimes, a cycle. Some precedences are not written in any phrase: they follow from what each activity does, as in Electrona.',
       '“D can run in parallel with E” gives no precedence, and neither does two activities sharing a resource: that is a resource limit, not an order. “A comes first” or “F is the last task” hold as soon as A has no predecessors or F has no successors; putting A before all the others, or all of them before F, only adds redundancies.',
       'The lab does not interpret the text: it compares your table with the statement’s by what both imply (their transitive closure). A table with redundancies that otherwise matches is correct, with a warning for each redundancy.',
-      'Random statement: the lab writes a new statement from a seed, with one of four contexts (refurbishing a flat, launching a product, organising a conference or moving a laboratory) and wording that follows the level. In easy, a list of activities and one sentence per activity, always in the same direction; in medium, sentences in both directions, sentences that give several precedences and some “at the same time” that gives none; in hard, prose without letters, with a shared resource, a redundant precedence written in the text and, if there is a single start or end activity, “first” or “last”. The activities follow the order of their process, although some precedence may sound unnatural. The link keeps the seed, the level and the context, not the text: it opens the same statement in the page’s language.',
+      'Random statement: the lab writes a new statement from a seed, with one of four contexts (refurbishing an apartment, launching a product, organizing a conference or moving a laboratory) and wording that follows the level. In easy, a list of activities and one sentence per activity, always in the same direction; in medium, sentences in both directions, sentences that give several precedences and some “at the same time” that gives none; in hard, prose without letters, with a shared resource, a redundant precedence written in the text and, if there is a single start or end activity, “first” or “last”. The activities follow the order of their process, although some precedence may sound unnatural. The link keeps the seed, the level and the context, not the text: it opens the same statement in the page’s language.',
       'Your own statement: in “Prepare a statement”, the teacher pastes their text, underlines it and writes the table, which becomes the solution. “Copy link for students” opens the exercise with an empty table, with marking and the step-by-step route; “Copy link with the solution” opens it already solved, for projecting. Everything travels in the link, with no server: anyone who can read the URL can extract the solution, so it is not an exam mode.'],
   };
 
@@ -419,8 +419,8 @@
       'Al abrir un .xml, el portal se queda con lo que entiende y avisa de lo demás: tareas de resumen, restricciones de fecha, recursos de material o de coste. Se abre en el taller si todas las relaciones son fin–comienzo sin desfase; en recursos, si además hay recursos; si no, en precedencias generalizadas. El archivo se lee en el navegador: no se sube a ningún sitio. Si ProjectLibre deja el archivo con «_tmp0» al final del nombre, ese es el que has guardado: se abre igual.',
     ] },
     en: { head: 'From the lab to MS Project and ProjectLibre', paras: [
-      'The portal counts in days from 0; MS Project and ProjectLibre, in calendar dates. On export, the file carries its own calendar, «Lab (7 days, 8 h)», with every day a working day from 8:00 to 12:00 and from 13:00 to 17:00: day t of the network starts on the start date + t, and one day of duration is 8 hours in both programs too. If the example counts in weeks, each week becomes a calendar day. Each activity carries its identifier in its name («A. Excavate»), so that it is recognized when opened here again.',
-      'The file carries the activities, the durations, the precedences with their type and lag and, in resources, what is available of each resource and what each activity uses. The dates are written, but the program recomputes them. It does not carry the levelled schedule or the limited-resources one: each program levels with its own algorithm, without explaining it, and MS Project does it by postponing activities (the «leveling delay»). Compare its result with the view’s.',
+      'The portal counts in days from 0; MS Project and ProjectLibre, in calendar dates. On export, the file carries its own calendar, “Lab (7 days, 8 h)”, with every day a working day from 8:00 to 12:00 and from 13:00 to 17:00: day t of the network starts on the start date + t, and one day of duration is 8 hours in both programs too. If the example counts in weeks, each week becomes a calendar day. Each activity carries its identifier in its name (“A. Excavate”), so that it is recognized when opened here again.',
+      'The file carries the activities, the durations, the precedences with their type and lag and, in resources, what is available of each resource and what each activity uses. The dates are written, but the program recomputes them. It does not carry the smoothed schedule or the resource-constrained one: each program levels resources with its own algorithm, without explaining it, and MS Project does it by postponing activities (the “leveling delay”). Compare its result with the view’s.',
       'When opening an .xml, the portal keeps what it understands and warns about the rest: summary tasks, date constraints, material or cost resources. It opens in the workshop if all relations are finish–start without lag; in resources, if there are also resources; otherwise, in generalized precedences. The file is read in the browser: it is not uploaded anywhere. If ProjectLibre leaves the file with “_tmp0” at the end of its name, that is the one you saved: it opens all the same.',
     ] },
   };

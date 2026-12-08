@@ -67,7 +67,7 @@
       title: 'Three-point estimates: where the formulas come from',
       sections: [
         { head: 'The idea behind PERT', paras: [
-          'PERT was born in 1958 to plan the Polaris missile programme (Malcolm, Roseboom, Clark and Fazar, 1959). Each activity gets three estimates: the optimistic a, the most likely m and the pessimistic b (tₒ, tₘ and tₚ in the Spanish notation).',
+          'PERT was born in 1958 to plan the Polaris missile program (Malcolm, Roseboom, Clark and Fazar, 1959). Each activity gets three estimates: the optimistic a, the most likely m and the pessimistic b (tₒ, tₘ and tₚ in the Spanish notation).',
           'The duration is assumed to follow a beta distribution between a and b, with its mode at m, and its mean and variance are approximated with two simple formulas: mean ≈ (a + 4m + b)/6 and variance ≈ ((b − a)/6)².',
           'The variance comes from assuming that about six standard deviations fit between a and b, as in the normal, where the mean ± 3σ holds almost every value (99.7%).',
         ] },
@@ -109,7 +109,7 @@
           'The lab simulates it with a single coefficient ρ between the activities of a path (a one-factor Gaussian copula).',
         ] },
         { head: 'The simulation', paras: [
-          'Each case is compared with a seeded Monte Carlo simulation: the durations of every activity are drawn 10,000 times and each run computes the project duration. The same seed always gives the same histogram; “Simulate again” picks another one.',
+          'Each case is compared with a seeded Monte Carlo simulation: the durations of every activity are drawn 10,000 times and each replication computes the project duration. The same seed always gives the same histogram; “Simulate again” picks another one.',
           'The KS distance is the largest gap between the distribution function of the simulation and that of the normal: the larger it is, the worse the normal fits.',
         ] },
       ],

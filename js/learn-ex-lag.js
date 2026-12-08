@@ -29,8 +29,8 @@
     en: { title: 'Lags', blocks: [
       'Each activity comes with its duration and its predecessors, with the type of relation (finish-to-start, start-to-start, finish-to-finish or start-to-finish) and the lag. Forward, the early start of an activity is the largest of 0 and the terms of the relations that arrive; backward, the late start is the smallest of T − d and the terms of the ones that leave. The project duration is the largest early finish of all the activities: with start-to-start or start-to-finish relations, it can be set by one that is not final. Easy has {fs} and {ss}; medium, all four; hard, also leads, a pair of activities with two relations and, sometimes, the duration set by a non-final activity or a critical activity of a rare class.',
       ['h', 'How it is marked'],
-      'Cell by cell, as in «Calculation»: a cell is correct if it matches the solution, and correct with a carried error if it does not match but follows from what you wrote before; an error counts once.',
-      ['table', ['Cell', 'Judged with', 'Carried error'], [
+      'Cell by cell, as in “Calculation”: a cell is correct if it matches the solution, and correct with an error carried forward if it does not match but follows from what you wrote before; an error counts once.',
+      ['table', ['Cell', 'Judged with', 'Error carried forward'], [
         ['{es}', 'the largest of 0 and the terms of the relations that arrive, with your times', 'yes'],
         ['{ef} and {lf}', '{es} + d and {ls} + d', 'yes'],
         ['Project duration', 'your largest {ef}', 'yes'],
@@ -41,7 +41,7 @@
         ['Critical relation', 'joins two critical activities (with your {tf}) and governs with your times', 'yes'],
         ['Class', 'the solution, only on the activities that really are critical', 'no'],
       ]],
-      'The terms of each relation are in the table of the «Lags» tab («Learn more»). The class (Valls & Lino, 2001) says what happens to the project duration if the activity is lengthened or shortened a little: with these relations, lengthening a critical activity can shorten the project.',
+      'The terms of each relation are in the table of the “Lags” tab (“Learn more”). The class (Valls & Lino, 2001) says what happens to the project duration if the activity is lengthened or shortened a little: with these relations, lengthening a critical activity can shorten the project.',
       ['links', [['Lags · step by step', { v: 'gpr', step: 1 }]]],
     ] },
   };

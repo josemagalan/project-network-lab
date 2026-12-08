@@ -23,10 +23,10 @@
       ['links', [['M5 · Tres tiempos', { v: 'unc', um: 'm5' }], ['M6 · El TCL y sus trampas', { v: 'unc', um: 'm6' }]]],
     ] },
     en: { title: 'Probability (CLT)', blocks: [
-      'Each activity comes with three durations: optimistic (a), most likely (m) and pessimistic (b). With the PERT formulas, its mean is tₑ = (a + 4m + b) / 6 and its variance σ² = ((b − a) / 6)². The critical path is found with the means; the project duration is approximated by a normal whose mean and variance are the sums along that path (central limit theorem). It gives the probability of finishing by a deadline and the deadline met with a given probability. «The other route» is a path with no activities in common with the critical one: as they are independent, the probability that both finish on time is the product.',
+      'Each activity comes with three durations: optimistic (a), most likely (m) and pessimistic (b). With the PERT formulas, its mean is tₑ = (a + 4m + b) / 6 and its variance σ² = ((b − a) / 6)². The critical path is found with the means; the project duration is approximated by a normal whose mean and variance are the sums along that path (central limit theorem). It gives the probability of finishing by a deadline and the deadline met with a given probability. “The other route” is a path with no activities in common with the critical one: as they are independent, the probability that both finish on time is the product.',
       ['h', 'How it is marked'],
-      'Cell by cell, as in «Calculation». A cell is correct if it matches the solution, and correct with a carried error if it does not match but follows from what you wrote before: an error counts once.',
-      ['table', ['Cell', 'Judged with', 'Carried error'], [
+      'Cell by cell, as in “Calculation”. A cell is correct if it matches the solution, and correct with an error carried forward if it does not match but follows from what you wrote before: an error counts once.',
+      ['table', ['Cell', 'Judged with', 'Error carried forward'], [
         ['tₑ and σ² of each activity', 'a, m and b of the data', '—'],
         ['Critical path of the means', 'your means (on a tie, your variances)', 'yes'],
         ['μ and σ² of the project', 'your tₑ and σ² along your path', 'yes'],

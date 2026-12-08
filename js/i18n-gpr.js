@@ -247,7 +247,7 @@
     },
     net: {
       title: 'AON network', head: 'AON network · duration {T}', swipe: 'Swipe to see the whole network →',
-      rels: 'Labelled relations: {list}.',
+      rels: 'Labeled relations: {list}.',
       notFinalOne: 'The duration is set by {ids}: it is not a final activity (it has successors), but it is the one that finishes last.',
       notFinalMany: 'The duration is set by {ids}: they are not final activities (they have successors), but they are the ones that finish last.',
     },
@@ -320,7 +320,7 @@
       walk: {
         label: {
           fwd: 'Gantt chart of {name}, forward pass: the activities already worked out, at early dates, and an arrow for each relation that arrives at {id}; the table of terms gives their formulas and values.',
-          bwd: 'Gantt chart of {name}, backward pass: outlined, the early dates; in colour, the activities already worked out, at late dates, and an arrow for each relation that leaves {id}; the table of terms gives their formulas and values.',
+          bwd: 'Gantt chart of {name}, backward pass: outlined, the early dates; in color, the activities already worked out, at late dates, and an arrow for each relation that leaves {id}; the table of terms gives their formulas and values.',
           end: 'Gantt chart of {name} at early dates with every activity: the project ends when the last one ends.',
           rest: 'Gantt chart of {name} at early dates, with the total float of each activity.',
           crit: 'Gantt chart of {name} at early dates, with the total float; critical: {crit}.',

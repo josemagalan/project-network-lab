@@ -37,7 +37,7 @@ test('T012 · el cálculo es el tema de la F3a (antes topics.ex de learn.js), y 
   const calc = LX.section('calc', 'es').blocks;
   assert.equal(calc.length, 8);
   assert.match(calc[0], /^«Ejercicios» genera proyectos nuevos a partir de una semilla/);
-  assert.match(LX.section('calc', 'en').blocks[1], /^Carried error:/);
+  assert.match(LX.section('calc', 'en').blocks[1], /^Error carried forward:/);
   assert.equal(require('../js/learn.js').topics.ex, undefined);
   // Los textos del diálogo salen de learn-ex, no de la carga común (i18n.js).
   for (const k of ['learnTitle', 'learnMoodle', 'moodle']) assert.equal(I.dict.es.ex[k], undefined, k);

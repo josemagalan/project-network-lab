@@ -85,7 +85,7 @@
       pathBroken: 'Your marks ({p}) do not form a path from start to end through consecutive activities.',
       pathShort: 'With your tₑ, {p} takes {len}, but the longest path takes {top} ({best}).',
       pathVar: 'With your tₑ, {p} ties with {best} ({len}), but with your σ² it has the smaller variance ({v} against {top}): on a tie, the critical one is the one with the larger variance.',
-      pathCarried: 'With your tₑ and σ², {p} is the critical path of the means. It does not match the solution ({r}) because it carries an earlier error{origin}: it is not penalised.',
+      pathCarried: 'With your tₑ and σ², {p} is the critical path of the means. It does not match the solution ({r}) because it carries forward an earlier error{origin}: it is not penalized.',
     },
     normal: {
       title: 'Normal table', close: 'Close the normal table', search: 'Find z', found: 'Φ({z}) = {p}', neg: 'Φ({z}) = 1 − Φ({a}) = {p}',

@@ -107,7 +107,7 @@
       count: '({f} + ½ × {h} − ½ × {a}) / {n} = {pct} % (never below 0).',
       rule: 'Found: the element and the kind (1). Half: the element, with another kind (½). False alarm: a mark where there is no error (−½).',
       found: 'Found', half: 'Half', missed: 'Not found', falseAlarm: 'False alarm',
-      youMarked: 'You marked it as «{type}».', either: 'You could have marked {a} or {b}.', noError: '{x} is right: there is no error here.',
+      youMarked: 'You marked it as “{type}”.', either: 'You could have marked {a} or {b}.', noError: '{x} is right: there is no error here.',
       practice: 'You can change your marks and check again.', errorsTitle: 'The errors in this network',
     },
     exp: {

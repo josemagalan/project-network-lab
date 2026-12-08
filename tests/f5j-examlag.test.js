@@ -70,7 +70,8 @@ test('F5j T001 · AC12: los exámenes sin la parte «Desfases» salen como antes
   // con los nombres en minúscula en las dos versiones y sin la 4a, sale la de antes (comprobado).
   // F6q: renovada; cambia la pregunta del plazo del 90 % de «Leer» («de probabilidad»); con el texto de antes, la de antes
   // (comprobado).
-  assert.equal(examPrint(), '3dc81fdbc68e7e477ae0ddb5701fbf1b61b7d571b53a385ccdb9dca6bc3b02e3');
+  // F6s: renovada; en inglés, solo cambian los textos de la terminología americana (comillas “ ”, replication, error carried forward, check, Form A; comprobado con eb8a332).
+  assert.equal(examPrint(), 'c717b72212b56d433a846d269e0fea86e57f8587aae97f7068feb7093a517ea8');
 });
 
 test('F5j T001 · AC12: los bancos de Moodle de las etapas 18–22 y el ejercicio de «Desfases» salen como antes (huella tomada con f602375)', () => {
@@ -88,7 +89,8 @@ test('F5j T001 · AC12: los bancos de Moodle de las etapas 18–22 y el ejercici
     }
   }
   // T056 (12): los 60 enlaces a «Ejercicios» llevan ahora &lgv=1; sin él, la huella es la de f602375 (4c53be2c…, comprobado).
-  assert.equal(h.digest('hex'), 'a74990f59493fa4c23e695df18b00fb9d6846346f00210f2c02a0d06de54a78e');
+  // F6s: renovada; en inglés, solo cambian los textos de la terminología americana (comillas “ ”, replication, error carried forward, check, Form A; comprobado con eb8a332).
+  assert.equal(h.digest('hex'), 'f61532baf1fd26bce45b3b928ad682c0337690fbfdac555e53e7e60040a88efb');
 });
 
 // ---------- T003 (P3): views/net-svg con labelPx y stats ----------

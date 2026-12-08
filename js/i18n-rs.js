@@ -228,7 +228,7 @@
     region: 'Resources',
     project: 'Project', own: 'Own table', fromWork: 'Start from the workshop',
     fromWorkDone: 'The activities, predecessors and durations have been copied from the workshop. The resource uses are missing. The workshop does not change.',
-    mode: { label: 'Mode', lev: 'Level', lim: 'Limited resources' },
+    mode: { label: 'Mode', lev: 'Smooth', lim: 'Limited resources' },
     tableTitle: 'Project', tableTitleUnit: 'Project ({unit})',
     tableLabel: 'Project {name}: activity, predecessors, duration and use of each resource per period',
     source: 'Source: {source} · {unit}',
@@ -259,7 +259,7 @@
     },
     bf: {
       toggle: 'Buffers',
-      toggleHint: 'Buffers are computed with limited resources and a backward rule schedule («as late as possible»).',
+      toggleHint: 'Buffers are computed with limited resources and a backward rule schedule (“as late as possible”).',
       colP: 'With protection',
       pHint: 'Duration with protection: the estimate with its margin. Empty, twice the duration.',
       ruleLabel: 'Size', rule: { half: '50 % of what is cut (Goldratt)', rss: 'Square root of the sum of squares (Newbold)' },
@@ -285,7 +285,7 @@
       walk: {
         chainAsk: 'Which activities make up the critical chain of this schedule?',
         chainText: 'The critical chain is {chain}: the activities wait for one another, because of precedence or of the resource, from 0 to {T}.',
-        projectAsk: 'With the rule «{rule}», how long is the project buffer?',
+        projectAsk: 'With the rule “{rule}”, how long is the project buffer?',
         feedAsk: 'Activity {from} is not in the chain and leads into it. Before which chain activity does its buffer go, and how long is it?',
         feedText: 'It goes before {to}; over {path}: {formula} → {n} {unit}.',
         endAsk: 'What is the committed date?',
@@ -373,7 +373,7 @@
       title: 'Resources (up to three)', n: 'Resource {n}', name: 'Name', cap: 'Available per period',
       nameLabel: 'Name of resource {n}', capLabel: 'Available per period of resource {n}',
       unlimited: 'empty: unlimited', unused: 'no name: not used',
-      hint: 'The availability is the same in every period. When levelling it is not used; with limited resources it cannot be exceeded.',
+      hint: 'The availability is the same in every period. When smoothing it is not used; with limited resources it cannot be exceeded.',
       bad: 'Write a whole number from 1 to 9999, or leave it empty (unlimited).',
     },
     // T012: step by step with prediction (block 3; boards 133, 136 and 137).

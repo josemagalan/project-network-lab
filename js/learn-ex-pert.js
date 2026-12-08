@@ -26,7 +26,7 @@
         ['Correct, with k extra dummies', '100 − 5k, never below 80'],
         ['Wrong', 'the percentage of immediate precedences it represents, at most 60'],
       ]],
-      'The minimum is the exact one or, for the larger tables, the best known. In Practice, «See a solution» shows a correct network and lets you pick the method: «Exact minimum» gives the one with the fewest dummies and «Set rules», the one the M2 rules give. In Exam, once you hand in, «See the minimum network» and «See the network of the rules» show those two.',
+      'The minimum is the exact one or, for the larger tables, the best known. In Practice, “See a solution” shows a correct network and lets you pick the method: “Exact minimum” gives the one with the fewest dummies and “Set rules”, the one the M2 rules give. In Exam, once you hand in, “See the minimum network” and “See the network of the rules” show those two.',
       ['links', [['Dummy challenge', { v: 'route', graph: 'aoa', view: 'reto', ex: 'ej6' }]]],
     ] },
   };

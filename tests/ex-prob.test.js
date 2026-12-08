@@ -96,7 +96,7 @@ test('T010 · el alumno del tablero 93: tₑ de G mal y sus consecuentes; 30 de 
   assert.equal(XP.scoreText(g, 'es'), 'Nota: 93,8 % (30 de 32)');
   assert.equal(XP.scoreText(g, 'en'), 'Score: 93.8% (30 of 32)');
   assert.equal(XP.countText(g, 'es'), '1 incorrecta · 4 con error consecuente · 1 sin contestar');
-  assert.equal(XP.countText(g, 'en'), '1 wrong · 4 with a carried error · 1 not answered');
+  assert.equal(XP.countText(g, 'en'), '1 wrong · 4 with an error carried forward · 1 not answered');
   assert.deepEqual(XP.order(ex), PR.fields('tcl', ex), 'las casillas, en el orden de probgrade');
 });
 

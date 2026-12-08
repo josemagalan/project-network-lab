@@ -68,7 +68,7 @@
     start: 'Start date',
     startHint: 'Day 0 of the network. In the file, every day is a working day, from 8:00 to 17:00.',
     target: 'For', msp: 'MS Project', pl: 'ProjectLibre',
-    targetHint: 'ProjectLibre allows only one relation between two activities: the second one goes through an auxiliary milestone, «[A FF B]».',
+    targetHint: 'ProjectLibre allows only one relation between two activities: the second one goes through an auxiliary milestone, “[A FF B]”.',
     download: 'Download', cancel: 'Cancel',
     badStart: 'Write a start date between 1984 and 2149.',
     confirm: 'Opening {file} replaces your own table in {viewOf}. Continue?',
@@ -85,7 +85,7 @@
     changed: 'What changed on opening:',
     warn: {
       summary: 'Summary tasks dropped (their tasks are kept){list}.',
-      newIds: 'No identifier in the name («A. Name»): {ids} were assigned.',
+      newIds: 'No identifier in the name (“A. Name”): {ids} were assigned.',
       rounded: 'Rounded to two decimals{list}.',
       roundedRs: 'Rounded to whole numbers (in resources, durations, usage and availability are whole periods){list}.',
       constraint: 'Date constraints and manual scheduling dropped{list}. The portal computes dates from the precedences only.',
@@ -101,7 +101,7 @@
     notOpened: '{file} was not opened.',
     err: {
       tooBig: 'It is over 1 MB, more than a 30-activity project takes.',
-      badXml: 'It is not a readable XML file. .mpp (MS Project) and .pod (ProjectLibre) files cannot be opened here: save them from the program with «Save as» and the XML type.',
+      badXml: 'It is not a readable XML file. .mpp (MS Project) and .pod (ProjectLibre) files cannot be opened here: save them from the program with “Save as” and the XML type.',
       notMspdi: 'It is XML, but not from MS Project.',
       noTasks: 'It has no tasks.',
       tooMany: 'It has more than 30 activities or more than 120 relations, the most the table allows.',

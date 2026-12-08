@@ -109,7 +109,7 @@ test('T011 · las notas de los tableros 96, 97 y 98, como probgrade (AC6–AC8)'
   assert.equal(g7.cells['c6.T'].status, 'wrong');
   assert.equal(g7.cells.mean.status, 'carried', 'E[T] con sus combinaciones (error consecuente)');
   assert.equal(XM.scoreText(g7, 'en'), 'Score: 95.2% (20 of 21)');
-  assert.equal(XM.countText(g7, 'en'), '1 wrong · 1 with a carried error');
+  assert.equal(XM.countText(g7, 'en'), '1 wrong · 1 with an error carried forward');
   const b8 = board98();
   const g8 = XM.grade(b8.ex, b8.ans);
   assert.deepEqual(g8, PR.rep(b8.ex, b8.ans));
@@ -130,7 +130,7 @@ test('T011 · explicaciones de «Leer»: lo que se lee en los gráficos, con su 
   const bad = { pct: '30', crit: '0,2', 'q.mostCruc': '0', 'q.promise': '0' };
   const gb = XM.grade(ex, bad);
   assert.equal(E('pct', 'es', bad, gb), `Has escrito 30. La función de distribución llega a 0,80 hacia 40,39: ese es el percentil 80. Se acepta ± una clase del histograma (${String(Math.round(sol.classW * 100) / 100).replace('.', ',')}).`);
-  assert.equal(E('crit', 'en', bad, gb), `You wrote 0.2. In the tornado, the criticality bar of H reaches about ${sol.act.crit.toFixed(2)} (the share of runs in which it is critical); within ±0.05 is right.`);
+  assert.equal(E('crit', 'en', bad, gb), `You wrote 0.2. In the tornado, the criticality bar of H reaches about ${sol.act.crit.toFixed(2)} (the share of replications in which it is critical); within ±0.05 is right.`);
   assert.equal(E('q.mostCruc', 'en', bad, gb), 'The answer is G: its cruciality bar is the longest (0.71); the next one is that of D (0.42).');
   assert.equal(E('q.promise', 'es', bad, gb), 'La respuesta es 41,4: para cumplir el plazo con un 90 % de probabilidad se promete el percentil 90 de la simulación, donde la función de distribución llega a 0,9.');
   assert.equal(E('pT', 'es', bad, gb), I.t('es', 'ex.explain.blank'));
@@ -200,13 +200,13 @@ test('T011 · explicaciones de las réplicas: la T de una réplica, las crítica
   const E = (k, lang = 'es', a = ans, gg = g) => XM.explain(ex, a, gg, k, lang);
   assert.equal(E('r4.T'), `Has escrito 24. Con las duraciones de la réplica 4, el camino más largo dura ${sol.reps[3].T}; las actividades críticas son ${I.list('es', sol.reps[3].crit)}.`);
   assert.equal(E('r3.crit'), 'Las críticas de la réplica 3 son A, C, D y E (holgura 0, empates incluidos). Falta E.');
-  assert.equal(E('r3.crit', 'en'), 'The critical activities of run 3 are A, C, D and E (zero slack, ties included). E is missing.');
+  assert.equal(E('r3.crit', 'en'), 'The critical activities of replication 3 are A, C, D and E (zero slack, ties included). E is missing.');
   assert.equal(E('pT'), I.t('es', 'ex.explain.carried', { v: '0', e: '0', lab: 'P(T ≤ 23)', calc: '0/8', origin: I.t('es', 'ex.explain.origin', { lab: 'T de la réplica 4' }) }));
   assert.equal(E('E.crit'), I.t('es', 'ex.explain.carried', { v: '2/8', e: '0,25', lab: 'criticidad de E', calc: '2/8', origin: I.t('es', 'ex.explain.origin', { lab: 'críticas de la réplica 3' }) }));
   const extra = Object.assign({}, ans, { 'r3.crit': ['A', 'C', 'D', 'E', 'F', 'G'] });
   assert.equal(E('r3.crit', 'es', extra, XM.grade(ex, extra)), 'Las críticas de la réplica 3 son A, C, D y E (holgura 0, empates incluidos). Sobran F y G.');
   assert.equal(XM.label(ex, 'r3.crit', 'es'), 'críticas de la réplica 3');
-  assert.equal(XM.label(ex, 'r4.T', 'en'), 'T of run 4');
+  assert.equal(XM.label(ex, 'r4.T', 'en'), 'T of replication 4');
 });
 
 test('T011 · nivel de cada variante, semilla usada (H9) y textos sin parámetros sueltos', () => {
@@ -214,7 +214,7 @@ test('T011 · nivel de cada variante, semilla usada (H9) y textos sin parámetro
   assert.equal(XM.levelText(GEN.LEVELS.easy, 'easy', 'disc', 'es'), '2 actividades discretas · 4 combinaciones');
   assert.equal(XM.levelText(GEN.LEVELS.medium, 'medium', 'disc', 'en'), '2 or 3 discrete activities · 8 or 9 combinations');
   assert.equal(XM.levelText(GEN.LEVELS.hard, 'hard', 'disc', 'es'), '3 o 4 actividades discretas · de 12 a 36 combinaciones');
-  assert.equal(XM.levelText(GEN.LEVELS.hard, 'hard', 'rep', 'en'), '10 runs');
+  assert.equal(XM.levelText(GEN.LEVELS.hard, 'hard', 'rep', 'en'), '10 replications');
   assert.equal(XM.levelText(GEN.LEVELS.medium, 'custom', 'rep', 'es'), '8 réplicas', '«Personalizar», como el medio');
   const r = PG.read(2026, 'medium');
   assert.equal(r.info.sdUsed, 2027);
@@ -336,5 +336,5 @@ test('T021 I-F1 · explicaciones de «Leer»: la más crítica (con el empate de
   assert.equal(E(e1, 'mostCrit', 'en'), 'The answer is A: its criticality bar is the longest (1.00); the next one is that of B (0.59).');
   const e2 = PG.read(2026, 'hard').ex;
   assert.equal(E(e2, 'normal', 'es'), 'La respuesta es «Optimista: da más probabilidad; olvida los caminos que se funden»: la normal del TCL da P(T ≤ 41) = 0,84 y la simulación, 0,65. La normal solo mira el camino crítico de las medias; los caminos que se funden con él alargan el proyecto.');
-  assert.equal(E(e2, 'normal', 'en'), 'The answer is «Optimistic: higher probability; it ignores merging paths»: the CLT normal gives P(T ≤ 41) = 0.84 and the simulation 0.65. The normal only looks at the critical path of the means; the paths that merge with it make the project longer.');
+  assert.equal(E(e2, 'normal', 'en'), 'The answer is “Optimistic: higher probability; it ignores merging paths”: the CLT normal gives P(T ≤ 41) = 0.84 and the simulation 0.65. The normal only looks at the critical path of the means; the paths that merge with it make the project longer.');
 });

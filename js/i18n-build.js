@@ -90,7 +90,7 @@
     tools: 'Canvas tools', tool: { activity: 'Activity', join: 'Join', move: 'Move', delete: 'Delete' }, place: 'Arrange by levels',
     toPlace: 'To place:', allPlaced: 'Every activity is on the canvas.', notPlaced: 'Not placed: {list}.',
     hint: {
-      activity: 'Activity: choose a tile under «To place» and click a gap on the canvas.',
+      activity: 'Activity: choose a tile under “To place” and click a gap on the canvas.',
       join: 'Join: click the source node, then the target.',
       move: 'Move: click the node, then the gap it goes to.',
       delete: 'Delete: click a node or an arc. Start and End cannot be deleted.',
@@ -101,13 +101,13 @@
     did: {
       pick: '{x} chosen: click a gap on the canvas, or press N next to a node.', add: '{x} placed.', none: 'There is no activity left to place.',
       pickFrom: 'Source: {x}. Now the target node.', join: 'Arc from {from} to {to}.', pickMove: 'Move {x}: click the gap it goes to.', move: '{x} moved.',
-      remove: '{x} leaves the canvas and goes back to «To place».', unjoin: 'Arc from {from} to {to} removed.', cancel: 'Cancelled.',
+      remove: '{x} leaves the canvas and goes back to “To place”.', unjoin: 'Arc from {from} to {to} removed.', cancel: 'Canceled.',
       place: 'Network arranged by levels; the arcs do not change.', table: 'Predecessors of {x}: {list}.',
     },
     bad: {
       same: 'An arc cannot go from a node to itself: choose another target.', toStart: 'No arc can enter Start.',
       fromEnd: 'No arc can leave End.', dup: 'That arc is already there.', fixed: 'Start and End cannot be deleted.',
-      unknown: '«{v}» is not an activity of the table.', self: 'Activity {x} cannot be its own predecessor.', end: 'End cannot be a predecessor of anything.',
+      unknown: '“{v}” is not an activity of the table.', self: 'Activity {x} cannot be its own predecessor.', end: 'End cannot be a predecessor of anything.',
       start: 'Start has no predecessors.',
     },
     see: 'See the correct network', hide: 'Hide the correct network', correct: 'The correct network (the one in the guided tour)', correctName: 'The correct AON network',
@@ -115,7 +115,7 @@
     diag: {
       title: '{n} things to fix', titleOne: '1 thing to fix', ok: 'Your network is correct', warn: 'Note',
       practice: 'In Practice there is no mark: check as often as you like.',
-      marks: 'Numbers, colour and a broken line mark each problem; a dotted arrow is one that is missing. Any edit clears the diagnosis.',
+      marks: 'Numbers, color and a broken line mark each problem; a dotted arrow is one that is missing. Any edit clears the diagnosis.',
     },
     issue: {
       missingNode: 'Activity {a} is missing.', cycle: 'Cycle: {list} end up waiting for themselves.',

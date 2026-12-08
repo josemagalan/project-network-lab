@@ -189,7 +189,7 @@ test('F5h ex-gpr · las explicaciones de las actividades y relaciones críticas 
   assert.equal(why(X.setRel(ok, 1, true), 'r1.crit'), `Marcaste B → D CC+2, pero con tus holguras B no es crítica (HT = 3).\n${def}`);
   const notGov = X.setRel(X.setField(ok, 'B.TF', '0'), 1, true);
   assert.equal(why(notGov, 'r1.crit'), `Marcaste B → D CC+2, pero no manda: con tus datos da 5, y tu tᵢ(D) es 8.\n${def}`);
-  assert.equal(why(notGov, 'r1.crit', 'en', 'en'), 'You ticked B → D SS+2, but it does not govern: with your data it gives 5, and your ES(D) is 8.\nA relation is critical if it joins two critical activities and governs: its term gives the ES of the successor.');
+  assert.equal(why(notGov, 'r1.crit', 'en', 'en'), 'You checked B → D SS+2, but it does not govern: with your data it gives 5, and your ES(D) is 8.\nA relation is critical if it joins two critical activities and governs: its term gives the ES of the successor.');
   // Con una HT de C mal (y C sin marcar), la relación C → D sin marcar cuadra con sus datos: error consecuente.
   const rc = X.setRel(X.setCrit(X.setField(ok, 'C.TF', '1'), ex, 'C', false), 2, false);
   assert.equal(X.grade(ex, rc).cells['r2.crit'].state, 'carried');
@@ -222,7 +222,7 @@ test('F5h ex-gpr · la nota y el recuento con los textos de «Ejercicios»', () 
   const g = X.grade(ex, X.setField(X.setField(solvedGa(ex), 'C.EF', '9'), 'D.ES', '9'));
   assert.equal(X.scoreText(g, 'es'), `Nota: ${String(g.score.pct).replace('.', ',')} % (${g.score.got} de ${g.score.total})`);
   assert.equal(X.countText(g, 'es').split(' · ')[0], '1 incorrecta');
-  assert.match(X.countText(g, 'en'), /^1 wrong · \d+ with a carried error$/);
+  assert.match(X.countText(g, 'en'), /^1 wrong · \d+ with an error carried forward$/);
 });
 
 test('F5h ex-gpr · A5 y AC11: los ejercicios de Cálculo, TCL y Montecarlo y los enlaces de hoy, iguales que antes (huellas tomadas antes del cambio)', () => {
@@ -267,7 +267,7 @@ test('F5h T008 · «Aprende más»: la sección «Desfases» de «Ejercicios» c
   assert.equal(LX.fill('sin llaves', 'es'), 'sin llaves');
   assert.deepEqual(es.blocks.find((b) => Array.isArray(b) && b[0] === 'links')[1], [['Desfases · paso a paso', { v: 'gpr', step: 1 }]]);
   assert.match(LG.es.after, /^Para practicar con proyectos nuevos, «Ejercicios» tiene el tipo «Desfases»/);
-  assert.match(LG.en.after, /^To practise with new projects, «Exercises» has the «Lags» type/);
+  assert.match(LG.en.after, /^To practice with new projects, “Exercises” has the “Lags” type/);
 });
 
 // ---------- Revisión de nivel 2 (T011): las pruebas que faltaban ----------

@@ -5,7 +5,7 @@ pnl_montecarlo.py — Montecarlo simulation of a project network, the Python twi
 pnl_montecarlo.py — Simulación de Montecarlo de una red de proyecto, el gemelo en Python de Project Network Lab (M7).
 
 Same seed, same numbers as the web: it uses the same random generator (mulberry32) and draws the durations in the
-same order (replica by replica, activity by activity). Values agree to 1e-9 (the last bit of log, sin, cos and exp
+same order (replication by replication, activity by activity). Values agree to 1e-9 (the last bit of log, sin, cos and exp
 may differ between JavaScript and Python).
 Misma semilla, mismos números que la web: usa el mismo generador (mulberry32) y saca las duraciones en el mismo orden
 (réplica a réplica, actividad a actividad). Los valores coinciden a 1e-9 (el último bit de log, sin, cos y exp puede
@@ -24,10 +24,10 @@ As a module / como módulo:
     import pnl_montecarlo as pm
     with open('project.json', encoding='utf-8') as f:
         res = pm.analyse(json.load(f), reps=10000, seed=2026)
-    print(res['mean'], res['crit'])   # also res['durations'], the duration of every replica / la de cada réplica
+    print(res['mean'], res['crit'])   # also res['durations'], the duration of every replication / la de cada réplica
 
 Only the Python 3 standard library (3.8 or later). / Solo la biblioteca estándar de Python 3 (3.8 o posterior).
-Code: MIT licence, Project Network Lab (https://github.com/josemagalan/project-network-lab).
+Code: MIT license, Project Network Lab (https://github.com/josemagalan/project-network-lab).
 """
 import argparse
 import heapq
@@ -324,7 +324,7 @@ def tol(t):
 
 
 def simulate(project, reps, seed):
-    """Durations of the project and, for each activity, its duration and total float in every replica.
+    """Durations of the project and, for each activity, its duration and total float in every replication.
     Duración del proyecto y, de cada actividad, su duración y su holgura total en cada réplica."""
     s = Sampler(seed & M32)
     k = len(project.ids)
@@ -437,7 +437,7 @@ def indices(project, T, D, TF, corr='pearson'):
     """Criticality, cruciality and significance of each activity, and criticality of the longest paths.
     Criticidad, crucialidad y significación de cada actividad, y criticidad de los caminos más largos.
 
-    criticality / criticidad: share of replicas with total float 0 (ties count) / réplicas con holgura total 0 (con empates)
+    criticality / criticidad: share of replications with total float 0 (ties count) / réplicas con holgura total 0 (con empates)
     cruciality / crucialidad: correlation (Pearson or Spearman) of d and T / correlación de d y T
     significance / significación (Williams 1992): mean of d/(d + TF) * T/E(T), 1 if TF = 0 / media de d/(d + HT) * T/E(T)
     """
@@ -500,7 +500,7 @@ def report(res, unit):
     u = (' ' + unit) if unit else ''
     lines = [
         'Project Network Lab · Montecarlo (M7)',
-        'Replicas / réplicas: %d · seed / semilla: %d' % (res['reps'], res['seed']),
+        'Replications / réplicas: %d · seed / semilla: %d' % (res['reps'], res['seed']),
         'Mean duration / duración media: %.4f%s · sd / desviación: %.4f' % (res['mean'], u, res['sd']),
         'Percentiles: ' + ' · '.join('P%s = %.4f' % (k, v) for k, v in res['percentiles'].items()),
     ]
@@ -524,7 +524,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description='Montecarlo simulation of a Project Network Lab project (M7). / '
                                              'Simulación de Montecarlo de un proyecto de Project Network Lab (M7).')
     ap.add_argument('project', help='project file downloaded from M7 (JSON) / archivo del proyecto descargado de M7')
-    ap.add_argument('--reps', type=int, help='number of replicas (default: the file\'s) / réplicas (por defecto, las del archivo)')
+    ap.add_argument('--reps', type=int, help='number of replications (default: the file\'s) / réplicas (por defecto, las del archivo)')
     ap.add_argument('--seed', type=int, help='seed (default: the file\'s) / semilla (por defecto, la del archivo)')
     ap.add_argument('--json', action='store_true', help='print every result as JSON / escribir todos los resultados en JSON')
     args = ap.parse_args(argv)

@@ -38,9 +38,9 @@ test('F6n · cada tema de la ruta y del taller, cada método del comparador y ca
 
 test('F6n · los textos de la línea, en español y en inglés (aprobados el 7-12-2026)', () => {
   assert.equal(text(B.parts('forward', 'es')), 'En el libro: «La pasada hacia delante», en el capítulo 5');
-  assert.equal(text(B.parts('forward', 'en')), 'In the book (in Spanish): «La pasada hacia delante», chapter 5');
+  assert.equal(text(B.parts('forward', 'en')), 'In the book (in Spanish): “La pasada hacia delante”, chapter 5');
   assert.equal(text(B.parts('ct', 'es')), 'En el libro: capítulo 12, «Coste–tiempo»');
-  assert.equal(text(B.parts('m7', 'en')), 'In the book (in Spanish): chapter 9, «Montecarlo e índices»');
+  assert.equal(text(B.parts('m7', 'en')), 'In the book (in Spanish): chapter 9, “Montecarlo e índices”');
   assert.equal(text(B.parts('ex-roy', 'es')), 'En el libro: la teoría, en el capítulo 3, y cómo corrige, en el 17');
   assert.equal(text(B.parts('ex-calc', 'es')), 'En el libro: la teoría, en los capítulos 5 y 6, y cómo corrige, en el 17');
   assert.equal(text(B.parts('ex-calc', 'en')), 'In the book (in Spanish): the theory in chapters 5 and 6, and how it marks in chapter 17');
