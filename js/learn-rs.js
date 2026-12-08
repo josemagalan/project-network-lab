@@ -147,7 +147,7 @@
   // R4c: APA 7 en los dos idiomas; cambian solo los conectores («y»/«&», «cap.»/«ch.», «ed.ª»/«ed.», «En»/«In»).
   const refs = {
     es: [
-      'Klastorin, T. (2010). Gestión de proyectos. Profit Editorial (cap. 8).',
+      'Klastorin, T. (2004). Project management: Tools and trade-offs. Wiley (cap. 8). Traducción española: Gestión de proyectos, Profit Editorial, 2010.',
       'Nicholas, J. M. y Steyn, H. (2012). Project management for engineering, business and technology (4.ª ed.). Routledge (cap. 6, §6.6, y cap. 7, §7.4 y §7.5).',
       'Burgess, A. R. y Killebrew, J. B. (1962). Variation in activity level on a cyclical arrow diagram. Journal of Industrial Engineering, 13(2), 76–83.',
       'Lee, C. (1975). A multi-resource leveling algorithm for project networks [Tesis de máster, Naval Postgraduate School].',
@@ -164,7 +164,7 @@
       'Ghaffari, M. y Emsley, M. W. (2015). Current status and future potential of the research on critical chain project management. Surveys in Operations Research and Management Science, 20(2), 43–54. https://doi.org/10.1016/j.sorms.2015.10.001',
     ],
     en: [
-      'Klastorin, T. (2010). Gestión de proyectos [Project management]. Profit Editorial (ch. 8).',
+      'Klastorin, T. (2004). Project management: Tools and trade-offs. Wiley (ch. 8).',
       'Nicholas, J. M., & Steyn, H. (2012). Project management for engineering, business and technology (4th ed.). Routledge (ch. 6, §6.6, and ch. 7, §7.4 and §7.5).',
       'Burgess, A. R., & Killebrew, J. B. (1962). Variation in activity level on a cyclical arrow diagram. Journal of Industrial Engineering, 13(2), 76–83.',
       'Lee, C. (1975). A multi-resource leveling algorithm for project networks [Master’s thesis, Naval Postgraduate School].',

@@ -1,6 +1,6 @@
 'use strict';
 // core/threept: fórmulas del PERT, beta-PERT, beta clásica y triangular, y la normal (spec f4a-tres-tiempos-tcl,
-// AC1 y AC4; plan §0, §3, P2 y P4). Referencias: Tema 6c (Klastorin, 2010) y Hillier y Lieberman (2015), cap. 22.
+// AC1 y AC4; plan §0, §3, P2 y P4). Referencias: Tema 6c (Klastorin, 2004) y Hillier y Lieberman (2015), cap. 22.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const T = require('../js/core/threept.js');

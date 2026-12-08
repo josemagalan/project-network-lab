@@ -12,8 +12,8 @@
   const WEEKS = { es: 'semanas', en: 'weeks' };
   const WORKERS = { es: 'Trabajadores', en: 'Workers' };
   const KL = (figs) => ({
-    es: `T. Klastorin (2010), Gestión de proyectos, Profit Editorial, cap. 8, ${figs.es}`,
-    en: `T. Klastorin (2010), Gestión de proyectos, Profit Editorial, ch. 8, ${figs.en}`,
+    es: `T. Klastorin (2004), Project Management: Tools and Trade-offs, Wiley, cap. 8, ${figs.es}`,
+    en: `T. Klastorin (2004), Project Management: Tools and Trade-offs, Wiley, ch. 8, ${figs.en}`,
   });
   const NICH = (where) => ({
     es: `J. M. Nicholas y H. Steyn (2012), Project Management for Engineering, Business and Technology, 4.ª ed., Routledge, ${where.es}`,

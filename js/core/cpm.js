@@ -1,6 +1,6 @@
 /*
  * core/cpm — método del camino crítico sobre una red ROY (actividad en nodo).
- * solve(project) devuelve los tiempos (ES, EF, LS, LF), las cuatro holguras de Klastorin (2010),
+ * solve(project) devuelve los tiempos (ES, EF, LS, LF), las cuatro holguras de Klastorin (2004),
  * las actividades y caminos críticos y la TRAZA de pasos: la única fuente de verdad que leen la red,
  * la matriz, la tabla, el Gantt, la predicción y la URL (plan f1-cpm-roy, §2).
  *   TF = LF − ES − d          FF = mín(ES sucesoras) − ES − d

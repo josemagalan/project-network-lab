@@ -31,13 +31,13 @@
   const REFS = {
     es: [
       'Hillier, F. S. y Lieberman, G. J. (2015). Introduction to operations research (10.ª ed.). McGraw-Hill Education.',
-      'Klastorin, T. (2010). Gestión de proyectos. Profit Editorial.',
+      'Klastorin, T. (2004). Project management: Tools and trade-offs. Wiley. Traducción española: Gestión de proyectos, Profit Editorial, 2010.',
       'Malcolm, D. G., Roseboom, J. H., Clark, C. E. y Fazar, W. (1959). Application of a technique for research and development program evaluation. Operations Research, 7(5), 646–669. https://doi.org/10.1287/opre.7.5.646',
       'Roy, B. (Ed.). (1964). Les problèmes d’ordonnancement : applications et méthodes. Dunod.',
     ],
     en: [
       'Hillier, F. S., & Lieberman, G. J. (2015). Introduction to operations research (10th ed.). McGraw-Hill Education.',
-      'Klastorin, T. (2010). Gestión de proyectos [Project management]. Profit Editorial.',
+      'Klastorin, T. (2004). Project management: Tools and trade-offs. Wiley.',
       'Malcolm, D. G., Roseboom, J. H., Clark, C. E., & Fazar, W. (1959). Application of a technique for research and development program evaluation. Operations Research, 7(5), 646–669. https://doi.org/10.1287/opre.7.5.646',
       'Roy, B. (Ed.). (1964). Les problèmes d’ordonnancement : applications et méthodes [Scheduling problems: Applications and methods]. Dunod.',
     ],

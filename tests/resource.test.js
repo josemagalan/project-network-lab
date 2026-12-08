@@ -1,7 +1,7 @@
 'use strict';
 // core/resource: recursos (spec f5c-recursos, AC1, AC3 y AC8; plan §0, §3, P1, P2; T003).
 // Las cifras de referencia vienen de la tabla de la spec, calculadas aparte en spikes/f5c-recursos/ (rc.js, refs.js):
-// T. Klastorin (2010), Gestión de proyectos, Profit Editorial, cap. 8, figuras 8.1–8.10, y J. M. Nicholas y H. Steyn
+// T. Klastorin (2004), Project Management: Tools and Trade-offs, Wiley, cap. 8, figuras 8.1–8.10, y J. M. Nicholas y H. Steyn
 // (2012), Project Management for Engineering, Business and Technology, 4.ª ed., cap. 6 (tablas 6.3 y 6.5, figuras
 // 6.23–6.29, problema 22) y cap. 7 (§7.5, figura 7.23). Los oráculos de las propiedades están en este archivo.
 const test = require('node:test');

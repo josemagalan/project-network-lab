@@ -1,7 +1,7 @@
 'use strict';
 // core/probgen — ejercicios de probabilidad (TCL) y de Montecarlo con semilla (spec f3e-probabilidad-montecarlo, AC1, AC5,
 // AC7, AC11 y AC24; plan §0 y §3, P3; análisis H2, H3, H8 y H9).
-// Ejemplos de referencia citados (core/stochex): Klastorin (2010) en el Tema 6c de J. M. Galán, con tres tiempos (A–C–E–F,
+// Ejemplos de referencia citados (core/stochex): Klastorin (2004) en el Tema 6c de J. M. Galán, con tres tiempos (A–C–E–F,
 // 23,83, 8,25 y 0,66) y con tiempos discretos (E[T] = 23,248, P(T ≤ 20) = 0,157 y la criticidad de C, 0,660, contando
 // empates); Hillier y Lieberman (2015), tablas 22.4 y 22.6 (44, 9 y 0,84); las dos rutas del Tema 6c con plazo 17 (0,81 y
 // 0,71). Oráculos independientes: la regla de a y b del plan §0 escrita aquí otra vez; core/tcl (exam y paths) para el

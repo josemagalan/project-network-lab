@@ -77,7 +77,7 @@ test('AC12: checkDisc nombra el error de una discreta', () => {
 
 // ---------- AC1 y AC2: cuenta exacta ----------
 
-test('AC1: Klastorin con tiempos discretos (Tema 6c; Klastorin 2010, fig. 6.5–6.7): la cuenta exacta', () => {
+test('AC1: Klastorin con tiempos discretos (Tema 6c; Klastorin 2004, fig. 6.5–6.7): la cuenta exacta', () => {
   const ex = MC.exact(modelOf('kd'));
   assert.equal(ex.combos, 36);
   close(ex.mean, 2906 / 125, 1e-9, 'duración esperada (23,248; la diapositiva da 23,22 con 0,333)');

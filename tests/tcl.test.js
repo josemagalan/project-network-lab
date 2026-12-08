@@ -1,6 +1,6 @@
 'use strict';
 // core/tcl: el cálculo del PERT con la normal del camino crítico de las medias, su traza y los contraejemplos de M6
-// (spec f4a-tres-tiempos-tcl, AC1–AC3, AC6–AC9 y AC18; plan §0 y §3, P7). Referencias: Tema 6c (Klastorin, 2010) y
+// (spec f4a-tres-tiempos-tcl, AC1–AC3, AC6–AC9 y AC18; plan §0 y §3, P7). Referencias: Tema 6c (Klastorin, 2004) y
 // Hillier y Lieberman (2015), cap. 22, tablas 22.4 y 22.6.
 const test = require('node:test');
 const assert = require('node:assert/strict');

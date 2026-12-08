@@ -45,6 +45,6 @@ test('R4c · conectores de cada idioma y formato APA: año entre paréntesis, DO
   assert.ok(lists.gpr.en.some((r) => r.includes('Dirección de operaciones: aspectos tácticos y operativos en la producción y los servicios [Operations management:')));
   assert.ok(lists.rs.es.some((r) => r.includes('[Tesis de máster, Naval Postgraduate School]')));
   assert.ok(lists.rs.en.some((r) => r.includes('[Master’s thesis, Naval Postgraduate School]')));
-  assert.ok(lists.ct.es.some((r) => r.startsWith('Klastorin, T. (2010). Gestión de proyectos. Profit Editorial (caps. 5 y 6).')));
-  assert.ok(lists.ct.en.some((r) => r.startsWith('Klastorin, T. (2010). Gestión de proyectos [Project management]. Profit Editorial (chs. 5 and 6).')));
+  assert.ok(lists.ct.es.some((r) => r.startsWith('Klastorin, T. (2004). Project management: Tools and trade-offs. Wiley (caps. 5 y 6). Traducción española: Gestión de proyectos, Profit Editorial, 2010.')));
+  assert.ok(lists.ct.en.some((r) => r.startsWith('Klastorin, T. (2004). Project management: Tools and trade-offs. Wiley (chs. 5 and 6).')));
 });

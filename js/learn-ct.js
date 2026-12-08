@@ -89,23 +89,23 @@
   // R4c: APA 7 en los dos idiomas; cambian solo los conectores («y»/«&», «cap.»/«ch.», «ed.ª»/«ed.», «En»/«In»).
   const refs = {
     es: [
-      'Klastorin, T. (2010). Gestión de proyectos. Profit Editorial (caps. 5 y 6).',
+      'Klastorin, T. (2004). Project management: Tools and trade-offs. Wiley (caps. 5 y 6). Traducción española: Gestión de proyectos, Profit Editorial, 2010.',
       'Nicholas, J. M. y Steyn, H. (2012). Project management for engineering, business and technology (4.ª ed.). Routledge (cap. 7, §7.1).',
       'Kelley, J. E., Jr. (1961). Critical-path planning and scheduling: Mathematical basis. Operations Research, 9(3), 296–320. https://doi.org/10.1287/opre.9.3.296',
       'Fulkerson, D. R. (1961). A network flow computation for project cost curves. Management Science, 7(2), 167–178. https://doi.org/10.1287/mnsc.7.2.167',
       'Phillips, S., Jr. y Dessouky, M. I. (1977). Solving the project time/cost tradeoff problem using the minimal cut concept. Management Science, 24(4), 393–400. https://doi.org/10.1287/mnsc.24.4.393',
-      'Johnson, G. y Schou, C. D. (1990). Expediting projects in PERT with stochastic time estimates. Project Management Journal, 21(2), 29–33 (citado en Klastorin, 2010, cap. 6).',
+      'Johnson, G. y Schou, C. D. (1990). Expediting projects in PERT with stochastic time estimates. Project Management Journal, 21(2), 29–33 (citado en Klastorin, 2004, cap. 6).',
       'Van Slyke, R. M. (1963). Monte Carlo methods and the PERT problem. Operations Research, 11(5), 839–860. https://doi.org/10.1287/opre.11.5.839',
       'Zhou, J., Love, P. E. D., Wang, X., Teo, K. L. y Irani, Z. (2013). A review of methods and algorithms for optimizing construction scheduling. Journal of the Operational Research Society, 64(8), 1091–1105. https://doi.org/10.1057/jors.2012.174',
       'Hosseinpour, M., Roghanian, E. y Weber, G.-W. (2023). The time-cost trade-off problem and its extensions: A state-of-the-art survey and outlook. Journal of Project Management, 8(3), 141–164. https://doi.org/10.5267/j.jpm.2023.4.001',
     ],
     en: [
-      'Klastorin, T. (2010). Gestión de proyectos [Project management]. Profit Editorial (chs. 5 and 6).',
+      'Klastorin, T. (2004). Project management: Tools and trade-offs. Wiley (chs. 5 and 6).',
       'Nicholas, J. M., & Steyn, H. (2012). Project management for engineering, business and technology (4th ed.). Routledge (ch. 7, §7.1).',
       'Kelley, J. E., Jr. (1961). Critical-path planning and scheduling: Mathematical basis. Operations Research, 9(3), 296–320. https://doi.org/10.1287/opre.9.3.296',
       'Fulkerson, D. R. (1961). A network flow computation for project cost curves. Management Science, 7(2), 167–178. https://doi.org/10.1287/mnsc.7.2.167',
       'Phillips, S., Jr., & Dessouky, M. I. (1977). Solving the project time/cost tradeoff problem using the minimal cut concept. Management Science, 24(4), 393–400. https://doi.org/10.1287/mnsc.24.4.393',
-      'Johnson, G., & Schou, C. D. (1990). Expediting projects in PERT with stochastic time estimates. Project Management Journal, 21(2), 29–33 (cited in Klastorin, 2010, ch. 6).',
+      'Johnson, G., & Schou, C. D. (1990). Expediting projects in PERT with stochastic time estimates. Project Management Journal, 21(2), 29–33 (cited in Klastorin, 2004, ch. 6).',
       'Van Slyke, R. M. (1963). Monte Carlo methods and the PERT problem. Operations Research, 11(5), 839–860. https://doi.org/10.1287/opre.11.5.839',
       'Zhou, J., Love, P. E. D., Wang, X., Teo, K. L., & Irani, Z. (2013). A review of methods and algorithms for optimizing construction scheduling. Journal of the Operational Research Society, 64(8), 1091–1105. https://doi.org/10.1057/jors.2012.174',
       'Hosseinpour, M., Roghanian, E., & Weber, G.-W. (2023). The time-cost trade-off problem and its extensions: A state-of-the-art survey and outlook. Journal of Project Management, 8(3), 141–164. https://doi.org/10.5267/j.jpm.2023.4.001',

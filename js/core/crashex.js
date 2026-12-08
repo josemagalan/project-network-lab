@@ -27,8 +27,8 @@
       id: 'kl',
       title: { es: 'Compresión de cuatro tareas (Klastorin)', en: 'Four-task crashing example (Klastorin)' },
       source: {
-        es: 'T. Klastorin (2010), Gestión de proyectos, Profit Editorial, cap. 5, figuras 5.8–5.13; en el Tema 6c de J. M. Galán, diapositivas 10–16',
-        en: 'T. Klastorin (2010), Gestión de proyectos, Profit Editorial, ch. 5, Figs. 5.8–5.13; in Unit 6c by J. M. Galán, slides 10–16',
+        es: 'T. Klastorin (2004), Project Management: Tools and Trade-offs, Wiley, cap. 5, figuras 5.8–5.13; en el Tema 6c de J. M. Galán, diapositivas 10–16',
+        en: 'T. Klastorin (2004), Project Management: Tools and Trade-offs, Wiley, ch. 5, Figs. 5.8–5.13; in Unit 6c by J. M. Galán, slides 10–16',
       },
       unit: WEEKS,
       costUnit: { es: 'dólares', en: 'dollars' },

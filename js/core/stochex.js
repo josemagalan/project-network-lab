@@ -19,8 +19,8 @@
   const tp = (id, a, m, b, links, es, en) => ({ id, a, m, b, links, name: { es, en } });
   const nv = (id, mu, v, links, es, en) => ({ id, mu, var: v, links, name: { es, en } });
   const dv = (id, x, p, links, es, en) => ({ id, disc: { x, p }, links, name: { es: es || `Tarea ${id}`, en: en || `Task ${id}` } });
-  const KD_SRC = { es: 'T. Klastorin (2010), Gestión de proyectos, Profit Editorial (ejemplo 3 del PERT clásico); en el Tema 6c de J. M. Galán',
-                   en: 'T. Klastorin (2010), Gestión de proyectos, Profit Editorial (Classic PERT example 3); in Unit 6c by J. M. Galán' };
+  const KD_SRC = { es: 'T. Klastorin (2004), Project Management: Tools and Trade-offs, Wiley, cap. 6, figura 6.5 (ejemplo 3 del PERT clásico); en el Tema 6c de J. M. Galán',
+                   en: 'T. Klastorin (2004), Project Management: Tools and Trade-offs, Wiley, ch. 6, Fig. 6.5 (Classic PERT example 3); in Unit 6c by J. M. Galán' };
   const W_SRC = (fig) => ({ es: `T. Williams (2002), Modelling Complex Projects, Wiley, cap. 5, fig. ${fig}`,
                             en: `T. Williams (2002), Modelling Complex Projects, Wiley, ch. 5, Fig. ${fig}` });
   const W_B = () => dv('B', [0, 100], [0.99, 0.01], '');
@@ -73,8 +73,8 @@
     {
       id: 'kl',
       title: { es: 'Proyecto informático de 6 tareas (Klastorin)', en: '6-task IT project (Klastorin)' },
-      source: { es: 'T. Klastorin (2010), Gestión de proyectos, Profit Editorial; en el Tema 6c de J. M. Galán',
-                en: 'T. Klastorin (2010), Gestión de proyectos, Profit Editorial; in Unit 6c by J. M. Galán' },
+      source: { es: 'T. Klastorin (2004), Project Management: Tools and Trade-offs, Wiley, cap. 6, figura 6.1; en el Tema 6c de J. M. Galán',
+                en: 'T. Klastorin (2004), Project Management: Tools and Trade-offs, Wiley, ch. 6, Fig. 6.1; in Unit 6c by J. M. Galán' },
       unit: { es: 'semanas', en: 'weeks' },
       rows: [
         tp('A', 2, 6, 14, '', 'Análisis de requisitos', 'Requirements analysis'),
@@ -99,8 +99,8 @@
       id: 'tr',
       m6only: true,
       title: { es: '¿Una sola ruta crítica? Dos rutas en paralelo (Klastorin)', en: 'A single critical path? Two parallel paths (Klastorin)' },
-      source: { es: 'T. Klastorin (2010), Gestión de proyectos, Profit Editorial; en el Tema 6c de J. M. Galán',
-                en: 'T. Klastorin (2010), Gestión de proyectos, Profit Editorial; in Unit 6c by J. M. Galán' },
+      source: { es: 'T. Klastorin (2004), Project Management: Tools and Trade-offs, Wiley, cap. 6, figura 6.4; en el Tema 6c de J. M. Galán',
+                en: 'T. Klastorin (2004), Project Management: Tools and Trade-offs, Wiley, ch. 6, Fig. 6.4; in Unit 6c by J. M. Galán' },
       unit: { es: 'días', en: 'days' },
       rows: [
         nv('A', 4, 2, '', 'Tarea A', 'Task A'),
@@ -114,8 +114,8 @@
       id: 'pa',
       m6only: true,
       title: { es: 'Efecto de la paralelización: dos tareas a la vez', en: 'The effect of parallel work: two tasks at once' },
-      source: { es: 'Tema 6c de J. M. Galán, a partir de T. Klastorin (2010), Gestión de proyectos, Profit Editorial',
-                en: 'Unit 6c by J. M. Galán, after T. Klastorin (2010), Gestión de proyectos, Profit Editorial' },
+      source: { es: 'Tema 6c de J. M. Galán, a partir de T. Klastorin (2004), Project Management: Tools and Trade-offs, Wiley, cap. 6, figura 6.19',
+                en: 'Unit 6c by J. M. Galán, after T. Klastorin (2004), Project Management: Tools and Trade-offs, Wiley, ch. 6, Fig. 6.19' },
       unit: { es: 'días', en: 'days' },
       // La diapositiva solo da la media (30): la probabilidad de terminar en 30 no depende de la varianza.
       rows: [nv('A', 30, 4, '', 'Tarea A', 'Task A'), nv('B', 30, 4, '', 'Tarea B', 'Task B')],

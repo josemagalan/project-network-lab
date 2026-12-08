@@ -93,7 +93,7 @@ test('F4b T003: discretas bien formadas: valores ≥ 0 distintos, probabilidades
   }
 });
 
-test('F4b T003: Klastorin con tiempos discretos (Tema 6c; Klastorin 2010, fig. 6.5): valores y probabilidades de la diapositiva', () => {
+test('F4b T003: Klastorin con tiempos discretos (Tema 6c; Klastorin 2004, fig. 6.5): valores y probabilidades de la diapositiva', () => {
   const kd = X.get('kd');
   assert.deepEqual(kd.rows.map((r) => [r.id, r.disc.x, r.links]),
     [['A', [7, 8, 9], ''], ['B', [2, 12], ''], ['C', [5, 15, 25], ''], ['D', [3, 12], 'A, B']]);

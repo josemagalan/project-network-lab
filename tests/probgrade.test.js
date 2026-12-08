@@ -2,7 +2,7 @@
 // core/probgrade — corrección casilla a casilla, con error consecuente, de los ejercicios de probabilidad (TCL) y de
 // Montecarlo (spec f3e-probabilidad-montecarlo, AC2–AC4, AC6, AC8, AC10 y AC25; plan §0 «Corrección TCL» y
 // «Montecarlo», §3; análisis H3 y H6). Pruebas en rojo de T005: fallan mientras no exista js/core/probgrade.js.
-// Ejemplos de referencia citados (core/stochex): Klastorin (2010) en el Tema 6c de J. M. Galán, con tres tiempos
+// Ejemplos de referencia citados (core/stochex): Klastorin (2004) en el Tema 6c de J. M. Galán, con tres tiempos
 // (A–C–E–F, 23,83, 8,25 y 0,66) y con tiempos discretos (E[T] = 23,248, P(T ≤ 20) = 0,157 y la criticidad de C, 0,660);
 // Hillier y Lieberman (2015), tablas 22.4 y 22.6 (44, 9 y 0,84); las dos rutas del Tema 6c con plazo 17 (0,81 y 0,71).
 // Oráculo independiente: tests/oracle-probgrade.js (la normal y los caminos por su cuenta; sin probgrade, probgen,

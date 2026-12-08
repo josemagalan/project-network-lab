@@ -125,7 +125,7 @@
       'Schonberger, R. J. (1981). Why projects are “always” late: A rationale based on manual simulation of a PERT/CPM network. Interfaces, 11(5), 66–70. https://doi.org/10.1287/inte.11.5.66',
       'Williams, T. M. (1992). Criticality in stochastic networks. Journal of the Operational Research Society, 43(4), 353–357. https://doi.org/10.1057/jors.1992.50',
       'Williams, T. (2002). Modelling complex projects. Wiley (cap. 5).',
-      'Klastorin, T. (2010). Gestión de proyectos. Profit Editorial.',
+      'Klastorin, T. (2004). Project management: Tools and trade-offs. Wiley. Traducción española: Gestión de proyectos, Profit Editorial, 2010.',
       'Acebes, F., Pajares, J., González-Varona, J. M. y López-Paredes, A. (2021). Project risk management from the bottom-up: Activity Risk Index. Central European Journal of Operations Research, 29, 1375–1396. https://doi.org/10.1007/s10100-020-00703-8',
     ],
     en: [
@@ -134,7 +134,7 @@
       'Schonberger, R. J. (1981). Why projects are “always” late: A rationale based on manual simulation of a PERT/CPM network. Interfaces, 11(5), 66–70. https://doi.org/10.1287/inte.11.5.66',
       'Williams, T. M. (1992). Criticality in stochastic networks. Journal of the Operational Research Society, 43(4), 353–357. https://doi.org/10.1057/jors.1992.50',
       'Williams, T. (2002). Modelling complex projects. Wiley (ch. 5).',
-      'Klastorin, T. (2010). Gestión de proyectos [Project management]. Profit Editorial.',
+      'Klastorin, T. (2004). Project management: Tools and trade-offs. Wiley.',
       'Acebes, F., Pajares, J., González-Varona, J. M., & López-Paredes, A. (2021). Project risk management from the bottom-up: Activity Risk Index. Central European Journal of Operations Research, 29, 1375–1396. https://doi.org/10.1007/s10100-020-00703-8',
     ],
   };
