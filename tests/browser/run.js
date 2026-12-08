@@ -17213,7 +17213,8 @@ check('F5g T007 · AC18 · axe en claro y oscuro; el editor entero con el teclad
   await page.locator('#exOwnDel-1').focus();
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => document.querySelectorAll('#exOwn tbody tr').length === 1);
-  assert.equal(await page.evaluate(() => document.activeElement.id), 'exOwnDel-0');
+  // El foco vuelve con un setTimeout(0) después de pintar la tabla (exam-own.js): se espera, como arriba con Enter.
+  await page.waitForFunction(() => document.activeElement && document.activeElement.id === 'exOwnDel-0', null, { timeout: 5000 });
   await close(page);
   // A 360 px.
   const t16 = 'A,6;B,9;C,5;D,3,A;E,5,B%2C%20C;F,5,A%2C%20D;G,5,C%2C%20D;H,3,C%2C%20D%2C%20F;I,4,G;J,1,E%2C%20I;K,9,J;L,2,H;M,9,J%2C%20L;N,7,I;O,3,N;P,6,O';
