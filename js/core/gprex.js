@@ -51,7 +51,7 @@
       id: 'rb',
       title: { es: 'Proyecto ROSEBUD con relaciones generalizadas (Nicholas)', en: 'ROSEBUD project with generalized precedences (Nicholas)' },
       source: NICH({ es: 'ejemplo 6.1 y figuras 6.18 y 6.20', en: 'Example 6.1 and Figs. 6.18 and 6.20' }),
-      unit: { es: 'días', en: 'days' },
+      unit: { es: 'semanas', en: 'weeks' },   // F6r: en semanas, como la fuente y el libro
       rows: [
         r('G', 6, ''),
         r('M', 4, 'G'),

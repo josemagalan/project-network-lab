@@ -34,8 +34,9 @@ const HUELLA = {
   // F6b (E9): renovada; solo cambia la opción «Activities A and F go from the same event…» (mq.opt.pertParallel, comprobado).
   'moodle|en': '16ff5bac73da12d52841612ab27d18f012285c28870e18e45a61e156317d7769',
   probgen: 'bb9eb14b58d91a133531f45fd979e8899ea9828878ab6f93525b71d26cfc64b6',
-  'stoch|es': 'a8a06ec1b5b55f09cad56887a7d380903fa12b355694a8e908a5f1c3b123c19f',
-  'stoch|en': '56b938083c3f742572dec683a617396ac6905727b3738876f009ce61f9259f69',
+  // F6r: renovadas; solo cambia el enunciado de la etapa 11 («Con las fórmulas del PERT», no «Con la beta-PERT»; comprobado).
+  'stoch|es': '44a503004b70b8bc761b98642e1b869eea16bdd880f55911ce4e8d39ffdeabd0',
+  'stoch|en': '90890d40e7c13d7cabe70115b07703e5722e18690b8a00f5415eeae061673881',
   'series|es': '68febf59d7850d549c226f98f4b92ff13e0cdb140da923b02aa3adba71357fc5',
   'series|en': '90907157e26ed8c842e72bcc05d1a7cf827f1118d185ad8e9298278d72ade3e2',
 };

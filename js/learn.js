@@ -127,7 +127,7 @@
       en: ['The Gantt chart places each activity in time. With early dates, each bar starts at its ES; the dashed line reaches its LF and represents the total float. With late dates, the bar ends at its LF and the dashed line runs from its ES to its LS.'],
     },
     matrix: {
-      es: ['La matriz de encadenamiento permite calcular los tiempos sin dibujar la red. Cada fila es una actividad y en ella aparecen, en la columna de cada predecesora, la duración de esa predecesora.',
+      es: ['La matriz de encadenamiento permite calcular los tiempos sin dibujar la red. Cada fila es una actividad y en ella aparece, en la columna de cada predecesora, la duración de esa predecesora.',
         'El tiempo mínimo de comienzo de una fila es el máximo de «tiempo mínimo de comienzo de la columna + valor de la celda». El tiempo máximo de comienzo de una columna es el mínimo de «tiempo máximo de comienzo de la fila − valor de la celda».'],
       en: ['The chain matrix lets you compute the times without drawing the network. Each row is an activity and shows, in the column of each predecessor, that predecessor’s duration.',
         'The earliest start time of a row is the maximum of “earliest start time of the column + cell value”. The latest start time of a column is the minimum of “latest start time of the row − cell value”.'],
@@ -188,7 +188,7 @@
     },
     minDummies: {
       es: ['Una red PERT es correcta si representa exactamente las precedencias de la tabla: no falta ninguna y no aparece ninguna nueva. Entre las correctas, la mínima es la que tiene menos ficticias. Las reglas de los conjuntos siempre dan una red correcta y, en la mayoría de las tablas de clase, también la mínima.',
-        'A veces la red mínima se ahorra ficticias porque aprovecha una precedencia implícita: si A precede a D y D precede a E, A ya precede a E aunque la tabla no lo diga, y una ficticia puede llevar A hasta el suceso del que sale E sin cambiar nada. Las reglas trabajan sobre la tabla sin precedencias redundantes y no lo hacen. Con tablas pequeñas al azar, las reglas quedan por encima del mínimo en al menos un 6 % de los casos.',
+        'A veces la red mínima se ahorra ficticias porque aprovecha una precedencia implícita: si A precede a D y D precede a E, A ya precede a E aunque la tabla no lo diga, y una ficticia puede llevar A hasta el suceso del que sale E sin cambiar nada. Las reglas trabajan sobre la tabla sin precedencias redundantes y no lo hacen. Con tablas pequeñas al azar, las reglas quedan por encima del mínimo en el 14,5 % de los casos.',
         'Encontrar el mínimo es un problema NP-completo (Krishnamoorthy y Deo, 1979). La herramienta lo busca entre dos cotas: la superior son las ficticias de las reglas y la inferior sale de contar los sucesos que no se pueden fundir. Si coinciden, el mínimo queda demostrado sin buscar. La búsqueda tiene un presupuesto fijo de trabajo, no de tiempo: si se agota, el contador da un intervalo, «entre L y V», con la cota inferior y la mejor red encontrada, y el mismo enlace da el mismo intervalo en cualquier ordenador.'],
       en: ['An AOA network is correct if it represents exactly the precedences in the table: none is missing and no new one appears. Among the correct ones, the minimum network is the one with the fewest dummies. The set rules always give a correct network and, for most classroom tables, the minimum one too.',
         'Sometimes the minimum network saves dummies by using an implicit precedence: if A precedes D and D precedes E, A already precedes E even if the table does not say so, and a dummy can take A to the event E leaves from without changing anything. The rules work on the table without redundant precedences and do not do this. With small random tables, the rules end up above the minimum in at least 6% of cases.',
@@ -230,13 +230,13 @@
     },
   };
   const schemeCredit = {
-    es: 'Esquema de los apuntes de José Manuel Galán (Universidad de Burgos), que enunció las reglas de los conjuntos.',
-    en: 'Diagram from the course notes of José Manuel Galán (University of Burgos), who stated the set rules.',
+    es: 'Esquema de los apuntes de José Manuel Galán (Universidad de Burgos), autor de esta formulación de las reglas de los conjuntos.',
+    en: 'Diagram from the course notes of José Manuel Galán (University of Burgos), who wrote this formulation of the set rules.',
   };
 
   const history = {
-    es: 'CPM nació en 1957–1958 en DuPont y Remington Rand (Kelley y Walker); PERT, en 1958, en la oficina de proyectos especiales de la Marina de EE. UU. para el programa de submarinos Polaris. Las dos usaban redes con las actividades en las flechas. Por las mismas fechas, en 1958, Bernard Roy desarrolló en la SEMA (París) el método de los potenciales Metra (MPM), con las actividades en los nodos: es la representación que hoy usan casi todos los programas de gestión de proyectos.',
-    en: 'CPM was born in 1957–1958 at DuPont and Remington Rand (Kelley and Walker); PERT, in 1958, at the US Navy Special Projects Office for the Polaris submarine programme. Both used networks with the activities on the arrows. Around the same time, in 1958, Bernard Roy developed the Metra potential method (MPM) at SEMA in Paris, with the activities on the nodes: the representation almost all project management software uses today.',
+    es: 'CPM nació en 1957–1958 en DuPont y Remington Rand (Kelley y Walker); PERT, en 1958, en la oficina de proyectos especiales de la Marina de EE. UU. para el programa del misil Polaris. Los dos usaban redes con las actividades en las flechas. Por las mismas fechas, en 1958, Bernard Roy desarrolló en la SEMA (París) el método de los potenciales Metra (MPM), con las actividades en los nodos: es la representación que hoy usan casi todos los programas de gestión de proyectos.',
+    en: 'CPM was born in 1957–1958 at DuPont and Remington Rand (Kelley and Walker); PERT, in 1958, at the US Navy Special Projects Office for the Polaris missile programme. Both used networks with the activities on the arrows. Around the same time, in 1958, Bernard Roy developed the Metra potential method (MPM) at SEMA in Paris, with the activities on the nodes: the representation almost all project management software uses today.',
   };
 
   const refs = [
@@ -276,15 +276,18 @@
     rules: {
       title: { es: 'Reglas de los conjuntos', en: 'Set rules' },
       what: {
-        es: ['Las enunció José Manuel Galán para sus clases de la Universidad de Burgos. Se parte de la tabla de posteriores de cada actividad y se aplican tres reglas, en este orden: conjuntos iguales (ficticia de identidad), conjuntos contenidos (ficticia del conjunto mayor al menor) y conjuntos compartidos (un suceso propio para la parte común). Es el método que se sigue paso a paso en la red PERT del laboratorio.'],
-        en: ['They were stated by José Manuel Galán for his classes at the University of Burgos. Starting from the table of successors of each activity, three rules are applied in this order: equal sets (identity dummy), contained sets (a dummy from the larger set to the smaller one) and shared sets (an event of its own for the common part). This is the method followed step by step in the lab’s activity-on-arrow network.'],
+        es: ['Son una formulación de José Manuel Galán para sus clases de la Universidad de Burgos, pensada para aplicarla a mano. Las ideas vienen de los primeros programas que dibujaban la red por ordenador (Dimsdale, 1963; Fisher, Liebman y Nemhauser, 1968), y Mouhoub, Benhocine y Belouadah (2011) proponen unas reglas parecidas. Se parte de la tabla de posteriores de cada actividad y se aplican tres reglas, en este orden: conjuntos iguales (ficticia de identidad), conjuntos contenidos (ficticia del conjunto mayor al menor) y conjuntos compartidos (un suceso propio para la parte común). Es el método que se sigue paso a paso en la red PERT del laboratorio.'],
+        en: ['They are a formulation by José Manuel Galán for his classes at the University of Burgos, meant to be applied by hand. The ideas come from the first programs that drew the network by computer (Dimsdale, 1963; Fisher, Liebman and Nemhauser, 1968), and Mouhoub, Benhocine and Belouadah (2011) propose similar rules. Starting from the table of successors of each activity, three rules are applied in this order: equal sets (identity dummy), contained sets (a dummy from the larger set to the smaller one) and shared sets (an event of its own for the common part). This is the method followed step by step in the lab’s activity-on-arrow network.'],
       },
       guarantee: {
         es: 'Una red correcta, siempre. No siempre la mínima: en tablas pequeñas al azar llegan al mínimo en el 85,5 % de los casos, porque trabajan sin las precedencias implícitas.',
         en: 'A correct network, always. Not always the minimum one: on small random tables they reach the minimum in 85.5% of cases, because they work without implicit precedences.',
       },
       reading: { es: null, en: null },
-      refs: ['Galán, J. M., Díaz-de la Fuente, S., Ahedo, V., Pereda, M., & Santos, J. I. (2026). Proyectos a la vista. Redes PERT, CPM y ROY en un laboratorio interactivo (cap. 4). https://josemagalan.github.io/project-network-lab-book/'],
+      refs: ['Galán, J. M., Díaz-de la Fuente, S., Ahedo, V., Pereda, M., & Santos, J. I. (2026). Proyectos a la vista. Redes PERT, CPM y ROY en un laboratorio interactivo (cap. 4). https://josemagalan.github.io/project-network-lab-book/',
+        'Dimsdale, B. (1963). Computer construction of minimal project networks. IBM Systems Journal, 2(1), 24–36.',
+        'Fisher, A. C., Liebman, J. S., & Nemhauser, G. L. (1968). Computer construction of project networks. Communications of the ACM, 11(7), 493–497.',
+        'Mouhoub, N. E., Benhocine, A., & Belouadah, H. (2011). A new method for constructing a minimal PERT network. Applied Mathematical Modelling, 35(9), 4575–4588.'],
       open: 'tipo',
     },
     cs: {
@@ -320,13 +323,13 @@
         es: 'El laboratorio lee la condición así: una predecesora no necesita ficticia si sus sucesores están contenidos en los de cada una de las demás predecesoras. Es la lectura que reproduce el ejemplo del artículo; con «en los de alguna», la red sale incorrecta en algunas tablas. Kim deja fuera a propósito las ficticias de unicidad y admite varios sucesos iniciales y finales; aquí se funden en uno y se añaden las ficticias de unicidad, como en las demás redes.',
         en: 'The lab reads the condition as follows: a predecessor needs no dummy if its successors are contained in those of each of the other predecessors. This is the reading that reproduces the paper’s example; with “in those of some”, the network is wrong for some tables. Kim deliberately leaves out uniqueness dummies and allows several start and end events; here they are merged into one and uniqueness dummies are added, as in the other networks.',
       },
-      refs: ['Kim, K. (2008). Identifying logical dummy activities in an activity-on-arrow network. Canadian Journal of Civil Engineering, 35(7), 739–744.'],
+      refs: ['Kim, K. (2008). Identifying logical dummy activities in an activity-on-arrow network. Canadian Journal of Civil Engineering, 35(7), 739–743.'],
       open: 'kim2008',
     },
     spinrad: {
       title: { es: 'Spinrad (1986)', en: 'Spinrad (1986)' },
       what: {
-        es: ['Spinrad estudia el problema de la ficticia mínima en un modelo propio: cada actividad tiene su suceso de inicio y su suceso de fin, y solo se funden los finales de las actividades con las mismas posteriores y los inicios de las que tienen las mismas precedentes. Sobre ese modelo da una heurística muy sencilla, en tres fases, que añade ficticias «legales» y «útiles» hasta que se cumplen todas las precedencias.',
+        es: ['Spinrad estudia el problema del mínimo de ficticias en un modelo propio: cada actividad tiene su suceso de inicio y su suceso de fin, y solo se funden los finales de las actividades con las mismas posteriores y los inicios de las que tienen las mismas precedentes. Sobre ese modelo da una heurística muy sencilla, en tres fases, que añade ficticias «legales» y «útiles» hasta que se cumplen todas las precedencias.',
           'En su modelo cuenta más ficticias que en una red PERT de clase, porque no funde sucesos que aquí sí se fundirían. Por eso la tarjeta da dos cifras.'],
         en: ['Spinrad studies the minimum dummy problem in a model of his own: each activity has its own start and end events, and only the ends of activities with the same successors and the starts of activities with the same predecessors are merged. On that model he gives a very simple three-phase heuristic that adds “legal” and “useful” dummies until every precedence holds.',
           'In its own model it counts more dummies than a classroom activity-on-arrow network, because it does not merge events that would be merged here. That is why the card gives two figures.'],

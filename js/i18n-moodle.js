@@ -75,7 +75,7 @@
       sub: 'Laboratorio de redes de proyectos · PERT · CPM · ROY',
       back: 'Volver al laboratorio', backShort: 'Al laboratorio',
       langEs: 'Español', langEn: 'English',
-      notaEn: 'Inglesa (ES, EF, TF…)', notaEs: 'Española (tᵢ, fᵢ, HT…)',
+      notaEn: 'Anglosajona (ES, EF, TF…)', notaEs: 'Española (tᵢ, fᵢ, HT…)',
     },
   };
 
@@ -152,7 +152,7 @@
       tclRoute: '14 · La otra ruta', mcRead: '15 · Leer una simulación', mcDisc: '16 · Discretas a mano', mcRep: '17 · Réplicas a mano',
     },
     stem: {
-      tclMoments: 'Cada actividad tiene tres estimaciones de su duración, en semanas: optimista (a), más probable (m) y pesimista (b). Con la beta-PERT, tₑ = (a + 4m + b) / 6 y σ² = ((b − a) / 6)². Calcula la media y la varianza de cada actividad, con dos decimales.',
+      tclMoments: 'Cada actividad tiene tres estimaciones de su duración, en semanas: optimista (a), más probable (m) y pesimista (b). Con las fórmulas del PERT, tₑ = (a + 4m + b) / 6 y σ² = ((b − a) / 6)². Calcula la media y la varianza de cada actividad, con dos decimales.',
       tclPath: 'Estas son la media (tₑ) y la varianza (σ²) de la duración de cada actividad, en semanas. Elige el camino crítico de las medias (si dos caminos empatan en media, el de mayor varianza) y calcula la media (μ) y la varianza (σ²) de la duración del proyecto, con dos decimales.',
       tclProb: 'En un proyecto con duraciones beta-PERT (en semanas), el camino crítico de las medias es {path}, con media μ = {mu} y varianza σ² = {var}. Con la aproximación normal (TCL) y la tabla de la normal:',
       tclRoute: 'Estas son la media (tₑ) y la varianza (σ²) de cada actividad, en semanas. El camino crítico de las medias es {path}, con μ = {mu} y σ² = {var}; con la tabla de la normal, P(T ≤ {T}) = {p}. La ruta {route} no comparte actividades con él, así que las dos duraciones son independientes. Con la aproximación normal (TCL) y la tabla:',
@@ -245,7 +245,7 @@
       tclRoute: '14 · The other route', mcRead: '15 · Read a simulation', mcDisc: '16 · Discrete by hand', mcRep: '17 · Runs by hand',
     },
     stem: {
-      tclMoments: 'Each activity has three estimates of its duration, in weeks: optimistic (a), most likely (m) and pessimistic (b). With the beta-PERT, tₑ = (a + 4m + b) / 6 and σ² = ((b − a) / 6)². Work out the mean and the variance of each activity, to two decimals.',
+      tclMoments: 'Each activity has three estimates of its duration, in weeks: optimistic (a), most likely (m) and pessimistic (b). With the PERT formulas, tₑ = (a + 4m + b) / 6 and σ² = ((b − a) / 6)². Work out the mean and the variance of each activity, to two decimals.',
       tclPath: 'These are the mean (tₑ) and the variance (σ²) of the duration of each activity, in weeks. Choose the critical path of the means (if two paths tie on the mean, the one with the larger variance) and work out the mean (μ) and the variance (σ²) of the project duration, to two decimals.',
       tclProb: 'In a project with beta-PERT durations (in weeks), the critical path of the means is {path}, with mean μ = {mu} and variance σ² = {var}. With the normal approximation (CLT) and the normal table:',
       tclRoute: 'These are the mean (tₑ) and the variance (σ²) of each activity, in weeks. The critical path of the means is {path}, with μ = {mu} and σ² = {var}; with the normal table, P(T ≤ {T}) = {p}. The route {route} shares no activities with it, so the two durations are independent. With the normal approximation (CLT) and the table:',

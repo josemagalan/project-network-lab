@@ -192,7 +192,9 @@ test('F5i AC8 · los bancos de las etapas 0–17 y las series salen como antes (
   // F6b (E9): renovada; solo cambia «Activities … go from the same event…» en inglés (comprobado)
   // F6g: renovada; cambian los nombres de las ficticias con una actividad F (f1, f2…) y la etapa 4a (una fila de casillas);
   // con los nombres en minúscula en las dos versiones y sin la 4a, sale la de antes (comprobado).
-  assert.equal(h.digest('hex'), '8109529029337539d9c3d43e1c25fabff2c4339ac25556d222f456211dfab6b7');
+  // F6r: renovada; solo cambia el enunciado de la etapa 11 («Con las fórmulas del PERT», no «Con la beta-PERT»), en los dos
+  // idiomas (comprobado con el banco de 6b26058 frente al nuevo).
+  assert.equal(h.digest('hex'), '32626bbc10ca443dd009231567aa1f399b848481490b55f2904da0f6f9262d4f');
 });
 
 test('F5i T010 · la imagen de la red se encoge al ancho de la pregunta solo en las etapas 18–22 (decisión del autor: las de 0–17, iguales)', () => {

@@ -87,8 +87,8 @@ test('F6c · la narración de los pasos de nivel y de la red completa, con los t
   assert.equal(n(3, 'es', true).text, '¿Qué actividades van en el nivel 3? Son las que ya tienen dibujadas todas sus predecesoras.');
   assert.equal(n(1, 'en', true).text, 'Which activities go in level 1? Those with no predecessors.');
   assert.equal(n(4, 'en').title, 'Building by levels · level 4');
-  assert.equal(n(6, 'es').text, 'Se añade el nodo de fin, al que llegan las actividades sin sucesoras (K). La red ROY está completa: cada actividad es un nodo y cada flecha, una precedencia.');
-  assert.equal(n(6, 'en').text, 'The end node is added; the activities with no successors (K) lead into it. The activity-on-node network is complete: each activity is a node and each arrow a precedence.');
+  assert.equal(n(6, 'es').text, 'Se añade el nodo de fin, al que llega la actividad sin sucesoras (K). La red ROY está completa: cada actividad es un nodo y cada flecha, una precedencia.');
+  assert.equal(n(6, 'en').text, 'The end node is added; the activity with no successors (K) leads into it. The activity-on-node network is complete: each activity is a node and each arrow a precedence.');
 });
 
 test('F6c C3 · la marca rl=1: los pasos ≥ 1 de la ruta y del taller la llevan (también en la PERT); el paso 0 y las demás vistas, no', () => {

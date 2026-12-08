@@ -155,7 +155,7 @@
     const loc = () => (lang() === 'en' ? 'en-GB' : 'es-ES');
     const fx = (v, k) => { const x = Number(v).toFixed(k); return lang() === 'en' ? x : x.replace('.', ','); };
     const num4 = (v) => Number(v).toLocaleString(loc(), { maximumFractionDigits: 4, useGrouping: false });
-    const big = (n) => Number(n).toLocaleString(loc());
+    const big = (n) => (lang() === 'en' ? Number(n).toLocaleString('en-GB') : Number(n).toLocaleString('es-ES').replace(/\./g, ' '));   // F6r: «10 000», como el libro
     const lab = () => UNC.labels(state().nota);
     const go = (action, opts) => hooks.dispatch(Object.assign({ type: 'unc' }, action), opts);
     const focus = hooks.focus;

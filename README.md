@@ -14,7 +14,7 @@ Libro complementario, en preparación / Companion book, in progress (Spanish): [
 
 ### Qué hay ya (fase 1: CPM determinista con la red ROY)
 
-- **Ruta guiada** (`cpm.html`). Un mismo proyecto, el Ejercicio 6, de la tabla al Gantt en 32 pasos: construcción de la red ROY por niveles, pasada hacia delante y hacia atrás actividad a actividad, holguras total, libre, independiente y de seguridad, caminos críticos y Gantt a fechas tempranas o tardías. Cada paso explica la fórmula activa con sus números.
+- **Ruta guiada** (`cpm.html`). Un mismo proyecto, el Ejercicio 6, de la tabla al Gantt en 37 pasos: construcción de la red ROY por niveles, pasada hacia delante y hacia atrás actividad a actividad, holguras total, libre, independiente y de seguridad, caminos críticos y Gantt a fechas tempranas o tardías. Cada paso explica la fórmula activa con sus números.
 - **Modo predicción.** Antes de revelar un paso, el alumno escribe los valores y la herramienta marca cada uno como correcto o incorrecto.
 - **Matriz de encadenamiento** sincronizada con la red, para el mismo cálculo hecho en tabla.
 - **«¿Y si…?».** Alarga una actividad y observa qué holguras se consumen y cuándo cambia el camino crítico.
@@ -245,7 +245,7 @@ Las pruebas de navegador necesitan `npm i --no-save playwright axe-core` y `npx 
 
 ### What is available (phase 1: deterministic CPM on the activity-on-node network)
 
-- **Guided tour** (`cpm.html`). One project, Exercise 6, from the precedence table to the Gantt chart in 32 steps: building the activity-on-node network by levels, the forward and backward passes one activity at a time, total, free, independent and safety slack, critical paths, and an early- or late-start Gantt chart. Every step explains the active formula with its numbers.
+- **Guided tour** (`cpm.html`). One project, Exercise 6, from the precedence table to the Gantt chart in 37 steps: building the activity-on-node network by levels, the forward and backward passes one activity at a time, total, free, independent and safety slack, critical paths, and an early- or late-start Gantt chart. Every step explains the active formula with its numbers.
 - **Prediction mode.** Students type the values before a step is revealed, and each one is marked right or wrong.
 - **Chain matrix** synchronised with the network, showing the same calculation as a table.
 - **"What if…?"** Lengthen an activity and see which slack is consumed and when the critical path changes.

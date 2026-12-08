@@ -268,7 +268,7 @@ test('F5c T012 · AC5: los mensajes de la predicción (tableros 133, 136 y 137),
   assert.match(fb('k85', {}, 3, [['rs.pick', 'A'], ['rs.start', '3']])[1].text, /^No cabe en 3: en el periodo 4 harían falta 11 trabajadores y hay 9\./);
   assert.match(fb('k85', {}, 3, [['rs.pick', 'A'], ['rs.start', '9']])[1].text, /^Más tarde de lo necesario: A cabe antes, en 8\./);
   assert.match(fb('k85', {}, 3, [['rs.pick', 'A'], ['rs.start', '8']])[1].text, /^Sí: A empieza en 8\./);
-  assert.match(fb('k85', {}, 3, [['rs.pick', 'A'], ['rs.start', '']])[1].text, /^No ha escrito el comienzo; es 8\./);
+  assert.match(fb('k85', {}, 3, [['rs.pick', 'A'], ['rs.start', '']])[1].text, /^No has escrito el comienzo; es 8\./);
   // Burgess (133).
   assert.match(fb('k81', { wc: 'bur' }, 2, [['rs.start', '5']])[0].text, /^No es la menor: con 5, la suma de cuadrados es 1815; hay un comienzo con 1735\./);
   assert.match(fb('k81', { wc: 'bur' }, 2, [['rs.start', '12']])[0].text, /^Fuera de su ventana: F solo puede empezar entre 2 y 11\./);
@@ -280,7 +280,7 @@ test('F5c T012 · AC5: los mensajes de la predicción (tableros 133, 136 y 137),
   assert.match(t4([['rs.set', new Set(['F', 'D'])]])[0].text, /^No caben todas: con F y D, en el periodo 5 harían falta 15 trabajadores y hay 10\./);
   assert.match(t4([['rs.set', new Set(['F'])]])[0].text, /^Cabe una más: E también cabe en 4\./);
   assert.match(t4([['rs.set', new Set(['D'])]])[0].text, /^La regla va primero: F \(holgura total: 0\) va antes que D \(7\)\./);
-  assert.match(t4([['rs.set', new Set()]])[0].text, /^Elija al menos una actividad\./);
+  assert.match(t4([['rs.set', new Set()]])[0].text, /^Elige al menos una actividad\./);
   for (const pairs of [[['rs.set', new Set(['F', 'D'])]], [['rs.set', new Set(['F'])]], [['rs.set', new Set(['D'])]], [['rs.set', new Set(['F', 'E'])]]]) {
     for (const x of t4(pairs, 'en')) assert.ok(x.text && !/[{}]|undefined|^rs\./.test(x.text), x.text);
   }

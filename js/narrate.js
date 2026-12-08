@@ -159,12 +159,12 @@
         out.title = t('steps.level', { k: step.level });
         const first = step.level === 1;
         out.text = ctx.hide ? t(first ? 'narr.levelFirstHidden' : 'narr.levelHidden', { k: step.level })
-          : t(first ? 'narr.levelFirst' : 'narr.level', { k: step.level, acts: I.list(lang, step.acts.map(nm)) });
+          : t((first ? 'narr.levelFirst' : 'narr.level') + (step.acts.length === 1 ? 'One' : ''), { k: step.level, acts: I.list(lang, step.acts.map(nm)) });   // F6r: en singular con una
         break;
       }
       case 'build': {
         const ends = project.activities.map((a) => a.id).filter((id) => !(project.succs[id] || []).length);
-        out.title = t('steps.build'); out.text = t('narr.build', { acts: I.list(lang, ends.map(nm)) }); break;
+        out.title = t('steps.build'); out.text = t(ends.length === 1 ? 'narr.buildOne' : 'narr.build', { acts: I.list(lang, ends.map(nm)) }); break;
       }
       case 'forward': {
         const a = step.act;

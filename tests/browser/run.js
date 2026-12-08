@@ -5408,7 +5408,7 @@ check('F4a T010 · la página atiende el teclado mientras simula y avisa al empe
     document.addEventListener('keydown', (e) => { const s = PNL.unc.state().sim; window.__lag.push({ lag: performance.now() - e.timeStamp, running: !!s && !s.done }); });
   });
   await p.locator('#uncAgain').click();
-  assert.match(await p.locator('#live').innerText(), /Simulando 10\.000 réplicas/);
+  assert.match(await p.locator('#live').innerText(), /Simulando 10 000 réplicas/);
   await p.waitForFunction(() => { const s = PNL.unc.state().sim; return s && !s.done && document.querySelector('#uncSimWait'); });
   await p.waitForTimeout(150);
   for (let i = 0; i < 3; i++) { await p.keyboard.press('Shift'); await p.waitForTimeout(20); }
@@ -5591,7 +5591,7 @@ const AS_PUBLISHED = 'window.PNL_COUNTER_HOST = location.hostname;';
 check('Contador · la portada muestra en el pie las páginas vistas en su idioma; el laboratorio no llama a GoatCounter', async () => {
   const p = await open('index.html?lang=es', { init: AS_PUBLISHED });
   await p.waitForFunction(() => !document.getElementById('visitCount').hidden);
-  assert.equal(await p.locator('#visitCount').innerText(), 'Páginas vistas: 12.345');
+  assert.equal(await p.locator('#visitCount').innerText(), 'Páginas vistas: 12 345');
   assert.equal(await p.locator('footer #visitCount').count(), 1);
   assert.match(await p.locator('[data-i18n="statsNote"]').innerText(), /sin cookies/);
   await p.locator('button[data-lang="en"]').click();
@@ -6446,7 +6446,7 @@ check('F4b T011 · convergencia: cuatro gráficos con su banda y la exacta, la a
   for (const id of ['mean', 'pT', 'crit']) assert.equal(await p.locator(`#m7Conv-${id} path.mc-band`).count(), 1, id);
   assert.equal(await p.locator('#m7Conv-q path.mc-band').count(), 0, 'el percentil, sin banda');
   assert.deepEqual(await p.locator('text.mc-reflabel').allTextContents(), ['exacta 23,25', 'exacta 0,157', 'exacta 25,00', 'exacta 0,660']);
-  assert.match(await p.locator('#m7Conv-mean svg').getAttribute('aria-label'), /10\.000: 23,2/);
+  assert.match(await p.locator('#m7Conv-mean svg').getAttribute('aria-label'), /10 000: 23,2/);
   await p.locator('#m7ConvTable').click();
   assert.equal(await p.locator('#m7ConvRows tbody tr').count(), c.rows.length);
   await axe(p, 'F4b · M7 · convergencia');
@@ -9731,7 +9731,7 @@ const mqHead = (page) => page.evaluate(() => {
 });
 const MQ_HEAD = {
   es: { h1: 'Bancos de preguntas para Moodle', sub: 'Laboratorio de redes de proyectos · PERT · CPM · ROY', back: 'Volver al laboratorio', short: 'Al laboratorio',
-    title: 'Bancos de preguntas para Moodle · Laboratorio de redes de proyectos', labels: ['Idioma', 'Notación'], notas: ['Inglesa (ES, EF, TF…)', 'Española (tᵢ, fᵢ, HT…)'] },
+    title: 'Bancos de preguntas para Moodle · Laboratorio de redes de proyectos', labels: ['Idioma', 'Notación'], notas: ['Anglosajona (ES, EF, TF…)', 'Española (tᵢ, fᵢ, HT…)'] },
   en: { h1: 'Question banks for Moodle', sub: 'Project Network Lab · PERT · CPM · ROY', back: 'Back to the lab', short: 'To the lab',
     title: 'Question banks for Moodle · Project Network Lab', labels: ['Language', 'Notation'], notas: ['English (ES, EF, TF…)', 'Spanish (tᵢ, fᵢ, HT…)'] },
 };
@@ -10876,7 +10876,7 @@ const exHead = (page) => page.evaluate(() => {
 });
 const EX_HEAD = {
   es: { h1: 'Examen imprimible', sub: 'Laboratorio de redes de proyectos · PERT · CPM · ROY', back: 'Volver al laboratorio', short: 'Al laboratorio',
-    title: 'Examen imprimible · Laboratorio de redes de proyectos', labels: ['Idioma', 'Notación'], notas: ['Inglesa (ES, EF, TF…)', 'Española (tᵢ, fᵢ, HT…)'] },
+    title: 'Examen imprimible · Laboratorio de redes de proyectos', labels: ['Idioma', 'Notación'], notas: ['Anglosajona (ES, EF, TF…)', 'Española (tᵢ, fᵢ, HT…)'] },
   en: { h1: 'Printable exam', sub: 'Project Network Lab · PERT · CPM · ROY', back: 'Back to the lab', short: 'To the lab',
     title: 'Printable exam · Project Network Lab', labels: ['Language', 'Notation'], notas: ['English (ES, EF, TF…)', 'Spanish (tᵢ, fᵢ, HT…)'] },
 };

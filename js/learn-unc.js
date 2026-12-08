@@ -26,7 +26,7 @@
           'Con los mismos a, m y b, la triangular tiene media (a + m + b)/3 y varianza (a² + b² + m² − ab − am − bm)/18. Da más peso a los extremos: si a, m y b son asimétricos, su media se aleja de m más que la del PERT (en la A de Klastorin, 7,33 frente a 6,67).',
         ] },
         { head: 'Supuestos', paras: [
-          'Independencia: la duración de una actividad no dice nada de la de otra. Por eso, en un camino, las medias y las varianzas se suman.',
+          'Independencia: la duración de una actividad no dice nada de la de otra. En un camino, las medias se suman siempre; las varianzas, porque las duraciones son independientes.',
           'Extremos: a y b son valores que casi nunca se superan. Si se estiman como percentiles, por ejemplo el 5 % y el 95 %, el divisor 6 hay que cambiarlo: en una normal, entre esos dos percentiles hay unas 3,29 desviaciones típicas.',
           'El proyecto: con las medias se calcula el camino crítico como si las duraciones fueran fijas. El apartado M6 enseña cuándo esa simplificación engaña.',
         ] },

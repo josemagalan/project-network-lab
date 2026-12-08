@@ -38,7 +38,7 @@
     legendSim: 'simulación', legendNormal: 'normal de M6: N({mu}; {var}), camino crítico de las medias', legendMean: 'media simulada',
     normalOnly: 'La normal mira solo {path}; la simulación, el proyecto entero.',
     allFixed: 'Sin incertidumbre: todas las duraciones son fijas y el proyecto dura siempre {T}.',
-    mergeNote: 'La media simulada ({mean}) supera la de PERT ({mu}) y P(duración ≤ {T}) baja de {pn} a {ps}: el sesgo de fusión de M6, ahora con el proyecto entero.',
+    mergeNote: 'La media simulada ({mean}) supera la de PERT ({mu}) y P(duración ≤ {T}) baja de {pn} a {ps}: el sesgo de la fusión de M6, ahora con el proyecto entero.',
     cdfTitle: 'Función de distribución · percentiles', cdfLabel: 'Función de distribución de la duración simulada, con la de la normal de M6: {list}.',
     legendCdf: 'simulación', legendNormalShort: 'normal de M6',
     resTitle: 'Resultados (± es la mitad del intervalo al 95 %)', colSim: 'Simulación', colNormal: 'PERT (normal de M6)', colExact: 'Exacta',

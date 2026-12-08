@@ -58,9 +58,9 @@ test('T010 · AC14: parámetros imposibles se dicen antes de generar, y una tabl
 });
 
 test('T010 · el resumen de cada nivel dice sus parámetros, con la coma decimal en español', () => {
-  assert.equal(X.levelSummary(GEN.LEVELS.medium, 'es'), '9–10 actividades · 1,6 predecesoras de media · 2–3 ficticias · 1–2 caminos críticos · d de 1 a 12');
-  assert.equal(X.levelSummary(GEN.LEVELS.easy, 'en'), '6–7 activities · 1.2 predecessors on average · 0–1 dummies · 1 critical path · d from 1 to 9');
-  assert.equal(X.levelSummary({ n: [12, 12], pred: 2, dummies: null, critical: [3, 3], dmax: 15 }, 'es'), '12 actividades · 2 predecesoras de media · ficticias libres · 3 caminos críticos · d de 1 a 15');
+  assert.equal(X.levelSummary(GEN.LEVELS.medium, 'es'), '9–10 actividades · 1,6 predecesoras de media al sortear · 2–3 ficticias · 1–2 caminos críticos · d de 1 a 12');
+  assert.equal(X.levelSummary(GEN.LEVELS.easy, 'en'), '6–7 activities · 1.2 predecessors on average when drawn · 0–1 dummies · 1 critical path · d from 1 to 9');
+  assert.equal(X.levelSummary({ n: [12, 12], pred: 2, dummies: null, critical: [3, 3], dmax: 15 }, 'es'), '12 actividades · 2 predecesoras de media al sortear · ficticias libres · 3 caminos críticos · d de 1 a 15');
 });
 
 test('T010 · AC8 y AC13: las columnas siguen lo que se pide y la notación', () => {

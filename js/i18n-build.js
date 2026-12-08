@@ -48,7 +48,7 @@
     issue: {
       missingNode: 'Falta la actividad {a}.', cycle: 'Ciclo: {list} acaban esperándose a sí mismas.',
       inverted: 'Arco al revés: la tabla pide {a} antes que {b}, y tu arco va de {b} a {a}.',
-      missingPrecedence: 'Falta una precedencia: {a} va antes que {b} y ningún camino los une.',
+      missingPrecedence: 'Falta una precedencia: {a} va antes que {b} y ningún camino las une.',
       falsePrecedence: 'Precedencia falsa: el arco {a} → {b} hace esperar a {b} por {a}, y la tabla no lo pide.',
       startIn: '{a} no tiene predecesoras: sale de Inicio.', startOut: '{a} tiene predecesoras: no sale de Inicio.',
       endIn: '{a} no tiene posteriores: llega a Fin.', endOut: '{a} tiene posteriores: no llega a Fin.',

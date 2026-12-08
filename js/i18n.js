@@ -148,8 +148,11 @@
   function list(lang, items) {
     const xs = items.map(String);
     if (xs.length <= 1) return xs.join('');
-    const and = lang === 'en' ? ' and ' : ' y ';
-    return xs.slice(0, -1).join(', ') + and + xs[xs.length - 1];
+    const last = xs[xs.length - 1];
+    // F6r: «e» ante el sonido /i/ (I, Hi…), como el filtro del libro; no ante diptongo (hie-, io-…) ni ante la sigla HI.
+    const e = /^[Hh]?[IiÍí](?![aeoáéóAEOÁÉÓ])/.test(last) && !/^H[IÍ](?![a-záéíóúñ])/.test(last);
+    const and = lang === 'en' ? ' and ' : e ? ' e ' : ' y ';
+    return xs.slice(0, -1).join(', ') + and + last;
   }
 
   const notation = (nota) => Object.assign({}, NOTATION[nota] || NOTATION.en);

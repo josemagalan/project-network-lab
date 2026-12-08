@@ -238,8 +238,8 @@
       id: 'kim2008',
       structureOnly: true,
       title: { es: 'Kim (2008), tabla 1', en: 'Kim (2008), Table 1' },
-      source: { es: 'K. Kim (2008), «Identifying logical dummy activities in an activity-on-arrow network», Canadian Journal of Civil Engineering 35(7): 739–744, tabla 1 y figura 4',
-                en: 'K. Kim (2008), "Identifying logical dummy activities in an activity-on-arrow network", Canadian Journal of Civil Engineering 35(7): 739–744, Table 1 and Fig. 4' },
+      source: { es: 'K. Kim (2008), «Identifying logical dummy activities in an activity-on-arrow network», Canadian Journal of Civil Engineering 35(7): 739–743, tabla 1 y figura 4',
+                en: 'K. Kim (2008), "Identifying logical dummy activities in an activity-on-arrow network", Canadian Journal of Civil Engineering 35(7): 739–743, Table 1 and Fig. 4' },
       unit: { es: '—', en: '—' },
       mode: 'succ',
       rows: [

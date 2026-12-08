@@ -94,7 +94,7 @@
     const fx = (v, k) => { const x = Number(v).toFixed(k); return lang() === 'en' ? x : x.replace('.', ','); };
     // Lo que escribe el alumno (plazo y probabilidad) se muestra con sus decimales, hasta 4 (revisión F4a, F4).
     const num4 = (v) => Number(v).toLocaleString(loc(), { maximumFractionDigits: 4, useGrouping: false });
-    const big = (n) => Number(n).toLocaleString(loc());
+    const big = (n) => (lang() === 'en' ? Number(n).toLocaleString('en-GB') : Number(n).toLocaleString('es-ES').replace(/\./g, ' '));   // F6r: «10 000», como el libro
     const pathText = (acts) => acts.join('–');
     const unitOf = () => (SYNTHETIC.includes(state().ux) ? tu('merge.unit') : M().src.unit);
     const normalPts = (mu, v, lo, hi, n) => {
@@ -346,7 +346,8 @@
       const s = state(); const i = spec.info;
       if (s.ux === 'merge') {
         const p = { mu: num(i.mu), var: num(i.var), k: i.n - 1, s: num(i.slack) };
-        return i.n === 1 ? tu('merge.title1', p) : tu(i.slack === 0 ? 'merge.titleSame' : i.slack === 1 ? 'merge.titleOneDay' : 'merge.title', p);
+        const two = i.n === 2 ? '2' : '';   // F6r: con dos caminos, en singular («otro camino»)
+        return i.n === 1 ? tu('merge.title1', p) : tu((i.slack === 0 ? 'merge.titleSame' : i.slack === 1 ? 'merge.titleOneDay' : 'merge.title') + two, p);
       }
       if (s.ux === 'proj') return tu('proj.title', { name: M().src.title });
       const d = { a: num(i.terna.a), m: num(i.terna.m), b: num(i.terna.b) };

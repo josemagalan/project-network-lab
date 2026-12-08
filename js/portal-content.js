@@ -92,7 +92,7 @@
       t7Title: 'Las redes, en tus apuntes', t7Desc: '«Exportar», junto a cada red, da el dibujo en TikZ, SVG o PNG, con la misma caja y la misma notación.', t7Open: 'Ver una red para exportar',
       t8Title: 'ROY y PERT, y siete métodos', t8Desc: '«Lado a lado» enseña las dos redes del mismo paso; «Comparar métodos» dibuja la red PERT con siete métodos de construcción.', t8Open: 'Comparar métodos',
       t9Title: 'Tu propia tabla, también desde MS Project', t9Desc: 'En el taller, escribe o pega una tabla de hasta 30 actividades, o ábrela desde MS Project o ProjectLibre (.xml), y resuélvela paso a paso.', t9Open: 'Abrir el taller',
-      t10Title: 'Todo cabe en un enlace', t10Desc: 'El enlace guarda el ejercicio, el paso, las respuestas, el idioma y la notación: compartirlo es copiarlo. La herramienta funciona sin conexión. Si editas el enlace a mano, el paso cuenta desde 0 («step=12» es el paso 13) y debe llevar rl=1 (red ROY) o rl=2 (red PERT); sin esa marca, se toma por un enlace antiguo y se lleva al paso equivalente.',
+      t10Title: 'Todo cabe en un enlace', t10Desc: 'El enlace guarda el ejercicio, el paso, las respuestas, el idioma y la notación: compartirlo es copiarlo. Todo se calcula en el navegador, sin servidor. Si editas el enlace a mano, el paso cuenta desde 0 («step=12» es el paso 13) y debe llevar rl=1 (red ROY) o rl=2 (red PERT); sin esa marca, se toma por un enlace antiguo y se lleva al paso equivalente.',
       // F6h (m13 de Fable): dos clases de 50 minutos y los errores frecuentes por módulo.
       sTitle: 'Dos clases con el laboratorio', sNote: 'Dos sesiones de 50 minutos para proyectar en el aula: la primera empieza con Electrona (Ejercicio 5), para pasar del enunciado a la tabla, y desde el minuto 10 todo sigue con el Ejercicio 6. Cada tramo abre el paso que se proyecta; los que llevan una pregunta abren en modo predicción: la clase responde antes de ver el resultado.',
       sAsk: 'Parar y preguntar:',
@@ -227,7 +227,7 @@
       t7Title: 'The networks, in your notes', t7Desc: '“Export”, next to each network, gives the drawing in TikZ, SVG or PNG, with the same box and the same notation.', t7Open: 'See a network to export',
       t8Title: 'AON and AOA, and seven methods', t8Desc: '“Side by side” shows both networks at the same step; “Compare methods” draws the AOA network with seven construction methods.', t8Open: 'Compare methods',
       t9Title: 'Your own table, also from MS Project', t9Desc: 'In the workshop, type or paste a table of up to 30 activities, or open it from MS Project or ProjectLibre (.xml), and solve it step by step.', t9Open: 'Open the workshop',
-      t10Title: 'Everything fits in a link', t10Desc: 'The link stores the exercise, the step, the answers, the language and the notation: sharing it is copying it. The tool works offline. If you edit the link by hand, the step counts from 0 (“step=12” is step 13) and must carry rl=1 (activity-on-node) or rl=2 (activity-on-arrow); without it, it is taken as an old link and moved to the equivalent step.',
+      t10Title: 'Everything fits in a link', t10Desc: 'The link stores the exercise, the step, the answers, the language and the notation: sharing it is copying it. Everything is computed in the browser, with no server. If you edit the link by hand, the step counts from 0 (“step=12” is step 13) and must carry rl=1 (activity-on-node) or rl=2 (activity-on-arrow); without it, it is taken as an old link and moved to the equivalent step.',
       // F6h (m13 de Fable): dos clases de 50 minutos y los errores frecuentes por módulo.
       sTitle: 'Two classes with the lab', sNote: 'Two 50-minute sessions to project in the classroom: the first opens with Electrona (Exercise 5), to go from statement to table, and from minute 10 everything uses Exercise 6. Each segment opens the step to project; those with a question open in prediction mode: the class answers before seeing the result.',
       sAsk: 'Stop and ask:',
@@ -334,7 +334,7 @@
   function visitsText(lang, raw) {
     const digits = String(raw == null ? '' : raw).replace(/[^\d]/g, '');
     if (!digits || !LANGS.includes(lang)) return null;
-    const n = Number(digits).toLocaleString(lang === 'en' ? 'en-GB' : 'es-ES');
+    const n = lang === 'en' ? Number(digits).toLocaleString('en-GB') : Number(digits).toLocaleString('es-ES').replace(/\./g, ' ');   // F6r: «10 000»
     return messages[lang].visits.replace('{n}', n);
   }
 
