@@ -103,7 +103,7 @@ test('F6l · Goonies: nombre completo en alt y title, en los dos idiomas; portal
 test('F6l · pies con las tres universidades; meta de cpm.html con todos los módulos; guion y profesorado en inglés', () => {
   const src = read('js/i18n.js');
   assert.match(src, /Universidad de Burgos, Universidad de Salamanca y Universidad Politécnica de Madrid/);
-  assert.match(src, /University of Burgos, University of Salamanca and Universidad Politécnica de Madrid/);
+  assert.match(src, /University of Burgos, University of Salamanca, and Universidad Politécnica de Madrid/);
   for (const f of ['cpm.html', 'examen.html', 'moodle.html']) assert.match(read(f), /Universidad de Burgos, Universidad de Salamanca y Universidad Politécnica de Madrid<\//, f);
   const meta = read('cpm.html').match(/<meta name="description" content="([^"]+)"/)[1];
   for (const w of ['PERT', 'Montecarlo', 'desfases', 'coste–tiempo', 'recursos', 'Monte Carlo', 'lags']) assert.ok(meta.includes(w), w);

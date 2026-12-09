@@ -141,12 +141,12 @@
   };
 
   // ── Formas de frase (T003) ───────────────────────────────────────────────────────────────────────────────
-  // list(items, lang) une con comas y «y»/«and»; en español, «y» pasa a «e» ante i- e hi- (no ante hie-, hia-…).
+  // list(items, lang) une con comas y «y»/«and» (en inglés, con coma de serie); «y» pasa a «e» ante i- e hi- (no hie-, hia-…).
   const yE = (next) => (/^h?i(?![aeoáéó])/i.test(next) ? 'e' : 'y');
   function list(items, lang) {
     if (items.length <= 1) return items.join('');
     const last = items[items.length - 1];
-    return `${items.slice(0, -1).join(', ')} ${lang === 'es' ? yE(last) : 'and'} ${last}`;
+    return `${items.slice(0, -1).join(', ')}${lang !== 'es' && items.length > 2 ? ',' : ''} ${lang === 'es' ? yE(last) : 'and'} ${last}`;
   }
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
   // «de X, de Y y de Z» (el primer «de» lo pone la forma).

@@ -839,7 +839,7 @@ test('revisión F2b, F10: si las ficticias que sobran no se pueden quitar todas 
   const card = CM.run(p, { methods: ['cs'] }).cards[0];
   assert.equal(card.together, false);
   assert.equal(N.cmpCard(card, null, { lang: 'es', project: p }).notes[0].text, 'f3, f5, f7 y f13 se pueden quitar, cada una por separado, no todas a la vez');
-  assert.equal(N.cmpCard(card, null, { lang: 'en', project: p }).notes[0].text, 'f3, f5, f7 and f13 can be removed, each one on its own, not all of them together');
+  assert.equal(N.cmpCard(card, null, { lang: 'en', project: p }).notes[0].text, 'f3, f5, f7, and f13 can be removed, each one on its own, not all of them together');
   const ex6 = E.get('ej6');
   const p6 = P.parse(ex6.rows, ex6.mode).project;
   const cs6 = CM.run(p6, { methods: ['cs'] }).cards[0];

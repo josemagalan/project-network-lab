@@ -203,7 +203,7 @@ test('F3a T017 · AC17: «Ejercicios generados» está disponible y abre «Ejerc
   assert.match(mCard, /<a class="button" href="moodle\.html#v=moodle&amp;lang=es" data-lab="moodle">/);
   assert.match(messages.es.moodleDesc, /probabilidad con el TCL, Montecarlo y desfases/);   // F6l: y los desfases
   assert.match(messages.es.moodleDesc, /series encadenadas/);
-  assert.match(messages.en.moodleDesc, /probability with the CLT, Monte Carlo and lags/);
+  assert.match(messages.en.moodleDesc, /probability with the CLT, Monte Carlo, and lags/);
   assert.match(messages.en.moodleDesc, /chained series/);
   assert.equal(messages.es.moodleTopics, 'Moodle XML · Cloze · Por etapas · Series');
   assert.equal(messages.en.moodleTopics, 'Moodle XML · Cloze · By stage · Series');

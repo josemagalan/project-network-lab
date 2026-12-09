@@ -24,7 +24,7 @@
       kinds: { calc: 'Cálculo', roy: 'Construir el ROY', pert: 'Construir el PERT', det: 'Detective', tcl: 'Probabilidad (TCL)', mc: 'Montecarlo', lag: 'Desfases' } },
     en: { title: 'Learn more · Exercises', tabs: 'Exercise types', refs: 'References', review: 'To review it',
       moodle: 'For a graded exam, use Moodle: the lab generates question banks in stages with these same levels.', moodleLink: 'For teachers: question banks for Moodle',
-      exam: 'For a paper exam, the lab prepares the statement, the solution and the marking guide of an exam on a single project, with these same types.', examLink: 'For teachers: printable exam',
+      exam: 'For a paper exam, the lab prepares the statement, the solution, and the marking guide of an exam on a single project, with these same types.', examLink: 'For teachers: printable exam',
       kinds: { calc: 'Calculation', roy: 'Build the AON', pert: 'Build the AOA', det: 'Detective', tcl: 'Probability (CLT)', mc: 'Monte Carlo', lag: 'Lags' } },
   };
   // R4c: APA 7 en los dos idiomas.

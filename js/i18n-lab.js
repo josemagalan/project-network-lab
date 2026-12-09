@@ -574,7 +574,7 @@
         activity: 'Activity: click its start event and then its end event. Clicking an arrow gives it to the chosen activity.',
         dummy: 'Dummy: click its start event and then its end event.',
         move: 'Move: click an event and then the spot it goes to.',
-        delete: 'Delete: click an event, an activity or a dummy.',
+        delete: 'Delete: click an event, an activity, or a dummy.',
       },
       actPick: 'Activity to draw', actDrawn: '{x} (already drawn)',
       canvasEmpty: 'Create events with the Event tool or the N key, or type their numbers in the table.',
@@ -676,10 +676,10 @@
     work: {
       toM0: 'Practice from a statement (M0)',
       example: 'Load an example', choose: '— Choose an example —', paste: 'Paste from a spreadsheet',
-      more: 'More options: paste, MS Project and ProjectLibre',
+      more: 'More options: paste, MS Project, and ProjectLibre',
       pasteHint: 'Paste the rows here (activity, name, duration, precedences) and press Add.',
       pasteApply: 'Add', clear: 'Clear', add: '+ Add activity', remove: 'Remove row', modeLegend: 'Write the precedences as',
-      modePred: 'Predecessors (B comes after A)', modeSucc: 'Successors (A precedes D, E and G)', showComputed: 'Show the computed column',
+      modePred: 'Predecessors (B comes after A)', modeSucc: 'Successors (A precedes D, E, and G)', showComputed: 'Show the computed column',
       colId: 'Activity', colName: 'Name', colDuration: 'Duration', colPred: 'Predecessors', colSucc: 'Successors', computed: '(computed)',
       errors: '{n} errors to fix before calculating', errorsOne: '1 error to fix before calculating', warnings: '{n} warnings', warningsOne: '1 warning',
       ready: 'The table is correct: {n} activities, duration {d}.', readyNoDuration: 'The table is correct: {n} activities.',
@@ -694,10 +694,10 @@
     // D2 (T002): at the end of the Exercise 6 guided tour, on to “Uncertain durations” with Mecánicas.
     next: {
       title: 'What if the durations were not certain?',
-      text: 'Carry on with the same project in “Uncertain durations”: each activity with three time estimates (optimistic, most likely and pessimistic).',
+      text: 'Carry on with the same project in “Uncertain durations”: each activity with three time estimates (optimistic, most likely, and pessimistic).',
       link: 'Open with Mecánicas →',
       pertTitle: 'The same computations on the activity-on-arrow network',
-      pertText: 'The event times, their slacks and the critical path, on this project’s activity-on-arrow network.',
+      pertText: 'The event times, their slacks, and the critical path, on this project’s activity-on-arrow network.',
       pertLink: 'Open the network at the times →',
     },
     endM2: {
@@ -793,8 +793,8 @@
       eventBackwardOneHidden: 'Only {arcs} leaves event {n}. What is its late time?',
     },
     pert: {
-      netLabel: 'Activity-on-arrow network of {name}: {e} events, {n} activities and {f} dummies',
-      netLabelSets: 'Activity-on-arrow network of {name}, not yet numbered: {e} events (those of the sets {sets}, the start and the end), {n} activities and {f} dummies',
+      netLabel: 'Activity-on-arrow network of {name}: {e} events, {n} activities, and {f} dummies',
+      netLabelSets: 'Activity-on-arrow network of {name}, not yet numbered: {e} events (those of the sets {sets}, the start, and the end), {n} activities and {f} dummies',
       arcsCaption: 'Arrows of the activity-on-arrow network of {name}', colFrom: 'From event', colTo: 'To event', colArc: 'Activity or dummy',
       colDur: 'Duration', colRule: 'Why', dummy: 'dummy', select: 'Select {x}',
       rule: { equal: 'Equal sets', contained: 'Contained sets', shared: 'Shared sets', min: 'Minimum network', dependency: 'Dependency dummy', uniqueness: 'Uniqueness dummy' },
@@ -887,7 +887,7 @@
     kinds: { activity: 'Activity', duration: 'Duration', precedence: 'Dependency phrase', none: 'No precedence' },
     ul: {
       region: 'Underline',
-      hint: 'Tap the first word of the fragment and then the last one, without dragging. With the keyboard: ← → to move, Shift + ← → to extend, Enter to choose the type and Esc to cancel.',
+      hint: 'Tap the first word of the fragment and then the last one, without dragging. With the keyboard: ← → to move, Shift + ← → to extend, Enter to choose the type, and Esc to cancel.',
       pickEnd: 'Now tap the last word of the fragment (or the same one, if it is a single word).',
       title: 'Underline “{frag}” as', titleEdit: 'Underline “{frag}”', kind: 'Type',
       actId: 'Identifier', actName: 'Name', fromText: 'taken from “{id}” in the text', durAct: 'Activity', durValue: 'Duration',
@@ -1018,7 +1018,7 @@
       droppedOne: 'Changing the text removed 1 underline that no longer matched it. The table does not change.',
       table: 'Reference table (the solution)',
       share: 'Share', copyStudent: 'Copy link for students', copySolution: 'Copy link with the solution',
-      shareNote: 'The link stores the text, the underlines and the table. It does not hide the solution from anyone who can read the URL: it is not an exam mode.',
+      shareNote: 'The link stores the text, the underlines, and the table. It does not hide the solution from anyone who can read the URL: it is not an exam mode.',
       ready: 'Ready to share.', link: 'Link',
       copiedStudent: 'Link for students copied.', copiedSolution: 'Link with the solution copied.',
       copyFail: 'The link could not be copied automatically: select it and copy it.',
@@ -1029,11 +1029,11 @@
       unknownAct: 'The underline “{frag}” names {list}, which is not in the table: add it or fix the underline to be able to share.',
       fragNotInRef: 'The underline “{frag}” gives {edge}, but the table does not have it (not even through a path): fix the table or the underline to be able to share.',
       badFrag: 'The underline “{frag}” is not valid: remove it and underline it again.',
-      noRef: 'Without a table, the exercise only has validation: no marking, no step-by-step route and no link with the solution.',
+      noRef: 'Without a table, the exercise only has validation: no marking, no step-by-step route, and no link with the solution.',
       emptyShare: 'First write the statement text.',
       linkTooLong: 'The link does not fit in a URL (more than 8000 characters): shorten the text or the activity names.',
-      linkUnreadable: 'The link could not be opened: shorten the text, the underlines or the table.',
-      tableTooBig: 'The table does not fit in the link: for each activity, the name can have at most 80 characters, the duration 12 and the precedences 200.',
+      linkUnreadable: 'The link could not be opened: shorten the text, the underlines, or the table.',
+      tableTooBig: 'The table does not fit in the link: for each activity, the name can have at most 80 characters, the duration 12, and the precedences 200.',
       durMismatch: 'The underline “{frag}” gives {act} a duration of {value} and the table does not say the same: fix the table or the underline to be able to share.',
       fileLink: 'This link points to a file on your computer and only opens there. To share the exercise, prepare it on the published lab website.',
     },
@@ -1058,7 +1058,7 @@
     learnTitle: 'Del enunciado a la tabla: las precedencias',
   };
   dict.en.m0Narr = {
-    text: 'We go through the statement fragment by fragment, in the order of the text ({n} fragments). Each step highlights one and says what it gives: an activity, a duration, precedences or nothing.',
+    text: 'We go through the statement fragment by fragment, in the order of the text ({n} fragments). Each step highlights one and says what it gives: an activity, a duration, precedences, or nothing.',
     hidden: 'Which precedences does “{frag}” give? Choose the ones it gives, “None” or “Redundant with the ones already there”, and check.',
     activity: '“{frag}” is activity {act}.', activityGives: '“{frag}” is activity {act}, and it gives {list}.',
     duration: '“{frag}”: the duration of {act} is {value}.', gives: '“{frag}” gives {list}.',
@@ -1142,7 +1142,7 @@
   };
   dict.en.ex = {
     region: 'Exercises', level: 'Level', seed: 'Seed', another: 'New exercise',
-    more: 'More options: seed, Customize, what to find and statement',
+    more: 'More options: seed, Customize, what to find, and statement',
     mode: 'Mode', practice: 'Practice', exam: 'Exam',
     levels: { easy: 'Easy', medium: 'Medium', hard: 'Hard', custom: 'Customize' },
     sum: { acts: '{lo}–{hi} activities', actsOne: '{n} activities', pred: '{p} predecessors on average when drawn', dummies: '{lo}–{hi} dummies', dummiesOne: '{n} dummies', dummyOne: '1 dummy',
@@ -1155,11 +1155,11 @@
     answers: 'Your answers', tabActs: 'Activities', tabEvents: 'Events', event: 'Event', TE: 'Earliest ({s})', TL: 'Latest ({s})', slack: 'Slack',
     projectDur: 'Project duration', crit: 'Critical',
     tableCaption: 'Your answers: one row per activity', eventsCaption: 'Your answers: one row per event',
-    paths: 'Critical paths', pathsHelp: 'Write each path as a sequence of activities (A-E-J; hyphens, commas or spaces). The order of the paths does not matter.',
+    paths: 'Critical paths', pathsHelp: 'Write each path as a sequence of activities (A-E-J; hyphens, commas, or spaces). The order of the paths does not matter.',
     addPath: 'Add a path', removePath: 'Remove path {n}', pathN: 'Path {n}',
     check: 'Check', deliver: 'Hand in', step: 'See the solution step by step',
     confirm: 'Hand in now? Empty cells: {n}. After handing in, the table is locked and the correction appears.', confirmYes: 'Yes, hand in', confirmNo: 'Keep working',
-    examNote: 'Exam mode is a self-assessment: no marks, hints or solution link until you hand in. The seed reproduces the exercise, so it does not hide the solution.',
+    examNote: 'Exam mode is a self-assessment: no marks, hints, or solution link until you hand in. The seed reproduces the exercise, so it does not hide the solution.',
     delivered: 'Handed in: the table is locked. The link keeps the hand-in, and reloading shows this same correction.',
     stale: 'You changed a cell: check again to see the marks.',
     enterHint: 'What you type is kept in the link. Enter moves down to the same column of the next row; Tab goes through the cells in reading order.',
@@ -1214,7 +1214,7 @@
     loseWork: 'You have work done: the new exercise clears it.',
     loseRestart: 'What you have written will be cleared. Start again?', loseRestartWork: 'What you have done will be cleared. Start again?',
     loseRestartYes: 'Yes, start again',
-    moreAsk: 'More options: seed, Customize and what to find', moreCustom: 'More options: seed and Customize', moreSeed: 'More options: seed' });
+    moreAsk: 'More options: seed, Customize, and what to find', moreCustom: 'More options: seed and Customize', moreSeed: 'More options: seed' });
 
   // ---------- F3c · enunciado al azar en M0 (T009) ----------
   dict.es.m0.gen = {

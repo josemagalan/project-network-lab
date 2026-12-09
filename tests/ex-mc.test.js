@@ -170,7 +170,7 @@ test('T011 · explicaciones de las discretas: la T y la p de una combinación co
   const g = XM.grade(ex, ans);
   const E = (k, lang = 'es', a = ans, gg = g) => XM.explain(ex, a, gg, k, lang);
   assert.equal(E('c6.T'), 'Has escrito 25. Con G = 8, I = 2 y J = 8, el proyecto dura 27; las actividades críticas son B, G, H, I y J.');
-  assert.equal(E('c6.T', 'en'), 'You wrote 25. With G = 8, I = 2 and J = 8, the project takes 27; the critical activities are B, G, H, I and J.');
+  assert.equal(E('c6.T', 'en'), 'You wrote 25. With G = 8, I = 2, and J = 8, the project takes 27; the critical activities are B, G, H, I, and J.');
   assert.equal(E('mean'), I.t('es', 'ex.explain.carried', { v: '25,037', e: '25,037', lab: 'E[T]', calc: 'Σ T · p de tus combinaciones',
     origin: I.t('es', 'ex.explain.origin', { lab: 'T de la combinación 6' }) }));
   assert.equal(E('c1.T'), '');
@@ -200,7 +200,7 @@ test('T011 · explicaciones de las réplicas: la T de una réplica, las crítica
   const E = (k, lang = 'es', a = ans, gg = g) => XM.explain(ex, a, gg, k, lang);
   assert.equal(E('r4.T'), `Has escrito 24. Con las duraciones de la réplica 4, el camino más largo dura ${sol.reps[3].T}; las actividades críticas son ${I.list('es', sol.reps[3].crit)}.`);
   assert.equal(E('r3.crit'), 'Las críticas de la réplica 3 son A, C, D y E (holgura 0, empates incluidos). Falta E.');
-  assert.equal(E('r3.crit', 'en'), 'The critical activities of replication 3 are A, C, D and E (zero total float, ties included). E is missing.');
+  assert.equal(E('r3.crit', 'en'), 'The critical activities of replication 3 are A, C, D, and E (zero total float, ties included). E is missing.');
   assert.equal(E('pT'), I.t('es', 'ex.explain.carried', { v: '0', e: '0', lab: 'P(T ≤ 23)', calc: '0/8', origin: I.t('es', 'ex.explain.origin', { lab: 'T de la réplica 4' }) }));
   assert.equal(E('E.crit'), I.t('es', 'ex.explain.carried', { v: '2/8', e: '0,25', lab: 'criticidad de E', calc: '2/8', origin: I.t('es', 'ex.explain.origin', { lab: 'críticas de la réplica 3' }) }));
   const extra = Object.assign({}, ans, { 'r3.crit': ['A', 'C', 'D', 'E', 'F', 'G'] });

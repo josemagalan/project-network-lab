@@ -619,7 +619,8 @@ test('F3c: las siete etapas de la F3b dan el mismo XML que antes de la F3c (huel
     // F6g: renovadas; cambian la etapa 4a (una fila de casillas) y los nombres de las ficticias con una actividad F.
     // F6s: renovada; en inglés, solo cambian los textos de la terminología americana (comillas “ ”, replication, error carried forward, check, Form A; comprobado con eb8a332).
     '1|es|en': '86c841cd216ee6be05d1b50051630738c7467881a05b3c7b8230d4cde15df333',
-    '123456789|en|es': '8a7858637cf4654db648e13b560cd37ebf7ae38fe44578731519cfddbcac2595',
+    // T6 (traducción, 2.ª tanda): renovada; en inglés solo cambian la coma de serie y «points»/«full credit» por «marks»; comparada documento a documento con 71b6813 (comprobado).
+    '123456789|en|es': 'f200493964faea341fecfa72b6fe0feee2ce43c91d304c3e692319286122e43d',
     '4242|es|es': 'ef861f2082d4d4d4f3e588ec782e7a29c6f1593735a4173713dfe3d1dfddc74e',
   };
   assert.deepEqual(M.STAGES, ['early', 'late', 'floats', 'critAct', 'critPath', 'evEarly', 'evLate']);
@@ -741,7 +742,8 @@ test('F3d T012: las cuatro etapas van al final de STAGES_ALL y las ocho de antes
     // F6s: renovada; en inglés, solo cambian los textos de la terminología americana (comillas “ ”, replication, error carried forward, check, Form A; comprobado con eb8a332).
     '1|es|en': 'aa3c8a497889d36c6cbad096690342c7eadc8e88bf685ea805fdf8bac972c82e',
     // T6 (traducción): renovada; en inglés solo cambian «the other path» (route), «Backward», «Generalized», «95%» y los enunciados generados (contractors, walk through, commercial, moving company); comparada documento a documento con 1a449c9 (comprobado).
-    '123456789|en|es': 'bf411effd74f11502a19795cbc703cb44a9a90c5a2a03b907704a84595f07767',
+    // T6 (traducción, 2.ª tanda): renovada; en inglés solo cambian la coma de serie y «points»/«full credit» por «marks»; comparada documento a documento con 71b6813 (comprobado).
+    '123456789|en|es': '7cc0ace15d7ce164c47e3ff9f4087fae23977b673b7b7f40f143b5cc0e4a645f',
     '4242|es|es': '960ae73c4458de6a086858bbdd18cfb24083df9486a8103b2105967620550e03',
   };
   for (const [k, h] of Object.entries(HUELLA)) {

@@ -65,8 +65,8 @@ test('F6e A y C · textos de proyectar y de «Más opciones» (spec), con parida
   const want = {
     'proj.button': ['Proyectar', 'Present'], 'proj.label': ['Proyectar a pantalla completa', 'Present full screen'],
     'proj.exit': ['Salir (Esc)', 'Exit (Esc)'], 'proj.live': ['Modo proyección. Esc para salir.', 'Presentation mode. Esc to exit.'],
-    'ex.more': ['Más opciones: semilla, Personalizar, qué se pide y enunciado', 'More options: seed, Customize, what to find and statement'],
-    'work.more': ['Más opciones: pegar, MS Project y ProjectLibre', 'More options: paste, MS Project and ProjectLibre'],
+    'ex.more': ['Más opciones: semilla, Personalizar, qué se pide y enunciado', 'More options: seed, Customize, what to find, and statement'],
+    'work.more': ['Más opciones: pegar, MS Project y ProjectLibre', 'More options: paste, MS Project, and ProjectLibre'],
   };
   for (const [k, [es, en]] of Object.entries(want)) assert.deepEqual([I.t('es', k), I.t('en', k)], [es, en], k);
   assert.deepEqual([I.t('es', 'cmp.more', { n: 4 }), I.t('en', 'cmp.more', { n: 4 })], ['Métodos de la literatura (4)', 'Methods from the literature (4)']);

@@ -81,7 +81,7 @@
     legendAon: 'Box: {ES} d {EF} / {LS} {TF} {LF} · ★ = critical', legendAoa: 'Under each event: {TE} | {TL} | slack · ★ = critical',
     legendAoaEs: 'Under each event: {TE} | {TL} | slack (times of the event, not of an activity) · ★ = critical', noFigures: 'Network errors only: the network has no figures.',
     marks: 'Your marks', none: 'Nothing marked yet.', remove: 'Remove', removeOf: 'Remove the mark on {x}',
-    help: 'Select a node, an arc or a cell (click, or Tab and Enter) and choose what is wrong with it. What is missing cannot be clicked: mark one of its two ends.',
+    help: 'Select a node, an arc, or a cell (click, or Tab and Enter) and choose what is wrong with it. What is missing cannot be clicked: mark one of its two ends.',
     keys: 'Keyboard: Tab moves through the network · Enter opens the menu · Del removes the mark · Esc closes the menu.',
     menuOf: '{x}: what is wrong?', close: 'Close', unmark: 'Remove the mark',
     opt: {
@@ -99,7 +99,7 @@
     check: 'Check', deliver: 'Hand in', see: 'See the errors', hide: 'Hide the errors',
     exam: {
       note: 'Exam: there is no correction until you hand in.',
-      confirm: 'Hand in now? Your marks are then locked and the mark and the correction appear.', confirmYes: 'Yes, hand in', confirmNo: 'Keep looking',
+      confirm: 'Hand in now? Your marks are then locked and the score and the correction appear.', confirmYes: 'Yes, hand in', confirmNo: 'Keep looking',
       delivered: 'Handed in: your marks are locked. The link keeps the hand-in, and reloading shows this same correction.',
     },
     res: {

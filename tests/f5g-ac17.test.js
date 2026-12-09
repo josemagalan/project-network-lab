@@ -31,6 +31,8 @@ const CS = require('../js/views/chart-svg.js');
 // comparados documento a documento con c1bde11, solo cambian los títulos (comprobado).
 // T6 (traducción): renovado; cambian 14 claves en inglés (the other path, Backward, Generalized, 95%, los enunciados
 // generados); comparados documento a documento con 1a449c9, solo cambian esos textos (comprobado).
+// T6, 2.ª tanda: renovado; cambian las 22 claves en inglés (coma de serie; «points» y «full credit» por «marks»);
+// comparados documento a documento con 71b6813, solo cambian esos textos (comprobado).
 const WANT = require(path.join(__dirname, 'fixtures', 'f5g-ac17-huella.json'));
 
 test('F5g AC17 · los documentos de los ejemplos y de las tablas generadas son los de antes de la F5g (huella de cb4980e)', () => {

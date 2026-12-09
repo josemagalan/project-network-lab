@@ -9732,7 +9732,7 @@ const mqHead = (page) => page.evaluate(() => {
 const MQ_HEAD = {
   es: { h1: 'Bancos de preguntas para Moodle', sub: 'Laboratorio de redes de proyectos · PERT · CPM · ROY', back: 'Volver al laboratorio', short: 'Al laboratorio',
     title: 'Bancos de preguntas para Moodle · Laboratorio de redes de proyectos', labels: ['Idioma', 'Notación'], notas: ['Anglosajona (ES, EF, TF…)', 'Española (tᵢ, fᵢ, HT…)'] },
-  en: { h1: 'Question banks for Moodle', sub: 'Project Network Lab · PERT · CPM · ROY', back: 'Back to the lab', short: 'To the lab',
+  en: { h1: 'Question banks for Moodle', sub: 'Project Network Lab · PERT · CPM', back: 'Back to the lab', short: 'To the lab',
     title: 'Question banks for Moodle · Project Network Lab', labels: ['Language', 'Notation'], notas: ['English (ES, EF, TF…)', 'Spanish (tᵢ, fᵢ, HT…)'] },
 };
 const mqRes = (page) => page.evaluate(() => performance.getEntriesByType('resource').map((e) => new URL(e.name).pathname));
@@ -10877,7 +10877,7 @@ const exHead = (page) => page.evaluate(() => {
 const EX_HEAD = {
   es: { h1: 'Examen imprimible', sub: 'Laboratorio de redes de proyectos · PERT · CPM · ROY', back: 'Volver al laboratorio', short: 'Al laboratorio',
     title: 'Examen imprimible · Laboratorio de redes de proyectos', labels: ['Idioma', 'Notación'], notas: ['Anglosajona (ES, EF, TF…)', 'Española (tᵢ, fᵢ, HT…)'] },
-  en: { h1: 'Printable exam', sub: 'Project Network Lab · PERT · CPM · ROY', back: 'Back to the lab', short: 'To the lab',
+  en: { h1: 'Printable exam', sub: 'Project Network Lab · PERT · CPM', back: 'Back to the lab', short: 'To the lab',
     title: 'Printable exam · Project Network Lab', labels: ['Language', 'Notation'], notas: ['English (ES, EF, TF…)', 'Spanish (tᵢ, fᵢ, HT…)'] },
 };
 const exRes = (page) => page.evaluate(() => performance.getEntriesByType('resource').map((e) => new URL(e.name).pathname));
@@ -12242,7 +12242,7 @@ check('F5a T010 · AC6: la tabla propia marca cada fila con su error y no calcul
   const page = await gprLab(gprHash({ qe: 'own', qt: GPR_OWN120, lang: 'en' }));
   assert.equal(await page.locator('#gprProj').inputValue(), 'own');
   assert.match(await page.locator('#gprIssues').innerText(), /3 errors/);
-  assert.match(await page.locator('#gprIssues').innerText(), /Rows B, C and D/);
+  assert.match(await page.locator('#gprIssues').innerText(), /Rows B, C, and D/);
   const inv = async (i) => page.locator(`#gprT-${i}-links`).getAttribute('aria-invalid');
   assert.deepEqual([await inv(0), await inv(1), await inv(2), await inv(3), await inv(4)], ['false', 'true', 'true', 'true', 'false']);
   const msg = async (i) => page.locator(`#gprOwn tbody tr[data-row="${i}"] [data-msg]`).innerText();
@@ -12604,7 +12604,7 @@ check('F5a T012 · AC13: la alternativa en texto del Gantt: el dibujo dice la du
     await page.waitForSelector('#gprGanttSvg');
     const label = await page.locator('#gprGanttSvg').getAttribute('aria-label');
     assert.ok(label.includes(lang === 'es' ? 'duración 24' : 'duration 24'), label);
-    assert.ok(label.includes(lang === 'es' ? 'G, M, V, Y, W y X' : 'G, M, V, Y, W and X'), label);
+    assert.ok(label.includes(lang === 'es' ? 'G, M, V, Y, W y X' : 'G, M, V, Y, W, and X'), label);
     const btn = page.locator('#gprGanttTableBtn');
     assert.equal(await btn.getAttribute('aria-expanded'), 'false');
     assert.equal(await page.locator('#gprGanttTable').count(), 0);
@@ -12990,7 +12990,7 @@ check('F5a T014b · el Gantt del paso a paso, hacia atrás (ROSEBUD, Y): las fec
   d = await gprWalkDrawn(page);
   assert.deepEqual(Object.entries(d.bars).filter(([, b]) => b.crit).map(([id]) => id).sort(), ['G', 'M', 'V', 'W', 'X', 'Y']);
   assert.deepEqual(d.arrows.filter((a) => a[1] === 'crit').map((a) => a[0]).sort((a, b) => a - b), gprWalkGeo(1, false).m.solution.critRels);
-  assert.match(await page.locator('#gprGanttSvg').getAttribute('aria-label'), /critical: G, M, V, Y, W and X/);
+  assert.match(await page.locator('#gprGanttSvg').getAttribute('aria-label'), /critical: G, M, V, Y, W, and X/);
   await close(page);
 });
 
@@ -15559,12 +15559,12 @@ check('F5c T018 · revisión (I-F17, ronda 2, F4): en el paralelo, mientras se p
   await page.waitForSelector('#rsSet-E');
   const order = () => page.evaluate(() => ({ boxes: [...document.querySelectorAll('[id^="rsSet-"]')].map((x) => x.id.slice(6)), rows: [...document.querySelectorAll('#rsElig tbody tr')].map((tr) => tr.dataset.act) }));
   assert.deepEqual(await order(), { boxes: ['E', 'D', 'F'], rows: ['E', 'D', 'F'] });
-  assert.match(await page.locator('#rsStepText').innerText(), /\(E, D and F\)/);
+  assert.match(await page.locator('#rsStepText').innerText(), /\(E, D, and F\)/);
   await page.locator('#rsSet-F').check(); await page.locator('#rsSet-E').check();
   await page.locator('#rsPredCheck').click();
   await page.waitForSelector('#rsPredFb');
   assert.deepEqual((await order()).rows, ['F', 'E', 'D']);
-  assert.match(await page.locator('#rsStepText').innerText(), /\(F, E and D\)/);
+  assert.match(await page.locator('#rsStepText').innerText(), /\(F, E, and D\)/);
   await close(page);
 });
 

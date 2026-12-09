@@ -28,22 +28,26 @@ const HUELLA = {
   // F6s: renovadas las cuatro de abajo (statements, moodle|en, stoch|en, series|en); en inglés, solo cambian los textos de la terminología americana (comillas “ ”, replication, error carried forward, check, Form A; comprobado con eb8a332).
   tables: '9f867f6fea1a1951a6f5425d8125339e01e11b6e7aa72e0aef6cdb309f423886',
   // T6 (traducción): renovada; en inglés solo cambian «the other path» (route), «Backward», «Generalized», «95%» y los enunciados generados (contractors, walk through, commercial, moving company); comparada documento a documento con 1a449c9 (comprobado).
-  statements: 'bc9d19e958c1151700a5853434b6872c3bc95f27d1b210671667c5120f0ebc01',
+  // T6 (traducción, 2.ª tanda): renovada; en inglés solo cambian la coma de serie y «points»/«full credit» por «marks»; comparada documento a documento con 71b6813 (comprobado).
+  statements: '6e75fc5eb174ca729af594cb92ef048f509ab61cf5a6662ddd33b4b81390c5c3',
   // F6g: renovada; cambian los nombres de las ficticias con una actividad F (f1, f2…) y la etapa 4a (una fila de casillas);
   // con los nombres en minúscula en las dos versiones y sin la 4a, sale la de antes (comprobado).
   detective: '025d40dedd695a508bf60c66df867fed52eb910a988f76cead97dd9a4abfa35d',
   'moodle|es': '420cf3d9e6a87470f3238c3013c63a99677c69937618e757e6ea8db181a09cf9',
   // F6b (E9): renovada; solo cambia la opción «Activities A and F go from the same event…» (mq.opt.pertParallel, comprobado).
   // T6 (traducción): renovada; en inglés solo cambian «the other path» (route), «Backward», «Generalized», «95%» y los enunciados generados (contractors, walk through, commercial, moving company); comparada documento a documento con 1a449c9 (comprobado).
-  'moodle|en': 'b76073832f14eaa7c2570106312e4ddfba4bb13284c87978cf7e3a224a2db228',
+  // T6 (traducción, 2.ª tanda): renovada; en inglés solo cambian la coma de serie y «points»/«full credit» por «marks»; comparada documento a documento con 71b6813 (comprobado).
+  'moodle|en': '4b311650bba1b7588d4d7b9af9b10805bcc9a1f008ca63bf37020eeb14b3e2d3',
   probgen: 'bb9eb14b58d91a133531f45fd979e8899ea9828878ab6f93525b71d26cfc64b6',
   // F6r: renovadas; solo cambia el enunciado de la etapa 11 («Con las fórmulas del PERT», no «Con la beta-PERT»; comprobado).
   'stoch|es': '44a503004b70b8bc761b98642e1b869eea16bdd880f55911ce4e8d39ffdeabd0',
   // T6 (traducción): renovada; en inglés solo cambian «the other path» (route), «Backward», «Generalized», «95%» y los enunciados generados (contractors, walk through, commercial, moving company); comparada documento a documento con 1a449c9 (comprobado).
-  'stoch|en': '762422c4449d0d9462df0a6ff08b05238a73242a70d0e8dfa9109c7e3dbbb433',
+  // T6 (traducción, 2.ª tanda): renovada; en inglés solo cambian la coma de serie y «points»/«full credit» por «marks»; comparada documento a documento con 71b6813 (comprobado).
+  'stoch|en': '7a50a9d0e34192f0d6020f496f9c60d693f84ce66d8272534034778c5021ce83',
   'series|es': '68febf59d7850d549c226f98f4b92ff13e0cdb140da923b02aa3adba71357fc5',
   // T6 (traducción): renovada; en inglés solo cambian «the other path» (route), «Backward», «Generalized», «95%» y los enunciados generados (contractors, walk through, commercial, moving company); comparada documento a documento con 1a449c9 (comprobado).
-  'series|en': '9324493c89e0db42e4c42a455eda58208aec42a55d056de5e9e56e5fbba4d021',
+  // T6 (traducción, 2.ª tanda): renovada; en inglés solo cambian la coma de serie y «points»/«full credit» por «marks»; comparada documento a documento con 71b6813 (comprobado).
+  'series|en': '395ffda3f0cac7b00c37c82e665c1fb067267a4bcbb2f83f04a39801c7a3d312',
 };
 const chart = (m) => (m.kind === 'dist' ? CS.dist(m) : CS.indices(m));
 

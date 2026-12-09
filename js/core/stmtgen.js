@@ -239,7 +239,7 @@
       const acts = (ids, L) => {
         const out = [];
         ids.forEach((id, i) => {
-          if (i) out.push(i === ids.length - 1 ? (L === 'es' ? ` ${yE(A[id].es)} ` : ' and ') : ', ');
+          if (i) out.push(i === ids.length - 1 ? (L === 'es' ? ` ${yE(A[id].es)} ` : ids.length > 2 ? ', and ' : ' and ') : ', ');
           out.push(...aD(id, L));
         });
         return out;

@@ -67,7 +67,7 @@
       title: 'Three-point estimates: where the formulas come from',
       sections: [
         { head: 'The idea behind PERT', paras: [
-          'PERT was born in 1958 to plan the Polaris missile program (Malcolm, Roseboom, Clark and Fazar, 1959). Each activity gets three estimates: the optimistic a, the most likely m and the pessimistic b (tₒ, tₘ and tₚ in the Spanish notation).',
+          'PERT was born in 1958 to plan the Polaris missile program (Malcolm, Roseboom, Clark, and Fazar, 1959). Each activity gets three estimates: the optimistic a, the most likely m, and the pessimistic b (tₒ, tₘ, and tₚ in the Spanish notation).',
           'The duration is assumed to follow a beta distribution between a and b, with its mode at m, and its mean and variance are approximated with two simple formulas: mean ≈ (a + 4m + b)/6 and variance ≈ ((b − a)/6)².',
           'The variance comes from assuming that about six standard deviations fit between a and b, as in the normal, where the mean ± 3σ holds almost every value (99.7%).',
         ] },
@@ -77,7 +77,7 @@
           'For Klastorin’s activity A (2, 6, 14), the PERT formula gives mean 6.67 and variance 4.00. The beta-PERT has the same mean and variance 4.89; the classic beta, variance 4.00 and mean 6.54. They are approximations: what matters is knowing which one each calculation uses.',
         ] },
         { head: 'The triangular', paras: [
-          'With the same a, m and b, the triangular has mean (a + m + b)/3 and variance (a² + b² + m² − ab − am − bm)/18. It gives more weight to the extremes: if a, m and b are skewed, its mean moves further from m than the PERT one (for Klastorin’s A, 7.33 against 6.67).',
+          'With the same a, m, and b, the triangular has mean (a + m + b)/3 and variance (a² + b² + m² − ab − am − bm)/18. It gives more weight to the extremes: if a, m, and b are skewed, its mean moves further from m than the PERT one (for Klastorin’s A, 7.33 against 6.67).',
         ] },
         { head: 'Assumptions', paras: [
           'Independence: the duration of one activity says nothing about another. Along a path, the means always add up; the variances do because the durations are independent.',

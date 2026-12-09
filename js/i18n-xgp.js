@@ -73,7 +73,7 @@
   const en = {
     sum: {
       easy: '5–6 activities · {fs} and {ss} · lags from 0 to 5',
-      medium: '7–8 activities · {fs}, {ss}, FF and {sf} · lags from 0 to 5',
+      medium: '7–8 activities · {fs}, {ss}, FF, and {sf} · lags from 0 to 5',
       hard: '9–10 activities · all four relations · lags from −3 to 5 · one pair with two relations',
     },
     moved: 'The table of seed {used} is used: the one of seed {sd} does not work for this exercise.',
@@ -85,7 +85,7 @@
     net: 'AON network, with the relation on each arrow and no times',
     netAlt: 'AON network of the exercise: {n} activities and {m} relations, with the relation on each arrow and no times. Its text alternative is the data table.',
     noLabel: 'No label: {fs} with no lag',
-    caption: 'Your answers: times, floats, whether it is critical and its class, one row per activity',
+    caption: 'Your answers: times, floats, whether it is critical, and its class, one row per activity',
     critCol: 'Critical', clsCol: 'Class',
     dur: 'Project duration (T)',
     help: 'Numbers with a comma or a point. Check “Critical” to choose the class.',

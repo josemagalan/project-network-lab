@@ -61,7 +61,8 @@ const A3 = { es: 'pintar las paredes', en: 'paint the walls', g: 'painting the w
 test('list une en ES y EN, con «e» ante i- e hi- (no ante hie-)', () => {
   assert.equal(X.list(['A'], 'es'), 'A');
   assert.equal(X.list(['A', 'B'], 'es'), 'A y B');
-  assert.equal(X.list(['A', 'B', 'C'], 'en'), 'A, B and C');
+  assert.equal(X.list(['A', 'B', 'C'], 'en'), 'A, B, and C');   // T6: coma de serie
+  assert.equal(X.list(['A', 'B'], 'en'), 'A and B');
   assert.equal(X.list(['C', 'I'], 'es'), 'C e I');
   assert.equal(X.list(['pintar', 'instalar'], 'es'), 'pintar e instalar');
   assert.equal(X.list(['pintar', 'hilar'], 'es'), 'pintar e hilar');

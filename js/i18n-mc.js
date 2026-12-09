@@ -93,7 +93,7 @@
       deadline: 'Deadline = {d}', x: 'Project duration (weeks)', hist: 'Histogram', cdf: 'Distribution function', crit: 'Criticality', cruc: 'Cruciality',
       scroll: '{c}: scrolls sideways',
     },
-    asTable: 'See the charts as a table', data: 'See the data (a, m and b)', dataCap: 'Data: a, m and b of each activity, and its predecessors',
+    asTable: 'See the charts as a table', data: 'See the data (a, m, and b)', dataCap: 'Data: a, m, and b of each activity, and its predecessors',
     cum: 'Cumulative frequency', upTo: 'Up to', idxTab: 'Indices (one decimal)', critS: 'Crit.', crucS: 'Cruc.',
     readHead: 'Read on the charts', interp: 'Interpret',
     tol: 'A time is right within ± one histogram class ({w}); a probability or an index within ±0.05.',

@@ -95,7 +95,7 @@
       move: 'Move: click the node, then the gap it goes to.',
       delete: 'Delete: click a node or an arc. Start and End cannot be deleted.',
     },
-    keys: 'Keyboard: Tab moves through tiles, nodes and arcs · N places the chosen activity next to the focused node · J joins from the focused node (J again on the target) · arrows move · Del deletes · Esc cancels.',
+    keys: 'Keyboard: Tab moves through tiles, nodes, and arcs · N places the chosen activity next to the focused node · J joins from the focused node (J again on the target) · arrows move · Del deletes · Esc cancels.',
     aria: { preds: 'predecessors: {list}', succs: 'successors: {list}', none: 'no arcs', picked: 'source chosen', arc: 'Arc from {from} to {to}',
       issue: 'problem {n}', warn: 'note', chip: '{x}: place on the canvas' },
     did: {
@@ -114,8 +114,8 @@
     correctKeep: 'Your network does not change: you can look at it again with the link.', check: 'Check', deliver: 'Hand in',
     diag: {
       title: '{n} things to fix', titleOne: '1 thing to fix', ok: 'Your network is correct', warn: 'Note',
-      practice: 'In Practice there is no mark: check as often as you like.',
-      marks: 'Numbers, color and a broken line mark each problem; a dotted arrow is one that is missing. Any edit clears the diagnosis.',
+      practice: 'In Practice there is no score: check as often as you like.',
+      marks: 'Numbers, color, and a broken line mark each problem; a dotted arrow is one that is missing. Any edit clears the diagnosis.',
     },
     issue: {
       missingNode: 'Activity {a} is missing.', cycle: 'Cycle: {list} end up waiting for themselves.',
@@ -128,8 +128,8 @@
       redundant: 'The arc {a} → {b} is already implied by {path}: it is redundant, but costs nothing.',
     },
     exam: {
-      note: 'Exam: no marks or diagnosis until you hand in.',
-      confirm: 'Hand in now? Your network is then locked and the mark and the correction appear.', confirmYes: 'Yes, hand in', confirmNo: 'Keep drawing',
+      note: 'Exam: no score or diagnosis until you hand in.',
+      confirm: 'Hand in now? Your network is then locked and the score and the correction appear.', confirmYes: 'Yes, hand in', confirmNo: 'Keep drawing',
       delivered: 'Handed in: your network is locked. The link keeps the hand-in, and reloading shows this same correction.',
     },
     grade: {
@@ -137,15 +137,15 @@
       count: 'Right: {hits} of {total} (immediate precedences and joins with Start and End) minus {f} false arcs: {raw}%.',
       countOne: 'Right: {hits} of {total} (immediate precedences and joins with Start and End) minus 1 false arc: {raw}%.',
       countNone: 'Right: {hits} of {total} (immediate precedences and joins with Start and End), with no false arcs: {raw}%.',
-      cycle: 'Your network has a cycle, so it cannot be ordered: the mark stays at 50%.',
-      cycleBelow: 'Your network has a cycle, so it cannot be ordered: the mark cannot go above 50%.',
+      cycle: 'Your network has a cycle, so it cannot be ordered: the score stays at 50%.',
+      cycleBelow: 'Your network has a cycle, so it cannot be ordered: the score cannot go above 50%.',
     },
     pert: {
       seeMin: 'See the minimum network', seeRules: 'See the network of the rules',
       min: 'Correct network with the minimum number of dummies ({min}): 80 + 20 = 100%.',
       extra: 'Correct network with {k} dummies, {e} more than the minimum ({min}): 100 − 5 × {e} = {pct}%.',
-      extraFloor: 'Correct network with {k} dummies, {e} more than the minimum ({min}): the mark does not drop below 80%.',
-      wrong: 'Incorrect network: {hits} of {total} immediate precedences correctly represented. With an incorrect network the mark is at most 60%: {pct}%.',
+      extraFloor: 'Correct network with {k} dummies, {e} more than the minimum ({min}): the score does not drop below 80%.',
+      wrong: 'Incorrect network: {hits} of {total} immediate precedences correctly represented. With an incorrect network the score is at most 60%: {pct}%.',
       notExact: 'With these parameters the minimum number of dummies is not certain: the best known one ({min}) is used.',
     },
     reto: { title: 'Build the AON network of the table, with Start and End.', region: 'AON challenge', bad: 'Fix the table to start the AON challenge.' },

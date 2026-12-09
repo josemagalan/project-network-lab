@@ -74,7 +74,7 @@ test('T056 (3) · «Aprende más» de Construir la PERT nombra los botones que h
 
 test('T056 (4) · la ayuda de «Exportar» dice que «Resuelta» sale también al comprobar', () => {
   assert.equal(I.t('es', 'fx.exOnly'), '«Resuelta» aparece al comprobar, al entregar el ejercicio o al pedir la solución.');
-  assert.equal(I.t('en', 'fx.exOnly'), '“Solved” appears once you check, hand in the exercise or ask for the solution.');
+  assert.equal(I.t('en', 'fx.exOnly'), '“Solved” appears once you check, hand in the exercise, or ask for the solution.');
 });
 
 test('T056 (5) · el rótulo de ayuda del lienzo vacío no va en el SVG ni en el TikZ', () => {

@@ -809,7 +809,7 @@
       tr, lang: ctx.lang === 'en' ? 'en' : 'es',
       table: (head, rows) => ({ table: { head, rows } }),
       preds: (r) => (r.preds.length ? r.preds.join(', ') : tr('none')),
-      list: (xs) => (xs.length < 2 ? xs.join('') : tr('and', { a: xs.slice(0, -1).join(', '), b: xs[xs.length - 1] })),
+      list: (xs) => (xs.length < 2 ? xs.join('') : tr('and', { a: xs.slice(0, -1).join(', ') + (ctx.lang === 'en' && xs.length > 2 ? ',' : ''), b: xs[xs.length - 1] })),
       hole: (c) => { answers[c.key] = 'nums' in c ? c.nums[0].v : 'mc' in c ? c.answer : c.num; return c; },
     };
     const extra = {};

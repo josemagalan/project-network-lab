@@ -76,11 +76,11 @@
         'reverse: lengthening it shortens the project and shortening it lengthens it. The critical path reaches it at its finish (through an FF, for example) and leaves at its start (through an SS): if it lasts longer, it starts earlier, and so does its successor.',
         'neutral: neither. The critical path reaches it and leaves it at the same end (start and start, or finish and finish), and its duration is not on it.',
         'bicritical: lengthening it and shortening it both lengthen the project, because a normal critical path and a reverse one go through it. increasing normal: lengthening it lengthens the project and shortening it does not change it (a normal path and a neutral one). decreasing reverse: lengthening it does not change the project and shortening it lengthens it (a reverse path and a neutral one).',
-        'In the examples of the tab, the normal class appears in all of them; the neutral one, in ROSEBUD (Y and W), in the “Start-to-start lag” example (A) and in figure 6.16 (B); the reverse one, in its example (B); and the bicritical, increasing normal and decreasing reverse ones, in the six classes example (C, D and B).',
+        'In the examples of the tab, the normal class appears in all of them; the neutral one, in ROSEBUD (Y and W), in the “Start-to-start lag” example (A) and in figure 6.16 (B); the reverse one, in its example (B); and the bicritical, increasing normal and decreasing reverse ones, in the six classes example (C, D, and B).',
       ] },
       { head: 'ROSEBUD and activity Y', paras: [
         'In example 6.1 of Nicholas and Steyn, ROSEBUD lasts 24 with the generalized relations, not 26 as with FS. Y is critical, and the book remarks that shortening it would lengthen the project.',
-        'With activities that are not interrupted, as in this tab, Y is neutral: the critical path reaches it at its finish (the FF+6 from V) and leaves at its finish (the FF to W). With Y at 6, 7, 9 or 10, the duration stays at 24: try it with “What if…?”.',
+        'With activities that are not interrupted, as in this tab, Y is neutral: the critical path reaches it at its finish (the FF+6 from V) and leaves at its finish (the FF to W). With Y at 6, 7, 9, or 10, the duration stays at 24: try it with “What if…?”.',
         'The result depends on whether activities can be interrupted. Figure 6.21 of the book splits them into pieces, and with split activities the figures are different; the AOA network of this tab splits them too.',
       ] },
       { head: 'Why only two floats', paras: [
@@ -89,12 +89,12 @@
       ] },
       { head: 'From the lab to MS Project and ProjectLibre', paras: [
         'The portal counts in days from 0; MS Project and ProjectLibre, in calendar dates. On export, the file carries its own calendar, “Lab (7 days, 8 h)”, with every day a working day from 8:00 to 12:00 and from 13:00 to 17:00: day t of the network starts on the start date + t, and one day of duration is 8 hours in both programs too. If the example counts in weeks, each week becomes a calendar day. Each activity carries its identifier in its name (“A. Excavate”), so that it is recognized when opened here again.',
-        'The file carries the activities, the durations, the precedences with their type and lag and, in resources, what is available of each resource and what each activity uses. The dates are written, but the program recomputes them. It does not carry the smoothed schedule or the resource-constrained one: each program levels resources with its own algorithm, without explaining it, and MS Project does it by postponing activities (the “leveling delay”). Compare its result with the view’s.',
+        'The file carries the activities, the durations, the precedences with their type and lag, and, in resources, what is available of each resource and what each activity uses. The dates are written, but the program recomputes them. It does not carry the smoothed schedule or the resource-constrained one: each program levels resources with its own algorithm, without explaining it, and MS Project does it by postponing activities (the “leveling delay”). Compare its result with the view’s.',
         'When opening an .xml, the portal keeps what it understands and warns about the rest: summary tasks, date constraints, material or cost resources. It opens in the workshop if all relations are finish–start without lag; in resources, if there are also resources; otherwise, in generalized precedences. The file is read in the browser: it is not uploaded anywhere. If ProjectLibre leaves the file with “_tmp0” at the end of its name, that is the one you saved: it opens all the same.',
         'On export you choose the program. MS Project allows several relations between the same two activities (in ROSEBUD, L follows G with SS+3 and with FF); ProjectLibre keeps the first one. For ProjectLibre, the second goes through an auxiliary milestone named in brackets, “[G FF L]”, which imposes the same; when the file is opened here again, the portal undoes it. Critical activities may differ: the portal lets no activity finish after the End, while the programs only tie to the project end the activities with no successors, so an activity with an FF or SF successor can be critical here and not there.',
       ] },
     ],
-    after: 'To practice with new projects, “Exercises” has the “Lags” type: tables generated by level and with a seed, marked cell by cell with errors carried forward and with a mark in Exam mode.',
+    after: 'To practice with new projects, “Exercises” has the “Lags” type: tables generated by level and with a seed, marked cell by cell with errors carried forward and with a score in Exam mode.',
   };
 
   // Referencias, con la puntuación de cada idioma.

@@ -497,6 +497,7 @@
     document.title = t('app.docTitle');
     document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.getAttribute('data-i18n')); });
     document.querySelectorAll('[data-i18n-label]').forEach((el) => { el.setAttribute('aria-label', t(el.getAttribute('data-i18n-label'))); });
+    document.querySelectorAll('[data-i18n-title]').forEach((el) => { el.setAttribute('title', t(el.getAttribute('data-i18n-title'))); });
     // F6b (D8): los enlaces del pie a las herramientas del profesorado, con el idioma y la notación (siempre, como los de vuelta).
     const notaQ = `&nota=${state.nota}`;
     // F6e (T1): «Para el profesorado» lleva a la página de las diez cosas, en el idioma del laboratorio.

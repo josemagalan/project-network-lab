@@ -19,7 +19,7 @@
       ['links', [['Reto de ficticias', { v: 'route', graph: 'aoa', view: 'reto', ex: 'ej6' }]]],
     ] },
     en: { title: 'Build the AOA', blocks: [
-      'You draw the activity-on-arrow network (AOA) of the table, as in the workshop’s dummy challenge: events, one arrow per activity and the dummies that are needed. The network is correct if it represents every precedence of the table, adding none, and if no two activities share both their start event and their end event.',
+      'You draw the activity-on-arrow network (AOA) of the table, as in the workshop’s dummy challenge: events, one arrow per activity, and the dummies that are needed. The network is correct if it represents every precedence of the table, adding none, and if no two activities share both their start event and their end event.',
       ['h', 'How it is marked'],
       ['table', ['Your network', 'Score'], [
         ['Correct, with the minimum number of dummies', '100'],

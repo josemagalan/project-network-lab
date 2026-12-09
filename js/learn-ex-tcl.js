@@ -27,14 +27,14 @@
       ['h', 'How it is marked'],
       'Cell by cell, as in “Calculation”. A cell is correct if it matches the solution, and correct with an error carried forward if it does not match but follows from what you wrote before: an error counts once.',
       ['table', ['Cell', 'Judged with', 'Error carried forward'], [
-        ['tₑ and σ² of each activity', 'a, m and b of the data', '—'],
+        ['tₑ and σ² of each activity', 'a, m, and b of the data', '—'],
         ['Critical path of the means', 'your means (on a tie, your variances)', 'yes'],
         ['μ and σ² of the project', 'your tₑ and σ² along your path', 'yes'],
         ['z and P(T ≤ deadline)', 'your μ and σ; the table with your z', 'yes'],
         ['z and deadline for a probability', 'the table; your μ and σ', 'yes'],
         ['The other path and both', 'your path data; the product', 'yes'],
       ]],
-      'Tolerances: ±0.01 for means, variances and z; for μ and σ² of the project, ±0.01 per activity added; the probability, the table’s (four decimals) or the exact one; the deadline, ±0.05. The z is also right if you round σ to two decimals before dividing. For 95% z = 1.64, 1.645 and 1.65 are all right, because printed tables differ.',
+      'Tolerances: ±0.01 for means, variances, and z; for μ and σ² of the project, ±0.01 per activity added; the probability, the table’s (four decimals) or the exact one; the deadline, ±0.05. The z is also right if you round σ to two decimals before dividing. For 95% z = 1.64, 1.645 and 1.65 are all right, because printed tables differ.',
       ['links', [['M5 · Three times', { v: 'unc', um: 'm5' }], ['M6 · The CLT and its pitfalls', { v: 'unc', um: 'm6' }]]],
     ] },
   };

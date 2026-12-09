@@ -42,6 +42,7 @@
       },
       view: {
         graphLabel: 'Tipo de red', graphAon: 'Red ROY', graphAoa: 'Red PERT',
+        graphAonTitle: 'Actividades en los nodos (AON)', graphAoaTitle: 'Actividades en las flechas (AOA)',
         side: 'Lado a lado', cmp: 'Comparar métodos', reto: 'Reto de ficticias', sideHint: 'Pulsa una actividad o una ficticia para verla en las dos redes.',
         formula: 'Fórmula', dummiesN: '{n} ficticias', dummiesOne: '1 ficticia', dummiesNone: 'sin ficticias',
         pertHint: 'Cada círculo es un suceso con su número; a su lado, el tiempo temprano y el tardío. Las flechas discontinuas son ficticias.',
@@ -70,13 +71,13 @@
     },
     en: {
       app: {
-        title: 'Project Network Lab', subtitle: 'PERT · CPM · ROY', docTitle: 'Project Network Lab · PERT · CPM · ROY',
+        title: 'Project Network Lab', subtitle: 'PERT · CPM', docTitle: 'Project Network Lab · PERT · CPM',
         noscript: 'This tool needs JavaScript to work.', skip: 'Skip to content',
         urlWarning: 'The link was incomplete or damaged: what could be recovered has been opened.',
         structureOnlyWarning: 'This example only has precedences, no durations: it opens in the activity-on-arrow network, where you can follow its construction.',
         notaNotice: 'The lab opens with the notation of many Spanish course notes (tᵢ, fᵢ, tᵢ*, fᵢ*). The book uses the English one (ES, EF, LS, LF), that of the PMI guide and of nearly every program. Change it in Settings → Notation.',
         notaNoticeEn: 'Use ES, EF, LS, LF', notaNoticeOk: 'Keep this one',
-        footer: 'Code under the MIT license · teaching content CC BY 4.0 · University of Burgos, University of Salamanca and Universidad Politécnica de Madrid',
+        footer: 'Code under the MIT license · teaching content CC BY 4.0 · University of Burgos, University of Salamanca, and Universidad Politécnica de Madrid',
         footerTeach: 'For teachers', footerMoodle: 'Moodle question banks', footerExam: 'printable exam',
       },
       ctl: {
@@ -86,7 +87,8 @@
         export: 'Export',
       },
       view: {
-        graphLabel: 'Network type', graphAon: 'AON (ROY)', graphAoa: 'AOA (PERT)',
+        graphLabel: 'Network type', graphAon: 'AON', graphAoa: 'AOA',
+        graphAonTitle: 'Activity on node (ROY in Spanish textbooks)', graphAoaTitle: 'Activity on arrow (PERT network in older books)',
         side: 'Side by side', cmp: 'Compare methods', reto: 'Dummy challenge', sideHint: 'Click an activity or a dummy to see it in both networks.',
         formula: 'Formula', dummiesN: '{n} dummies', dummiesOne: '1 dummy', dummiesNone: 'no dummies',
         pertHint: 'Each circle is an event with its number; next to it, its early and late times. Dashed arrows are dummies.',
@@ -97,7 +99,7 @@
         matrixHint: 'Row: activity · column: its predecessor · cell: duration of the predecessor',
         matrixCorner: 'Activity (row) / predecessor (column)',
         boxHint7: 'Box: ES · d · EF on top, activity in the middle, LS · TF · LF at the bottom.',
-        boxHint4: 'Box: activity on top, ES on the left, LS on the right and duration at the bottom.',
+        boxHint4: 'Box: activity on top, ES on the left, LS on the right, and duration at the bottom.',
         boxHintc: 'Above each node: ES / duration / LS.',
         netLabel: 'Activity-on-node network of {name}: {n} activities', unitLine: '{name} · {n} activities · {unit}',
       },
@@ -133,7 +135,7 @@
   dict.es.view.retoRoy = 'Reto ROY';
   dict.en.view.retoRoy = 'AON challenge';
 
-  const SAME_IN_BOTH = ['app.subtitle', 'ctl.notaEn', 'ctl.notaEs', 'formula.TF', 'formulaEs.TF', 'results.ganttTitle', 'cmp.names.kim', 'cmp.names.spinrad', 'cmp.selDummy', 'm0.diag.errorsOne',
+  const SAME_IN_BOTH = ['ctl.notaEn', 'ctl.notaEs', 'formula.TF', 'formulaEs.TF', 'results.ganttTitle', 'cmp.names.kim', 'cmp.names.spinrad', 'cmp.selDummy', 'm0.diag.errorsOne',
     'unc.legend.pert', 'unc.cmp.pert', 'unc.legend.tri', 'unc.cmp.tri', 'unc.exam.tie', 'unc.sim.colNormal', 'ex.kind.det', 'mq.stage.detective', 'results.pred',
     'ex.sum.errOne',   // T056 (9): «1 error» en el resumen del detective
     'exam.ex.ej6'];   // R4a: «Mecánicas del Sureste», nombre propio, ya sin «(Ejercicio 6)»
@@ -157,7 +159,7 @@
     const last = xs[xs.length - 1];
     // F6r: «e» ante el sonido /i/ (I, Hi…), como el filtro del libro; no ante diptongo (hie-, io-…) ni ante la sigla HI.
     const e = /^[Hh]?[IiÍí](?![aeoáéóAEOÁÉÓ])/.test(last) && !/^H[IÍ](?![a-záéíóúñ])/.test(last);
-    const and = lang === 'en' ? ' and ' : e ? ' e ' : ' y ';
+    const and = lang === 'en' ? (xs.length > 2 ? ', and ' : ' and ') : e ? ' e ' : ' y ';
     return xs.slice(0, -1).join(', ') + and + last;
   }
 

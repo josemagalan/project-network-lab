@@ -91,9 +91,9 @@
     stem: {
       early: 'With this precedence table, compute the early start and the early finish of each activity and the project duration.',
       late: 'With this table and its early times (the project duration is {dur}), compute the late start and the late finish of each activity.',
-      floats: 'With this table and its times, compute the total, free and independent float of each activity.',
-      floatsSf: 'With this table and its times, compute the total, free, independent and safety float of each activity.',
-      critAct: 'With this table and its times (the project duration is {dur}), check the critical activities. Each critical activity checked adds marks and each non-critical one checked takes them away.',
+      floats: 'With this table and its times, compute the total, free, and independent float of each activity.',
+      floatsSf: 'With this table and its times, compute the total, free, independent, and safety float of each activity.',
+      critAct: 'With this table and its times (the project duration is {dur}), check the critical activities. Each critical activity checked adds points and each non-critical one checked takes them away.',
       critPath: 'With this table and its times (the project duration is {dur}), check all the critical paths.',
       evEarly: 'This is the AOA network of the project (activities on the arcs), given by its arcs; dummies last 0. Compute the earliest time of each event.',
       evLate: 'This is the AOA network of the project, given by its arcs, with the earliest time of each event. Compute the latest time and the slack of each event.',
@@ -125,7 +125,7 @@
     netTitle: 'The same network as a table:', valuesTitle: 'Times given in the network:', critMarked: 'Activities marked as critical: {acts}.',
     alt: {
       aon: 'AON network with one error, with {n} nodes (including Start and End) and {m} arcs. The same network is in the table after the image.',
-      aoa: 'AOA network with one error, with {n} events, {m} activities and {k} dummies. The same network is in the table after the image.',
+      aoa: 'AOA network with one error, with {n} events, {m} activities, and {k} dummies. The same network is in the table after the image.',
     },
     opt: {
       royMissing: 'The arc {a} → {b} is missing.', royFalse: 'The arc {a} → {b} is false: the table does not put {a} before {b}.',
@@ -138,7 +138,7 @@
     },
     app: {
       docTitle: 'Question banks for Moodle · Project Network Lab',
-      sub: 'Project Network Lab · PERT · CPM · ROY',
+      sub: 'Project Network Lab · PERT · CPM',
       back: 'Back to the lab', backShort: 'To the lab',
       langEs: 'Español', langEn: 'English',
       notaEn: 'English (ES, EF, TF…)', notaEs: 'Spanish (tᵢ, fᵢ, HT…)',
@@ -281,7 +281,7 @@
       tclProb: 'σ = √{var} = {sd}; z = ({T} − {mu}) / {sd} = {z}; the table gives Φ({z}) = {p} (the exact one, {pe}).',
       tclProbQ: 'For {pct}%, z = {zp} (interpolated, {zpe}) and the deadline is μ + zσ = {Tp} weeks.',
       tcl95: 'With 95%, z = 1.64, 1.645 or 1.65 are accepted (printed tables differ), each with its deadline.',
-      tclRoute: 'Route {route}: μ = {mu}, σ² = {var} and σ = {sd}; z = ({T} − {mu}) / {sd} = {z}; the table gives {p} (the exact one, {pe}).',
+      tclRoute: 'Route {route}: μ = {mu}, σ² = {var}, and σ = {sd}; z = ({T} − {mu}) / {sd} = {z}; the table gives {p} (the exact one, {pe}).',
       tclBoth: 'The two paths are independent: P = {pc} × {pr} = {both}. With the critical path alone one would say {pc}: the other path lowers the probability of meeting the deadline.',
       mcRead: '{p}th percentile: {v} weeks (± one histogram class, {w}, is accepted). P(T ≤ {T}) = {pT} and the criticality of {a} is {c} (±0.05 is accepted).',
       mcq: {
@@ -307,14 +307,14 @@
       tableTcl: 'This is its precedence table, with three estimates of the duration of each activity, in weeks: optimistic (a), most likely (m) and pessimistic (b).',
       stmt: 'This is its statement:',
       ab: 'The durations in the statement are the most likely ones (m). This table gives the optimistic (a) and the pessimistic (b) duration of each activity, in weeks:',
-      means: 'In the parts on times, floats, paths and events, the durations are the beta-PERT means, tₑ = (a + 4m + b) / 6, to two decimals.',
+      means: 'In the parts on times, floats, paths, and events, the durations are the beta-PERT means, tₑ = (a + 4m + b) / 6, to two decimals.',
       withMeans: 'With the means tₑ as durations (two decimals):',
       ask: {
         early: 'Early start and early finish of each activity, and project duration:',
         late: 'Late start and late finish of each activity:',
-        floats: 'Total, free and independent float of each activity:',
-        floatsSf: 'Total, free, independent and safety float of each activity:',
-        critAct: 'Check the critical activities: each non-critical one checked takes marks away.',
+        floats: 'Total, free, and independent float of each activity:',
+        floatsSf: 'Total, free, independent, and safety float of each activity:',
+        critAct: 'Check the critical activities: each non-critical one checked takes points away.',
         critPath: 'Check all the critical paths. Each right box adds and each wrong one subtracts:',
         evNet: 'This is the AOA network of the project (activities on the arcs), given by its arcs; dummies last 0.',
         evSucc: 'Use the AOA network of part 8, with its events numbered as there; dummies last 0.',
@@ -327,8 +327,8 @@
         tclRoute: 'The route {route} shares no activities with the critical path of the means, so the two durations are independent. With the normal approximation (CLT) and the table:',
       },
       solNote: 'One project for every part; a part does not give the results of the previous one.',
-      solMeans: 'Times, floats and events use the means to two decimals; with the exact means they are also accepted (±0.01).',
-      solTcl: 'In the CLT parts, z, P and the deadline worked out with μ and σ² added from the rounded means are also accepted.',
+      solMeans: 'Times, floats, and events use the means to two decimals; with the exact means they are also accepted (±0.01).',
+      solTcl: 'In the CLT parts, z, P, and the deadline worked out with μ and σ² added from the rounded means are also accepted.',
     },
   };
   // Une los textos del bloque 3 con los de arriba, sin pisar ninguno.

@@ -169,7 +169,7 @@
     const k = {
       tr, lang, table, hole: (c) => hole(c),
       preds: (r) => none(r.preds),
-      list: (xs) => (xs.length < 2 ? xs.join('') : tr('and', { a: xs.slice(0, -1).join(', '), b: xs[xs.length - 1] })),
+      list: (xs) => (xs.length < 2 ? xs.join('') : tr('and', { a: xs.slice(0, -1).join(', ') + (lang === 'en' && xs.length > 2 ? ',' : ''), b: xs[xs.length - 1] })),
     };
     const n2 = (v) => I.numText(lang, v, 2);
     const times = (id) => ({ ES: (s) => s.cpm.times[id].ES, EF: (s) => s.cpm.times[id].EF, LS: (s) => s.cpm.times[id].LS, LF: (s) => s.cpm.times[id].LF });

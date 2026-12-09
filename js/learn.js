@@ -89,7 +89,7 @@
     table: {
       es: ['Una red de proyecto empieza con la tabla de precedencias: qué actividades hay, cuánto dura cada una y cuáles deben terminar antes de que empiece otra.',
         'Solo hacen falta las precedencias inmediatas. Si A precede a B y B precede a C, escribir también que A precede a C es redundante: no cambia nada y complica el dibujo.'],
-      en: ['A project network starts from the precedence table: which activities there are, how long each one takes and which ones must finish before another can start.',
+      en: ['A project network starts from the precedence table: which activities there are, how long each one takes, and which ones must finish before another can start.',
         'Only immediate precedences are needed. If A precedes B and B precedes C, also writing that A precedes C is redundant: it changes nothing and clutters the drawing.'],
     },
     build: {
@@ -113,7 +113,7 @@
     float: {
       es: ['Las holguras miden cuánto margen tiene una actividad. Aquí se usan las cuatro de Klastorin (2004): total, libre, de seguridad e independiente.',
         'La total mira solo al proyecto; la libre, a las sucesoras; la de seguridad, a las predecesoras; y la independiente, a las dos a la vez. Por eso la independiente puede salir negativa en la fórmula: se acota a 0.'],
-      en: ['Floats measure how much leeway an activity has. Here we use Klastorin’s four (2004): total, free, safety and independent (Klastorin calls them slacks).',
+      en: ['Floats measure how much leeway an activity has. Here we use Klastorin’s four (2004): total, free, safety, and independent (Klastorin calls them slacks).',
         'Total float looks only at the project; free float, at the successors; safety float, at the predecessors; and independent float, at both at once. That is why the independent float formula can turn negative: it is bounded at 0.'],
     },
     critical: {
@@ -139,8 +139,8 @@
     succTable: {
       es: ['En la red PERT (actividad en arco) cada actividad es una flecha y los nodos son sucesos: instantes en que terminan unas actividades y pueden empezar otras. Para dibujarla conviene partir de la tabla de posteriores: qué actividades pueden empezar cuando termina cada una.',
         'Las actividades con el mismo conjunto de posteriores terminan en el mismo suceso. Cuando los conjuntos no coinciden pero se tocan hacen falta actividades ficticias: flechas de duración 0 que solo transmiten precedencias. Las reglas de los conjuntos (iguales, contenidos y compartidos), enunciadas por José Manuel Galán (Universidad de Burgos), dicen dónde.'],
-      en: ['In an activity-on-arrow (PERT) network each activity is an arrow and the nodes are events: moments when some activities finish and others can start. To draw it, it helps to start from the successor table: which activities can start when each one finishes.',
-        'Activities with the same successor set end at the same event. When the sets differ but touch, dummy activities are needed: arrows that take 0 time and only carry precedences. The set rules (equal, contained and shared sets), stated by José Manuel Galán (University of Burgos), say where.'],
+      en: ['In an activity-on-arrow (AOA) network each activity is an arrow and the nodes are events: moments when some activities finish and others can start. To draw it, it helps to start from the successor table: which activities can start when each one finishes.',
+        'Activities with the same successor set end at the same event. When the sets differ but touch, dummy activities are needed: arrows that take 0 time and only carry precedences. The set rules (equal, contained, and shared sets), stated by José Manuel Galán (University of Burgos), say where.'],
     },
     ruleEqual: {
       es: ['Dos actividades con las mismas precedentes y los mismos posteriores irían del mismo suceso al mismo suceso: serían dos flechas paralelas, y el par de sucesos (i, j) ya no identificaría cada actividad. Se resuelve con una ficticia de identidad: una de las dos termina en un suceso propio, unido al común por una ficticia.',
@@ -296,7 +296,7 @@
       title: { es: 'Reglas de los conjuntos', en: 'Set rules' },
       what: {
         es: ['Son una formulación de José Manuel Galán para sus clases de la Universidad de Burgos, pensada para aplicarla a mano. Las ideas vienen de los primeros programas que dibujaban la red por ordenador (Dimsdale, 1963; Fisher, Liebman y Nemhauser, 1968), y Mouhoub, Benhocine y Belouadah (2011) proponen unas reglas parecidas. Se parte de la tabla de posteriores de cada actividad y se aplican tres reglas, en este orden: conjuntos iguales (ficticia de identidad), conjuntos contenidos (ficticia del conjunto mayor al menor) y conjuntos compartidos (un suceso propio para la parte común). Es el método que se sigue paso a paso en la red PERT del laboratorio.'],
-        en: ['They are a formulation by José Manuel Galán for his classes at the University of Burgos, meant to be applied by hand. The ideas come from the first programs that drew the network by computer (Dimsdale, 1963; Fisher, Liebman and Nemhauser, 1968), and Mouhoub, Benhocine and Belouadah (2011) propose similar rules. Starting from the table of successors of each activity, three rules are applied in this order: equal sets (uniqueness dummy), contained sets (a dummy from the larger set to the smaller one) and shared sets (an event of its own for the common part). This is the method followed step by step in the lab’s activity-on-arrow network.'],
+        en: ['They are a formulation by José Manuel Galán for his classes at the University of Burgos, meant to be applied by hand. The ideas come from the first programs that drew the network by computer (Dimsdale, 1963; Fisher, Liebman, and Nemhauser, 1968), and Mouhoub, Benhocine, and Belouadah (2011) propose similar rules. Starting from the table of successors of each activity, three rules are applied in this order: equal sets (uniqueness dummy), contained sets (a dummy from the larger set to the smaller one) and shared sets (an event of its own for the common part). This is the method followed step by step in the lab’s activity-on-arrow network.'],
       },
       guarantee: {
         es: 'Una red correcta, siempre. No siempre la mínima: en tablas pequeñas al azar llegan al mínimo en el 88,6 % de los casos, porque trabajan sin las precedencias implícitas.',
@@ -311,7 +311,7 @@
           'Mouhoub, N. E., Benhocine, A. y Belouadah, H. (2011). A new method for constructing a minimal PERT network. Applied Mathematical Modelling, 35(9), 4575–4588. https://doi.org/10.1016/j.apm.2011.03.031',
         ],
         en: [
-          'Galán, J. M., Díaz-de la Fuente, S., Ahedo, V., Pereda, M., & Santos, J. I. (2026). Proyectos a la vista: redes PERT, CPM y ROY en un laboratorio interactivo [Projects made visible: PERT, CPM and activity-on-node networks in an interactive lab] (ch. 4). https://josemagalan.github.io/project-network-lab-book/',
+          'Galán, J. M., Díaz-de la Fuente, S., Ahedo, V., Pereda, M., & Santos, J. I. (2026). Projects made visible: PERT, CPM and network diagrams in an interactive lab (Chapter 4). https://josemagalan.github.io/project-network-lab-book/en/',
           'Dimsdale, B. (1963). Computer construction of minimal project networks. IBM Systems Journal, 2(1), 24–36. https://doi.org/10.1147/sj.21.0024',
           'Fisher, A. C., Liebman, J. S., & Nemhauser, G. L. (1968). Computer construction of project networks. Communications of the ACM, 11(7), 493–497. https://doi.org/10.1145/363397.363497',
           'Mouhoub, N. E., Benhocine, A., & Belouadah, H. (2011). A new method for constructing a minimal PERT network. Applied Mathematical Modelling, 35(9), 4575–4588. https://doi.org/10.1016/j.apm.2011.03.031',
@@ -349,7 +349,7 @@
       title: { es: 'Kim (2008)', en: 'Kim (2008)' },
       what: {
         es: ['Kim propone encontrar las ficticias «lógicas» con los conjuntos de sucesores: para cada actividad mira sus predecesoras y decide cuáles pueden terminar directamente en su suceso de inicio y cuáles necesitan una ficticia. Después funde las ficticias en grupos (de varias a una, de una a varias y de varias a varias) para no repetirlas. Lo presenta pensando en la enseñanza.'],
-        en: ['Kim finds the “logical” dummies using sets of successors: for each activity he looks at its predecessors and decides which can end directly at its start event and which need a dummy. He then merges the dummies into groups (many to one, one to many and many to many) so as not to repeat them. He presents it with teaching in mind.'],
+        en: ['Kim finds the “logical” dummies using sets of successors: for each activity he looks at its predecessors and decides which can end directly at its start event and which need a dummy. He then merges the dummies into groups (many to one, one to many, and many to many) so as not to repeat them. He presents it with teaching in mind.'],
       },
       guarantee: {
         es: 'Una red correcta con la lectura que usa el laboratorio. No garantiza la mínima: en tablas pequeñas al azar llega al mínimo en el 87,1 % de los casos. En la tabla del artículo da sus 8 ficticias lógicas.',
@@ -379,7 +379,7 @@
       },
       guarantee: {
         es: 'Una red correcta. En su modelo, la heurística da el óptimo en los órdenes serie-paralelo, de intervalo y bidimensionales, como demuestra el artículo. Contraída, llega al mínimo clásico en el 96,1 % de las tablas pequeñas al azar.',
-        en: 'A correct network. In its own model, the heuristic is optimal for series-parallel, interval and two-dimensional orders, as the paper proves. Contracted, it reaches the classical minimum on 96.1% of small random tables.',
+        en: 'A correct network. In its own model, the heuristic is optimal for series-parallel, interval, and two-dimensional orders, as the paper proves. Contracted, it reaches the classical minimum on 96.1% of small random tables.',
       },
       reading: {
         es: 'La tarjeta muestra la red contraída: el laboratorio quita o funde, una a una y en un orden fijo, las ficticias que se pueden quitar sin cambiar las precedencias. Este paso no es del artículo. Debajo queda la cifra en su modelo. Las actividades paralelas llevan una ficticia de unicidad, como en las reglas.',
@@ -456,12 +456,12 @@
       'Enunciado propio: en «Preparar un enunciado», el docente pega su texto, lo subraya y escribe la tabla, que pasa a ser la solución. «Copiar enlace para el alumno» abre el ejercicio con la tabla vacía, con corrección y ruta paso a paso; «Copiar enlace con la solución» lo abre ya resuelto, para proyectarlo. Todo viaja en el enlace, sin servidor: quien sepa leer la URL puede sacar la solución, así que no es un modo examen.'],
     en: ['An immediate precedence says that an activity must finish before another one starts: “A precedes B” is A → B. Others follow from them, transitive ones: if A → B and B → C, A also comes before C, even if no phrase says so.',
       'A precedence is redundant when others in the table already imply it: with A → B and B → C, also writing A → C does not change the project. The cleaned table is what remains after removing all the redundant ones (its transitive reduction): it implies the same and has nothing to spare.',
-      'Why clean it: each redundant precedence is an extra arc in the AON (ROY) network and, in the AOA (PERT) network, it may force you to draw dummies that are not needed. The times do not change, but the drawing gets cluttered and mistakes are easier.',
+      'Why clean it: each redundant precedence is an extra arc in the AON network and, in the AOA network, it may force you to draw dummies that are not needed. The times do not change, but the drawing gets cluttered and mistakes are easier.',
       'How to read the statement: “A precedes B”, “B follows A”, “B cannot start until A finishes” and “before B, A has to be done” all say the same, A → B. Watch the direction: read backwards it gives B → A and, sometimes, a cycle. Some precedences are not written in any phrase: they follow from what each activity does, as in Electrona.',
       '“D can run in parallel with E” gives no precedence, and neither does two activities sharing a resource: that is a resource limit, not an order. “A comes first” or “F is the last task” hold as soon as A has no predecessors or F has no successors; putting A before all the others, or all of them before F, only adds redundancies.',
       'The lab does not interpret the text: it compares your table with the statement’s by what both imply (their transitive closure). A table with redundancies that otherwise matches is correct, with a warning for each redundancy.',
-      'Random statement: the lab writes a new statement from a seed, with one of four contexts (refurbishing an apartment, launching a product, organizing a conference or moving a laboratory) and wording that follows the level. In easy, a list of activities and one sentence per activity, always in the same direction; in medium, sentences in both directions, sentences that give several precedences and some “at the same time” that gives none; in hard, prose without letters, with a shared resource, a redundant precedence written in the text and, if there is a single start or end activity, “first” or “last”. The activities follow the order of their process, although some precedence may sound unnatural. The link keeps the seed, the level and the context, not the text: it opens the same statement in the page’s language.',
-      'Your own statement: in “Prepare a statement”, the teacher pastes their text, underlines it and writes the table, which becomes the solution. “Copy link for students” opens the exercise with an empty table, with marking and the step-by-step route; “Copy link with the solution” opens it already solved, for projecting. Everything travels in the link, with no server: anyone who can read the URL can extract the solution, so it is not an exam mode.'],
+      'Random statement: the lab writes a new statement from a seed, with one of four contexts (refurbishing an apartment, launching a product, organizing a conference, or moving a laboratory) and wording that follows the level. In easy, a list of activities and one sentence per activity, always in the same direction; in medium, sentences in both directions, sentences that give several precedences, and some “at the same time” that gives none; in hard, prose without letters, with a shared resource, a redundant precedence written in the text and, if there is a single start or end activity, “first” or “last”. The activities follow the order of their process, although some precedence may sound unnatural. The link keeps the seed, the level, and the context, not the text: it opens the same statement in the page’s language.',
+      'Your own statement: in “Prepare a statement”, the teacher pastes their text, underlines it, and writes the table, which becomes the solution. “Copy link for students” opens the exercise with an empty table, with marking and the step-by-step route; “Copy link with the solution” opens it already solved, for projecting. Everything travels in the link, with no server: anyone who can read the URL can extract the solution, so it is not an exam mode.'],
   };
 
   // F3e (T012): «Aprende más» de «Ejercicios» pasa a learn-ex (una sección por tipo; learn-ex-calc tiene la del cálculo).
@@ -483,7 +483,7 @@
     ] },
     en: { head: 'From the lab to MS Project and ProjectLibre', paras: [
       'The portal counts in days from 0; MS Project and ProjectLibre, in calendar dates. On export, the file carries its own calendar, “Lab (7 days, 8 h)”, with every day a working day from 8:00 to 12:00 and from 13:00 to 17:00: day t of the network starts on the start date + t, and one day of duration is 8 hours in both programs too. If the example counts in weeks, each week becomes a calendar day. Each activity carries its identifier in its name (“A. Excavate”), so that it is recognized when opened here again.',
-      'The file carries the activities, the durations, the precedences with their type and lag and, in resources, what is available of each resource and what each activity uses. The dates are written, but the program recomputes them. It does not carry the smoothed schedule or the resource-constrained one: each program levels resources with its own algorithm, without explaining it, and MS Project does it by postponing activities (the “leveling delay”). Compare its result with the view’s.',
+      'The file carries the activities, the durations, the precedences with their type and lag, and, in resources, what is available of each resource and what each activity uses. The dates are written, but the program recomputes them. It does not carry the smoothed schedule or the resource-constrained one: each program levels resources with its own algorithm, without explaining it, and MS Project does it by postponing activities (the “leveling delay”). Compare its result with the view’s.',
       'When opening an .xml, the portal keeps what it understands and warns about the rest: summary tasks, date constraints, material or cost resources. It opens in the workshop if all relations are finish–start without lag; in resources, if there are also resources; otherwise, in generalized precedences. The file is read in the browser: it is not uploaded anywhere. If ProjectLibre leaves the file with “_tmp0” at the end of its name, that is the one you saved: it opens all the same.',
     ] },
   };

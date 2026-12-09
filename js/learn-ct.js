@@ -59,11 +59,11 @@
       { head: 'What is shortened: only critical activities and every path', paras: [
         'Shortening an activity that is not critical does not shorten the project: it has float to spare. In Klastorin, D is the cheapest (4 per week), but it is not on the critical path A–C.',
         'When there are several critical paths, all of them have to be shortened at once: if one stays the same, the project takes as long as before. In Klastorin, from 21 to 20 weeks the critical paths are A–C and B–C. Shortening A and B costs 13; shortening C, which is on both, costs 10.',
-        'Choosing the cheapest set that shortens every critical path is a minimum cut problem on the network of the critical activities (Fulkerson, 1961; Phillips and Dessouky, 1977): the tab computes it that way at each step. Since the cheapest ones are shortened first, each unit costs the same as or more than the previous one (Klastorin: 8, 10, 10 and 13).',
+        'Choosing the cheapest set that shortens every critical path is a minimum cut problem on the network of the critical activities (Fulkerson, 1961; Phillips and Dessouky, 1977): the tab computes it that way at each step. Since the cheapest ones are shortened first, each unit costs the same as or more than the previous one (Klastorin: 8, 10, 10, and 13).',
       ] },
       { head: 'Why the rule can fail', paras: [
         'The step-by-step rule shortens one unit at a time with the cheapest set and never lengthens back what it has shortened. It almost always reaches the optimum, but not always: Klastorin warns about it, and the example “When the rule misses the minimum” shows it.',
-        'In that example, going from 11 to 10 periods the rule shortens C and D for 5: C was the cheapest for path B–C–E. From 9 to 8 there are three critical paths, A–E, B–C–E and B–D, and the rule shortens A and B (or B and E) for 10.',
+        'In that example, going from 11 to 10 periods the rule shortens C and D for 5: C was the cheapest for path B–C–E. From 9 to 8 there are three critical paths, A–E, B–C–E, and B–D, and the rule shortens A and B (or B and E) for 10.',
         'The optimum shortens B and E, which already shorten B–C–E twice, and lengthens C back by the unit it had lost: 6 + 4 − 2 = 8. At 8 periods, the rule costs 85 and the optimum, 83. The unit taken from C was only needed while B was not shortened.',
         'From that step on the rule no longer starts from an optimum, so it stays above. The exact methods (Fulkerson, 1961; Phillips and Dessouky, 1977) allow lengthening in the same step as shortening; the tab computes the optimum separately, with the linear model, and shows it in its column.',
       ] },
@@ -71,16 +71,16 @@
         'Kelley (1961) stated the problem as a linear program, and Klastorin solves it with a spreadsheet (Fig. 5.11). The variables are the start and the finish of each activity. Its duration, finish − start, lies between the crash and the normal one; each activity starts after each predecessor finishes; and the project finishes no later than the duration T asked for.',
         'The direct cost is minimized: the sum of the normal costs plus, for each activity, its slope times the units taken off. Since every constraint is a difference between times, the optimum comes out with whole durations. The tab solves it for each duration, from the normal to the minimum: it is the “Optimum” column and the direct cost curve.',
       ] },
-      { head: 'Indirect costs, penalties and bonuses', paras: [
+      { head: 'Indirect costs, penalties, and bonuses', paras: [
         'Shortening raises the direct cost but lowers the indirect cost (supervision, rentals, overheads), which goes with the duration. The total cost is direct + fixed indirect + indirect per period × duration + penalty per period late beyond the deadline − bonus per period early. Its minimum is the cheapest duration (Klastorin, Fig. 5.12).',
         'In Klastorin (Fig. 5.13), with 7 per week of indirect cost and a penalty of 5 for each week beyond week 19, the minimum is 481 at 19 weeks. In Nicholas (Fig. 7.7), with a bonus and a penalty, the durations of 19 and 20 weeks tie at 131: the bonus is not enough to make finishing at 18 the best choice.',
       ] },
       { head: 'Nicholas’s shortcut', paras: [
-        'To go straight to the minimum duration, Nicholas proposes another way: put every activity at its crash point and then lengthen those that do not lengthen the project, starting with the highest slope, which saves the most. In his example, everything crashed costs 104 and, after lengthening B, E and D, 86, the same as the optimum.',
+        'To go straight to the minimum duration, Nicholas proposes another way: put every activity at its crash point and then lengthen those that do not lengthen the project, starting with the highest slope, which saves the most. In his example, everything crashed costs 104 and, after lengthening B, E, and D, 86, the same as the optimum.',
         'The shortcut is not exact either: lengthening the highest slope first can prevent lengthening others that, together, save more. The tab compares it with the optimum and shows the difference.',
       ] },
       { head: 'Other methods, only cited', paras: [
-        'This time–cost problem, with straight lines and whole units, is the starting point of a very large literature: discrete options for each activity, quality as a third objective, uncertain durations and costs, and exact, heuristic and metaheuristic methods. Two reviews are a good way in: Zhou et al. (2013) and Hosseinpour et al. (2023). The tab does not follow those methods: it shows the rule and the optimum.',
+        'This time–cost problem, with straight lines and whole units, is the starting point of a very large literature: discrete options for each activity, quality as a third objective, uncertain durations and costs, and exact, heuristic, and metaheuristic methods. Two reviews are a good way in: Zhou et al. (2013) and Hosseinpour et al. (2023). The tab does not follow those methods: it shows the rule and the optimum.',
         'When durations are uncertain, Johnson and Schou (1990, in Klastorin, ch. 6) propose three rules: shorten the activity on the expected critical path with the smallest slope; the one with the largest criticality index (Van Slyke, 1963); or the one with the lowest cost per unit of expected duration gained, which takes that index into account. Criticality indices are computed in “Uncertain durations” (Monte Carlo).',
       ] },
     ],
