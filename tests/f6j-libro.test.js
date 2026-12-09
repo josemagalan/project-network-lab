@@ -25,10 +25,10 @@ test('F6j L2 · el enlace «Libro» de la barra abre el libro; la sección del l
   assert.ok(html.includes('<section id="manual"'));
 });
 
-test('F6j L3 · textos en los dos idiomas; en inglés se avisa de que el libro está en español', () => {
+test('F6j L3 · textos en los dos idiomas; en inglés, la edición inglesa (T6)', () => {
   assert.equal(messages.es.heroBook, 'Leer el libro');
-  assert.equal(messages.en.heroBook, 'Read the book (in Spanish)');
+  assert.equal(messages.en.heroBook, 'Read the book');
   assert.match(messages.es.heroNote, /El libro lo explica con más calma, con ejemplos resueltos y actividades\.$/);
-  assert.match(messages.en.heroNote, /The book \(in Spanish\) explains it at a slower pace, with worked examples and activities\.$/);
+  assert.match(messages.en.heroNote, /The book explains it at a slower pace, with worked examples and activities\.$/);
   assert.ok(html.includes(`<p class="hero-note" data-i18n="heroNote">${messages.es.heroNote}</p>`));
 });

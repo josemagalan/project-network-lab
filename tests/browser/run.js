@@ -2881,7 +2881,7 @@ check('F2c T020 · AC11: los once enunciados están en el selector, y los nuevos
     // F3c (T013): tras los once, «Enunciado al azar».
     assert.equal(opts.length, 12);
     assert.equal(opts[11], lang === 'es' ? 'Enunciado al azar' : 'Random statement');
-    assert.ok(opts.includes(lang === 'es' ? 'Reforma de la cocina' : 'Kitchen refit'), opts.join(' | '));
+    assert.ok(opts.includes(lang === 'es' ? 'Reforma de la cocina' : 'Kitchen remodel'), opts.join(' | '));
     await page.selectOption('#m0St', 'lanzamiento');
     await page.waitForFunction(() => PNL.m0.state().st === 'lanzamiento');
     const ref = await page.evaluate(() => PNL.statements.get('lanzamiento').ref.rows.map((r) => ({ id: r.id, name: '', duration: String(r.duration == null ? '' : r.duration), links: r.links })));
@@ -3984,7 +3984,7 @@ check('F3a AC7 · «Aprende más» de «Ejercicios» abre su tema en el idioma d
     assert.equal(await page.locator('#learnTitle').innerText(), LX0.TX[lang].title);
     assert.equal(await page.locator('#lxTab-calc').getAttribute('aria-selected'), 'true');
     const ps = await page.locator('#lxPanel > p:not(.book-line)').allInnerTexts();   // F6n: la línea del libro, aparte
-    assert.match(await page.locator('#lxPanel > p.book-line').innerText(), lang === 'es' ? /^En el libro: la teoría/ : /^In the book \(in Spanish\): the theory/);
+    assert.match(await page.locator('#lxPanel > p.book-line').innerText(), lang === 'es' ? /^En el libro: la teoría/ : /^In the book: the theory/);
     // F3b (T012): el tema termina con el párrafo del banco de Moodle y su enlace; F3f (T016): y el del examen imprimible.
     assert.deepEqual(ps, [...LX0.section('calc', lang).blocks, `${LX0.TX[lang].moodle} ${LX0.TX[lang].moodleLink}.`, `${LX0.TX[lang].exam} ${LX0.TX[lang].examLink}.`]);
     await page.locator('#btnLearnClose').click();
@@ -4007,9 +4007,9 @@ check('F6n · «Aprende más» empieza con el enlace al libro (sección del paso
       if (await b.count()) await b.click(); else await page.locator('button', { hasText: lang === 'es' ? 'Aprende más' : 'Learn more' }).first().click();
       await page.locator('#learnDialog[open] .book-line').waitFor();
       const a = page.locator('#learnBody > p.book-line:first-child a');
-      assert.equal(await a.getAttribute('href'), href);
-      assert.deepEqual([await a.getAttribute('target'), await a.getAttribute('rel'), await a.getAttribute('hreflang')], ['_blank', 'noopener', 'es']);
-      assert.match(await page.locator('#learnBody > p.book-line').innerText(), lang === 'es' ? /^En el libro: / : /^In the book \(in Spanish\): /);
+      assert.equal(await a.getAttribute('href'), lang === 'es' ? href : href.replace('project-network-lab-book/', 'project-network-lab-book/en/'));   // T6: la edición inglesa
+      assert.deepEqual([await a.getAttribute('target'), await a.getAttribute('rel'), await a.getAttribute('hreflang')], ['_blank', 'noopener', lang]);
+      assert.match(await page.locator('#learnBody > p.book-line').innerText(), lang === 'es' ? /^En el libro: / : /^In the book: /);
       await close(page);
     }
   }
@@ -6209,7 +6209,7 @@ check('F4b T010 · índices del Klastorin discreto con la cuenta exacta; Spearma
   const k = await m7Lab('uy=idx&lang=en', { scheme: 'dark' });
   const sk = await m7Done(k, true);
   assert.ok(sk.idx.crit[1] > 0.3 && sk.idx.crit[0] === 1 && sk.idx.crit[4] > sk.idx.crit[2], 'AC5');
-  assert.match(await k.locator('#m7PathsOff').innerText(), /A–B–E–F is not the critical path of the means \(A–C–E–F\), but it is critical in 40\s%/);
+  assert.match(await k.locator('#m7PathsOff').innerText(), /A–B–E–F is not the critical path of the means \(A–C–E–F\), but it is critical in 40%/);
   await axe(k, 'F4b · M7 · índices, oscuro, EN');
   await close(k);
 });
@@ -7187,13 +7187,13 @@ for (const lv of ['easy', 'medium', 'hard']) {
     assert.equal(await page.locator('#xbConfirmText').innerText(), I0.t(lang, 'xb.exam.confirm'));
     await page.locator('#xbConfirmYes').click();
     await page.waitForFunction(() => PNL.app.state().xd === 1);
-    assert.equal(await page.locator('#xbScore').innerText(), '100 %');
+    assert.equal(await page.locator('#xbScore').innerText(), lang === 'es' ? '100 %' : '100%');
     assert.equal(await page.locator('#xbGradeText').innerText(), XB0.gradeText(RC0.diagnose(exModel(s).project, good), lang));
     assert.equal(await page.locator('[data-k^="tool:"]').count(), 0, 'entregada: sin herramientas');
     assert.equal(await page.locator('#xbCorrect svg .xb-node').count(), exModel(s).project.activities.length + 2, 'la red correcta al lado');
     await page.reload();
     await page.waitForFunction(() => PNL.exBuild && PNL.exBuild.state && PNL.exBuild.state() && PNL.exBuild.state().score !== null);
-    assert.equal(await page.locator('#xbScore').innerText(), '100 %');
+    assert.equal(await page.locator('#xbScore').innerText(), lang === 'es' ? '100 %' : '100%');
     assert.equal((await xbSt(page)).score, 100);
     await close(page);
   });
@@ -7628,7 +7628,7 @@ function xpFrom(net, p) {
   return { s, id };
 }
 const xpMin = (m) => ({ value: m.info.dummies, lower: m.info.dummies, exact: true });
-const xpPct = (v, lang) => { const r = Math.round(v * 10) / 10; return `${lang === 'es' ? String(r).replace('.', ',') : r} %`; };
+const xpPct = (v, lang) => { const r = Math.round(v * 10) / 10; return lang === 'es' ? `${String(r).replace('.', ',')} %` : `${r}%`; };   // T6: en inglés, sin espacio
 async function xpDeliver(page) {
   await page.locator('#xbDeliver').click();
   assert.equal(await page.locator('#xbConfirmText').count(), 1);
@@ -7726,7 +7726,7 @@ for (const [lv, lang, kind] of [['easy', 'es', 'min'], ['hard', 'en', 'wrong']])
     await xpDeliver(page);
     assert.equal(await page.locator('#xbScore').innerText(), xpPct(score, lang));
     const want = kind === 'min' ? I0.t(lang, 'xb.pert.min', { min: m.info.dummies })
-      : I0.t(lang, 'xb.pert.wrong', Object.assign(RC0.pertHits(st.net, m.project), { pct: xpPct(score, lang).replace(' %', '') }));
+      : I0.t(lang, 'xb.pert.wrong', Object.assign(RC0.pertHits(st.net, m.project), { pct: xpPct(score, lang).replace(/ ?%/, '') }));
     assert.equal(await page.locator('#xbGradeText').innerText(), want);
     if (kind === 'min') assert.equal(score, 100); else assert.ok(score <= 60 && score > 0, String(score));
     await close(page);
@@ -7883,7 +7883,7 @@ check('F3d T011 AC9 y AC17 · detective PERT en Practicar (EN, difícil, de la r
   await dtMark(page, miss.accept[1], 'pertMissingDummy');
   await dtMark(page, fals.element, 'pertFalseDummy');
   await page.locator('#dtCheck').click();
-  assert.equal(await page.locator('#dtScore').innerText(), '66.7 %');
+  assert.equal(await page.locator('#dtScore').innerText(), '66.7%');
   assert.deepEqual(await page.locator('#dtResult li .dt-st').allInnerTexts(), r.seeded.errors.map((e) => (e === inv ? '? Not found' : '✓ Found')));
   assert.equal(await page.locator(`${dtEl(inv.element)}.missed`).count(), 1, 'lo no encontrado, marcado en el dibujo');
   await axe(page, 'Detective PERT comprobado (EN, oscuro)');
@@ -7907,7 +7907,7 @@ for (const graph of ['aon', 'aoa']) {
       const page = await dtLab(Object.assign({ dm }, s));
       assert.deepEqual((await dtSt(page)).seeded.errors, r.seeded.errors, `semilla ${sd}`);
       await page.locator('#dtCheck').click();
-      assert.equal(await page.locator('#dtScore').innerText(), '100 %', `semilla ${sd}`);
+      assert.equal(await page.locator('#dtScore').innerText(), s.lang === 'es' ? '100 %' : '100%', `semilla ${sd}`);
       for (const e of r.seeded.errors) {
         assert.equal(await page.locator(`#dtResult li[data-error="${e.id}"] .dt-exp`).innerText(), XD0.explainText(e, dtCtx(r, s)), `${e.type} (semilla ${sd})`);
         want.delete(e.type);
@@ -7934,7 +7934,7 @@ check('F3d T011 AC8 y AC13 · Examen (EN, fácil, ROY, de cálculo): marcas sin 
   assert.equal(await page.locator('#dtConfirmText').innerText(), I0.t('en', 'det.exam.confirm'));
   await page.locator('#dtConfirmYes').click();
   await page.waitForFunction(() => PNL.app.state().xd === 1);
-  assert.equal(await page.locator('#dtScore').innerText(), '100 %');
+  assert.equal(await page.locator('#dtScore').innerText(), '100%');
   assert.equal(await activeId(page), 'dtResultHead');
   await page.locator(dtEl(e.element)).first().click();
   assert.equal(await page.locator('#dtMenu').count(), 0, 'entregado: sin menú');
@@ -7942,7 +7942,7 @@ check('F3d T011 AC8 y AC13 · Examen (EN, fácil, ROY, de cálculo): marcas sin 
   await axe(page, 'Detective entregado (EN)');
   await page.reload();
   await page.waitForFunction(() => PNL.exDet && PNL.exDet.state && PNL.exDet.state() && PNL.exDet.state().grading);
-  assert.equal(await page.locator('#dtScore').innerText(), '100 %');
+  assert.equal(await page.locator('#dtScore').innerText(), '100%');
   assert.equal((await dtSt(page)).grading.score, 100);
   await close(page);
 });
@@ -8475,7 +8475,7 @@ check('F3d T015 AC5 y AC8 · con el teclado, la barra de «Ejercicios», la conf
   await q.keyboard.press('Enter');
   await q.waitForFunction(() => PNL.app.state().xd === 1 && PNL.exBuild.state().score !== null);
   assert.equal(await activeId(q), 'xbGradeHead');
-  assert.equal(await q.locator('#xbScore').innerText(), '100 %');
+  assert.equal(await q.locator('#xbScore').innerText(), '100%');
   await close(q);
 });
 
@@ -10917,7 +10917,7 @@ check('F3f T010 · examen.html: cabecera propia con el título, idioma, notació
 
 check('F3f T010 · al abrirla: «Tiempos» y «Holguras» marcadas con sus apartados y la propuesta de puntos (suman 10); la tabla de partes por grupos (ES y EN)', async () => {
   for (const [lang, groups, total] of [['es', ['Lo determinista', 'Construir las redes', 'Detective', 'Probabilidad y Montecarlo', 'Precedencias generalizadas'], 'Total: 10 puntos'],
-    ['en', ['Deterministic', 'Build the networks', 'Detective', 'Probability and Monte Carlo', 'Generalised precedences'], 'Total: 10 points']]) {
+    ['en', ['Deterministic', 'Build the networks', 'Detective', 'Probability and Monte Carlo', 'Generalized precedences'], 'Total: 10 points']]) {
     const page = await exOpen(`lang=${lang}`);
     assert.deepEqual(await page.locator('.xm-group-name').allTextContents(), groups);
     assert.equal(await page.locator('.xm-pcheck').count(), 13);
@@ -19289,11 +19289,15 @@ check('F6j L1–L3 · portada (ES y EN, 1280 y 360 px, claro y oscuro): «Leer e
   for (const [lang, width, height, scheme] of [['es', 1280, 720, 'light'], ['en', 1280, 720, 'dark'], ['es', 360, 780, 'dark'], ['en', 360, 780, 'light']]) {
     const p = await open(`index.html?lang=${lang}`, { width, height, scheme });
     const book = p.locator('.hero-buttons a.button.secondary');
-    assert.equal(await book.getAttribute('href'), BOOK);
+    const ed = lang === 'en' ? `${BOOK}en/` : BOOK;   // T6: en inglés, la edición inglesa
+    assert.equal(await book.getAttribute('href'), ed);
+    assert.equal(await book.getAttribute('hreflang'), lang);
     assert.equal(await book.innerText().then((t) => t.replace(/\s*↗\s*$/, '')), PRT0.messages[lang].heroBook);
     const box = await book.boundingBox();
     assert.ok(box.y + box.height <= height, `${lang} ${width}: a la vista (${box.y + box.height})`);
-    assert.equal(await p.locator('.header-right a.header-link[href="' + BOOK + '"]').innerText().then((t) => t.replace(/\s*↗\s*$/, '')), PRT0.messages[lang].manualNav);
+    assert.equal(await p.locator('.header-right a.header-link[href="' + ed + '"]').innerText().then((t) => t.replace(/\s*↗\s*$/, '')), PRT0.messages[lang].manualNav);
+    // y la portada del libro, la de su edición
+    assert.equal(await p.locator('img[data-book-cover]').getAttribute('src'), lang === 'en' ? 'img/libro-portada-en.svg' : 'img/libro-portada.svg');
     assert.ok(await noHScroll(p), `${lang} ${width}`);
     await axe(p, `F6j portada ${lang} ${width} ${scheme}`);
     await close(p);

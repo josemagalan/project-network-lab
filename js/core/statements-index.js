@@ -15,7 +15,7 @@
     { id: 'ej5', title: { es: 'Electrona', en: 'Electrona' } },
     { id: 'ej6', title: { es: 'Mecánicas del Sureste', en: 'Mecánicas del Sureste' } },
     { id: 'ej7', title: { es: 'Nueve actividades con duraciones', en: 'Nine activities with durations' } },
-    { id: 'cocina', title: { es: 'Reforma de la cocina', en: 'Kitchen refit' } },
+    { id: 'cocina', title: { es: 'Reforma de la cocina', en: 'Kitchen remodel' } },
     { id: 'congreso', title: { es: 'Organizar un congreso', en: 'Organizing a conference' } },
     { id: 'mudanza', title: { es: 'Mudanza de un laboratorio', en: 'Moving a laboratory' } },
     { id: 'lanzamiento', title: { es: 'Lanzamiento de un producto', en: 'Product launch' } },

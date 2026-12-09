@@ -126,7 +126,7 @@
       tBook: 'El libro lo explica con calma en su segunda parte: del recorrido por el portal (cap. 15) a preparar una asignatura (cap. 20)',
       bookCoverAlt: 'Portada del libro Proyectos a la vista',
       manualEyebrow: 'El libro · versión 0.8, borrador completo en revisión', manualTitle: 'Proyectos a la vista, el libro del laboratorio',
-      manualDesc: 'Teoría, ejemplos resueltos y actividades para hacer en el laboratorio, con la red de la ruta guiada como hilo conductor. Los 20 capítulos están ya en borrador, en español; la edición inglesa vendrá después.',
+      manualDesc: 'Teoría, ejemplos resueltos y actividades para hacer en el laboratorio, con la red de la ruta guiada como hilo conductor. Los 20 capítulos están ya en borrador, en español y en inglés.',
       manualTopics: 'Explicaciones · Ejemplos resueltos · Actividades',
       aboutEyebrow: 'Herramientas docentes abiertas', aboutTitle: 'Para enseñar y aprender.',
       aboutLead: 'Este portal reúne los módulos de redes de proyectos para cursos de organización y dirección de proyectos en ingeniería, en grado y en máster.',
@@ -150,13 +150,13 @@
       eyebrow: 'Build · Compute · Simulate', titleLine1: 'Project', titleLine2: 'Network Lab.',
       lead: 'From the precedence table to the risk of finishing late. Learn every step with activity-on-node and activity-on-arrow networks that are built and solved in front of you, one activity at a time.',
       startRoute: 'Start the guided tour', chooseModule: 'Choose a module', openWorkshop: 'Open the workshop',
-      heroNote: 'New to the topic? The guided tour follows a single project, Mecánicas del Sureste, from the table to the critical path. The book (in Spanish) explains it at a slower pace, with worked examples and activities.', heroBook: 'Read the book (in Spanish)',
+      heroNote: 'New to the topic? The guided tour follows a single project, Mecánicas del Sureste, from the table to the critical path. The book explains it at a slower pace, with worked examples and activities.', heroBook: 'Read the book',
       heroCardTitle: 'Mecánicas del Sureste · activity on node', heroVisual: 'Activity-on-node network of Mecánicas del Sureste with the critical path B, E, I, J, K highlighted',
       heroCardKey: 'ES / d / LS', ilFloat: 'TF = 1',
       nodeStart: 'Start', nodeEnd: 'End', heroCaption: 'Critical path B → E → I → J → K · 13 days',
       modulesTitle: 'Eight modules. From the statement to uncertainty.', modulesNote: 'Open · Interactive · ES / EN',
       groupKnown: 'From the problem statement to the critical path · known durations', groupUncertain: 'When durations are uncertain',
-      bookRead: 'Read the draft (in Spanish)', bookCode: 'Book source on GitHub',
+      bookRead: 'Read the draft', bookCode: 'Book source on GitHub',
       m0Question: 'What has to be done, and in what order?', m0Title: 'From statement to table',
       m0Desc: 'Turn a problem statement into activities, durations and precedences: step by step with Electrona, or practicing with the lab’s eleven or with new random statements. Learn to spot redundant precedences before drawing. From M1 to M7 you will carry on with another project, Mecánicas del Sureste.',
       m0Topics: 'Activities · Precedences · Redundancies', m0Open: 'Start step by step', m0Practice: 'Practice with a statement',
@@ -169,8 +169,8 @@
       m3Question: 'How long does the project take?', m3Title: 'Computing times',
       m3Desc: 'Forward and backward passes, one activity at a time, with the formula and its numbers at every step. Predict each value before you see it.',
       m3Topics: 'ES · EF · LS · LF · Prediction mode · What if…?', m3Open: 'Open computing times',
-      m4Question: 'Which activities cannot be delayed?', m4Title: 'Floats and critical paths',
-      m4Desc: 'Compute the four floats, find every critical path and see in the Gantt chart how much slack each activity has.',
+      m4Question: 'Which activities cannot be delayed?', m4Title: 'Float and critical paths',
+      m4Desc: 'Compute the four floats, find every critical path and see in the Gantt chart how much float each activity has.',
       m4Topics: 'Total · Free · Independent · Safety · Gantt', m4Open: 'Open floats',
       m5Question: 'What if we do not know how long it takes?', m5Title: 'Three-point PERT',
       m5Desc: 'Optimistic, most likely and pessimistic durations. Where each activity’s mean and variance come from, and what the beta assumption implies.',
@@ -220,10 +220,10 @@
       tSkip: 'Skip to the list', tHome: 'Home', tTitle: 'For teachers: 10 things you can do', tNote: 'Each one with a link that opens it',
       t1Title: 'Present the guided tour in class', t1Desc: '“Present” enlarges the network to the whole screen and puts the step’s explanation below it, in large type. The arrow keys move on; Esc exits.', t1Open: 'Open the guided tour',
       t2Title: 'Ask before you show', t2Desc: 'With prediction mode, the class gives each step’s result before seeing it. “What if…?” changes a duration and shows what changes.', t2Open: 'Open with prediction',
-      t3Title: 'Your own statement, with two links', t3Desc: 'In “From statement to table”, “Prepare a statement” gives a link for students, with an empty table, and another with the solution, to project it.', t3Open: 'Prepare a statement',
+      t3Title: 'Your own statement, with two links', t3Desc: 'In “From statement to table”, “Prepare a statement” gives a link for students, with an empty table, and another with the solution, to show on the screen.', t3Open: 'Prepare a statement',
       t4Title: 'A paper exam', t4Desc: 'Statement, solution and marking guide with errors carried forward, with several forms, on A4 or Letter. Each exam comes from a new seed.', t4Open: 'Prepare an exam',
       t5Title: 'Question banks for Moodle', t5Desc: 'Step-by-step questions in Moodle XML, at three levels, with feedback linked to the step-by-step solution.', t5Open: 'Generate a bank',
-      t6Title: 'New exercises, for practice or as a test', t6Desc: 'Generated projects at three levels. In Exam mode there are no hints or solution until submitting; marking allows for errors carried forward.', t6Open: 'Generate an exercise',
+      t6Title: 'New exercises, for practice or as a test', t6Desc: 'Generated projects at three levels. In Exam mode there are no hints or solution until you hand it in; marking allows for errors carried forward.', t6Open: 'Generate an exercise',
       t7Title: 'The networks, in your notes', t7Desc: '“Export”, next to each network, gives the drawing in TikZ, SVG or PNG, with the same box and the same notation.', t7Open: 'See a network to export',
       t8Title: 'AON and AOA, and seven methods', t8Desc: '“Side by side” shows both networks at the same step; “Compare methods” draws the AOA network with seven construction methods.', t8Open: 'Compare methods',
       t9Title: 'Your own table, also from MS Project', t9Desc: 'In the workshop, type or paste a table of up to 30 activities, or open it from MS Project or ProjectLibre (.xml), and solve it step by step.', t9Open: 'Open the workshop',
@@ -257,11 +257,11 @@
       featWhatIfTitle: 'Ask “what if…?”', featWhatIfDesc: 'Change a duration and see which times, floats and critical paths move.',
       featNotationTitle: 'Use your notation', featNotationDesc: 'Spanish or English, English or Spanish abbreviations, and the node box you use in class.',
       // F6n: the book chapter of each card and of the teachers’ page.
-      bookCh2: 'In the book (in Spanish): ch. 2', bookCh3: 'In the book (in Spanish): ch. 3', bookCh4: 'In the book (in Spanish): ch. 4', bookCh5: 'In the book (in Spanish): ch. 5', bookCh6: 'In the book (in Spanish): ch. 6', bookCh7: 'In the book (in Spanish): ch. 7', bookCh8: 'In the book (in Spanish): ch. 8', bookCh9: 'In the book (in Spanish): ch. 9', bookCh11: 'In the book (in Spanish): ch. 11', bookCh12: 'In the book (in Spanish): ch. 12', bookCh13: 'In the book (in Spanish): ch. 13', bookCh16: 'In the book (in Spanish): ch. 16', bookCh17: 'In the book (in Spanish): ch. 17', bookCh18: 'In the book (in Spanish): ch. 18', bookCh19: 'In the book (in Spanish): ch. 19', bookCh15to20: 'In the book (in Spanish): chs. 15 to 20',
-      tBook: 'The book explains it at length in its second part (in Spanish): from the tour of the portal (ch. 15) to preparing a course (ch. 20)',
-      bookCoverAlt: 'Cover of the book Proyectos a la vista',
-      manualEyebrow: 'The book · version 0.8, complete draft under review', manualTitle: 'Proyectos a la vista, the lab’s companion book',
-      manualDesc: 'Theory, worked examples and activities to do in the lab, with the guided-route network as the common thread. All 20 chapters are already drafted, in Spanish; the English edition will follow.',
+      bookCh2: 'In the book: ch. 2', bookCh3: 'In the book: ch. 3', bookCh4: 'In the book: ch. 4', bookCh5: 'In the book: ch. 5', bookCh6: 'In the book: ch. 6', bookCh7: 'In the book: ch. 7', bookCh8: 'In the book: ch. 8', bookCh9: 'In the book: ch. 9', bookCh11: 'In the book: ch. 11', bookCh12: 'In the book: ch. 12', bookCh13: 'In the book: ch. 13', bookCh16: 'In the book: ch. 16', bookCh17: 'In the book: ch. 17', bookCh18: 'In the book: ch. 18', bookCh19: 'In the book: ch. 19', bookCh15to20: 'In the book: chs. 15 to 20',
+      tBook: 'The book explains it at length in its second part: from the tour of the portal (ch. 15) to planning a course (ch. 20)',
+      bookCoverAlt: 'Cover of the book Projects Made Visible',
+      manualEyebrow: 'The book · version 0.8, complete draft under review', manualTitle: 'Projects Made Visible, the lab’s companion book',
+      manualDesc: 'Theory, worked examples and activities to do in the lab, with the guided-tour network as the common thread. All 20 chapters are already drafted, in English and in Spanish.',
       manualTopics: 'Explanations · Worked examples · Activities',
       aboutEyebrow: 'Open teaching tools', aboutTitle: 'For teaching and learning.',
       aboutLead: 'This portal brings together the project network modules for engineering courses in project organization and management, at undergraduate and master’s level.',
@@ -324,6 +324,17 @@
     return `${PAGES[target] || 'cpm.html'}#${[TARGETS[target], `lang=${lang}`, n].filter(Boolean).join('&')}`;
   }
 
+  // T6 (traducción): el libro tiene edición inglesa en /en/, con los mismos archivos y las mismas anclas. Los enlaces al libro
+  // que trae el HTML (los de la edición española) pasan a ella en inglés, y vuelven en español; el código en GitHub no cambia.
+  const BOOK = 'https://josemagalan.github.io/project-network-lab-book/';
+  const BOOK_COVER = { es: 'img/libro-portada.svg', en: 'img/libro-portada-en.svg' };
+  function bookHref(href, lang) {
+    const s = String(href);
+    if (!s.startsWith(BOOK)) return s;
+    const rest = s.slice(BOOK.length).replace(/^en\//, '');
+    return lang === 'en' ? `${BOOK}en/${rest}` : `${BOOK}${rest}`;
+  }
+
   // Contador de la portada (constitución v2.1.0): GoatCounter cuenta las vistas de la ruta de la portada (portal.js añade el
   // guion con la ruta en data-goatcounter-settings) y su contador público da el total de esa ruta.
   // F6g (G4): el contador solo en el dominio publicado (host): en local, desde file:// o en una copia, ni se cuenta ni se lee.
@@ -338,7 +349,7 @@
     return messages[lang].visits.replace('{n}', n);
   }
 
-  const api = { messages, resolveLanguage, resolveNota, labHref, TARGETS, LANGS, COUNTER, visitsText };
+  const api = { messages, resolveLanguage, resolveNota, labHref, TARGETS, LANGS, COUNTER, visitsText, BOOK, BOOK_COVER, bookHref };
   root.PNLPortal = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

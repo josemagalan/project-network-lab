@@ -62,7 +62,7 @@
         'They are minimum lags: the relation says “at least”. With FS+3 there is a wait between the two activities (paint drying, for example); SS and FF let two activities overlap, like a pipe being laid while the trench is dug.',
       ] },
       { head: 'The dates', paras: [
-        'The forward pass is the usual one with more terms: the early start of an activity is the largest of 0 and of what each incoming relation requires. With FF and SF the relation limits the finish, so the duration is subtracted. Backwards, the same with the smallest.',
+        'The forward pass is the usual one with more terms: the early start of an activity is the largest of 0 and of what each incoming relation requires. With FF and SF the relation limits the finish, so the duration is subtracted. Backward, the same with the smallest.',
         'There are two surprises. A relation may give a start before 0, and then the project start governs. And the project need not end with a final activity: with SS or SF a successor can finish before its predecessor, so the duration is the largest early finish of all.',
       ] },
       { head: 'AON versus AOA', paras: [

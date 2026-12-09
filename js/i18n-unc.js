@@ -200,7 +200,7 @@
       rowNormal: 'Normal of the critical path', rowSim: 'Simulation ({n} replications)', rowExact: 'Exact count (product of the paths)',
     },
     merge: {
-      n: 'Parallel paths', s: 'Their slack', unit: 'days',
+      n: 'Parallel paths', s: 'Their float', unit: 'days',
       title1: 'Merging paths: one critical path (mean {mu}, σ² = {var})',
       title: 'Merging paths: one critical path (mean {mu}, σ² = {var}) and {k} more, {s} days shorter',
       titleOneDay: 'Merging paths: one critical path (mean {mu}, σ² = {var}) and {k} more, 1 day shorter',
@@ -227,7 +227,7 @@
       tooMany: 'The project has {n} paths, too many to list: the critical path of the PERT calculation is shown.',
       exact: 'Exact count (independent paths)',
       causes: 'Near-critical paths can also finish last (the merge).',
-      causesPert: 'Near-critical paths can also finish last (the merge). Besides, the simulation uses the beta-PERT, whose variance is not (({b} − {a})/6)²: it is larger when {m} lies towards the middle and smaller when it is very close to one end (within 15 % of the width).',
+      causesPert: 'Near-critical paths can also finish last (the merge). Besides, the simulation uses the beta-PERT, whose variance is not (({b} − {a})/6)²: it is larger when {m} lies toward the middle and smaller when it is very close to one end (within 15% of the width).',
     },
     issue: {
       missing: 'Row {row}: {f} is missing.', badNum: 'Row {row}: {f} must be a number greater than or equal to 0.', tooBig: 'Row {row}: {f} takes at most 6 digits and 4 decimal places.',

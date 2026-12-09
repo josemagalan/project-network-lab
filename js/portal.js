@@ -6,7 +6,7 @@
  */
 (function () {
   'use strict';
-  const { messages, resolveLanguage, resolveNota, labHref, COUNTER, visitsText } = window.PNLPortal;
+  const { messages, resolveLanguage, resolveNota, labHref, COUNTER, visitsText, BOOK, BOOK_COVER, bookHref } = window.PNLPortal;
   const KEY = 'pnl-language';
   let visits = null;   // total de páginas vistas de la portada, si GoatCounter lo da
 
@@ -40,6 +40,12 @@
     // T056 (11): la notación del enlace con el que se llegó (?nota=), si la lleva, pasa a los botones.
     const nota = resolveNota(location.search);
     document.querySelectorAll('[data-lab]').forEach((link) => { link.href = labHref(link.dataset.lab, language, nota); });
+    // T6: los enlaces al libro, a la edición del idioma de la portada; y su portada.
+    document.querySelectorAll(`a[href^="${BOOK}"]`).forEach((link) => {
+      link.href = bookHref(link.getAttribute('href'), language);
+      link.hreflang = language;
+    });
+    document.querySelectorAll('img[data-book-cover]').forEach((img) => { img.src = BOOK_COVER[language]; });
     try { localStorage.setItem(KEY, language); } catch { /* El idioma también va en la URL. */ }
     renderVisits(language);
   }

@@ -126,7 +126,8 @@ test('F5k K6 · sin la parte «Holguras», o con «Tiempos» y «Holguras» comp
   // con los nombres en minúscula en las dos versiones y sin la 4a, sale la de antes (comprobado).
   // F6s: renovada; en inglés, solo cambian los textos de la terminología americana (comillas “ ”, replication, error carried forward, check, Form A; comprobado con eb8a332).
   // R4a: renovada; solo cambian los títulos de los ejemplos, sin «(Ejercicio N)» ni «(Exercise N)» (comprobado palabra a palabra con c1bde11).
-  assert.equal(H.digest('hex'), '81186048e09a0df192cf72770dbff482812cbf000e5f350f634ce6a3bd64b6c1');
+  // T6 (traducción): renovada; en inglés solo cambian «the other path» (route), «Backward», «Generalized», «95%» y los enunciados generados (contractors, walk through, commercial, moving company); comparada documento a documento con 1a449c9 (comprobado).
+  assert.equal(H.digest('hex'), 'b59f399bff5fef2ed248de21ba925dce1292018e9491c9b418842701f7a15bf1');
 });
 
 test('F5k K6 · core/grade sin la opción del examen corrige como siempre (Ejercicios y Moodle): sin «floats», las marcas contra la solución', () => {

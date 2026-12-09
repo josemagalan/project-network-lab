@@ -501,7 +501,7 @@ test('T016 · AC4: Sysło en inglés, con el mínimo como intervalo (tablero 17)
   assert.equal(cmp.min.exact, false);
   assert.equal(N.cmpMin(cmp.min, { lang: 'en' }), 'Minimum: between 4 and 8 dummies');
   const cgl = N.cmpCard(cardOf(cmp, 'cgl'), cmp.min, { lang: 'en' });
-  assert.equal(cgl.name, 'Corneil, Gotlieb & Lee (1973)');
+  assert.equal(cgl.name, 'Corneil, Gotlieb, and Lee (1973)');
   assert.equal(cgl.kind, 'Historical counterexample');
   assert.equal(cgl.count, '9');
   assert.deepEqual(cgl.status.map((s) => s.text), ['Correct', '+1 over the best found']);
@@ -516,7 +516,7 @@ test('T016 · AC4: Sysło en inglés, con el mínimo como intervalo (tablero 17)
 test('T016 · AC19: si la mejor red la da un método, el resumen del mínimo lo nombra', () => {
   const min = { value: 8, lower: 4, exact: false, source: 'cgl', net: null };
   assert.equal(N.cmpMin(min, { lang: 'es' }), 'Mínimo: entre 4 y 8 ficticias · la mejor red la da Corneil, Gotlieb y Lee (1973)');
-  assert.equal(N.cmpMin(min, { lang: 'en' }), 'Minimum: between 4 and 8 dummies · best network from Corneil, Gotlieb & Lee (1973)');
+  assert.equal(N.cmpMin(min, { lang: 'en' }), 'Minimum: between 4 and 8 dummies · best network from Corneil, Gotlieb, and Lee (1973)');
   assert.equal(N.cmpMin({ value: 1, lower: 1, exact: true, source: 'search' }, { lang: 'es' }), 'Mínimo: 1 ficticia (exacto)');
   assert.equal(N.cmpMin({ value: 0, lower: 0, exact: true, source: 'search' }, { lang: 'en' }), 'Minimum: no dummies (exact)');
 });

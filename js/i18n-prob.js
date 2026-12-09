@@ -54,10 +54,10 @@
   };
 
   const en = {
-    route: 'The other route',
+    route: 'The other path',
     fixed: '{p}% of durations fixed (a = m = b)',
     stmt: 'Durations in weeks: optimistic (a), most likely (m) and pessimistic (b). Deadline: {T}. Probability asked: {p}.',
-    stmtRoute: ' The other route: {r}.',
+    stmtRoute: ' The other path: {r}.',
     weeks: '{n} weeks',
     tie: 'If two paths tie on the means, the critical one is the one with the larger variance.',
     moved: 'The table of seed {used} is used: the one of seed {sd} does not work for this exercise.',
@@ -68,13 +68,13 @@
     path: 'Path', pathOf: 'Path: {a}',
     pathHelp: 'Mark the activities on the critical path of the means.',
     yourPath: 'Your path: {p}',
-    proj: 'Project (critical path of the means)', dl: 'Deadline of {T}', pr: 'Probability of {p}', routeOf: 'The other route: {r}', both: 'Both routes on time',
+    proj: 'Project (critical path of the means)', dl: 'Deadline of {T}', pr: 'Probability of {p}', routeOf: 'The other path: {r}', both: 'Both paths on time',
     deadline: 'Deadline',
     help: 'Two decimals; the probability with four (the table’s) or the exact one.',
     table: 'Normal table', sol: 'See the solution in M6',
     lab: {
       te: 'tₑ of {a}', tvar: 'σ² of {a}', path: 'critical path', mu: 'μ of the project', pvar: 'σ² of the project', z: 'z of the deadline', p: 'P(T ≤ {T})',
-      zp: 'z of the probability', Tp: 'deadline for {p}', rmu: 'μ of the other route', rvar: 'σ² of the other route', rz: 'z of the other route', rp: 'P of the other route',
+      zp: 'z of the probability', Tp: 'deadline for {p}', rmu: 'μ of the other path', rvar: 'σ² of the other path', rz: 'z of the other path', rp: 'P of the other path',
       both: 'P of both routes',
     },
     explain: {

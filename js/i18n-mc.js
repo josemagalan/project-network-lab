@@ -111,7 +111,7 @@
     proj: 'Duration of the project', critHead: 'Criticality (ties count)',
     discHelp: 'Three decimals or a fraction (2/27). The probabilities can be fractions too.',
     reps: 'The {n} replications: durations drawn from the beta-PERT', dl: 'Deadline: {T}',
-    repHelp: 'Type the project duration of each replication and press its critical activities (zero slack, ties included).',
+    repHelp: 'Type the project duration of each replication and press its critical activities (zero total float, ties included).',
     repCap: 'Durations of each replication: press the critical ones and type T', rep: 'Replication', critCol: 'Critical',
     toggle: '{a} critical in replication {k} (lasts {d})',
     est: 'Estimates with your replications (fraction k/{n} or decimal)', grading: 'Marking',
@@ -136,7 +136,7 @@
       discP: 'You wrote {v}. The durations are independent: p = {prod} = {r}.',
       discCrit: 'You wrote {v}. Activity {a} is critical in {k} of the {n} combinations (ties count); the sum of their p is {r}.',
       repT: 'You wrote {v}. With the durations of replication {k}, the longest path takes {r}; the critical activities are {crit}.',
-      repCrit: 'The critical activities of replication {k} are {r} (zero slack, ties included).',
+      repCrit: 'The critical activities of replication {k} are {r} (zero total float, ties included).',
       miss: ' {x} is missing.', missN: ' {x} are missing.', extra: ' {x} should not be there.', extraN: ' {x} should not be there.',
     },
   };

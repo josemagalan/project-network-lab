@@ -165,7 +165,7 @@ test('T008 · AC22: la nota en palabras (aciertos, arcos falsos y el tope del ci
   assert.equal(XB.gradeText(r0, 'es'), `Aciertos: ${r0.counts.hits} de ${r0.counts.total} (precedencias inmediatas y uniones con Inicio y Fin), sin arcos falsos: 100 %.`);
   const one = RC.diagnose(ej6, { nodes: good.nodes, arcs: good.arcs.concat([{ from: 'C', to: 'F' }]) });
   assert.equal(one.counts.falseArcs, 1);
-  assert.match(XB.gradeText(one, 'en'), /minus 1 false arc: [\d.]+ %\.$/);
+  assert.match(XB.gradeText(one, 'en'), /minus 1 false arc: [\d.]+%\.$/);
   const two = RC.diagnose(ej6, { nodes: good.nodes, arcs: good.arcs.concat([{ from: 'C', to: 'F' }, { from: 'B', to: 'D' }]) });
   const raw = Math.round(1000 * (two.counts.hits - 2) / two.counts.total) / 10;
   assert.equal(XB.gradeText(two, 'es'), `Aciertos: ${two.counts.hits} de ${two.counts.total} (precedencias inmediatas y uniones con Inicio y Fin) menos 2 arcos falsos: ${String(raw).replace('.', ',')} %.`);

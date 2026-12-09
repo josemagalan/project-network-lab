@@ -1,16 +1,7 @@
 /*
- * booklinks — enlaces del portal a los capítulos y secciones del libro «Proyectos a la vista» (F6n). Un solo mapa: cada
- * clave da el capítulo (número, archivo y título, tal como están en el libro) y, si la hay, la sección (ancla y título).
- * El libro comprueba desde su repositorio que las anclas, los títulos y los números siguen existiendo.
- *
- * url(key, lang) → dirección · parts(key, lang) → trozos de la línea «En el libro: …» ([{ text } | { href, text }]),
- * que app.js, learn-ex, exam-app y la página de Moodle convierten en DOM.
- *
- * R4f (internacionalización): una edición por idioma (EDITIONS). Hoy solo existe la española; mientras EDITIONS.en sea
- * null, en inglés la línea dice «(in Spanish)», enlaza al libro español y deja los títulos en español. La edición
- * inglesa irá en BASE + 'en/' con los mismos archivos y las mismas anclas sec-…: al publicarla basta con rellenar
- * EDITIONS.en con los títulos ingleses de CH y S (los que falten se quedan en español) y quitar «(in Spanish)» de los
- * textos de la portada y del profesorado (portal-content.js, bookCh…, tBook, bookRead, heroBook, manualNav).
+ * booklinks — enlaces del portal al libro (F6n): por clave, el capítulo (número, archivo, título) y la sección (ancla,
+ * título), que el libro comprueba. url(key, lang) y parts(key, lang): la línea «En el libro: …». R4f: una edición por
+ * idioma (EDITIONS); sin la suya, la española con «(in Spanish)».
  */
 (function (root) {
   'use strict';
@@ -81,21 +72,36 @@
 
   const TX = {
     es: { lead: 'En el libro: ', sec: '«{s}», en el capítulo {n}', ch: 'capítulo {n}, «{t}»',
-      exOne: 'la teoría, en el capítulo ', exTwo: 'la teoría, en los capítulos ', and: ' y ', exMark: ', y cómo corrige, en el ',
+      exOne: 'la teoría, en el capítulo ', exTwo: 'la teoría, en los capítulos ', and: ' y ', andLast: ' y ', exMark: ', y cómo corrige, en el ',
       exam: 'Cómo preparar y corregir un examen, en el capítulo 18 del libro', moodle: 'Cómo generar e importar un banco, en el capítulo 19 del libro' },
-    en: { lead: 'In the book (in Spanish): ', sec: '“{s}”, chapter {n}', ch: 'chapter {n}, “{t}”',
-      exOne: 'the theory in chapter ', exTwo: 'the theory in chapters ', and: ' and ', exMark: ', and how it marks in chapter ',
-      exam: 'How to prepare and mark an exam, in chapter 18 of the book (in Spanish)', moodle: 'How to generate and import a bank, in chapter 19 of the book (in Spanish)' },
+    en: { lead: 'In the book (in Spanish): ', sec: '“{s}”, Chapter {n}', ch: 'Chapter {n}, “{t}”',
+      exOne: 'the theory in Chapter ', exTwo: 'the theory in Chapters ', and: ' and ', andLast: ', and ', exMark: ', and how it marks in Chapter ',
+      exam: 'How to prepare and mark an exam, in Chapter 18 of the book (in Spanish)', moodle: 'How to generate and import a bank, in Chapter 19 of the book (in Spanish)' },
   };
-  // Ediciones del libro por idioma. en: null mientras no exista; después, p. ej.
-  // { base: BASE + 'en/', ch: { 2: 'From statement to table', … }, s: { leer: 'Reading a statement', … } }.
+  // Ediciones (T6): la inglesa, en /en/, con los títulos de en/*.qmd.
   const EDITIONS = {
     es: { base: BASE, ch: {}, s: {} },
-    en: null,
+    en: { base: BASE + 'en/',
+      ch: {
+        2: 'From statement to table', 3: 'The activity-on-node network',
+        4: 'The activity-on-arrow network and dummies', 5: 'Calculating the times', 6: 'Float and critical paths',
+        7: 'Uncertain durations: three estimates', 8: 'The CLT and its pitfalls', 9: 'Monte Carlo and indices',
+        11: 'Precedences with lags', 12: 'Time–cost trade-off', 13: 'Resources', 15: 'A tour of the portal',
+        16: 'Working with your own network', 17: 'The portal’s exercises', 18: 'Printable exams',
+        19: 'Question banks for Moodle', 20: 'Planning a course' },
+      s: {
+        leer: 'Reading a statement', validar: 'Validating and cleaning up the table', dibujar: 'From table to network',
+        progresivo: 'Progressive drawing', reglas: 'The set rules', numerar: 'Numbering the events',
+        cs: 'Grouping by predecessors', kim: 'Kim’s method', spinrad: 'Spinrad; Corneil, Gotlieb, and Lee',
+        cuantas: 'Comparing the methods', delante: 'The forward pass', atras: 'The backward pass',
+        sucesos: 'Event times in the activity-on-arrow network',
+        leerRes: 'Reading the results: notations, boxes, and Gantt charts', matriz: 'The chain matrix',
+        total: 'Total float', criticos: 'Critical activities and paths', hsucesos: 'Floats calculated on the events',
+        corregir: 'How it marks' } },
   };
-  // Lo que cambia en la línea inglesa cuando haya edición inglesa.
-  const TX_EN_BOOK = { lead: 'In the book: ', exam: 'How to prepare and mark an exam, in chapter 18 of the book',
-    moodle: 'How to generate and import a bank, in chapter 19 of the book' };
+  // Lo que cambia en la línea inglesa con edición inglesa.
+  const TX_EN_BOOK = { lead: 'In the book: ', exam: 'How to prepare and mark an exam, in Chapter 18 of the book',
+    moodle: 'How to generate and import a bank, in Chapter 19 of the book' };
 
   const L = (lang) => (lang === 'en' ? 'en' : 'es');
   const fill = (s, v) => s.replace(/\{(\w)\}/g, (m, k) => (k in v ? v[k] : m));
@@ -130,8 +136,8 @@
     else {
       const th = v.theory;
       out.push({ text: th.length > 1 ? t.exTwo : t.exOne });
-      // Con más de dos capítulos, comas y «y» antes del último («3, 4, 5 y 6»).
-      th.forEach((n, i) => { if (i) out.push({ text: i === th.length - 1 ? t.and : ', ' }); out.push({ href: chUrl(n, lang), text: String(n) }); });
+      // Con más de dos, comas y «y» antes del último («3, 4, 5 y 6»; en inglés, «3, 4, 5, and 6»).
+      th.forEach((n, i) => { if (i) out.push({ text: i === th.length - 1 ? (th.length > 2 ? t.andLast : t.and) : ', ' }); out.push({ href: chUrl(n, lang), text: String(n) }); });
       out.push({ text: t.exMark }, { href: secUrl('corregir', lang), text: '17' });
     }
     return out;
@@ -145,7 +151,9 @@
     return out;
   }
 
-  const api = { BASE, CH, S, MAP, TX, EDITIONS, has, url, chUrl, parts, all, edition };
+  const hreflang = (lang) => (own(lang) ? L(lang) : 'es');
+
+  const api = { BASE, CH, S, MAP, TX, EDITIONS, has, url, chUrl, parts, all, edition, hreflang };
   root.PNL = root.PNL || {};
   root.PNL.booklinks = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

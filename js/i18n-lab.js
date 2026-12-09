@@ -503,8 +503,8 @@
     },
     cmp: {
       more: 'Methods from the literature ({n})',
-      names: { prog: 'Progressive drawing', rules: 'Set rules', cs: 'Grouping by predecessors', kim: 'Kim (2008)', spinrad: 'Spinrad (1986)', cgl: 'Corneil, Gotlieb & Lee (1973)', min: 'Exact minimum' },
-      kinds: { prog: 'Classroom', rules: 'Classroom', cs: 'Cohen & Sadeh (2007)', kim: 'Published', spinrad: 'Published', cgl: 'Historical counterexample', min: 'Exact' },
+      names: { prog: 'Progressive drawing', rules: 'Set rules', cs: 'Grouping by predecessors', kim: 'Kim (2008)', spinrad: 'Spinrad (1986)', cgl: 'Corneil, Gotlieb, and Lee (1973)', min: 'Exact minimum' },
+      kinds: { prog: 'Classroom', rules: 'Classroom', cs: 'Cohen and Sadeh (2007)', kim: 'Published', spinrad: 'Published', cgl: 'Historical counterexample', min: 'Exact' },
       unitN: 'dummies · {e} events', unitOne: 'dummy · {e} events', unitPending: 'dummies',
       sameAll: 'With this project, the chosen methods give the same number of dummies.', tryTipo: 'See a case with differences →',
       correct: 'Correct', incorrect: 'Incorrect', atMin: 'At the minimum', atBest: 'Same as the best found',
@@ -708,7 +708,7 @@
     proj: { button: 'Present', label: 'Present full screen', exit: 'Exit (Esc)', live: 'Presentation mode. Esc to exit.' },
     it: { label: 'Itinerary', home: 'Home', pertTimes: 'After M4 · Times on the activity-on-arrow network', pertTimesShort: 'After M4',
       prev: 'Previous module: {m}', next: 'Next module: {m}',
-      titles: { m0: 'From statement to table', m1: 'Activity-on-node network', m2: 'Activity-on-arrow network and dummies', m3: 'Computing times', m4: 'Floats and critical paths', m5: 'Three-point PERT', m6: 'The CLT and its pitfalls', m7: 'Monte Carlo and indices' } },
+      titles: { m0: 'From statement to table', m1: 'Activity-on-node network', m2: 'Activity-on-arrow network and dummies', m3: 'Computing times', m4: 'Float and critical paths', m5: 'Three-point PERT', m6: 'The CLT and its pitfalls', m7: 'Monte Carlo and indices' } },
     // D1 (T002): the precedence table of the activity-on-node guided tour.
     prec: {
       caption: 'Precedence table of {name}', colAct: 'Activity', colName: 'Name', colPred: 'Predecessors',
@@ -772,7 +772,7 @@
       number: 'Events are numbered so that every arrow goes from a lower number to a higher one: an event gets its number once every event with an arrow into it has one.',
       numberEnd: 'This example has no durations: the construction ends here.',
       eventFirst: 'The start event happens at time 0.',
-      eventNote: 'In the PERT network, tᵢ and tᵢ* are the times of event i (a node of the network), not of an activity.',
+      eventNote: 'In the activity-on-arrow network, tᵢ and tᵢ* are the times of event i (a node of the network), not of an activity.',
       eventForward: '{arcs} reach event {n}. It cannot happen until everything reaching it has finished: {chosen} decides.',
       eventForwardOne: 'Only {arcs} reaches event {n}: the event happens when it finishes.',
       eventForwardEnd: 'The end event happens when everything reaching it ({arcs}) has finished: the project takes {d} {unit}.',
@@ -1189,7 +1189,7 @@
       crit: 'Critical paths', dmax: 'Maximum duration', from: 'from', to: 'to', hintActs: '4 to 30', hintPred: '1.0 to 3.0', hintDummies: 'only up to 16 activities',
       hintCrit: '1 to 3', hintDmax: 'whole numbers, 2 to 30', generate: 'Generate', back: 'Back to “{lv}”',
       range: 'A value is out of its limits: {field}.',
-      dummiesNoExact: 'With more than 16 activities the number of dummies cannot be required, because the minimum is no longer certain. Untick the dummies or go down to 16 activities.',
+      dummiesNoExact: 'With more than 16 activities the number of dummies cannot be required, because the minimum is no longer certain. Uncheck the dummies or go down to 16 activities.',
       dummiesTooMany: 'With {n} activities you can require at most {max} dummies (a third of the activities). Lower the minimum number of dummies or raise the number of activities.',
     },
     notFound: 'I could not find a table with these parameters in {n} tries. What failed most: {worst}. {advice}',

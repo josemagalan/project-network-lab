@@ -205,7 +205,7 @@
   // ── 1. Reforma de la cocina: prosa sin letras ───────────────────────────────────────────────────────────────
   const cocina = {
     id: 'cocina', structureOnly: false, unit: DAYS, source: SRC_LAB,
-    title: { es: 'Reforma de la cocina', en: 'Kitchen refit' },
+    title: { es: 'Reforma de la cocina', en: 'Kitchen remodel' },
     text: {
       es: ['Ana va a reformar la cocina de su piso. Para empezar hay que ', ['aA', 'desmontar la cocina vieja'], ', lo que lleva ', ['dA', '2 días'], '. ',
         ['p1', 'Con la cocina vacía'], ', el electricista puede ', ['aB', 'renovar la instalación eléctrica'], ' (', ['dB', '3 días'], ') y el fontanero ',
@@ -217,14 +217,14 @@
         ['p5', 'Una vez montados los muebles'], ' se pueden ', ['aG', 'instalar los electrodomésticos'], ' (', ['dG', '1 día'], '). ',
         ['r1', 'Ana insiste en que los electrodomésticos no se instalen antes de alicatar las paredes'], '. Por último, hay que ',
         ['aH', 'limpiar la obra'], ' (', ['dH', '1 día'], '): ', ['e1', 'es lo último que se hace'], '.'],
-      en: ['Ana is going to refit the kitchen in her apartment. To begin with, someone has to ', ['aA', 'strip out the old kitchen'], ', which takes ', ['dA', '2 days'], '. ',
+      en: ['Ana is going to remodel the kitchen in her apartment. To begin with, someone has to ', ['aA', 'strip out the old kitchen'], ', which takes ', ['dA', '2 days'], '. ',
         ['p1', 'Once the kitchen is empty'], ', the electrician can ', ['aB', 'rewire the kitchen'], ' (', ['dB', '3 days'], ') and the plumber can ',
         ['aC', 'replace the pipes'], ' (', ['dC', '2 days'], '); ', ['n1', 'both can work at the same time'], '. ',
         ['n2', 'The electrician and the painter share the same ladder, but they manage without any trouble'], '. ',
         ['p2', 'The walls cannot be tiled until the electrician and the plumber have finished'], ': ', ['aD', 'tiling the walls'], ' takes ', ['dD', '4 days'], '. ',
         ['p3', 'As soon as the kitchen has been stripped out'], ', the painter can ', ['aE', 'paint the ceiling'], ' in ', ['dE', '1 day'], '. ',
-        ['p4', 'The units are fitted when the walls are tiled and the ceiling is painted'], '; ', ['aF', 'fitting the units'], ' takes ', ['dF', '2 days'], '. ',
-        ['p5', 'Once the units are fitted'], ', someone can ', ['aG', 'install the appliances'], ' (', ['dG', '1 day'], '). ',
+        ['p4', 'The cabinets are installed when the walls are tiled and the ceiling is painted'], '; ', ['aF', 'installing the cabinets'], ' takes ', ['dF', '2 days'], '. ',
+        ['p5', 'Once the cabinets are installed'], ', someone can ', ['aG', 'install the appliances'], ' (', ['dG', '1 day'], '). ',
         ['r1', 'Ana insists that the appliances must not be installed before the walls are tiled'], '. Finally, someone has to ',
         ['aH', 'clean up'], ' (', ['dH', '1 day'], '): ', ['e1', 'it is the very last task'], '.'],
     },
@@ -243,14 +243,14 @@
       aF: { kind: 'activity', act: 'F' }, dF: { kind: 'duration', act: 'F', value: 2 },
       p5: { kind: 'precedence', gives: g('F > G') },
       aG: { kind: 'activity', act: 'G' }, dG: { kind: 'duration', act: 'G', value: 1 },
-      r1: { kind: 'precedence', gives: g('D > G'), why: { es: 'Ya lo implican «alicatar antes de montar los muebles» y «muebles antes de electrodomésticos».', en: 'Already implied by “tiling before fitting the units” and “units before appliances”.' } },
+      r1: { kind: 'precedence', gives: g('D > G'), why: { es: 'Ya lo implican «alicatar antes de montar los muebles» y «muebles antes de electrodomésticos».', en: 'Already implied by “tiling before installing the cabinets” and “cabinets before appliances”.' } },
       aH: { kind: 'activity', act: 'H' }, dH: { kind: 'duration', act: 'H', value: 1 },
       e1: { kind: 'end', act: 'H', gives: g('A B C D E F G > H') },
     },
     ref: { mode: 'pred', rows: rows([
       ['A', 2, '', 'Desmontar la cocina', 'Strip out the kitchen'], ['B', 3, 'A', 'Instalación eléctrica', 'Rewiring'],
       ['C', 2, 'A', 'Tuberías', 'Pipes'], ['D', 4, 'B, C', 'Alicatar', 'Tiling'], ['E', 1, 'A', 'Pintar el techo', 'Paint the ceiling'],
-      ['F', 2, 'D, E', 'Montar los muebles', 'Fit the units'], ['G', 1, 'F', 'Electrodomésticos', 'Appliances'], ['H', 1, 'G', 'Limpiar', 'Clean up']]) },
+      ['F', 2, 'D, E', 'Montar los muebles', 'Install the cabinets'], ['G', 1, 'F', 'Electrodomésticos', 'Appliances'], ['H', 1, 'G', 'Limpiar', 'Clean up']]) },
   };
 
   // ── 2. Congreso: lista con letras, frases en los dos sentidos, inicio, final y una trampa de lectura ───────
@@ -293,7 +293,7 @@
     },
     ref: { mode: 'pred', rows: rows([
       ['A', null, '', 'Fecha y sede', 'Date and venue'], ['B', null, 'C', 'Invitaciones', 'Invitations'], ['C', null, 'A', 'Web', 'Website'],
-      ['D', null, 'B', 'Inscripciones', 'Registration'], ['E', null, 'D', 'Catering', 'Catering'], ['F', null, 'B', 'Programa', 'Programme'],
+      ['D', null, 'B', 'Inscripciones', 'Registration'], ['E', null, 'D', 'Catering', 'Catering'], ['F', null, 'B', 'Programa', 'Program'],
       ['G', null, 'E, F', 'Congreso', 'Conference']]) },
   };
 

@@ -195,7 +195,8 @@ test('F5i AC8 · los bancos de las etapas 0–17 y las series salen como antes (
   // F6r: renovada; solo cambia el enunciado de la etapa 11 («Con las fórmulas del PERT», no «Con la beta-PERT»), en los dos
   // idiomas (comprobado con el banco de 6b26058 frente al nuevo).
   // F6s: renovada; en inglés, solo cambian los textos de la terminología americana (comillas “ ”, replication, error carried forward, check, Form A; comprobado con eb8a332).
-  assert.equal(h.digest('hex'), '6fbe9344c68b2858b5e2696509afd414ce3f9bc90030b1070a6e95ec3ee6e5d3');
+  // T6 (traducción): renovada; en inglés solo cambian «the other path» (route), «Backward», «Generalized», «95%» y los enunciados generados (contractors, walk through, commercial, moving company); comparada documento a documento con 1a449c9 (comprobado).
+  assert.equal(h.digest('hex'), '7e4136b35c794584005b165c4568cec3c7238dceb31d9a68a1337be159ef131c');
 });
 
 test('F5i T010 · la imagen de la red se encoge al ancho de la pregunta solo en las etapas 18–22 (decisión del autor: las de 0–17, iguales)', () => {

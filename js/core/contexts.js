@@ -26,7 +26,7 @@
       acts: [
         [1, 'pedir la licencia de obra', 'apply for the building permit', 'applying for the building permit'],
         [1, 'vaciar los muebles', 'clear out the furniture', 'clearing out the furniture'],
-        [1, 'contratar a los gremios', 'hire the tradespeople', 'hiring the tradespeople'],
+        [1, 'contratar a los gremios', 'hire the contractors', 'hiring the contractors'],
         [1, 'encargar los materiales', 'order the materials', 'ordering the materials'],
         [2, 'derribar los tabiques', 'knock down the partition walls', 'knocking down the partition walls'],
         [2, 'levantar el suelo viejo', 'take up the old floor', 'taking up the old floor'],
@@ -45,7 +45,7 @@
         [5, 'colocar las puertas', 'hang the doors', 'hanging the doors'],
         [6, 'limpiar la obra', 'clean up the site', 'cleaning up the site'],
         [6, 'devolver los muebles a su sitio', 'move the furniture back', 'moving the furniture back'],
-        [6, 'revisar la obra con la arquitecta', 'go round the work with the architect', 'going round the work with the architect'],
+        [6, 'revisar la obra con la arquitecta', 'walk through the work with the architect', 'walking through the work with the architect'],
       ],
     },
     product: {
@@ -71,7 +71,7 @@
         [4, 'certificar el producto', 'certify the product', 'certifying the product'],
         [4, 'preparar la línea de producción', 'set up the production line', 'setting up the production line'],
         [5, 'fabricar la primera serie', 'make the first batch', 'making the first batch'],
-        [5, 'grabar el anuncio', 'shoot the advert', 'shooting the advert'],
+        [5, 'grabar el anuncio', 'shoot the commercial', 'shooting the commercial'],
         [5, 'formar al equipo de ventas', 'train the sales team', 'training the sales team'],
         [6, 'distribuir el producto a las tiendas', 'ship the product to the shops', 'shipping the product to the shops'],
         [6, 'presentar el producto a la prensa', 'present the product to the press', 'presenting the product to the press'],
@@ -116,7 +116,7 @@
       resource: { es: 'el mismo técnico', en: 'the same technician' },
       acts: [
         [1, 'inventariar el equipo', 'take an inventory of the equipment', 'taking an inventory of the equipment'],
-        [1, 'contratar la empresa de mudanzas', 'hire the removal firm', 'hiring the removal firm'],
+        [1, 'contratar la empresa de mudanzas', 'hire the moving company', 'hiring the moving company'],
         [1, 'revisar el laboratorio nuevo', 'inspect the new laboratory', 'inspecting the new laboratory'],
         [1, 'avisar a los proveedores', 'notify the suppliers', 'notifying the suppliers'],
         [2, 'cerrar los experimentos en curso', 'wrap up the ongoing experiments', 'wrapping up the ongoing experiments'],

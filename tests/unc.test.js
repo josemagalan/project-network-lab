@@ -303,7 +303,7 @@ test('causesPert (aviso del portal, 2026-11-27): la varianza de la beta-PERT no 
   for (const lang of ['es', 'en']) {
     const text = I.t(lang, 'unc.proj.causesPert', U.labels(lang === 'es' ? 'es' : 'en'));
     assert.doesNotMatch(text, /más varianza que|more variance than/, lang);
-    assert.match(text, /15 %/, lang);
+    assert.match(text, lang === 'es' ? /15 %/ : /15%/, lang);
     assert.ok(!/[{}]/.test(text), text);
   }
 });

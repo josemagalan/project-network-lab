@@ -98,7 +98,7 @@
     const ps = B && B.parts(key, lang);
     if (!ps) return null;
     return h('p', { class: 'book-line muted small' }, ps.flatMap((p) => (p.href
-      ? [h('a', { id: p === ps.find((x) => x.href) ? id : null, href: p.href, hreflang: 'es', target: '_blank', rel: 'noopener' }, [p.text]), h('span', { 'aria-hidden': 'true' }, [' ↗'])]
+      ? [h('a', { id: p === ps.find((x) => x.href) ? id : null, href: p.href, hreflang: B.hreflang(lang), target: '_blank', rel: 'noopener' }, [p.text]), h('span', { 'aria-hidden': 'true' }, [' ↗'])]
       : [p.text])));
   }
 

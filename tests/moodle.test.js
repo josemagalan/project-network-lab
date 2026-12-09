@@ -740,7 +740,8 @@ test('F3d T012: las cuatro etapas van al final de STAGES_ALL y las ocho de antes
     // F6g: renovadas; cambian la etapa 4a (una fila de casillas) y los nombres de las ficticias con una actividad F.
     // F6s: renovada; en inglés, solo cambian los textos de la terminología americana (comillas “ ”, replication, error carried forward, check, Form A; comprobado con eb8a332).
     '1|es|en': 'aa3c8a497889d36c6cbad096690342c7eadc8e88bf685ea805fdf8bac972c82e',
-    '123456789|en|es': 'cc65882a501da05cc700480336b9c919f716dc76e588889dc71860afc656a271',
+    // T6 (traducción): renovada; en inglés solo cambian «the other path» (route), «Backward», «Generalized», «95%» y los enunciados generados (contractors, walk through, commercial, moving company); comparada documento a documento con 1a449c9 (comprobado).
+    '123456789|en|es': 'bf411effd74f11502a19795cbc703cb44a9a90c5a2a03b907704a84595f07767',
     '4242|es|es': '960ae73c4458de6a086858bbdd18cfb24083df9486a8103b2105967620550e03',
   };
   for (const [k, h] of Object.entries(HUELLA)) {

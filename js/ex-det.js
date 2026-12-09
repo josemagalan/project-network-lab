@@ -148,7 +148,7 @@
   }
 
   const pct = (v, lang) => { const r = Math.round(v * 10) / 10; return lang === 'es' ? String(r).replace('.', ',') : String(r); };
-  const scoreText = (g, lang) => `${pct(g.score, lang)} %`;
+  const scoreText = (g, lang) => `${pct(g.score, lang)}${lang === 'es' ? ' %' : '%'}`;
   function countText(g, n, lang) {
     const c = (s) => g.perError.filter((x) => x.status === s).length;
     return tt(lang, 'res.count', { f: c('found'), h: c('half'), a: g.falseAlarms.length, n, pct: pct(g.score, lang) });

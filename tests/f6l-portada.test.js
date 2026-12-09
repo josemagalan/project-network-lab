@@ -11,7 +11,7 @@ const S = require('../js/core/sim.js');
 const MC = require('../js/core/mc.js');
 const T = require('../js/core/tcl.js');
 const U = require('../js/unc.js');
-const { messages } = require('../js/portal-content.js');
+const { messages, BOOK_COVER } = require('../js/portal-content.js');
 
 const ROOT = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -69,16 +69,21 @@ test('F6l · portada: notación del idioma en la red y en M4, las cuatro holgura
   assert.doesNotMatch(html, /Para profesorado:/);
 });
 
-test('F6l · el libro: versión 0.8, sin «por capítulos», título en inglés y la portada real', () => {
+test('F6l · el libro: versión 0.8, sin «por capítulos», título en inglés y la portada real (la inglesa, en inglés)', () => {
   const html = read('index.html');
   assert.match(messages.es.manualEyebrow, /0\.8/); assert.match(messages.en.manualEyebrow, /0\.8/);
-  assert.match(messages.en.manualTitle, /^Proyectos a la vista/);
+  assert.match(messages.en.manualTitle, /^Projects Made Visible/);
   assert.doesNotMatch(messages.es.manualDesc, /por capítulos/); assert.doesNotMatch(messages.en.manualDesc, /chapter by chapter/);
-  assert.match(html, /<div class="manual-cover"><img src="img\/libro-portada\.svg" alt="Portada del libro Proyectos a la vista" data-i18n-alt="bookCoverAlt" width="120" height="180" loading="lazy"><\/div>/);
+  assert.match(html, /<div class="manual-cover"><img src="img\/libro-portada\.svg" data-book-cover alt="Portada del libro Proyectos a la vista" data-i18n-alt="bookCoverAlt" width="120" height="180" loading="lazy"><\/div>/);
   assert.doesNotMatch(html, /<span>PNL<\/span>/);
   const svg = read('img/libro-portada.svg');
   assert.match(svg, /viewBox="0 0 1200 1800"/);
   assert.ok(svg.length < 40000, 'la portada pesa poco');
+  // T6: la portada de la edición inglesa (figuras/portada.py con PNL_LANG=en), para la portada en inglés.
+  const en = read('img/libro-portada-en.svg');
+  assert.match(en, /viewBox="0 0 1200 1800"/);
+  assert.ok(en.includes('Projects Made Visible'), 'el título inglés');
+  assert.deepEqual(BOOK_COVER, { es: 'img/libro-portada.svg', en: 'img/libro-portada-en.svg' });
 });
 
 test('F6l · Goonies: nombre completo en alt y title, en los dos idiomas; portal.js los traduce', () => {

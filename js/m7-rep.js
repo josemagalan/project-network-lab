@@ -68,9 +68,9 @@
       conv: {
         mean: 'Mean · {v} ± {e}', pT: 'P(duration ≤ {T}) · {v} ± {e}', pTCI: 'P(duration ≤ {T}) · {v} ({lo} to {hi})', q: 'Percentile {p} · {v}', crit: 'Criticality of', critOf: 'Criticality of {id}', actLabel: 'Activity',
         refExact: 'exact {v}', refNormal: 'normal of M6 {v}',
-        meanNote: 'Band: 95 % interval (± 1.96·s/√n). With 100 times more replications, 10 times narrower.',
+        meanNote: 'Band: 95% interval (± 1.96·s/√n). With 100 times more replications, 10 times narrower.',
         pTNote: 'A proportion: its interval is ± 1.96·√(p(1 − p)/n). With fewer than 10 cases of either kind (near 0 or 1), the Wilson interval, which does not shrink to ± 0.', qNote: 'The percentile has no interval: watch it settle.',
-        critNote: 'Criticality is a proportion too, with its 95 % interval.',
+        critNote: 'Criticality is a proportion too, with its 95% interval.',
         axis: 'Horizontal axis: replications, on a log scale', label: '{what} against the replications: {list}.', tableLabel: 'Convergence in figures',
       },
     },

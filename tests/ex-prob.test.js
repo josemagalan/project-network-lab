@@ -196,7 +196,7 @@ test('T010 · enunciado, nivel, etiquetas y la semilla usada (H9), en los dos id
   const ex = PG.tcl(2026, 'medium', { route: true }).ex;
   const join = (parts) => parts.map((x) => (typeof x === 'string' ? x : x.b)).join('');
   assert.equal(join(XP.statement(ex, 'es')), 'Duraciones en semanas: optimista (a), más probable (m) y pesimista (b). Plazo: 27 semanas. Probabilidad pedida: 80 %. La otra ruta: A–C–D–E.');
-  assert.equal(join(XP.statement(ex, 'en')), 'Durations in weeks: optimistic (a), most likely (m) and pessimistic (b). Deadline: 27 weeks. Probability asked: 80%. The other route: A–C–D–E.');
+  assert.equal(join(XP.statement(ex, 'en')), 'Durations in weeks: optimistic (a), most likely (m) and pessimistic (b). Deadline: 27 weeks. Probability asked: 80%. The other path: A–C–D–E.');
   assert.deepEqual(XP.statement(ex, 'es').filter((x) => typeof x !== 'string').map((x) => x.b), ['27 semanas', '80 %', 'A–C–D–E'], 'en negrita, los datos');
   assert.equal(join(XP.statement(PG.tcl(77, 'easy', {}).ex, 'es')).includes('otra ruta'), false);
   assert.equal(XP.levelText(GEN.LEVELS.medium, 'medium', 'es'), '9–10 actividades · 1–2 caminos críticos · un 20 % de duraciones fijas (a = m = b)');
@@ -281,7 +281,7 @@ test('T021 I-F3 · explicaciones: σ² del proyecto, la otra ruta (μ, z y P), e
   assert.equal(E(Object.assign({}, a4, { 'r.mu': '30' }), 'r.mu'), 'Has escrito 30. Con tus datos esperaba 24,34: μ de la otra ruta = 9,5 + 1,17 + 3 + 10,67 = 24,34.');
   assert.equal(E(Object.assign({}, a4, { 'r.z': '3' }), 'r.z'), 'Has escrito 3. Con tus datos esperaba 1,17: z de la otra ruta = (27 − 24,34) / √5,16 = 1,17.');
   assert.equal(E(Object.assign({}, a4, { 'r.p': '0,1' }), 'r.p'), 'Has escrito 0,1. Con tus datos esperaba 0,879: P de la otra ruta = Φ(1,17) = 0,879.');
-  assert.equal(E(Object.assign({}, a4, { 'r.p': '0,1' }), 'r.p', 'en'), 'You wrote 0.1. With your data I expected 0.879: P of the other route = Φ(1.17) = 0.879.');
+  assert.equal(E(Object.assign({}, a4, { 'r.p': '0,1' }), 'r.p', 'en'), 'You wrote 0.1. With your data I expected 0.879: P of the other path = Φ(1.17) = 0.879.');
   // El plazo, con la z que escribió (0,85, no la de la tabla, 0,84).
   assert.equal(E(Object.assign({}, a4, { zp: '0,85', Tp: '30' }), 'Tp'), 'Has escrito 30. Con tus datos esperaba 27,4: plazo para el 80 % = 26 + 0,85 · √2,72 = 27,4.');
   // Vacías o sin número: los datos de la solución.

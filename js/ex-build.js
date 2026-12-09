@@ -261,7 +261,7 @@
     const text = e <= 0 ? t('min', { min }) : pct >= 80 ? t('extra', { k: res.dummies, e, min, pct }) : t('extraFloor', { k: res.dummies, e, min });
     return res.min.exact ? text : `${text} ${t('notExact', { min })}`;
   }
-  const scoreText = (r, lang) => `${lang === 'es' ? String(pctOf(RC.score(r))).replace('.', ',') : pctOf(RC.score(r))} %`;
+  const scoreText = (r, lang) => (lang === 'es' ? `${String(pctOf(RC.score(r))).replace('.', ',')} %` : `${pctOf(RC.score(r))}%`);
 
   // ---------- Vista ----------
 
@@ -481,7 +481,7 @@
       confirmOpen = false;
       focusAfter = 'xbGradeHead';
       hooks.dispatch({ type: 'exDeliver' });
-      if (lastPert && lastPert.score !== null) hooks.announce(`${tt('xb.grade.label')}: ${fmtPct(lastPert.score, lang())} %`);
+      if (lastPert && lastPert.score !== null) hooks.announce(`${tt('xb.grade.label')}: ${fmtPct(lastPert.score, lang())}${lang() === 'es' ? ' %' : '%'}`);
     }
 
     function drawPert(container, m) {
@@ -506,7 +506,7 @@
       if (delivered) {
         top.push(h('section', { class: 'card xb-grade', id: 'xbGrade', 'aria-labelledby': 'xbGradeHead' }, [
           h('h2', { id: 'xbGradeHead', tabindex: '-1', class: 'xb-grade-head' }, [h('span', { class: 'muted small' }, [tt('xb.grade.label')]), ' ',
-            h('strong', { id: 'xbScore' }, [pending ? tt('cmp.pending') : `${fmtPct(score, lang())} %`]), ' ', h('span', { class: 'muted small' }, [tt('xb.grade.of')])]),
+            h('strong', { id: 'xbScore' }, [pending ? tt('cmp.pending') : `${fmtPct(score, lang())}${lang() === 'es' ? ' %' : '%'}`]), ' ', h('span', { class: 'muted small' }, [tt('xb.grade.of')])]),
           h('p', { id: 'xbGradeText' }, [pending ? tt('cmp.pending') : pertGradeText(res, RC.pertHits(shown.net, p), lang())]),
           h('p', { class: 'muted small' }, [tt('xb.exam.delivered')])]));
         top.push(h('details', { class: 'xb-alt' }, [h('summary', {}, [tt('xb.table')]), givenCard(p)]));

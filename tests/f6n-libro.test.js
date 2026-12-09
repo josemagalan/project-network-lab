@@ -8,7 +8,7 @@ const path = require('node:path');
 const B = require('../js/core/booklinks.js');
 const LR = require('../js/learn.js');
 const LX = require('../js/learn-ex.js');
-const { messages } = require('../js/portal-content.js');
+const { messages, bookHref } = require('../js/portal-content.js');
 
 const ROOT = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -36,21 +36,26 @@ test('F6n · cada tema de la ruta y del taller, cada método del comparador y ca
   for (const k of ['m5', 'm6', 'm7', 'gpr', 'ct', 'rs', 'exam', 'moodle']) assert.ok(B.has(k), k);
 });
 
-test('F6n · los textos de la línea, en español y en inglés (aprobados el 7-12-2026)', () => {
+test('F6n · los textos de la línea, en español y en inglés (aprobados el 7-12-2026; la edición inglesa, T6)', () => {
   assert.equal(text(B.parts('forward', 'es')), 'En el libro: «La pasada hacia delante», en el capítulo 5');
-  assert.equal(text(B.parts('forward', 'en')), 'In the book (in Spanish): “La pasada hacia delante”, chapter 5');
+  assert.equal(text(B.parts('forward', 'en')), 'In the book: “The forward pass”, Chapter 5');
   assert.equal(text(B.parts('ct', 'es')), 'En el libro: capítulo 12, «Coste–tiempo»');
-  assert.equal(text(B.parts('m7', 'en')), 'In the book (in Spanish): chapter 9, “Montecarlo e índices”');
+  assert.equal(text(B.parts('m7', 'en')), 'In the book: Chapter 9, “Monte Carlo and indices”');
   assert.equal(text(B.parts('ex-roy', 'es')), 'En el libro: la teoría, en el capítulo 3, y cómo corrige, en el 17');
   assert.equal(text(B.parts('ex-calc', 'es')), 'En el libro: la teoría, en los capítulos 5 y 6, y cómo corrige, en el 17');
-  assert.equal(text(B.parts('ex-calc', 'en')), 'In the book (in Spanish): the theory in chapters 5 and 6, and how it marks in chapter 17');
+  assert.equal(text(B.parts('ex-calc', 'en')), 'In the book: the theory in Chapters 5 and 6, and how it marks in Chapter 17');
   // Detective siembra errores en las redes y en los cálculos: caps. 3 a 6, con comas y «y» antes del último.
   assert.equal(text(B.parts('ex-det', 'es')), 'En el libro: la teoría, en los capítulos 3, 4, 5 y 6, y cómo corrige, en el 17');
-  assert.equal(text(B.parts('ex-det', 'en')), 'In the book (in Spanish): the theory in chapters 3, 4, 5 and 6, and how it marks in chapter 17');
+  assert.equal(text(B.parts('ex-det', 'en')), 'In the book: the theory in Chapters 3, 4, 5, and 6, and how it marks in Chapter 17');
   assert.deepEqual(B.parts('ex-calc', 'es').filter((p) => p.href).map((p) => p.href),
     [`${B.BASE}05-tiempos.html`, `${B.BASE}06-holguras.html`, `${B.BASE}17-ejercicios.html#sec-ejercicios-corregir`]);
   assert.equal(text(B.parts('exam', 'es')), 'Cómo preparar y corregir un examen, en el capítulo 18 del libro');
-  assert.equal(text(B.parts('moodle', 'en')), 'How to generate and import a bank, in chapter 19 of the book (in Spanish)');
+  assert.equal(text(B.parts('moodle', 'en')), 'How to generate and import a bank, in Chapter 19 of the book');
+  // La edición inglesa, en /en/, con los mismos archivos y anclas, y hreflang en.
+  assert.deepEqual(B.parts('ex-calc', 'en').filter((p) => p.href).map((p) => p.href),
+    [`${B.BASE}en/05-tiempos.html`, `${B.BASE}en/06-holguras.html`, `${B.BASE}en/17-ejercicios.html#sec-ejercicios-corregir`]);
+  assert.equal(B.hreflang('en'), 'en');
+  assert.equal(B.hreflang('es'), 'es');
 });
 
 test('F6n · portada y profesorado: un enlace por tarjeta, a su capítulo, con el texto en los dos idiomas', () => {
@@ -62,12 +67,14 @@ test('F6n · portada y profesorado: un enlace por tarjeta, a su capítulo, con e
     assert.equal(href, B.chUrl(ch), n);
     assert.equal(key, `bookCh${n}`);
     assert.equal(es, messages.es[key], key);
-    assert.ok(messages.en[key].startsWith('In the book (in Spanish): ch'), key);
+    assert.ok(messages.en[key].startsWith('In the book: ch'), key);
+    assert.equal(bookHref(href, 'en'), href.replace(B.BASE, `${B.BASE}en/`), n);
+    assert.equal(bookHref(bookHref(href, 'en'), 'es'), href, n);
   }
   assert.deepEqual(links.map((l) => l[2]), ['2', '3', '4', '5', '6', '7', '8', '9', '11', '12', '13', '16', '17', '19', '18', '15to20']);
   const prof = read('profesorado.html');
   assert.ok(prof.includes(`href="${B.chUrl(15)}" hreflang="es" target="_blank" rel="noopener" data-book="15"><span data-i18n="tBook">${messages.es.tBook}</span>`));
-  assert.ok(messages.en.tBook.includes('(in Spanish)'));
+  assert.ok(!/in Spanish/.test(messages.en.tBook));
 });
 
 test('F6n · el mapa se carga en el laboratorio, el examen y Moodle, y ningún enlace a una página del libro se escribe a mano', () => {
@@ -78,20 +85,22 @@ test('F6n · el mapa se carga en el laboratorio, el examen y Moodle, y ningún e
   }
 });
 
-test('R4f · ediciones por idioma: sin edición inglesa todo enlaza al libro español; con ella, a /en/ con sus títulos', () => {
-  assert.equal(B.EDITIONS.en, null);
-  assert.equal(B.edition('en'), B.EDITIONS.es);
-  assert.equal(B.url('forward', 'en'), B.url('forward', 'es'));
-  B.EDITIONS.en = { base: `${B.BASE}en/`, ch: { 5: 'Computing the times', 12: 'Time–cost' }, s: { delante: 'The forward pass' } };
+test('R4f · ediciones por idioma: con la inglesa, a /en/ con sus títulos; sin ella, al libro español con «(in Spanish)»', () => {
+  assert.equal(B.edition('en'), B.EDITIONS.en);
+  assert.equal(B.url('forward', 'en'), `${B.BASE}en/05-tiempos.html#sec-tiempos-delante`);
+  assert.equal(B.url('forward', 'es'), `${B.BASE}05-tiempos.html#sec-tiempos-delante`);
+  assert.equal(text(B.parts('ct', 'en')), 'In the book: Chapter 12, “Time–cost trade-off”');
+  assert.equal(text(B.parts('exam', 'en')), 'How to prepare and mark an exam, in Chapter 18 of the book');
+  assert.equal(text(B.parts('forward', 'es')), 'En el libro: «La pasada hacia delante», en el capítulo 5');
+  // Todos los capítulos y secciones del mapa tienen título inglés (el libro comprueba que son los suyos).
+  for (const n of Object.keys(B.CH)) assert.ok(B.EDITIONS.en.ch[n], `capítulo ${n}`);
+  for (const k of Object.keys(B.S)) assert.ok(B.EDITIONS.en.s[k], `sección ${k}`);
+  const en = B.EDITIONS.en;
+  B.EDITIONS.en = null;
   try {
-    assert.equal(B.url('forward', 'en'), `${B.BASE}en/05-tiempos.html#sec-tiempos-delante`);
-    assert.equal(B.url('forward', 'es'), `${B.BASE}05-tiempos.html#sec-tiempos-delante`);
-    assert.equal(text(B.parts('forward', 'en')), 'In the book: “The forward pass”, chapter 5');
-    assert.equal(text(B.parts('ct', 'en')), 'In the book: chapter 12, “Time–cost”');
-    assert.equal(text(B.parts('m7', 'en')), 'In the book: chapter 9, “Montecarlo e índices”');   // sin título inglés, el español
-    assert.equal(text(B.parts('exam', 'en')), 'How to prepare and mark an exam, in chapter 18 of the book');
-    assert.deepEqual(B.parts('ex-calc', 'en').filter((p) => p.href).map((p) => p.href),
-      [`${B.BASE}en/05-tiempos.html`, `${B.BASE}en/06-holguras.html`, `${B.BASE}en/17-ejercicios.html#sec-ejercicios-corregir`]);
-    assert.equal(text(B.parts('forward', 'es')), 'En el libro: «La pasada hacia delante», en el capítulo 5');
-  } finally { B.EDITIONS.en = null; }
+    assert.equal(B.edition('en'), B.EDITIONS.es);
+    assert.equal(B.url('forward', 'en'), B.url('forward', 'es'));
+    assert.equal(text(B.parts('m7', 'en')), 'In the book (in Spanish): Chapter 9, “Montecarlo e índices”');
+    assert.equal(B.hreflang('en'), 'es');
+  } finally { B.EDITIONS.en = en; }
 });

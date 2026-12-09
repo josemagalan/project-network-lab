@@ -49,7 +49,8 @@ test('F6a A9 · con semilla y extras en el enlace, el enunciado (sin hojas para 
   // antes, sale la de antes (comprobado).
   // F6s: renovada; en inglés, solo cambian los textos de la terminología americana (comillas “ ”, replication, error carried forward, check, Form A; comprobado con eb8a332).
   // R4a: renovada; solo cambian los títulos de los ejemplos, sin «(Ejercicio N)» ni «(Exercise N)» (comprobado palabra a palabra con c1bde11).
-  assert.equal(H.digest('hex'), '38ef83d9793b4b1fbe3fc4835d0bb00a38def6080bc5c2336a1d0186ef72db90');
+  // T6 (traducción): renovada; en inglés solo cambian «the other path» (route), «Backward», «Generalized», «95%» y los enunciados generados (contractors, walk through, commercial, moving company); comparada documento a documento con 1a449c9 (comprobado).
+  assert.equal(H.digest('hex'), '9f0419cd92a35978da3265f93b84f69f8126d64ed8a6a8a7988d627c62bb944a');
 });
 
 // ---------- A1 y A3: la semilla en el enlace y el pie ----------

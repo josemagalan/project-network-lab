@@ -113,7 +113,7 @@
     float: {
       es: ['Las holguras miden cuánto margen tiene una actividad. Aquí se usan las cuatro de Klastorin (2004): total, libre, de seguridad e independiente.',
         'La total mira solo al proyecto; la libre, a las sucesoras; la de seguridad, a las predecesoras; y la independiente, a las dos a la vez. Por eso la independiente puede salir negativa en la fórmula: se acota a 0.'],
-      en: ['Floats measure how much slack an activity has. Here we use Klastorin’s four (2004): total, free, safety and independent (Klastorin calls them slacks).',
+      en: ['Floats measure how much leeway an activity has. Here we use Klastorin’s four (2004): total, free, safety and independent (Klastorin calls them slacks).',
         'Total float looks only at the project; free float, at the successors; safety float, at the predecessors; and independent float, at both at once. That is why the independent float formula can turn negative: it is bounded at 0.'],
     },
     critical: {
@@ -396,7 +396,7 @@
       open: null,
     },
     cgl: {
-      title: { es: 'Corneil, Gotlieb y Lee (1973)', en: 'Corneil, Gotlieb & Lee (1973)' },
+      title: { es: 'Corneil, Gotlieb y Lee (1973)', en: 'Corneil, Gotlieb, and Lee (1973)' },
       what: {
         es: ['Primero reparten los sucesos para que haya los menos posibles: dos actividades comparten el inicio si tienen las mismas precedentes, el final si tienen las mismas posteriores, y el final de una es el inicio de otra cuando todo lo que sigue a sus precedentes coincide con lo que sigue a la primera. Después ponen las ficticias que faltan y quitan las sobrantes resolviendo un problema de recubrimiento.'],
         en: ['First they assign events so that there are as few as possible: two activities share their start if they have the same predecessors, their end if they have the same successors, and the end of one is the start of another when everything that follows its predecessors is exactly what follows the first. Then they add the missing dummies and remove the redundant ones by solving a covering problem.'],

@@ -242,7 +242,7 @@
   const en3 = {
     stage: {
       tclMoments: '11 · Means and variances', tclPath: '12 · Critical path of the means', tclProb: '13 · Probability of a deadline',
-      tclRoute: '14 · The other route', mcRead: '15 · Read a simulation', mcDisc: '16 · Discrete by hand', mcRep: '17 · Replications by hand',
+      tclRoute: '14 · The other path', mcRead: '15 · Read a simulation', mcDisc: '16 · Discrete by hand', mcRep: '17 · Replications by hand',
     },
     stem: {
       tclMoments: 'Each activity has three estimates of its duration, in weeks: optimistic (a), most likely (m) and pessimistic (b). With the PERT formulas, tₑ = (a + 4m + b) / 6 and σ² = ((b − a) / 6)². Work out the mean and the variance of each activity, to two decimals.',
@@ -257,8 +257,8 @@
     ask: {
       path: 'Critical path of the means:', mu: 'Project mean, μ:', var: 'Project variance, σ²:',
       z: 'z for the deadline of {T} weeks:', p: 'P(T ≤ {T}):', zp: 'z for a probability of {pct}%:', Tp: 'Deadline with that probability (weeks):',
-      rMu: 'Mean of the route {route}:', rVar: 'Variance of the route:', rZ: 'z of the route for the deadline of {T} weeks:',
-      rP: 'Probability that the route finishes in {T} weeks or less:', both: 'Probability that both finish in {T} weeks or less:',
+      rMu: 'Mean of the path {route}:', rVar: 'Variance of the path:', rZ: 'z of the path for the deadline of {T} weeks:',
+      rP: 'Probability that the path finishes in {T} weeks or less:', both: 'Probability that both finish in {T} weeks or less:',
       pct: '{p}th percentile of the project duration (weeks):', crit: 'Criticality index of {a}:', mean: 'Mean project duration, E[T]:',
     },
     mcq: {
@@ -282,7 +282,7 @@
       tclProbQ: 'For {pct}%, z = {zp} (interpolated, {zpe}) and the deadline is μ + zσ = {Tp} weeks.',
       tcl95: 'With 95%, z = 1.64, 1.645 or 1.65 are accepted (printed tables differ), each with its deadline.',
       tclRoute: 'Route {route}: μ = {mu}, σ² = {var} and σ = {sd}; z = ({T} − {mu}) / {sd} = {z}; the table gives {p} (the exact one, {pe}).',
-      tclBoth: 'The two routes are independent: P = {pc} × {pr} = {both}. With the critical path alone one would say {pc}: the other route lowers the probability of meeting the deadline.',
+      tclBoth: 'The two paths are independent: P = {pc} × {pr} = {both}. With the critical path alone one would say {pc}: the other path lowers the probability of meeting the deadline.',
       mcRead: '{p}th percentile: {v} weeks (± one histogram class, {w}, is accepted). P(T ≤ {T}) = {pT} and the criticality of {a} is {c} (±0.05 is accepted).',
       mcq: {
         mostCrit: 'The most critical is {r}: its criticality bar is the longest ({c}); the next one is {n2} ({c2}).',

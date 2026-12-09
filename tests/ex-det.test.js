@@ -117,7 +117,7 @@ test('T011 · nombres de los elementos y nota en palabras', () => {
   const g = { perError: [{ status: 'found' }, { status: 'half' }, { status: 'missed' }], falseAlarms: [{}], score: 100 * (1 + 0.5 - 0.5) / 3 };
   assert.equal(XD.scoreText(g, 'es'), '33,3 %');
   assert.equal(XD.countText(g, 3, 'es'), '(1 + ½ × 1 − ½ × 1) / 3 = 33,3 % (sin bajar de 0).');
-  assert.equal(XD.scoreText({ score: 50 }, 'en'), '50 %');
+  assert.equal(XD.scoreText({ score: 50 }, 'en'), '50%');
 });
 
 test('T011 · la tabla del detective es la de core/detective.forSeed (H2), con la semilla usada', () => {

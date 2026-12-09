@@ -36,7 +36,7 @@
         ['T and critical activities of a replication', 'exact', '—'],
         ['Estimates k/n', '±0.001', 'yes, with your T and your marks'],
       ]],
-      'Probabilities can be written as fractions (2/27). An activity with zero slack in a combination or a replication is critical in it, ties included, as in M7.',
+      'Probabilities can be written as fractions (2/27). An activity with zero total float in a combination or a replication is critical in it, ties included, as in M7.',
       ['links', [['M7 · Monte Carlo', { v: 'unc', um: 'm7' }]]],
     ] },
   };
