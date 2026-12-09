@@ -30,12 +30,12 @@ The guided tour follows one project, Mecánicas del Sureste, from the table to t
 - **M3 · Times.** Forward and backward passes, one activity at a time.
 - **M4 · Floats and critical paths.** Total, free, independent and safety float, every critical path and the Gantt chart.
 - **M5 · Three-point estimates.** The PERT mean and variance, the beta-PERT and triangular curves, and why no beta matches both formulas.
-- **M6 · The CLT and its pitfalls.** The exam calculation step by step, then the normal against a seeded simulation: merge bias, few activities, skewed and correlated durations.
+- **M6 · The CLT and its pitfalls.** The PERT calculation step by step, then the normal against a seeded simulation: merge bias, few activities, skewed and correlated durations.
 - **M7 · Monte Carlo and indices.** Seven distributions per activity, up to 100,000 seeded replications, percentiles and P(duration ≤ deadline) with their interval, criticality, cruciality and significance, replication by replication, and convergence. “Python code” downloads [`python/pnl_montecarlo.py`](python/pnl_montecarlo.py), a twin that gives the same numbers as the web for the same seed.
 
 ## Extensions
 
-- **Generalized precedences:** finish-to-start, start-to-start, finish-to-finish and start-to-finish relations with lags and leads. They are shown in the activity-on-node network and in the equivalent activity-on-arrow network with split activities, with the Gantt chart and the six classes of critical activity of Valls and Lino (2001).
+- **Generalized precedences:** finish-to-start, start-to-start, finish-to-finish and start-to-finish relations with lags and leads. They are shown in the activity-on-node network and in its activity-on-arrow network with split activities, with the Gantt chart and the six classes of critical activity of Valls and Lino (2001).
 - **Time–cost:** project crashing step by step, the textbook rule against the exact optimum, indirect costs, penalties and bonuses, and Nicholas’s shortcut.
 - **Resources:** resource smoothing (by hand, Burgess and the exact minimum peak) and resource-constrained scheduling (serial and parallel schemes, seven priority rules, Baker’s bound and the optimum). It also covers the critical chain with its project and feeding buffers.
 

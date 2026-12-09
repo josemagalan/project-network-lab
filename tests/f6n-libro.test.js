@@ -44,6 +44,9 @@ test('F6n · los textos de la línea, en español y en inglés (aprobados el 7-1
   assert.equal(text(B.parts('ex-roy', 'es')), 'En el libro: la teoría, en el capítulo 3, y cómo corrige, en el 17');
   assert.equal(text(B.parts('ex-calc', 'es')), 'En el libro: la teoría, en los capítulos 5 y 6, y cómo corrige, en el 17');
   assert.equal(text(B.parts('ex-calc', 'en')), 'In the book (in Spanish): the theory in chapters 5 and 6, and how it marks in chapter 17');
+  // Detective siembra errores en las redes y en los cálculos: caps. 3 a 6, con comas y «y» antes del último.
+  assert.equal(text(B.parts('ex-det', 'es')), 'En el libro: la teoría, en los capítulos 3, 4, 5 y 6, y cómo corrige, en el 17');
+  assert.equal(text(B.parts('ex-det', 'en')), 'In the book (in Spanish): the theory in chapters 3, 4, 5 and 6, and how it marks in chapter 17');
   assert.deepEqual(B.parts('ex-calc', 'es').filter((p) => p.href).map((p) => p.href),
     [`${B.BASE}05-tiempos.html`, `${B.BASE}06-holguras.html`, `${B.BASE}17-ejercicios.html#sec-ejercicios-corregir`]);
   assert.equal(text(B.parts('exam', 'es')), 'Cómo preparar y corregir un examen, en el capítulo 18 del libro');

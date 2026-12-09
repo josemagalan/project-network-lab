@@ -221,7 +221,7 @@
       t1Title: 'Present the guided tour in class', t1Desc: '“Present” enlarges the network to the whole screen and puts the step’s explanation below it, in large type. The arrow keys move on; Esc exits.', t1Open: 'Open the guided tour',
       t2Title: 'Ask before you show', t2Desc: 'With prediction mode, the class gives each step’s result before seeing it. “What if…?” changes a duration and shows what changes.', t2Open: 'Open with prediction',
       t3Title: 'Your own statement, with two links', t3Desc: 'In “From statement to table”, “Prepare a statement” gives a link for students, with an empty table, and another with the solution, to project it.', t3Open: 'Prepare a statement',
-      t4Title: 'A paper exam', t4Desc: 'Statement, solution and marking guide with errors carried forward, with several forms, on A4 or letter. Each exam comes from a new seed.', t4Open: 'Prepare an exam',
+      t4Title: 'A paper exam', t4Desc: 'Statement, solution and marking guide with errors carried forward, with several forms, on A4 or Letter. Each exam comes from a new seed.', t4Open: 'Prepare an exam',
       t5Title: 'Question banks for Moodle', t5Desc: 'Step-by-step questions in Moodle XML, at three levels, with feedback linked to the step-by-step solution.', t5Open: 'Generate a bank',
       t6Title: 'New exercises, for practice or as a test', t6Desc: 'Generated projects at three levels. In Exam mode there are no hints or solution until submitting; marking allows for errors carried forward.', t6Open: 'Generate an exercise',
       t7Title: 'The networks, in your notes', t7Desc: '“Export”, next to each network, gives the drawing in TikZ, SVG or PNG, with the same box and the same notation.', t7Open: 'See a network to export',

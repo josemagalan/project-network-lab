@@ -73,7 +73,7 @@
     // Módulos con su propio «Aprende más»: el capítulo.
     m5: 7, m6: 8, m7: 9, gpr: 11, ct: 12, rs: 13,
     // Ejercicios: la teoría de cada tipo y cómo corrige.
-    'ex-calc': { theory: [5, 6] }, 'ex-roy': { theory: [3] }, 'ex-pert': { theory: [4] }, 'ex-det': { theory: [2] },
+    'ex-calc': { theory: [5, 6] }, 'ex-roy': { theory: [3] }, 'ex-pert': { theory: [4] }, 'ex-det': { theory: [3, 4, 5, 6] },
     'ex-tcl': { theory: [8] }, 'ex-mc': { theory: [9] }, 'ex-lag': { theory: [11] },
     // Páginas del profesorado.
     exam: 18, moodle: 19,
@@ -130,7 +130,8 @@
     else {
       const th = v.theory;
       out.push({ text: th.length > 1 ? t.exTwo : t.exOne });
-      th.forEach((n, i) => { if (i) out.push({ text: t.and }); out.push({ href: chUrl(n, lang), text: String(n) }); });
+      // Con más de dos capítulos, comas y «y» antes del último («3, 4, 5 y 6»).
+      th.forEach((n, i) => { if (i) out.push({ text: i === th.length - 1 ? t.and : ', ' }); out.push({ href: chUrl(n, lang), text: String(n) }); });
       out.push({ text: t.exMark }, { href: secUrl('corregir', lang), text: '17' });
     }
     return out;
