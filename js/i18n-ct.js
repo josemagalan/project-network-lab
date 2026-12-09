@@ -40,7 +40,7 @@
       badCrash: 'La duración urgente tiene que ser un número entero, no mayor que la normal.',
       badCost: 'Los costes tienen que ser números (0 o más).',
       costOrder: 'El coste urgente no puede ser menor que el normal.',
-      noCrash: 'Sin punto urgente: {ids} no se puede acortar hasta que escriba su duración urgente y sus costes.',
+      noCrash: 'Sin punto urgente: {ids} no se puede acortar hasta que escribas su duración urgente y sus costes.',
     },
     bar: { nets: 'Redes', roy: 'ROY', pert: 'PERT', both: 'Las dos', gantt: 'Gantt' },
     cmp: {

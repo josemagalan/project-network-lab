@@ -188,10 +188,10 @@
     },
     minDummies: {
       es: ['Una red PERT es correcta si representa exactamente las precedencias de la tabla: no falta ninguna y no aparece ninguna nueva. Entre las correctas, la mínima es la que tiene menos ficticias. Las reglas de los conjuntos siempre dan una red correcta y, en la mayoría de las tablas de clase, también la mínima.',
-        'A veces la red mínima se ahorra ficticias porque aprovecha una precedencia implícita: si A precede a D y D precede a E, A ya precede a E aunque la tabla no lo diga, y una ficticia puede llevar A hasta el suceso del que sale E sin cambiar nada. Las reglas trabajan sobre la tabla sin precedencias redundantes y no lo hacen. Con tablas pequeñas al azar, las reglas quedan por encima del mínimo en el 14,5 % de los casos.',
+        'A veces la red mínima se ahorra ficticias porque aprovecha una precedencia implícita: si A precede a D y D precede a E, A ya precede a E aunque la tabla no lo diga, y una ficticia puede llevar A hasta el suceso del que sale E sin cambiar nada. Las reglas trabajan sobre la tabla sin precedencias redundantes y no lo hacen. Con tablas pequeñas al azar, las reglas quedan por encima del mínimo en el 11,4 % de los casos.',
         'Encontrar el mínimo es un problema NP-completo (Krishnamoorthy y Deo, 1979). La herramienta lo busca entre dos cotas: la superior son las ficticias de las reglas y la inferior sale de contar los sucesos que no se pueden fundir. Si coinciden, el mínimo queda demostrado sin buscar. La búsqueda tiene un presupuesto fijo de trabajo, no de tiempo: si se agota, el contador da un intervalo, «entre L y V», con la cota inferior y la mejor red encontrada, y el mismo enlace da el mismo intervalo en cualquier ordenador.'],
       en: ['An AOA network is correct if it represents exactly the precedences in the table: none is missing and no new one appears. Among the correct ones, the minimum network is the one with the fewest dummies. The set rules always give a correct network and, for most classroom tables, the minimum one too.',
-        'Sometimes the minimum network saves dummies by using an implicit precedence: if A precedes D and D precedes E, A already precedes E even if the table does not say so, and a dummy can take A to the event E leaves from without changing anything. The rules work on the table without redundant precedences and do not do this. With small random tables, the rules end up above the minimum in at least 6% of cases.',
+        'Sometimes the minimum network saves dummies by using an implicit precedence: if A precedes D and D precedes E, A already precedes E even if the table does not say so, and a dummy can take A to the event E leaves from without changing anything. The rules work on the table without redundant precedences and do not do this. With small random tables, the rules end up above the minimum in 11.4% of cases.',
         'Finding the minimum is an NP-complete problem (Krishnamoorthy and Deo, 1979). The tool searches between two bounds: the upper one is the number of dummies of the rules, and the lower one comes from counting the events that cannot be merged. If they match, the minimum is proven without searching. The search has a fixed work budget, not a time limit: if it runs out, the counter gives an interval, “between L and V”, with the lower bound and the best network found, and the same link gives the same interval on any computer.'],
     },
     pertFloats: {
@@ -235,8 +235,8 @@
   };
 
   const history = {
-    es: 'CPM nació en 1957–1958 en DuPont y Remington Rand (Kelley y Walker); PERT, en 1958, en la oficina de proyectos especiales de la Marina de EE. UU. para el programa del misil Polaris. Los dos usaban redes con las actividades en las flechas. Por las mismas fechas, en 1958, Bernard Roy desarrolló en la SEMA (París) el método de los potenciales Metra (MPM), con las actividades en los nodos: es la representación que hoy usan casi todos los programas de gestión de proyectos.',
-    en: 'CPM was born in 1957–1958 at DuPont and Remington Rand (Kelley and Walker); PERT, in 1958, at the US Navy Special Projects Office for the Polaris missile program. Both used networks with the activities on the arrows. Around the same time, in 1958, Bernard Roy developed the Metra potential method (MPM) at SEMA in Paris, with the activities on the nodes: the representation almost all project management software uses today.',
+    es: 'CPM nació entre 1956 y 1959 en DuPont y Remington Rand (Kelley y Walker); PERT, en 1958, en la oficina de proyectos especiales de la Marina de EE. UU. para el programa del misil Polaris. Los dos usaban redes con las actividades en las flechas. Por las mismas fechas, en 1958, Bernard Roy desarrolló en la SEMA (París) el método de los potenciales Metra (MPM), con las actividades en los nodos: es la representación que hoy usan casi todos los programas de gestión de proyectos.',
+    en: 'CPM was born between 1956 and 1959 at DuPont and Remington Rand (Kelley and Walker); PERT, in 1958, at the US Navy Special Projects Office for the Polaris missile program. Both used networks with the activities on the arrows. Around the same time, in 1958, Bernard Roy developed the Metra potential method (MPM) at SEMA in Paris, with the activities on the nodes: the representation almost all project management software uses today.',
   };
 
   // R4c: APA 7 en los dos idiomas; cambian solo los conectores.
@@ -273,8 +273,8 @@
         en: ['This is how the network is drawn in many school and first-year university courses (for example, Edexcel or the New South Wales Higher School Certificate): activities are drawn one at a time, in an order in which each one comes after its predecessors. There are two reasons for a dummy: an activity depends on only some of the activities arriving at an event (a dependency dummy), or two activities would go from the same event to the same event (a uniqueness dummy).'],
       },
       guarantee: {
-        es: 'Una red correcta. No garantiza la mínima, pero en tablas pequeñas al azar llega al mínimo en el 93,5 % de los casos, más a menudo que las reglas de los conjuntos.',
-        en: 'A correct network. It does not guarantee the minimum one, but on small random tables it reaches the minimum in 93.5% of cases, more often than the set rules.',
+        es: 'Una red correcta. No garantiza la mínima, pero en tablas pequeñas al azar llega al mínimo en el 94,2 % de los casos, más a menudo que las reglas de los conjuntos.',
+        en: 'A correct network. It does not guarantee the minimum one, but on small random tables it reaches the minimum in 94.2% of cases, more often than the set rules.',
       },
       reading: {
         es: 'Las fuentes de aula solo enuncian las dos causas de ficticia; no dan un algoritmo. El laboratorio lo formaliza así: las actividades van en orden topológico (alfabético en caso de empate). Una actividad sin precedentes sale del suceso inicial; con una sola, del final de esa precedente; con varias, del suceso al que llegan exactamente sus precedentes, si ya existe, o de uno nuevo. La flecha de cada precedente termina directamente en ese suceso nuevo si su final sigue libre y todas sus posteriores dependen también de las demás precedentes; si no, se une con una ficticia de dependencia. Al final, las actividades sin posteriores van al suceso final y las paralelas llevan una ficticia de unicidad.',
@@ -299,8 +299,8 @@
         en: ['They are a formulation by José Manuel Galán for his classes at the University of Burgos, meant to be applied by hand. The ideas come from the first programs that drew the network by computer (Dimsdale, 1963; Fisher, Liebman and Nemhauser, 1968), and Mouhoub, Benhocine and Belouadah (2011) propose similar rules. Starting from the table of successors of each activity, three rules are applied in this order: equal sets (uniqueness dummy), contained sets (a dummy from the larger set to the smaller one) and shared sets (an event of its own for the common part). This is the method followed step by step in the lab’s activity-on-arrow network.'],
       },
       guarantee: {
-        es: 'Una red correcta, siempre. No siempre la mínima: en tablas pequeñas al azar llegan al mínimo en el 85,5 % de los casos, porque trabajan sin las precedencias implícitas.',
-        en: 'A correct network, always. Not always the minimum one: on small random tables they reach the minimum in 85.5% of cases, because they work without implicit precedences.',
+        es: 'Una red correcta, siempre. No siempre la mínima: en tablas pequeñas al azar llegan al mínimo en el 88,6 % de los casos, porque trabajan sin las precedencias implícitas.',
+        en: 'A correct network, always. Not always the minimum one: on small random tables they reach the minimum in 88.6% of cases, because they work without implicit precedences.',
       },
       reading: { es: null, en: null },
       refs: {
@@ -352,8 +352,8 @@
         en: ['Kim finds the “logical” dummies using sets of successors: for each activity he looks at its predecessors and decides which can end directly at its start event and which need a dummy. He then merges the dummies into groups (many to one, one to many and many to many) so as not to repeat them. He presents it with teaching in mind.'],
       },
       guarantee: {
-        es: 'Una red correcta con la lectura que usa el laboratorio. No garantiza la mínima: en tablas pequeñas al azar llega al mínimo en el 83,9 % de los casos. En la tabla del artículo da sus 8 ficticias lógicas.',
-        en: 'A correct network with the reading the lab uses. It does not guarantee the minimum one: on small random tables it reaches the minimum in 83.9% of cases. On the paper’s table it gives its 8 logical dummies.',
+        es: 'Una red correcta con la lectura que usa el laboratorio. No garantiza la mínima: en tablas pequeñas al azar llega al mínimo en el 87,1 % de los casos. En la tabla del artículo da sus 8 ficticias lógicas.',
+        en: 'A correct network with the reading the lab uses. It does not guarantee the minimum one: on small random tables it reaches the minimum in 87.1% of cases. On the paper’s table it gives its 8 logical dummies.',
       },
       reading: {
         es: 'El laboratorio lee la condición así: una predecesora no necesita ficticia si sus sucesores están contenidos en los de cada una de las demás predecesoras. Es la lectura que reproduce el ejemplo del artículo; con «en los de alguna», la red sale incorrecta en algunas tablas. Kim deja fuera a propósito las ficticias de unicidad y admite varios sucesos iniciales y finales; aquí se funden en uno y se añaden las ficticias de unicidad, como en las demás redes.',
@@ -378,8 +378,8 @@
           'In its own model it counts more dummies than a classroom activity-on-arrow network, because it does not merge events that would be merged here. That is why the card gives two figures.'],
       },
       guarantee: {
-        es: 'Una red correcta. En su modelo, la heurística da el óptimo en los órdenes serie-paralelo, de intervalo y bidimensionales, como demuestra el artículo. Contraída, llega al mínimo clásico en el 95,8 % de las tablas pequeñas al azar.',
-        en: 'A correct network. In its own model, the heuristic is optimal for series-parallel, interval and two-dimensional orders, as the paper proves. Contracted, it reaches the classical minimum on 95.8% of small random tables.',
+        es: 'Una red correcta. En su modelo, la heurística da el óptimo en los órdenes serie-paralelo, de intervalo y bidimensionales, como demuestra el artículo. Contraída, llega al mínimo clásico en el 96,1 % de las tablas pequeñas al azar.',
+        en: 'A correct network. In its own model, the heuristic is optimal for series-parallel, interval and two-dimensional orders, as the paper proves. Contracted, it reaches the classical minimum on 96.1% of small random tables.',
       },
       reading: {
         es: 'La tarjeta muestra la red contraída: el laboratorio quita o funde, una a una y en un orden fijo, las ficticias que se pueden quitar sin cambiar las precedencias. Este paso no es del artículo. Debajo queda la cifra en su modelo. Las actividades paralelas llevan una ficticia de unicidad, como en las reglas.',

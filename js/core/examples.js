@@ -76,8 +76,8 @@
     {
       id: 'klastorin',
       title: { es: 'Ejemplo de 6 tareas (Klastorin)', en: '6-task example (Klastorin)' },
-      source: { es: 'T. Klastorin (2004), Project Management: Tools and Trade-offs, Wiley, cap. 4, figuras 4.7–4.11; en el Tema 6c de J. M. Galán',
-                en: 'T. Klastorin (2004), Project Management: Tools and Trade-offs, Wiley, ch. 4, Figs. 4.7–4.11; in Unit 6c by J. M. Galán' },
+      source: { es: 'T. Klastorin (2004), Project Management: Tools and Trade-offs, Wiley, cap. 4, figuras 4.8–4.11; en el Tema 6c de J. M. Galán',
+                en: 'T. Klastorin (2004), Project Management: Tools and Trade-offs, Wiley, ch. 4, Figs. 4.8–4.11; in Unit 6c by J. M. Galán' },
       unit: { es: 'semanas', en: 'weeks' },
       mode: 'pred',
       rows: [r('A', 14, ''), r('B', 9, ''), r('C', 20, ''), r('D', 12, 'A, B'), r('E', 6, 'C, D'), r('F', 9, 'D')],
@@ -270,8 +270,8 @@
       id: 'syslo1981',
       structureOnly: true,
       title: { es: 'Sysło (1981), figura 2.3', en: 'Sysło (1981), Figure 2.3' },
-      source: { es: 'M. M. Sysło (1981), «Optimal constructions of event-node networks», RAIRO – Operations Research 15(3): 241–260, figura 2.3; la actividad b′ del artículo es aquí B2',
-                en: 'M. M. Sysło (1981), “Optimal constructions of event-node networks”, RAIRO – Operations Research 15(3): 241–260, Figure 2.3; activity b′ in the paper is B2 here' },
+      source: { es: 'M. M. Sysło (1981), «Optimal constructions of event-node networks», RAIRO. Recherche opérationnelle 15(3): 241–260, figura 2.3; la actividad b′ del artículo es aquí B2',
+                en: 'M. M. Sysło (1981), “Optimal constructions of event-node networks”, RAIRO. Recherche opérationnelle 15(3): 241–260, Figure 2.3; activity b′ in the paper is B2 here' },
       unit: { es: '—', en: '—' },
       mode: 'succ',
       rows: [

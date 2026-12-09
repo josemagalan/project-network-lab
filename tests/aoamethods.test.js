@@ -300,3 +300,24 @@ test('revisión F2b, ronda 2: basta una actividad llamada F<n> para que las fict
   assert.equal(A.dummyPrefix(['A', 'FA', 'F']), 'f', 'F6g (G5): también con una actividad F');
   for (const m of ['rules', 'prog', 'cs', 'kim', 'spinrad', 'cgl']) assert.ok(A.build(p, { method: m }).dummies.every((d) => /^f[0-9]+$/.test(d.name)), m);
 });
+
+// Revisión final (9-12-2026): los porcentajes de «Aprende más» (learn.js) y del libro (cap. 4, «Ningún método gana siempre»)
+// salen de esta muestra: 500 tablas al azar de 2 a 12 actividades, cada actividad precede a cada una de las seis siguientes
+// con probabilidad 0,35, semilla 20261209; cuentan las 464 en las que el mínimo es exacto. Tarda un minuto largo.
+test('porcentajes de los métodos que llegan al mínimo exacto (500 tablas al azar, semilla 20261209)', () => {
+  const rand = rng(20261209);
+  let exact = 0;
+  const hit = { spinrad: 0, prog: 0, rules: 0, kim: 0 };
+  for (let k = 0; k < 500; k++) {
+    const p = fromSucc(randomSucc(rand, 2 + Math.floor(rand() * 11)));
+    const min = M.solve(p);
+    if (!min.exact) continue;
+    exact++;
+    for (const m of Object.keys(hit)) {
+      const net = m === 'rules' ? A.build(p) : A.build(p, { method: m });
+      if (net.dummies.length === min.value) hit[m]++;
+    }
+  }
+  assert.equal(exact, 464);
+  assert.deepEqual(hit, { spinrad: 446, prog: 437, rules: 411, kim: 404 });   // 96,1 · 94,2 · 88,6 · 87,1 %; por encima, 11,4 %
+});

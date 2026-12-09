@@ -334,7 +334,7 @@
   function visitsText(lang, raw) {
     const digits = String(raw == null ? '' : raw).replace(/[^\d]/g, '');
     if (!digits || !LANGS.includes(lang)) return null;
-    const n = lang === 'en' ? Number(digits).toLocaleString('en-GB') : Number(digits).toLocaleString('es-ES').replace(/\./g, ' ');   // F6r: «10 000»
+    const n = lang === 'en' ? Number(digits).toLocaleString('en-GB') : String(Number(digits)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');   // F6r: «10 000»; también «1 234», como el libro
     return messages[lang].visits.replace('{n}', n);
   }
 

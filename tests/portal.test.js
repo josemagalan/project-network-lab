@@ -276,7 +276,7 @@ test('GoatCounter cuenta solo la portada, con una sola ruta, y el laboratorio no
 
 test('el total de páginas vistas se escribe en el idioma de la portada; sin total, no hay texto', () => {
   const { visitsText } = require('../js/portal-content.js');
-  assert.equal(visitsText('es', '1,234'), 'Páginas vistas: 1234');
+  assert.equal(visitsText('es', '1,234'), 'Páginas vistas: 1 234');
   assert.equal(visitsText('es', '12,345'), 'Páginas vistas: 12 345');
   assert.equal(visitsText('en', '12,345'), 'Page views: 12,345');
   assert.equal(visitsText('en', 7), 'Page views: 7');

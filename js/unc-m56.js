@@ -94,7 +94,7 @@
     const fx = (v, k) => { const x = Number(v).toFixed(k); return lang() === 'en' ? x : x.replace('.', ','); };
     // Lo que escribe el alumno (plazo y probabilidad) se muestra con sus decimales, hasta 4 (revisión F4a, F4).
     const num4 = (v) => Number(v).toLocaleString(loc(), { maximumFractionDigits: 4, useGrouping: false });
-    const big = (n) => (lang() === 'en' ? Number(n).toLocaleString('en-GB') : Number(n).toLocaleString('es-ES').replace(/\./g, ' '));   // F6r: «10 000», como el libro
+    const big = (n) => (lang() === 'en' ? Number(n).toLocaleString('en-GB') : String(Math.round(Number(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ' '));   // F6r: «10 000», como el libro; también «1 000» (es-ES no separa las de cuatro cifras)
     const pathText = (acts) => acts.join('–');
     const unitOf = () => (SYNTHETIC.includes(state().ux) ? tu('merge.unit') : M().src.unit);
     const normalPts = (mu, v, lo, hi, n) => {

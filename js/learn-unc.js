@@ -80,7 +80,7 @@
           'With the same a, m and b, the triangular has mean (a + m + b)/3 and variance (a² + b² + m² − ab − am − bm)/18. It gives more weight to the extremes: if a, m and b are skewed, its mean moves further from m than the PERT one (for Klastorin’s A, 7.33 against 6.67).',
         ] },
         { head: 'Assumptions', paras: [
-          'Independence: the duration of one activity says nothing about another. That is why, along a path, the means and the variances add up.',
+          'Independence: the duration of one activity says nothing about another. Along a path, the means always add up; the variances do because the durations are independent.',
           'Extremes: a and b are values that are almost never exceeded. If they are estimated as percentiles, for example the 5th and the 95th, the divisor 6 has to change: in a normal, about 3.29 standard deviations lie between those two percentiles.',
           'The project: the critical path is computed with the means as if durations were fixed. Section M6 shows when that simplification misleads.',
         ] },

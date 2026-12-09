@@ -37,8 +37,8 @@
           'Williams propone mirar los dos índices. Una criticidad alta dice dónde compensa acortar la duración: si una actividad con criticidad c se acorta un poco, δ, la duración esperada del proyecto baja unas c·δ (Williams, 2002, p. 110), siempre que las duraciones sean continuas: con valores discretos, los empates cambian la cuenta. Una crucialidad alta dice dónde compensa reducir la incertidumbre. Es lo que enseña el tornado en espejo: la criticidad a un lado y la crucialidad al otro.',
         ] },
         { head: 'El índice de significación', paras: [
-          'Williams (1992) propuso también el índice de significación, que pesa cada actividad por lo que dura frente a lo que podría durar sin retrasar el proyecto: SI = E[d/(d + HT) · T/E(T)], con d la duración de la actividad en la réplica, HT su holgura total y T la duración del proyecto. El laboratorio usa la fórmula tal como la recogen Acebes y sus colegas (2021).',
-          'Una actividad crítica cuenta 1 en esa réplica; una con mucha holgura, casi 0. El factor T/E(T) da más peso a las réplicas en que el proyecto se alarga. En el ejemplo discreto de Klastorin, A, B, C y D tienen significación 0,603, 0,743, 0,817 y 0,790.',
+          'Williams (1992) propuso también el índice de significación, que pesa cada actividad por lo que dura frente a lo que podría durar sin retrasar el proyecto: SI = E[d/(d + HT) · T/E[T]], con d la duración de la actividad en la réplica, HT su holgura total y T la duración del proyecto. El laboratorio usa la fórmula tal como la recogen Acebes y sus colegas (2021).',
+          'Una actividad crítica cuenta 1 en esa réplica; una con mucha holgura, casi 0. El factor T/E[T] da más peso a las réplicas en que el proyecto se alarga. En el ejemplo discreto de Klastorin, A, B, C y D tienen significación 0,603, 0,743, 0,817 y 0,790.',
         ] },
         { head: 'Las distribuciones', paras: [
           'Todas salen de a, m y b. La beta-PERT, la beta clásica y la triangular son las de M5. La uniforme va de a a b y no usa m. La normal truncada en 0 y la lognormal tienen la media (a + 4m + b)/6 y la varianza ((b − a)/6)² de las fórmulas del PERT; la truncada se aparta un poco si σ es grande frente a la media, porque pierde los valores negativos. La discreta empieza con a, m y b con probabilidades 1/6, 4/6 y 1/6, y se puede editar.',
@@ -51,7 +51,7 @@
         ] },
         { head: 'La hipótesis de Schonberger', paras: [
           'Schonberger (1981) explicó por qué los proyectos «siempre» se retrasan: cuando varios caminos se juntan, más varianza implica más duración esperada. En un ejemplo de Klastorin (figuras 6.24 a 6.26), A dura 12, 14 o 16 (0,1, 0,8 y 0,1) y B, en paralelo, 10 o 15 (0,5 cada uno): el proyecto dura 14,55 de media, más que la media de A (14). Si la varianza de A sube (0,3, 0,4 y 0,3), con la misma media, el proyecto pasa a 14,65.',
-          'En M7 se ve en la duración del proyecto: la media simulada queda por encima de la de PERT, que solo mira el camino crítico de las medias.',
+          'En M7 se ve en la duración del proyecto: la media simulada queda por encima de la del PERT, que solo mira el camino crítico de las medias.',
         ] },
         { head: 'El código en Python', paras: [
           'El botón «Código en Python» descarga pnl_montecarlo.py, y «Proyecto en JSON», el proyecto con sus distribuciones, las réplicas, la semilla, el plazo y el percentil. Solo necesita Python 3.8 o posterior, sin instalar nada más.',
@@ -91,8 +91,8 @@
           'Williams proposes looking at both indices. A high criticality tells you where shortening the duration pays off: if an activity with criticality c is shortened by a small δ, the expected project duration falls by about c·δ (Williams, 2002, p. 110), as long as the durations are continuous: with discrete values, ties change the count. A high cruciality tells you where reducing the uncertainty pays off. That is what the mirror tornado shows: criticality on one side and cruciality on the other.',
         ] },
         { head: 'The significance index', paras: [
-          'Williams (1992) also proposed the significance index, which weighs each activity by how long it takes against how long it could take without delaying the project: SI = E[d/(d + TF) · T/E(T)], where d is the duration of the activity in the replication, TF its total float and T the project duration. The lab uses the formula as given by Acebes and his colleagues (2021).',
-          'A critical activity counts 1 in that replication; one with plenty of float, almost 0. The factor T/E(T) gives more weight to the replications in which the project takes longer. In Klastorin’s discrete example, A, B, C and D have significance 0.603, 0.743, 0.817 and 0.790.',
+          'Williams (1992) also proposed the significance index, which weighs each activity by how long it takes against how long it could take without delaying the project: SI = E[d/(d + TF) · T/E[T]], where d is the duration of the activity in the replication, TF its total float and T the project duration. The lab uses the formula as given by Acebes and his colleagues (2021).',
+          'A critical activity counts 1 in that replication; one with plenty of float, almost 0. The factor T/E[T] gives more weight to the replications in which the project takes longer. In Klastorin’s discrete example, A, B, C and D have significance 0.603, 0.743, 0.817 and 0.790.',
         ] },
         { head: 'The distributions', paras: [
           'They all come from a, m and b. The beta-PERT, the classic beta and the triangular are those of M5. The uniform goes from a to b and does not use m. The normal truncated at 0 and the lognormal have the mean (a + 4m + b)/6 and the variance ((b − a)/6)² of the PERT formulas; the truncated one moves away a little when σ is large compared with the mean, because it loses the negative values. The discrete one starts as a, m and b with probabilities 1/6, 4/6 and 1/6, and it can be edited.',

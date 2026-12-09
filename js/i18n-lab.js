@@ -694,7 +694,7 @@
     // D2 (T002): at the end of the Exercise 6 guided tour, on to “Uncertain durations” with Mecánicas.
     next: {
       title: 'What if the durations were not certain?',
-      text: 'Carry on with the same workshop in “Uncertain durations”: each activity with three time estimates (optimistic, most likely and pessimistic).',
+      text: 'Carry on with the same project in “Uncertain durations”: each activity with three time estimates (optimistic, most likely and pessimistic).',
       link: 'Open with Mecánicas →',
       pertTitle: 'The same computations on the activity-on-arrow network',
       pertText: 'The event times, their slacks and the critical path, on this project’s activity-on-arrow network.',
