@@ -197,7 +197,7 @@ test('F5i AC8 · los bancos de las etapas 0–17 y las series salen como antes (
   // F6s: renovada; en inglés, solo cambian los textos de la terminología americana (comillas “ ”, replication, error carried forward, check, Form A; comprobado con eb8a332).
   // T6 (traducción): renovada; en inglés solo cambian «the other path» (route), «Backward», «Generalized», «95%» y los enunciados generados (contractors, walk through, commercial, moving company); comparada documento a documento con 1a449c9 (comprobado).
   // T6 (traducción, 2.ª tanda): renovada; en inglés solo cambian la coma de serie y «points»/«full credit» por «marks»; comparada documento a documento con 71b6813 (comprobado).
-  assert.equal(h.digest('hex'), 'e2a024481529b490edd784f0c45786d5544121ef7acc93703045c535eb2d233d');
+  assert.equal(h.digest('hex'), '46bfcbac1d801c592c4365ffe25a46a25f3265c939d4a6fa6ab46313e3e6e0e8');
 });
 
 test('F5i T010 · la imagen de la red se encoge al ancho de la pregunta solo en las etapas 18–22 (decisión del autor: las de 0–17, iguales)', () => {

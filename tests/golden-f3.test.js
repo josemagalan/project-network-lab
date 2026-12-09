@@ -43,11 +43,11 @@ const HUELLA = {
   'stoch|es': '44a503004b70b8bc761b98642e1b869eea16bdd880f55911ce4e8d39ffdeabd0',
   // T6 (traducción): renovada; en inglés solo cambian «the other path» (route), «Backward», «Generalized», «95%» y los enunciados generados (contractors, walk through, commercial, moving company); comparada documento a documento con 1a449c9 (comprobado).
   // T6 (traducción, 2.ª tanda): renovada; en inglés solo cambian la coma de serie y «points»/«full credit» por «marks»; comparada documento a documento con 71b6813 (comprobado).
-  'stoch|en': '7a50a9d0e34192f0d6020f496f9c60d693f84ce66d8272534034778c5021ce83',
+  'stoch|en': '12e6c34c40b7b8920eac72e2278ed67593231aefe2f770bd69f013a01a6d0bb3',
   'series|es': '68febf59d7850d549c226f98f4b92ff13e0cdb140da923b02aa3adba71357fc5',
   // T6 (traducción): renovada; en inglés solo cambian «the other path» (route), «Backward», «Generalized», «95%» y los enunciados generados (contractors, walk through, commercial, moving company); comparada documento a documento con 1a449c9 (comprobado).
   // T6 (traducción, 2.ª tanda): renovada; en inglés solo cambian la coma de serie y «points»/«full credit» por «marks»; comparada documento a documento con 71b6813 (comprobado).
-  'series|en': '395ffda3f0cac7b00c37c82e665c1fb067267a4bcbb2f83f04a39801c7a3d312',
+  'series|en': '0725b3135a2d987a07ed821478e2aea855a745f5a673b4ee6bacf449bceca677',
 };
 const chart = (m) => (m.kind === 'dist' ? CS.dist(m) : CS.indices(m));
 

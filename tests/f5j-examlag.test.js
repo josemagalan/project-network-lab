@@ -74,7 +74,7 @@ test('F5j T001 · AC12: los exámenes sin la parte «Desfases» salen como antes
   // R4a: renovada; solo cambian los títulos de los ejemplos, sin «(Ejercicio N)» ni «(Exercise N)» (comprobado palabra a palabra con c1bde11).
   // T6 (traducción): renovada; en inglés solo cambian «the other path» (route), «Backward», «Generalized», «95%» y los enunciados generados (contractors, walk through, commercial, moving company); comparada documento a documento con 1a449c9 (comprobado).
   // T6 (traducción, 2.ª tanda): renovada; en inglés solo cambian la coma de serie y «points»/«full credit» por «marks»; comparada documento a documento con 71b6813 (comprobado).
-  assert.equal(examPrint(), 'feed319f88a6cce38ade00b6af8598c1e1e89e7fe86e8d8d39d648c7f7099a77');
+  assert.equal(examPrint(), '663a3aa3a41dca7a499cdcc8f10904d6b7be49c9bc5573012c183cca92b9c63e');
 });
 
 test('F5j T001 · AC12: los bancos de Moodle de las etapas 18–22 y el ejercicio de «Desfases» salen como antes (huella tomada con f602375)', () => {

@@ -368,7 +368,7 @@
     data: 'A project has the activities, durations (in days) and precedences of this table.',
     dataWeeks: 'A project has the activities, durations (in weeks) and precedences of this table.',
     dataStruct: 'A project has the activities and precedences of this table.',
-    dataTcl: 'A project has the activities and precedences of this table. Durations are beta-PERT, with the optimistic (a), most likely (m) and pessimistic (b) estimates, in weeks.',
+    dataTcl: 'A project has the activities and precedences of this table. Durations are beta-PERT, with the optimistic (a), most likely (m), and pessimistic (b) estimates, in weeks.',
     means: 'For times and floats, use as each activity’s duration its mean tₑ = (a + 4m + b) / 6, to two decimals.',
     withMeans: 'With the means tₑ to two decimals.',
     ask: {

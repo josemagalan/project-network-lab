@@ -97,7 +97,7 @@
       howTitle: 'How to use it in Moodle',
       how1: 'In Moodle 5: in the course, More → Question banks (if there is none, “Create default question bank”); in the bank, Questions → Import → “Moodle XML format”, with “Get category from file” checked. In Moodle 4: Question bank → Import → “Moodle XML”. One category per stage and level is created under “Project networks”.',
       how2: 'In the quiz, add a “random question” from each category: each student gets different instances of the same level. In Moodle 5 the dialog opens on the quiz’s own bank: click “Switch bank” and choose the course one. Choose the level category, not the stage one: Moodle checks “Also show questions from subcategories” by default and the levels would be mixed. Each question is worth 1 mark, and you can change that in the quiz.',
-      how3: 'In the review options, show the “Right answer”, the “Specific feedback” and the “General feedback” only “After the quiz is closed”: all three reveal the solution, and the general feedback also holds the links to the lab.',
+      how3: 'In the review options, show the “Right answer”, the “Specific feedback”, and the “General feedback” only “After the quiz is closed”: all three reveal the solution, and the general feedback also holds the links to the lab.',
       how4: 'If you use Safe Exam Browser, check that the links can be opened during the review.',
       seedNote: 'Each download uses a new seed, so the bank cannot be regenerated from here. Each question’s name (hidden from students) includes its seed and the generator version, to reproduce the exercise if a student queries the score.',
       file: 'network-bank',

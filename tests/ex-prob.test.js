@@ -196,7 +196,7 @@ test('T010 · enunciado, nivel, etiquetas y la semilla usada (H9), en los dos id
   const ex = PG.tcl(2026, 'medium', { route: true }).ex;
   const join = (parts) => parts.map((x) => (typeof x === 'string' ? x : x.b)).join('');
   assert.equal(join(XP.statement(ex, 'es')), 'Duraciones en semanas: optimista (a), más probable (m) y pesimista (b). Plazo: 27 semanas. Probabilidad pedida: 80 %. La otra ruta: A–C–D–E.');
-  assert.equal(join(XP.statement(ex, 'en')), 'Durations in weeks: optimistic (a), most likely (m) and pessimistic (b). Deadline: 27 weeks. Probability asked: 80%. The other path: A–C–D–E.');
+  assert.equal(join(XP.statement(ex, 'en')), 'Durations in weeks: optimistic (a), most likely (m), and pessimistic (b). Deadline: 27 weeks. Probability asked: 80%. The other path: A–C–D–E.');
   assert.deepEqual(XP.statement(ex, 'es').filter((x) => typeof x !== 'string').map((x) => x.b), ['27 semanas', '80 %', 'A–C–D–E'], 'en negrita, los datos');
   assert.equal(join(XP.statement(PG.tcl(77, 'easy', {}).ex, 'es')).includes('otra ruta'), false);
   assert.equal(XP.levelText(GEN.LEVELS.medium, 'medium', 'es'), '9–10 actividades · 1–2 caminos críticos · un 20 % de duraciones fijas (a = m = b)');

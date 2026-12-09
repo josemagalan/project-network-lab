@@ -77,12 +77,12 @@
         ] },
         { head: 'The limits of criticality', paras: [
           'Criticality only looks at probabilities, not at how much an activity lengthens the project. Williams (2002, §5) shows it with two parallel activities: B almost always takes 0, but with a 1% probability it takes 100; A takes 0.1 or 0.2. A is critical 99% of the time and B 1%, even though the risk of taking 100 lies in B.',
-          'If A takes 10 or 20, or 2 or 99 instead, its weight in the project changes a lot, but its criticality stays at 99% and 1%: it cannot tell very different situations apart. These are the lab’s Williams (a), (b) and (c) examples.',
+          'If A takes 10 or 20, or 2 or 99 instead, its weight in the project changes a lot, but its criticality stays at 99% and 1%: it cannot tell very different situations apart. These are the lab’s Williams (a), (b), and (c) examples.',
           'Besides, with limited resources the critical path is no longer well defined, and neither is criticality.',
         ] },
         { head: 'Cruciality', paras: [
           'Williams (1992) proposed measuring something else: the correlation between the duration of the activity and that of the project, which Bowers called cruciality. If the project gets longer when the activity gets longer, that activity explains a good part of the project’s uncertainty.',
-          'In examples (a), (b) and (c), the cruciality of A is 0.005, 0.504 and 0.990, and that of B, 0.99999, 0.862, and 0.102 (Williams gives 0.5%, 50%, and 99%, and 99.999%, 86%, and 10%): it changes from one example to the next, as the risk does.',
+          'In examples (a), (b), and (c), the cruciality of A is 0.005, 0.504 and 0.990, and that of B, 0.99999, 0.862, and 0.102 (Williams gives 0.5%, 50%, and 99%, and 99.999%, 86%, and 10%): it changes from one example to the next, as the risk does.',
           'Pearson measures the linear relationship; Spearman, that of the ranks, and it does not change if a duration is transformed in an increasing way. With very skewed durations or with few distinct values, it is worth looking at both.',
           'A correlation is not a cause. If several activities depend on the same factor (the same team, the same supplier), they can all come out crucial even if only one of them drives the project. In the lab durations are independent, so this does not happen.',
         ] },

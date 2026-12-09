@@ -56,7 +56,7 @@
   const en = {
     route: 'The other path',
     fixed: '{p}% of durations fixed (a = m = b)',
-    stmt: 'Durations in weeks: optimistic (a), most likely (m) and pessimistic (b). Deadline: {T}. Probability asked: {p}.',
+    stmt: 'Durations in weeks: optimistic (a), most likely (m), and pessimistic (b). Deadline: {T}. Probability asked: {p}.',
     stmtRoute: ' The other path: {r}.',
     weeks: '{n} weeks',
     tie: 'If two paths tie on the means, the critical one is the one with the larger variance.',

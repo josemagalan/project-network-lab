@@ -245,7 +245,7 @@
       tclRoute: '14 · The other path', mcRead: '15 · Read a simulation', mcDisc: '16 · Discrete by hand', mcRep: '17 · Replications by hand',
     },
     stem: {
-      tclMoments: 'Each activity has three estimates of its duration, in weeks: optimistic (a), most likely (m) and pessimistic (b). With the PERT formulas, tₑ = (a + 4m + b) / 6 and σ² = ((b − a) / 6)². Work out the mean and the variance of each activity, to two decimals.',
+      tclMoments: 'Each activity has three estimates of its duration, in weeks: optimistic (a), most likely (m), and pessimistic (b). With the PERT formulas, tₑ = (a + 4m + b) / 6 and σ² = ((b − a) / 6)². Work out the mean and the variance of each activity, to two decimals.',
       tclPath: 'These are the mean (tₑ) and the variance (σ²) of the duration of each activity, in weeks. Choose the critical path of the means (if two paths tie on the mean, the one with the larger variance) and work out the mean (μ) and the variance (σ²) of the project duration, to two decimals.',
       tclProb: 'In a project with beta-PERT durations (in weeks), the critical path of the means is {path}, with mean μ = {mu} and variance σ² = {var}. With the normal approximation (CLT) and the normal table:',
       tclRoute: 'These are the mean (tₑ) and the variance (σ²) of each activity, in weeks. The critical path of the means is {path}, with μ = {mu} and σ² = {var}; with the normal table, P(T ≤ {T}) = {p}. The route {route} shares no activities with it, so the two durations are independent. With the normal approximation (CLT) and the table:',
@@ -304,7 +304,7 @@
       cat: 'Series', name: 'Series', part: 'Part {name}',
       intro: 'Every part of this question is about the same project. A part does not give the results of the previous ones: carry on with yours.',
       table: 'This is its precedence table, with the duration of each activity:',
-      tableTcl: 'This is its precedence table, with three estimates of the duration of each activity, in weeks: optimistic (a), most likely (m) and pessimistic (b).',
+      tableTcl: 'This is its precedence table, with three estimates of the duration of each activity, in weeks: optimistic (a), most likely (m), and pessimistic (b).',
       stmt: 'This is its statement:',
       ab: 'The durations in the statement are the most likely ones (m). This table gives the optimistic (a) and the pessimistic (b) duration of each activity, in weeks:',
       means: 'In the parts on times, floats, paths, and events, the durations are the beta-PERT means, tₑ = (a + 4m + b) / 6, to two decimals.',

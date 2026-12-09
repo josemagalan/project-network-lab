@@ -57,7 +57,7 @@
     title: 'Generalized precedence relations',
     sections: [
       { head: 'The four relations', paras: [
-        'Between two activities there are four relations: finish-to-start (FS), start-to-start (SS), finish-to-finish (FF) and start-to-finish (SF). The first letter says where the relation leaves the predecessor and the second, where it acts on the successor: with FF, the successor cannot finish before the predecessor finishes.',
+        'Between two activities there are four relations: finish-to-start (FS), start-to-start (SS), finish-to-finish (FF), and start-to-finish (SF). The first letter says where the relation leaves the predecessor and the second, where it acts on the successor: with FF, the successor cannot finish before the predecessor finishes.',
         'In the table, each row lists its predecessors: “B SS+2” in the row of C means that C starts at least 2 after B starts. A negative lag is a lead: with “B FS-1”, C can start 1 before B finishes. With no type, the relation is FS with no lag, the usual one.',
         'They are minimum lags: the relation says “at least”. With FS+3 there is a wait between the two activities (paint drying, for example); SS and FF let two activities overlap, like a pipe being laid while the trench is dug.',
       ] },
@@ -76,7 +76,7 @@
         'reverse: lengthening it shortens the project and shortening it lengthens it. The critical path reaches it at its finish (through an FF, for example) and leaves at its start (through an SS): if it lasts longer, it starts earlier, and so does its successor.',
         'neutral: neither. The critical path reaches it and leaves it at the same end (start and start, or finish and finish), and its duration is not on it.',
         'bicritical: lengthening it and shortening it both lengthen the project, because a normal critical path and a reverse one go through it. increasing normal: lengthening it lengthens the project and shortening it does not change it (a normal path and a neutral one). decreasing reverse: lengthening it does not change the project and shortening it lengthens it (a reverse path and a neutral one).',
-        'In the examples of the tab, the normal class appears in all of them; the neutral one, in ROSEBUD (Y and W), in the “Start-to-start lag” example (A) and in figure 6.16 (B); the reverse one, in its example (B); and the bicritical, increasing normal and decreasing reverse ones, in the six classes example (C, D, and B).',
+        'In the examples of the tab, the normal class appears in all of them; the neutral one, in ROSEBUD (Y and W), in the “Start-to-start lag” example (A), and in figure 6.16 (B); the reverse one, in its example (B); and the bicritical, increasing normal and decreasing reverse ones, in the six classes example (C, D, and B).',
       ] },
       { head: 'ROSEBUD and activity Y', paras: [
         'In example 6.1 of Nicholas and Steyn, ROSEBUD lasts 24 with the generalized relations, not 26 as with FS. Y is critical, and the book remarks that shortening it would lengthen the project.',
