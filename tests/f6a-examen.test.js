@@ -51,7 +51,7 @@ test('F6a A9 · con semilla y extras en el enlace, el enunciado (sin hojas para 
   // R4a: renovada; solo cambian los títulos de los ejemplos, sin «(Ejercicio N)» ni «(Exercise N)» (comprobado palabra a palabra con c1bde11).
   // T6 (traducción): renovada; en inglés solo cambian «the other path» (route), «Backward», «Generalized», «95%» y los enunciados generados (contractors, walk through, commercial, moving company); comparada documento a documento con 1a449c9 (comprobado).
   // T6 (traducción, 2.ª tanda): renovada; en inglés solo cambian la coma de serie y «points»/«full credit» por «marks»; comparada documento a documento con 71b6813 (comprobado).
-  assert.equal(H.digest('hex'), 'fd7c0b415be579684220ff8f8cf906f7640799008a25ed78c9c295633026a9c9');
+  assert.equal(H.digest('hex'), '88d98abcd70be3f67bf39e7a5de9585f3201e747316dccea6d41339ddea047a8');
 });
 
 // ---------- A1 y A3: la semilla en el enlace y el pie ----------

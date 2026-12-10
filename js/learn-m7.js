@@ -82,7 +82,7 @@
         ] },
         { head: 'Cruciality', paras: [
           'Williams (1992) proposed measuring something else: the correlation between the duration of the activity and that of the project, which Bowers called cruciality. If the project gets longer when the activity gets longer, that activity explains a good part of the project’s uncertainty.',
-          'In examples (a), (b), and (c), the cruciality of A is 0.005, 0.504 and 0.990, and that of B, 0.99999, 0.862, and 0.102 (Williams gives 0.5%, 50%, and 99%, and 99.999%, 86%, and 10%): it changes from one example to the next, as the risk does.',
+          'In examples (a), (b), and (c), the cruciality of A is 0.005, 0.504, and 0.990, and that of B, 0.99999, 0.862, and 0.102 (Williams gives 0.5%, 50%, and 99%, and 99.999%, 86%, and 10%): it changes from one example to the next, as the risk does.',
           'Pearson measures the linear relationship; Spearman, that of the ranks, and it does not change if a duration is transformed in an increasing way. With very skewed durations or with few distinct values, it is worth looking at both.',
           'A correlation is not a cause. If several activities depend on the same factor (the same team, the same supplier), they can all come out crucial even if only one of them drives the project. In the lab durations are independent, so this does not happen.',
         ] },
@@ -104,12 +104,12 @@
           'The same seed always gives the same numbers, on the web and in Python; “Simulate again” picks another seed and shows how much they change. The “Convergence” view shows how the intervals narrow as replications are added.',
         ] },
         { head: 'Schonberger’s hypothesis', paras: [
-          'Schonberger (1981) explained why projects are “always” late: when several paths merge, more variance means a longer expected duration. In an example by Klastorin (Figs. 6.24 to 6.26), A takes 12, 14, or 16 (0.1, 0.8, and 0.1) and B, in parallel, 10 or 15 (0.5 each): the project takes 14.55 on average, more than the mean of A (14). If the variance of A rises (0.3, 0.4 and 0.3), with the same mean, the project goes up to 14.65.',
+          'Schonberger (1981) explained why projects are “always” late: when several paths merge, more variance means a longer expected duration. In an example by Klastorin (Figs. 6.24 to 6.26), A takes 12, 14, or 16 (0.1, 0.8, and 0.1) and B, in parallel, 10 or 15 (0.5 each): the project takes 14.55 on average, more than the mean of A (14). If the variance of A rises (0.3, 0.4, and 0.3), with the same mean, the project goes up to 14.65.',
           'In M7 it shows in the project duration: the simulated mean ends up above PERT’s, which only looks at the critical path of the means.',
         ] },
         { head: 'The Python code', paras: [
           'The “Python code” button downloads pnl_montecarlo.py, and “Project as JSON”, the project with its distributions, replications, seed, deadline, and percentile. It only needs Python 3.8 or later, with nothing else to install.',
-          'In a terminal: python3 pnl_montecarlo.py pnl-montecarlo-kd.json prints a report with the mean, the percentiles, P(duration ≤ deadline), the indices of each activity, and the criticality of the paths. --reps and --seed change the replications and the seed; --json prints everything as JSON.',
+          'In a terminal: python3 pnl_montecarlo.py pnl-montecarlo-kd.json prints a report with the mean, the percentiles, P(T ≤ deadline), the indices of each activity, and the criticality of the paths. --reps and --seed change the replications and the seed; --json prints everything as JSON.',
           'It can also be used as a module: pnl_montecarlo.analyse(data) returns a dictionary with the same results and the duration of every replication, to carry on working with them in a notebook. With the same seed, it gives the same numbers as the web (to 1e-9).',
         ] },
       ],

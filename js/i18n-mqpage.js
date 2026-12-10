@@ -149,7 +149,7 @@
       stageHint: {
         tclMoments: 'With a, m, and b: tₑ and σ² of each activity (±0.01).',
         tclPath: 'Gives the means and the variances; the path, multiple choice among up to 4 paths, and μ and σ² of the project.',
-        tclProb: 'Gives μ and σ²: z and P(T ≤ deadline), and the z and the deadline for a probability. The table or the exact value both count, and so does z with σ rounded to two decimals; for 95%, 1.64, 1.645 and 1.65.',
+        tclProb: 'Gives μ and σ²: z and P(T ≤ deadline), and the z and the deadline for a probability. The table or the exact value both count, and so does z with σ rounded to two decimals; for 95%, 1.64, 1.645, and 1.65.',
         tclRoute: 'Gives the critical path and its probability; asks for the mean, the variance, the z, and the probability of a route with no activities in common with it, and that of both (the product).',
         mcRead: 'Histogram, distribution function, and tornado as SVG images, with alt text and their data in a folded table: a percentile, P(T ≤ deadline), an index, and an interpretation question.',
         mcDisc: 'E[T], P(T ≤ deadline) and the criticality of the discrete activities, without asking for each combination (±0.001).',
@@ -191,13 +191,13 @@
     page: {
       fam: { lag: 'Lags · 18 to 22' },
       stageHint: {
-        lagEarly: 'The table with the relations and the AON network as an SVG image: the early starts and finishes and the project duration.',
+        lagEarly: 'The table with the relationships and the AON network as an SVG image: the early starts and finishes and the project duration.',
         lagLate: 'Gives the early times and the duration: the late starts and finishes.',
         lagFloats: 'Gives the four times: the total and free floats.',
-        lagCrit: 'Gives the four times: checkboxes for critical activities and relations (+100/c each hit, −100/c each false one).',
+        lagCrit: 'Gives the four times: checkboxes for critical activities and relationships (+100/c each hit, −100/c each false one).',
         lagClass: 'Gives the critical ones: a drop-down list with the six classes for each critical activity; at least one is not normal.',
       },
-      lagNote: 'The “Lags” levels are those of “Exercises”: easy, 5–6 activities with {fs} and {ss}; medium, 7–8 with all four relations; hard, 9–10 with leads and a pair of activities with two relations.',
+      lagNote: 'The “Lags” levels are those of “Exercises”: easy, 5–6 activities with {fs} and {ss}; medium, 7–8 with all four relationships; hard, 9–10 with leads and a pair of activities with two relationships.',
     },
   };
   const merge = (to, from) => {

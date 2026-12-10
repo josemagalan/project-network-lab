@@ -111,8 +111,8 @@
     proj: 'Duration of the project', critHead: 'Criticality (ties count)',
     discHelp: 'Three decimals or a fraction (2/27). The probabilities can be fractions too.',
     reps: 'The {n} replications: durations drawn from the beta-PERT', dl: 'Deadline: {T}',
-    repHelp: 'Type the project duration of each replication and press its critical activities (zero total float, ties included).',
-    repCap: 'Durations of each replication: press the critical ones and type T', rep: 'Replication', critCol: 'Critical',
+    repHelp: 'Type the project duration of each replication and click its critical activities (zero total float, ties included).',
+    repCap: 'Durations of each replication: click the critical ones and type T', rep: 'Replication', critCol: 'Critical',
     toggle: '{a} critical in replication {k} (lasts {d})',
     est: 'Estimates with your replications (fraction k/{n} or decimal)', grading: 'Marking',
     lab: {

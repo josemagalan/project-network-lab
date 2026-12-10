@@ -74,7 +74,7 @@ test('F5j T001 · AC12: los exámenes sin la parte «Desfases» salen como antes
   // R4a: renovada; solo cambian los títulos de los ejemplos, sin «(Ejercicio N)» ni «(Exercise N)» (comprobado palabra a palabra con c1bde11).
   // T6 (traducción): renovada; en inglés solo cambian «the other path» (route), «Backward», «Generalized», «95%» y los enunciados generados (contractors, walk through, commercial, moving company); comparada documento a documento con 1a449c9 (comprobado).
   // T6 (traducción, 2.ª tanda): renovada; en inglés solo cambian la coma de serie y «points»/«full credit» por «marks»; comparada documento a documento con 71b6813 (comprobado).
-  assert.equal(examPrint(), '663a3aa3a41dca7a499cdcc8f10904d6b7be49c9bc5573012c183cca92b9c63e');
+  assert.equal(examPrint(), 'f09845bb3dc3338c4c5de564e8ab89ffcb1e558f4b83ef51f7fc510797f31a8c');
 });
 
 test('F5j T001 · AC12: los bancos de Moodle de las etapas 18–22 y el ejercicio de «Desfases» salen como antes (huella tomada con f602375)', () => {
@@ -93,7 +93,7 @@ test('F5j T001 · AC12: los bancos de Moodle de las etapas 18–22 y el ejercici
   }
   // T056 (12): los 60 enlaces a «Ejercicios» llevan ahora &lgv=1; sin él, la huella es la de f602375 (4c53be2c…, comprobado).
   // F6s: renovada; en inglés, solo cambian los textos de la terminología americana (comillas “ ”, replication, error carried forward, check, Form A; comprobado con eb8a332).
-  assert.equal(h.digest('hex'), 'f61532baf1fd26bce45b3b928ad682c0337690fbfdac555e53e7e60040a88efb');
+  assert.equal(h.digest('hex'), 'c3709b9b6ce6b1f2bc94a65ad693cbf0f5daa92d292ee9ff5f0c5704553d02bb');
 });
 
 // ---------- T003 (P3): views/net-svg con labelPx y stats ----------

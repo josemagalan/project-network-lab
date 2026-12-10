@@ -28,7 +28,7 @@
       'The lab compares your network with the table, without looking at where you put the nodes. Each immediate precedence must be represented by an arc or by a path of arcs; each activity with no predecessors leaves Start and each one with no successors reaches End.',
       ['table', ['Problem', 'What it is', 'In the score'], [
         ['Missing precedence', 'there is no path from the predecessor to the activity', 'does not add'],
-        ['False precedence', 'an arc between two activities with no relation in the table', 'takes one off'],
+        ['False precedence', 'an arc between two activities with no relationship in the table', 'takes one off'],
         ['Reversed arc', 'it goes from the activity to its predecessor', 'takes one off'],
         ['Cycle', 'some arcs that go back to an earlier activity', 'at most 50%'],
         ['Link to Start or End', 'missing or extra', 'does not add or takes one off'],

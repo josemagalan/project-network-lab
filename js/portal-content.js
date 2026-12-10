@@ -183,7 +183,7 @@
       m7Topics: 'Simulation · Criticality index · Cruciality', m7Open: 'Open Monte Carlo',
       groupExt: 'Beyond finish-to-start · extensions',
       gprQuestion: 'What if B can start before A finishes?', gprTitle: 'Generalized precedences',
-      gprDesc: 'Finish-to-start, start-to-start, finish-to-finish, and start-to-finish relations with lags, in the AON network and its AOA network with split activities. Step-by-step times, floats, and critical activities that do not behave as usual.',
+      gprDesc: 'Finish-to-start, start-to-start, finish-to-finish, and start-to-finish relationships with lags, in the AON network and its AOA network with split activities. Step-by-step times, floats, and critical activities that do not behave as usual.',
       gprTopics: 'FS · SS · FF · SF · Lags · Gantt · Critical classes', gprOpen: 'Open generalized precedences',
       ctQuestion: 'How much does finishing earlier cost?', ctTitle: 'Time–cost',
       ctDesc: 'Project crashing: which activities to shorten to gain each week at the lowest cost, the textbook rule against the exact optimum, and indirect costs, penalties, and bonuses with the minimum-cost duration.',

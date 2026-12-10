@@ -311,7 +311,7 @@
           'Mouhoub, N. E., Benhocine, A. y Belouadah, H. (2011). A new method for constructing a minimal PERT network. Applied Mathematical Modelling, 35(9), 4575–4588. https://doi.org/10.1016/j.apm.2011.03.031',
         ],
         en: [
-          'Galán, J. M., Díaz-de la Fuente, S., Ahedo, V., Pereda, M., & Santos, J. I. (2026). Projects made visible: PERT, CPM and network diagrams in an interactive lab (Chapter 4). https://josemagalan.github.io/project-network-lab-book/en/',
+          'Galán, J. M., Díaz-de la Fuente, S., Ahedo, V., Pereda, M., & Santos, J. I. (2026). Projects made visible: PERT, CPM, and network diagrams in an interactive lab (Chapter 4). https://josemagalan.github.io/project-network-lab-book/en/',
           'Dimsdale, B. (1963). Computer construction of minimal project networks. IBM Systems Journal, 2(1), 24–36. https://doi.org/10.1147/sj.21.0024',
           'Fisher, A. C., Liebman, J. S., & Nemhauser, G. L. (1968). Computer construction of project networks. Communications of the ACM, 11(7), 493–497. https://doi.org/10.1145/363397.363497',
           'Mouhoub, N. E., Benhocine, A., & Belouadah, H. (2011). A new method for constructing a minimal PERT network. Applied Mathematical Modelling, 35(9), 4575–4588. https://doi.org/10.1016/j.apm.2011.03.031',
@@ -375,7 +375,7 @@
         es: ['Spinrad estudia el problema del mínimo de ficticias en un modelo propio: cada actividad tiene su suceso de inicio y su suceso de fin, y solo se funden los finales de las actividades con las mismas posteriores y los inicios de las que tienen las mismas precedentes. Sobre ese modelo da una heurística muy sencilla, en tres fases, que añade ficticias «legales» y «útiles» hasta que se cumplen todas las precedencias.',
           'En su modelo cuenta más ficticias que en una red PERT de clase, porque no funde sucesos que aquí sí se fundirían. Por eso la tarjeta da dos cifras.'],
         en: ['Spinrad studies the minimum dummy problem in a model of his own: each activity has its own start and end events, and only the ends of activities with the same successors and the starts of activities with the same predecessors are merged. On that model he gives a very simple three-phase heuristic that adds “legal” and “useful” dummies until every precedence holds.',
-          'In its own model it counts more dummies than a classroom activity-on-arrow network, because it does not merge events that would be merged here. That is why the card gives two figures.'],
+          'In its own model it counts more dummies than a classroom activity-on-arrow network, because it does not merge events that would be merged here. That is why the card gives two numbers.'],
       },
       guarantee: {
         es: 'Una red correcta. En su modelo, la heurística da el óptimo en los órdenes serie-paralelo, de intervalo y bidimensionales, como demuestra el artículo. Contraída, llega al mínimo clásico en el 96,1 % de las tablas pequeñas al azar.',
@@ -383,7 +383,7 @@
       },
       reading: {
         es: 'La tarjeta muestra la red contraída: el laboratorio quita o funde, una a una y en un orden fijo, las ficticias que se pueden quitar sin cambiar las precedencias. Este paso no es del artículo. Debajo queda la cifra en su modelo. Las actividades paralelas llevan una ficticia de unicidad, como en las reglas.',
-        en: 'The card shows the contracted network: the lab removes or merges, one at a time and in a fixed order, the dummies that can be removed without changing the precedences. This step is not in the paper. The figure in its own model is shown below. Parallel activities get a uniqueness dummy, as in the rules.',
+        en: 'The card shows the contracted network: the lab removes or merges, one at a time and in a fixed order, the dummies that can be removed without changing the precedences. This step is not in the paper. The count in its own model is shown below. Parallel activities get a uniqueness dummy, as in the rules.',
       },
       refs: {
         es: [
@@ -484,7 +484,7 @@
     en: { head: 'From the lab to MS Project and ProjectLibre', paras: [
       'The portal counts in days from 0; MS Project and ProjectLibre, in calendar dates. On export, the file carries its own calendar, “Lab (7 days, 8 h)”, with every day a working day from 8:00 to 12:00 and from 13:00 to 17:00: day t of the network starts on the start date + t, and one day of duration is 8 hours in both programs too. If the example counts in weeks, each week becomes a calendar day. Each activity carries its identifier in its name (“A. Excavate”), so that it is recognized when opened here again.',
       'The file carries the activities, the durations, the precedences with their type and lag, and, in resources, what is available of each resource and what each activity uses. The dates are written, but the program recomputes them. It does not carry the smoothed schedule or the resource-constrained one: each program levels resources with its own algorithm, without explaining it, and MS Project does it by postponing activities (the “leveling delay”). Compare its result with the view’s.',
-      'When opening an .xml, the portal keeps what it understands and warns about the rest: summary tasks, date constraints, material or cost resources. It opens in the workshop if all relations are finish–start without lag; in resources, if there are also resources; otherwise, in generalized precedences. The file is read in the browser: it is not uploaded anywhere. If ProjectLibre leaves the file with “_tmp0” at the end of its name, that is the one you saved: it opens all the same.',
+      'When opening an .xml, the portal keeps what it understands and warns about the rest: summary tasks, date constraints, material or cost resources. It opens in the workshop if all relationships are finish–start without lag; in resources, if there are also resources; otherwise, in generalized precedences. The file is read in the browser: it is not uploaded anywhere. If ProjectLibre leaves the file with “_tmp0” at the end of its name, that is the one you saved: it opens all the same.',
     ] },
   };
 

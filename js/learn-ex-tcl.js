@@ -34,7 +34,7 @@
         ['z and deadline for a probability', 'the table; your μ and σ', 'yes'],
         ['The other path and both', 'your path data; the product', 'yes'],
       ]],
-      'Tolerances: ±0.01 for means, variances, and z; for μ and σ² of the project, ±0.01 per activity added; the probability, the table’s (four decimals) or the exact one; the deadline, ±0.05. The z is also right if you round σ to two decimals before dividing. For 95% z = 1.64, 1.645 and 1.65 are all right, because printed tables differ.',
+      'Tolerances: ±0.01 for means, variances, and z; for μ and σ² of the project, ±0.01 per activity added; the probability, the table’s (four decimals) or the exact one; the deadline, ±0.05. The z is also right if you round σ to two decimals before dividing. For 95% z = 1.64, 1.645, and 1.65 are all right, because printed tables differ.',
       ['links', [['M5 · Three times', { v: 'unc', um: 'm5' }], ['M6 · The CLT and its pitfalls', { v: 'unc', um: 'm6' }]]],
     ] },
   };

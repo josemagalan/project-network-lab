@@ -79,7 +79,7 @@
     tooMany: 'At most {n} marks: remove one before adding another.',
     svgAon: 'AON network with errors', svgAoa: 'AOA network with errors',
     legendAon: 'Box: {ES} d {EF} / {LS} {TF} {LF} · ★ = critical', legendAoa: 'Under each event: {TE} | {TL} | slack · ★ = critical',
-    legendAoaEs: 'Under each event: {TE} | {TL} | slack (times of the event, not of an activity) · ★ = critical', noFigures: 'Network errors only: the network has no figures.',
+    legendAoaEs: 'Under each event: {TE} | {TL} | slack (times of the event, not of an activity) · ★ = critical', noFigures: 'Network errors only: the network has no numbers.',
     marks: 'Your marks', none: 'Nothing marked yet.', remove: 'Remove', removeOf: 'Remove the mark on {x}',
     help: 'Select a node, an arc, or a cell (click, or Tab and Enter) and choose what is wrong with it. What is missing cannot be clicked: mark one of its two ends.',
     keys: 'Keyboard: Tab moves through the network · Enter opens the menu · Del removes the mark · Esc closes the menu.',

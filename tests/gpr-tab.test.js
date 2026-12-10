@@ -76,8 +76,8 @@ test('F5a T010 (AC6): las marcas de la tabla propia (tablero 120): campo, texto 
   assert.deepEqual(mk.badRows, ['B', 'C', 'D']);
   assert.deepEqual(mk.general, []);
   assert.deepEqual([...mk.rows.get(1).bad], ['links']);
-  assert.equal(mk.rows.get(1).msgs[0].text, 'I can’t read “+” in “A SS+”. Write each relation as A, A SS, or A SS+2.');
-  assert.equal(mk.rows.get(2).msgs[0].text, 'Two FF relations with B. Keep one.');
+  assert.equal(mk.rows.get(1).msgs[0].text, 'I can’t read “+” in “A SS+”. Write each relationship as A, A SS, or A SS+2.');
+  assert.equal(mk.rows.get(2).msgs[0].text, 'Two FF relationships with B. Keep one.');
   assert.equal(mk.rows.get(3).msgs[0].text, 'There is no activity Z.');
   assert.deepEqual(mk.rows.get(4).msgs, [{ kind: 'warn', text: 'SS+10 is not less than the duration of A (8): it is the same as A FS+2. It is calculated anyway.' }]);
   assert.equal(mk.rows.has(0), false);

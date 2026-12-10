@@ -134,7 +134,7 @@ test('F5h ex-gpr · todo bien con la solución en 90 ejercicios; las etiquetas d
   assert.equal(X.label('dur', ex, 'es', 'es'), 'duración del proyecto');
   assert.equal(X.label('D.crit', ex, 'es', 'es'), 'Crítica de D');
   assert.equal(X.label('r1.crit', ex, 'es', 'es'), 'relación B → D CC+2');
-  assert.equal(X.label('r2.crit', ex, 'en', 'en'), 'relation C → D FS');
+  assert.equal(X.label('r2.crit', ex, 'en', 'en'), 'relationship C → D FS');
   assert.equal(X.label('D.cls', ex, 'en', 'es'), 'class of D');
 });
 
@@ -189,7 +189,7 @@ test('F5h ex-gpr · las explicaciones de las actividades y relaciones críticas 
   assert.equal(why(X.setRel(ok, 1, true), 'r1.crit'), `Marcaste B → D CC+2, pero con tus holguras B no es crítica (HT = 3).\n${def}`);
   const notGov = X.setRel(X.setField(ok, 'B.TF', '0'), 1, true);
   assert.equal(why(notGov, 'r1.crit'), `Marcaste B → D CC+2, pero no manda: con tus datos da 5, y tu tᵢ(D) es 8.\n${def}`);
-  assert.equal(why(notGov, 'r1.crit', 'en', 'en'), 'You checked B → D SS+2, but it does not govern: with your data it gives 5, and your ES(D) is 8.\nA relation is critical if it joins two critical activities and governs: its term gives the ES of the successor.');
+  assert.equal(why(notGov, 'r1.crit', 'en', 'en'), 'You checked B → D SS+2, but it does not govern: with your data it gives 5, and your ES(D) is 8.\nA relationship is critical if it joins two critical activities and governs: its term gives the ES of the successor.');
   // Con una HT de C mal (y C sin marcar), la relación C → D sin marcar cuadra con sus datos: error consecuente.
   const rc = X.setRel(X.setCrit(X.setField(ok, 'C.TF', '1'), ex, 'C', false), 2, false);
   assert.equal(X.grade(ex, rc).cells['r2.crit'].state, 'carried');

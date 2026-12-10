@@ -81,7 +81,7 @@
       te: 'You wrote {v}. tₑ = (a + 4m + b) / 6 = ({a} + 4 · {m} + {b}) / 6 = {r}.',
       tvar: 'You wrote {v}. σ² = ((b − a) / 6)² = (({b} − {a}) / 6)² = {r}.',
       zp: 'You wrote {v}. In the table, Φ(z) = {p} gives z = {r}.',
-      zp95: 'You wrote {v}. For 95% 1.64, 1.645 and 1.65 are all right (printed tables differ).',
+      zp95: 'You wrote {v}. For 95% 1.64, 1.645, and 1.65 are all right (printed tables differ).',
       pathBroken: 'Your marks ({p}) do not form a path from start to end through consecutive activities.',
       pathShort: 'With your tₑ, {p} takes {len}, but the longest path takes {top} ({best}).',
       pathVar: 'With your tₑ, {p} ties with {best} ({len}), but with your σ² it has the smaller variance ({v} against {top}): on a tie, the critical one is the one with the larger variance.',
@@ -91,7 +91,7 @@
       title: 'Normal table', close: 'Close the normal table', search: 'Find z', found: 'Φ({z}) = {p}', neg: 'Φ({z}) = 1 − Φ({a}) = {p}',
       out: 'Outside the table: type a z between −3.49 and 3.49.',
       caption: 'Φ(z) = P(Z ≤ z). Row: units and tenths of z; column: hundredths.',
-      note: 'For a negative z, Φ(−z) = 1 − Φ(z). For 95% the z lies between 1.64 (0.9495) and 1.65 (0.9505): 1.64, 1.645 and 1.65 are all right, each with its deadline.',
+      note: 'For a negative z, Φ(−z) = 1 − Φ(z). For 95% the z lies between 1.64 (0.9495) and 1.65 (0.9505): 1.64, 1.645, and 1.65 are all right, each with its deadline.',
     },
   };
 

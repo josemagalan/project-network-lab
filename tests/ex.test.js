@@ -161,7 +161,7 @@ test('T010 · AC5: cada fórmula de la tabla de la spec se explica en ES y EN, c
   }
   for (const k of ['ES.wrong', 'EF.carried', 'TF.wrong', 'TE.wrong', 'TL.carried', 'slack.carried', 'crit.carried', 'crit.wrong', 'LS.blank', 'IF.invalid']) assert.ok(seen.has(k), k);
   assert.equal(X.explain(m, ans, g, 'F.LS', 'es', 'en'), 'Sin contestar. Para las casillas que dependen de esta se usa el valor correcto.');
-  assert.equal(X.explain(m, ans, g, 'G.IF', 'en', 'en'), '“abc” is not a number: write a figure with a decimal comma or point.');
+  assert.equal(X.explain(m, ans, g, 'G.IF', 'en', 'en'), '“abc” is not a number: write a number with a decimal comma or point.');
   assert.equal(X.explain(m, ans, g, 'e2.TE', 'es', 'es'), 'Has escrito 8. Con tus datos esperaba 7: temprano del suceso 2 = tᵢ(1) + d(A) = 0 + 7 = 7.');
   assert.equal(X.explain(m, ans, g, 'C.crit', 'en', 'en'), 'You marked C as critical, but your TF of C is 1: an activity is critical when its total float is 0.');
   assert.equal(X.pathExplain(m, ans, 1, g, 'en'), 'A-H-I lasts 7 + 2 + 5 = 14, not 18: a critical path lasts as long as the project.');

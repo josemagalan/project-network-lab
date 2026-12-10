@@ -4,7 +4,7 @@ An interactive, bilingual (English and Spanish) lab for teaching project network
 
 **Open the lab:** https://josemagalan.github.io/project-network-lab/
 
-Companion book (in Spanish; an English edition is in preparation): [*Proyectos a la vista*](https://josemagalan.github.io/project-network-lab-book/). Sister project: [Genetic Algorithms Lab](https://josemagalan.github.io/genetic-algorithms-lab/).
+Companion book, in Spanish and English: [*Proyectos a la vista*](https://josemagalan.github.io/project-network-lab-book/) and [*Projects Made Visible*](https://josemagalan.github.io/project-network-lab-book/en/). Sister project: [Genetic Algorithms Lab](https://josemagalan.github.io/genetic-algorithms-lab/).
 
 > **En español.** Project Network Lab es un laboratorio interactivo, en español y en inglés, para enseñar redes de proyectos. Va de la tabla de precedencias a las redes ROY (actividad en nodo) y PERT (actividad en arco), los tiempos, las holguras y los caminos críticos, y de ahí a los tres tiempos, el TCL y sus trampas y el análisis de riesgo con Montecarlo. Trata también las precedencias generalizadas, el coste–tiempo y los recursos. Genera ejercicios con corrección y error consecuente, bancos de preguntas para Moodle y exámenes en papel con solución y rúbrica. Todo se calcula en el navegador, sin servidor ni cuenta, y cualquier vista se comparte copiando su enlace. Se usa con la notación anglosajona (ES, EF, LS, LF…) o con la española de muchos apuntes (tᵢ, fᵢ, tᵢ*, fᵢ*…), y con la caja de nodo de cada asignatura.
 >

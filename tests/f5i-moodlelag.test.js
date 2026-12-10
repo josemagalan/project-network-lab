@@ -381,7 +381,7 @@ test('F5i T010 (F8, F9) · READY.gx pide sus tres globales; la alternativa de la
     assert.equal(FL.READY.gx(P), false, miss);
   }
   assert.equal(T.tr('es')('alt.lagNet', { n: 7, m: 9 }), 'Red ROY del proyecto: 7 actividades y 9 relaciones, con la relación en cada flecha. Su alternativa en texto es la tabla de datos.');
-  assert.equal(T.tr('en')('alt.lagNet', { n: 7, m: 9 }), 'AON network of the project: 7 activities and 9 relations, with the relation on each arrow. Its text alternative is the data table.');
+  assert.equal(T.tr('en')('alt.lagNet', { n: 7, m: 9 }), 'AON network of the project: 7 activities and 9 relationships, with the relationship on each arrow. Its text alternative is the data table.');
 });
 
 test('F5i T010 (F6, F10) · las etiquetas de la red: dentro de la imagen, sin pisar cajas, cada una sobre su flecha y casi nunca una encima de otra', () => {

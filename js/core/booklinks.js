@@ -75,8 +75,8 @@
       exOne: 'la teoría, en el capítulo ', exTwo: 'la teoría, en los capítulos ', and: ' y ', andLast: ' y ', exMark: ', y cómo corrige, en el ',
       exam: 'Cómo preparar y corregir un examen, en el capítulo 18 del libro', moodle: 'Cómo generar e importar un banco, en el capítulo 19 del libro' },
     en: { lead: 'In the book (in Spanish): ', sec: '“{s}”, Chapter {n}', ch: 'Chapter {n}, “{t}”',
-      exOne: 'the theory in Chapter ', exTwo: 'the theory in Chapters ', and: ' and ', andLast: ', and ', exMark: ', and how it marks in Chapter ',
-      exam: 'How to prepare and mark an exam, in Chapter 18 of the book (in Spanish)', moodle: 'How to generate and import a bank, in Chapter 19 of the book (in Spanish)' },
+      exOne: 'the theory in Chapter ', exTwo: 'the theory in Chapters ', and: ' and ', andLast: ', and ', exMark: ', and how it is graded in Chapter ',
+      exam: 'How to prepare and grade an exam, in Chapter 18 of the book (in Spanish)', moodle: 'How to generate and import a bank, in Chapter 19 of the book (in Spanish)' },
   };
   // Ediciones (T6): la inglesa, en /en/, con los títulos de en/*.qmd.
   const EDITIONS = {
@@ -100,7 +100,7 @@
         corregir: 'How exercises are graded' } },
   };
   // Lo que cambia en la línea inglesa con edición inglesa.
-  const TX_EN_BOOK = { lead: 'In the book: ', exam: 'How to prepare and mark an exam, in Chapter 18 of the book',
+  const TX_EN_BOOK = { lead: 'In the book: ', exam: 'How to prepare and grade an exam, in Chapter 18 of the book',
     moodle: 'How to generate and import a bank, in Chapter 19 of the book' };
 
   const L = (lang) => (lang === 'en' ? 'en' : 'es');

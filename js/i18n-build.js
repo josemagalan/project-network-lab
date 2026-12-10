@@ -133,7 +133,7 @@
       delivered: 'Handed in: your network is locked. The link keeps the hand-in, and reloading shows this same correction.',
     },
     grade: {
-      label: 'Mark', of: 'out of 100',
+      label: 'Score', of: 'out of 100',
       count: 'Right: {hits} of {total} (immediate precedences and joins with Start and End) minus {f} false arcs: {raw}%.',
       countOne: 'Right: {hits} of {total} (immediate precedences and joins with Start and End) minus 1 false arc: {raw}%.',
       countNone: 'Right: {hits} of {total} (immediate precedences and joins with Start and End), with no false arcs: {raw}%.',

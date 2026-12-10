@@ -464,7 +464,7 @@ check('D3 AC9 · inglés con la notación española, oscuro y a 360 px', async (
   await predCheckBtn(page);
   const v = await predView(page);
   assert.deepEqual(v.diags, ['You compared the predecessors\' starts (tᵢ); it has to wait until they finish (fᵢ).', 'The sum is right; check the start.']);
-  assert.match(v.status, /0 correct · 2 to review · 0 left You have one more try\. Correct and check again, or press “Show the answers”\./);
+  assert.match(v.status, /0 correct · 2 to review · 0 left You have one more try\. Correct and check again, or click “Show the answers”\./);
   assert.equal(v.focus, 'tᵢ(E)');
   assert.ok(await noHScroll(page), 'sin desplazamiento horizontal');
   await axe(page, 'D3 primer fallo (EN, notación española, oscuro, 360 px)');
@@ -12247,7 +12247,7 @@ check('F5a T010 · AC6: la tabla propia marca cada fila con su error y no calcul
   assert.deepEqual([await inv(0), await inv(1), await inv(2), await inv(3), await inv(4)], ['false', 'true', 'true', 'true', 'false']);
   const msg = async (i) => page.locator(`#gprOwn tbody tr[data-row="${i}"] [data-msg]`).innerText();
   assert.match(await msg(1), /“\+”/);
-  assert.match(await msg(2), /Two FF relations with B/);
+  assert.match(await msg(2), /Two FF relationships with B/);
   assert.match(await msg(3), /no activity Z/);
   assert.match(await msg(4), /SS\+10 .*\(8\).*A FS\+2/);
   assert.equal(await page.locator('#gprRoy').count(), 0, 'sin red mientras haya errores');
@@ -17105,7 +17105,7 @@ check('F5g T007 · AC11 · abrir un .xml: Mecánicas (los recursos fuera, con av
 check('F5g T007 · AC6 AC13 · el enlace: recarga igual en ES y EN; las partes que la tabla no permite se desmarcan con aviso; un identificador con etiquetas es texto', async () => {
   for (const lang of ['es', 'en']) {
     const page = await xoOpen(`lang=${lang}&ee=own&ep=stmt-times-floats-tcl-read&et=${F5G_T1}`);
-    await xoStatus(page, lang === 'es' ? /tabla del profesor/ : /teacher’s table/);
+    await xoStatus(page, lang === 'es' ? /tabla del profesor/ : /instructor’s table/);
     const st = await exState(page);
     assert.deepEqual(st.state.ep, ['times', 'floats']);
     assert.equal(await page.locator('#urlWarning').isVisible(), true);
@@ -17113,7 +17113,7 @@ check('F5g T007 · AC6 AC13 · el enlace: recarga igual en ES y EN; las partes q
     const v1 = (await exDoc(page)).doc.values;
     await page.reload();
     await page.waitForSelector('#exOwn');
-    await xoStatus(page, lang === 'es' ? /tabla del profesor/ : /teacher’s table/);
+    await xoStatus(page, lang === 'es' ? /tabla del profesor/ : /instructor’s table/);
     const st2 = await exDoc(page);
     assert.equal(st2.hash, h1);
     assert.deepEqual(st2.doc.values, v1);

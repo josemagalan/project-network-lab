@@ -1,7 +1,5 @@
 /*
  * core/exam — el examen completo imprimible (spec f3f-examen-imprimible; plan §0, §3, P1–P3; análisis H1–H4, H7 y H9).
- * Primera parte (T005–T006): las partes y su orden, los apartados, la compatibilidad y los avisos, el detective en el
- * encadenado, el proyecto común y los modelos. Segunda parte (T007–T008): los puntos y los tres documentos.
  * - Partes, en el orden del recorrido (PARTS): enunciado → tabla, construir la ROY y la PERT, detective, tiempos,
  *   holguras y caminos, mínimo de ficticias, sucesores, TCL, «Leer», discretas a mano y réplicas a mano.
  * - Proyecto común (P1): una semilla s que vale para todas las partes marcadas a la vez, buscada desde la del modelo
@@ -11,8 +9,7 @@
  *   se pueda sembrar. Nada de lo existente cambia de salida.
  * - Detective (H1): con «Construir la ROY», sobre la PERT; con «Construir la PERT», sobre la ROY; con las dos (o con el
  *   enunciado, porque su red daría la tabla; T008), con su propio proyecto (detective.forSeed desde s + 1) y un aviso;
- *   sin construcción, la red que se elija. Con «Tiempos» u
- *   «Holguras», solo errores de red (los de cálculo darían esas respuestas); con un ejemplo sin duraciones, también.
+ *   sin construcción, la red que se elija. Con «Tiempos» u «Holguras», solo errores de red (los de cálculo darían esas respuestas); con un ejemplo sin duraciones, también.
  * - Modelos: el k parte de modelSeed(sd, k) = 1 + ((sd − 1 + k · MODEL_STEP) mod SEED_MAX); si su tabla repite la de un
  *   modelo anterior, sigue buscando. Con un ejemplo citado (EXAMPLES), el modelo A es el ejemplo y los demás, tablas
  *   generadas; las partes que permite cada ejemplo salen de sus datos (partsOf).

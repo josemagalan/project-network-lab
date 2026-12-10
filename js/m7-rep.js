@@ -66,7 +66,7 @@
         tableTitle: 'Replications so far', tableRegion: 'Table of the replications so far', colRun: 'Replication', colT: 'Duration', colPath: 'Critical path', colRuns: 'Replications', none: 'None yet.',
       },
       conv: {
-        mean: 'Mean · {v} ± {e}', pT: 'P(duration ≤ {T}) · {v} ± {e}', pTCI: 'P(duration ≤ {T}) · {v} ({lo} to {hi})', q: 'Percentile {p} · {v}', crit: 'Criticality of', critOf: 'Criticality of {id}', actLabel: 'Activity',
+        mean: 'Mean · {v} ± {e}', pT: 'P(T ≤ {T}) · {v} ± {e}', pTCI: 'P(T ≤ {T}) · {v} ({lo} to {hi})', q: 'Percentile {p} · {v}', crit: 'Criticality of', critOf: 'Criticality of {id}', actLabel: 'Activity',
         refExact: 'exact {v}', refNormal: 'normal of M6 {v}',
         meanNote: 'Band: 95% interval (± 1.96·s/√n). With 100 times more replications, 10 times narrower.',
         pTNote: 'A proportion: its interval is ± 1.96·√(p(1 − p)/n). With fewer than 10 cases of either kind (near 0 or 1), the Wilson interval, which does not shrink to ± 0.', qNote: 'The percentile has no interval: watch it settle.',

@@ -189,7 +189,7 @@ test('T010 · el 95 %: valen 1,64, 1,645 y 1,65 con su plazo; la explicación de
   const g = XP.grade(ex, ans);
   assert.equal(g.cells.zp.status, 'wrong');
   assert.equal(XP.explain(ex, ans, g, 'zp', 'es'), 'Has escrito 1,66. Para el 95 % valen 1,64, 1,645 y 1,65 (las tablas impresas difieren).');
-  assert.equal(XP.explain(ex, ans, g, 'zp', 'en'), 'You wrote 1.66. For 95% 1.64, 1.645 and 1.65 are all right (printed tables differ).');
+  assert.equal(XP.explain(ex, ans, g, 'zp', 'en'), 'You wrote 1.66. For 95% 1.64, 1.645, and 1.65 are all right (printed tables differ).');
 });
 
 test('T010 · enunciado, nivel, etiquetas y la semilla usada (H9), en los dos idiomas', () => {

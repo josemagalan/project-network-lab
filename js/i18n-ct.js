@@ -140,7 +140,7 @@
     cell: '{col}, row {n}',
     addRow: 'Add a row', removeRow: 'Remove row {n}', clear: 'Clear',
     paste: 'Paste from a spreadsheet',
-    pasteHint: 'Paste the rows (activity, name, predecessors, normal duration, crash duration, normal cost, and crash cost, separated by tabs) and press “Add the rows”.',
+    pasteHint: 'Paste the rows (activity, name, predecessors, normal duration, crash duration, normal cost, and crash cost, separated by tabs) and click “Add the rows”.',
     pasteApply: 'Add the rows',
     pasteCut: 'Not everything pasted fitted: the table takes {rows} rows. What was left over has not been added.',
     help: 'Durations are whole numbers; costs may have decimals. The slope is (crash cost − normal cost) / (normal duration − crash duration). Leave the crash duration and both costs empty for an activity that cannot be shortened.',

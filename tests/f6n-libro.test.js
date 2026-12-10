@@ -43,10 +43,10 @@ test('F6n · los textos de la línea, en español y en inglés (aprobados el 7-1
   assert.equal(text(B.parts('m7', 'en')), 'In the book: Chapter 9, “Monte Carlo and indices”');
   assert.equal(text(B.parts('ex-roy', 'es')), 'En el libro: la teoría, en el capítulo 3, y cómo corrige, en el 17');
   assert.equal(text(B.parts('ex-calc', 'es')), 'En el libro: la teoría, en los capítulos 5 y 6, y cómo corrige, en el 17');
-  assert.equal(text(B.parts('ex-calc', 'en')), 'In the book: the theory in Chapters 5 and 6, and how it marks in Chapter 17');
+  assert.equal(text(B.parts('ex-calc', 'en')), 'In the book: the theory in Chapters 5 and 6, and how it is graded in Chapter 17');
   // Detective siembra errores en las redes y en los cálculos: caps. 3 a 6, con comas y «y» antes del último.
   assert.equal(text(B.parts('ex-det', 'es')), 'En el libro: la teoría, en los capítulos 3, 4, 5 y 6, y cómo corrige, en el 17');
-  assert.equal(text(B.parts('ex-det', 'en')), 'In the book: the theory in Chapters 3, 4, 5, and 6, and how it marks in Chapter 17');
+  assert.equal(text(B.parts('ex-det', 'en')), 'In the book: the theory in Chapters 3, 4, 5, and 6, and how it is graded in Chapter 17');
   assert.deepEqual(B.parts('ex-calc', 'es').filter((p) => p.href).map((p) => p.href),
     [`${B.BASE}05-tiempos.html`, `${B.BASE}06-holguras.html`, `${B.BASE}17-ejercicios.html#sec-ejercicios-corregir`]);
   assert.equal(text(B.parts('exam', 'es')), 'Cómo preparar y corregir un examen, en el capítulo 18 del libro');
@@ -90,7 +90,7 @@ test('R4f · ediciones por idioma: con la inglesa, a /en/ con sus títulos; sin 
   assert.equal(B.url('forward', 'en'), `${B.BASE}en/05-tiempos.html#sec-tiempos-delante`);
   assert.equal(B.url('forward', 'es'), `${B.BASE}05-tiempos.html#sec-tiempos-delante`);
   assert.equal(text(B.parts('ct', 'en')), 'In the book: Chapter 12, “Time–cost trade-off”');
-  assert.equal(text(B.parts('exam', 'en')), 'How to prepare and mark an exam, in Chapter 18 of the book');
+  assert.equal(text(B.parts('exam', 'en')), 'How to prepare and grade an exam, in Chapter 18 of the book');
   assert.equal(text(B.parts('forward', 'es')), 'En el libro: «La pasada hacia delante», en el capítulo 5');
   // Todos los capítulos y secciones del mapa tienen título inglés (el libro comprueba que son los suyos).
   for (const n of Object.keys(B.CH)) assert.ok(B.EDITIONS.en.ch[n], `capítulo ${n}`);

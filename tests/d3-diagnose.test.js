@@ -231,7 +231,7 @@ test('D3 revisión F6 · los textos de los diagnósticos y del aviso son los apr
       sub: 'The finish is right; check the subtraction: it lasts 4.',
       noDurTE: 'You still need to add the duration of the arrow\'s activity.',
       noDurTL: 'You still need to subtract the duration of the arrow\'s activity.',
-      retry: 'You have one more try. Correct and check again, or press “Show the answers”.',
+      retry: 'You have one more try. Correct and check again, or click “Show the answers”.',
     },
   };
   for (const lang of ['es', 'en']) {

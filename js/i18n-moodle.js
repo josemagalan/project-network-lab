@@ -364,23 +364,23 @@
   };
   const en5 = {
     stage: { lagEarly: '18 · Lags: early times', lagLate: '19 · Lags: late times', lagFloats: '20 · Lags: floats',
-      lagCrit: '21 · Lags: critical activities and relations', lagClass: '22 · Lags: class of each critical activity' },
+      lagCrit: '21 · Lags: critical activities and relationships', lagClass: '22 · Lags: class of each critical activity' },
     stem: {
-      lagEarly: 'Each activity lists its predecessors with the relation and the lag (“A” alone is {fs} with no lag; a negative lag is a lead). With the table and its AON network, work out the early start and early finish of each activity and the project duration.',
+      lagEarly: 'Each activity lists its predecessors with the relationship and the lag (“A” alone is {fs} with no lag; a negative lag is a lead). With the table and its AON network, work out the early start and early finish of each activity and the project duration.',
       lagLate: 'With this table, its network and its early times (the project duration is {dur}), work out the late start and late finish of each activity.',
       lagFloats: 'With this table, its network and its times (the project duration is {dur}), work out the total float and the free float of each activity.',
-      lagCrit: 'With this table, its network and its times (the project duration is {dur}), check the critical activities and the critical relations: the ones that join two critical activities and govern.',
-      lagClass: 'With this table and its network, and knowing the critical activities and relations (the project duration is {dur}), choose the class of each critical activity (Valls & Lino, 2001): what happens to the project duration if the activity is lengthened or shortened a little.',
+      lagCrit: 'With this table, its network and its times (the project duration is {dur}), check the critical activities and the critical relationships: the ones that join two critical activities and govern.',
+      lagClass: 'With this table and its network, and knowing the critical activities and relationships (the project duration is {dur}), choose the class of each critical activity (Valls & Lino, 2001): what happens to the project duration if the activity is lengthened or shortened a little.',
     },
-    col: { lagLinks: 'Predecessors and relations', lagCls: 'Class', lagUp: 'If it is lengthened a little', lagDown: 'If it is shortened a little' },
+    col: { lagLinks: 'Predecessors and relationships', lagCls: 'Class', lagUp: 'If it is lengthened a little', lagDown: 'If it is shortened a little' },
     lag: {
-      critActs: 'Critical activities:', critRels: 'Critical relations:',
-      given: 'Critical activities: {acts}. Critical relations: {rels}.',
+      critActs: 'Critical activities:', critRels: 'Critical relationships:',
+      given: 'Critical activities: {acts}. Critical relationships: {rels}.',
       cls: { normal: 'normal', reverse: 'reverse', neutral: 'neutral', bicritical: 'bicritical', incNormal: 'increasing normal', decReverse: 'decreasing reverse' },
       eff: { up: 'the project gets longer', down: 'the project gets shorter', same: 'no change' },
       relName: { FS: 'finish-to-start', SS: 'start-to-start', FF: 'finish-to-finish', SF: 'start-to-finish' },
     },
-    alt: { lagNet: 'AON network of the project: {n} activities and {m} relations, with the relation on each arrow. Its text alternative is the data table.' },
+    alt: { lagNet: 'AON network of the project: {n} activities and {m} relationships, with the relationship on each arrow. Its text alternative is the data table.' },
     link: { lagEx: 'Open this exercise in “Exercises” (Lags)', lagStep: 'See the step-by-step solution in “Lags”' },
   };
   merge(es, es3);
