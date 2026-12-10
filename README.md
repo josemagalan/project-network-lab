@@ -87,9 +87,9 @@ Code comments and commit messages are in Spanish. [`HISTORY.md`](HISTORY.md) is 
 
 ## Version and citation / Versión y cita
 
-The portal is at version **1.0.0**, archived on Zenodo in the [Project Network Lab](https://zenodo.org/communities/project-network-lab) community; to cite it, see [CITATION.cff](CITATION.cff). The book is at version **1.0** in both editions: [*Proyectos a la vista*](https://doi.org/10.5281/zenodo.25069182) (Spanish) and [*Projects Made Visible*](https://doi.org/10.5281/zenodo.25069340) (English).
+The portal is at version **1.0.0**, archived on Zenodo in the [Project Network Lab](https://zenodo.org/communities/project-network-lab) community ([DOI 10.5281/zenodo.25070902](https://doi.org/10.5281/zenodo.25070902); all versions: [10.5281/zenodo.25070901](https://doi.org/10.5281/zenodo.25070901)); to cite it, see [CITATION.cff](CITATION.cff). The book is at version **1.0** in both editions: [*Proyectos a la vista*](https://doi.org/10.5281/zenodo.25069182) (Spanish) and [*Projects Made Visible*](https://doi.org/10.5281/zenodo.25069340) (English).
 
-El portal está en la versión **1.0.0**, archivada en Zenodo en la comunidad [Project Network Lab](https://zenodo.org/communities/project-network-lab); para citarlo, consulta [CITATION.cff](CITATION.cff). El libro está en la versión **1.0** en sus dos ediciones: [*Proyectos a la vista*](https://doi.org/10.5281/zenodo.25069182) (español) y [*Projects Made Visible*](https://doi.org/10.5281/zenodo.25069340) (inglés).
+El portal está en la versión **1.0.0**, archivada en Zenodo en la comunidad [Project Network Lab](https://zenodo.org/communities/project-network-lab) ([DOI 10.5281/zenodo.25070902](https://doi.org/10.5281/zenodo.25070902); todas las versiones: [10.5281/zenodo.25070901](https://doi.org/10.5281/zenodo.25070901)); para citarlo, consulta [CITATION.cff](CITATION.cff). El libro está en la versión **1.0** en sus dos ediciones: [*Proyectos a la vista*](https://doi.org/10.5281/zenodo.25069182) (español) y [*Projects Made Visible*](https://doi.org/10.5281/zenodo.25069340) (inglés).
 
 ## Team / Equipo
 

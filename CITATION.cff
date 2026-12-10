@@ -1,11 +1,19 @@
 # Metadatos de cita. GitHub los muestra en «Cite this repository» y Zenodo los lee al archivar una release.
-# El DOI de la versión lo da Zenodo al archivar la release v1.0.0; se añadirá aquí después.
+# DOI de la release v1.0.0, archivada por Zenodo; el de todas las versiones, en identifiers.
 cff-version: 1.2.0
 message: "Si usas este portal, cítalo así. / If you use this portal, please cite it as below."
 type: software
 title: "Project Network Lab / Laboratorio de redes de proyectos"
 version: "1.0.0"
+doi: "10.5281/zenodo.25070902"
 date-released: "2026-12-10"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25070902"
+    description: "Versión 1.0.0 / Version 1.0.0"
+  - type: doi
+    value: "10.5281/zenodo.25070901"
+    description: "Todas las versiones; resuelve a la más reciente / All versions (concept DOI)"
 authors:
   - given-names: José Manuel
     family-names: Galán
