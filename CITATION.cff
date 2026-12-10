@@ -1,0 +1,77 @@
+# Metadatos de cita. GitHub los muestra en «Cite this repository» y Zenodo los lee al archivar una release.
+# El DOI de la versión lo da Zenodo al archivar la release v1.0.0; se añadirá aquí después.
+cff-version: 1.2.0
+message: "Si usas este portal, cítalo así. / If you use this portal, please cite it as below."
+type: software
+title: "Project Network Lab / Laboratorio de redes de proyectos"
+version: "1.0.0"
+date-released: "2026-12-10"
+authors:
+  - given-names: José Manuel
+    family-names: Galán
+    orcid: "https://orcid.org/0000-0003-3360-7602"
+    affiliation: "Departamento de Ingeniería de Organización, Escuela Politécnica Superior, Universidad de Burgos"
+  - given-names: Silvia
+    family-names: Díaz-de la Fuente
+    orcid: "https://orcid.org/0000-0002-5961-3368"
+    affiliation: "Departamento de Cartografía e Ingeniería del Terreno, Escuela Politécnica Superior de Ávila, Universidad de Salamanca"
+  - given-names: Virginia
+    family-names: Ahedo
+    orcid: "https://orcid.org/0000-0002-9812-388X"
+    affiliation: "Departamento de Ingeniería de Organización, Escuela Politécnica Superior, Universidad de Burgos"
+  - given-names: María
+    family-names: Pereda
+    orcid: "https://orcid.org/0000-0002-6151-1176"
+    affiliation: "Grupo de investigación Ingeniería de Organización y Logística (IOL), Escuela Técnica Superior de Ingenieros Industriales, Universidad Politécnica de Madrid; Grupo Interdisciplinar de Sistemas Complejos, Madrid"
+  - given-names: José Ignacio
+    family-names: Santos
+    orcid: "https://orcid.org/0000-0002-6653-043X"
+    affiliation: "Departamento de Ingeniería de Organización, Escuela Politécnica Superior, Universidad de Burgos"
+license:
+  - MIT
+  - CC-BY-4.0
+url: "https://josemagalan.github.io/project-network-lab/"
+repository-code: "https://github.com/josemagalan/project-network-lab"
+abstract: >-
+  Interactive, bilingual (Spanish and English) lab for teaching project scheduling with networks: precedence tables,
+  activity-on-node and activity-on-arrow networks, times, floats and critical paths, three-point PERT estimates, the
+  central limit theorem, Monte Carlo risk analysis, lags, time–cost trade-offs, and resources, with auto-graded
+  exercises, printable exams, and Moodle question banks.
+keywords:
+  - project management
+  - gestión de proyectos
+  - PERT
+  - CPM
+  - critical path method
+  - Monte Carlo simulation
+  - education
+  - teaching software
+references:
+  - type: book
+    title: "Proyectos a la vista. Redes PERT, CPM y ROY en un laboratorio interactivo"
+    doi: "10.5281/zenodo.25069182"
+    authors:
+      - family-names: Galán
+        given-names: José Manuel
+      - family-names: Díaz-de la Fuente
+        given-names: Silvia
+      - family-names: Ahedo
+        given-names: Virginia
+      - family-names: Pereda
+        given-names: María
+      - family-names: Santos
+        given-names: José Ignacio
+  - type: book
+    title: "Projects Made Visible: PERT, CPM, and Network Diagrams in an Interactive Lab"
+    doi: "10.5281/zenodo.25069340"
+    authors:
+      - family-names: Galán
+        given-names: José Manuel
+      - family-names: Díaz-de la Fuente
+        given-names: Silvia
+      - family-names: Ahedo
+        given-names: Virginia
+      - family-names: Pereda
+        given-names: María
+      - family-names: Santos
+        given-names: José Ignacio

@@ -69,9 +69,9 @@ test('F6l · portada: notación del idioma en la red y en M4, las cuatro holgura
   assert.doesNotMatch(html, /Para profesorado:/);
 });
 
-test('F6l · el libro: versión 0.8, sin «por capítulos», título en inglés y la portada real (la inglesa, en inglés)', () => {
+test('F6l · el libro: versión 1.0, sin «por capítulos», título en inglés y la portada real (la inglesa, en inglés)', () => {
   const html = read('index.html');
-  assert.match(messages.es.manualEyebrow, /0\.8/); assert.match(messages.en.manualEyebrow, /0\.8/);
+  assert.match(messages.es.manualEyebrow, /1\.0/); assert.match(messages.en.manualEyebrow, /1\.0/);
   assert.match(messages.en.manualTitle, /^Projects Made Visible/);
   assert.doesNotMatch(messages.es.manualDesc, /por capítulos/); assert.doesNotMatch(messages.en.manualDesc, /chapter by chapter/);
   assert.match(html, /<div class="manual-cover"><img src="img\/libro-portada\.svg" data-book-cover alt="Portada del libro Proyectos a la vista" data-i18n-alt="bookCoverAlt" width="120" height="180" loading="lazy"><\/div>/);

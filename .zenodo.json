@@ -1,0 +1,74 @@
+{
+  "title": "Project Network Lab / Laboratorio de redes de proyectos",
+  "version": "1.0.0",
+  "upload_type": "software",
+  "access_right": "open",
+  "license": "mit",
+  "creators": [
+    {
+      "name": "Galán, José Manuel",
+      "orcid": "0000-0003-3360-7602",
+      "affiliation": "Departamento de Ingeniería de Organización, Escuela Politécnica Superior, Universidad de Burgos"
+    },
+    {
+      "name": "Díaz-de la Fuente, Silvia",
+      "orcid": "0000-0002-5961-3368",
+      "affiliation": "Departamento de Cartografía e Ingeniería del Terreno, Escuela Politécnica Superior de Ávila, Universidad de Salamanca"
+    },
+    {
+      "name": "Ahedo, Virginia",
+      "orcid": "0000-0002-9812-388X",
+      "affiliation": "Departamento de Ingeniería de Organización, Escuela Politécnica Superior, Universidad de Burgos"
+    },
+    {
+      "name": "Pereda, María",
+      "orcid": "0000-0002-6151-1176",
+      "affiliation": "Grupo de investigación Ingeniería de Organización y Logística (IOL), Escuela Técnica Superior de Ingenieros Industriales, Universidad Politécnica de Madrid; Grupo Interdisciplinar de Sistemas Complejos, Madrid"
+    },
+    {
+      "name": "Santos, José Ignacio",
+      "orcid": "0000-0002-6653-043X",
+      "affiliation": "Departamento de Ingeniería de Organización, Escuela Politécnica Superior, Universidad de Burgos"
+    }
+  ],
+  "description": "<p>Laboratorio interactivo, estático y bilingüe (español e inglés) para enseñar a planificar proyectos con redes. Va de la tabla de precedencias a las redes de actividades en los nodos (ROY, AON) y en las flechas (PERT, AOA), los tiempos, las holguras y los caminos críticos; los tres tiempos del PERT, el teorema central del límite y sus trampas, y el análisis de riesgo con Montecarlo; y las extensiones de desfases, coste–tiempo y recursos. Genera ejercicios autocorregidos con error consecuente, exámenes imprimibles con su solución y guía de corrección, y bancos de preguntas para Moodle. Todo se calcula en el navegador, sin instalar nada ni crear una cuenta.</p><p>Esta entrega conserva el código y los recursos del portal (HTML, CSS y JavaScript sin dependencias de ejecución salvo d3-selection), su gemelo en Python y sus pruebas. Lo acompaña el libro <em>Proyectos a la vista. Redes PERT, CPM y ROY en un laboratorio interactivo</em> (doi:10.5281/zenodo.25069182) y su edición inglesa, <em>Projects Made Visible</em> (doi:10.5281/zenodo.25069340), cuyos ejemplos abren el portal en esta versión.</p><p>Licencias: código MIT; contenido docente CC BY 4.0. Los logotipos institucionales conservan los derechos de sus titulares.</p><p>Interactive, static, bilingual (Spanish and English) lab for teaching project scheduling with networks: from the precedence table to activity-on-node (AON) and activity-on-arrow (AOA) networks, times, floats, and critical paths; three-point PERT estimates, the central limit theorem and its pitfalls, and Monte Carlo risk analysis; and the extensions of lags, time–cost trade-offs, and resources. It generates auto-graded exercises with errors carried forward, printable exams with solutions and marking guides, and Moodle question banks. Everything runs in the browser, with nothing to install and no account.</p><p>This release preserves the portal source code and assets, its Python twin, and its tests. The companion book, <em>Proyectos a la vista</em> (doi:10.5281/zenodo.25069182), and its English edition, <em>Projects Made Visible</em> (doi:10.5281/zenodo.25069340), open the portal in this version. Code is MIT licensed; teaching content is CC BY 4.0; institutional logos retain their owners' rights.</p><p>Web / Website: <a href=\"https://josemagalan.github.io/project-network-lab/\">https://josemagalan.github.io/project-network-lab/</a>.</p>",
+  "keywords": [
+    "project management",
+    "gestión de proyectos",
+    "PERT",
+    "CPM",
+    "critical path method",
+    "activity-on-node",
+    "activity-on-arrow",
+    "Monte Carlo simulation",
+    "education",
+    "interactive visualization",
+    "teaching software",
+    "Moodle"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.5281/zenodo.25069182",
+      "relation": "isDocumentedBy",
+      "resource_type": "publication-book",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.5281/zenodo.25069340",
+      "relation": "isDocumentedBy",
+      "resource_type": "publication-book",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "https://josemagalan.github.io/project-network-lab/",
+      "relation": "isVariantFormOf",
+      "resource_type": "software",
+      "scheme": "url"
+    }
+  ],
+  "communities": [
+    {
+      "identifier": "project-network-lab"
+    }
+  ]
+}
