@@ -10,7 +10,7 @@
   const r = (id, d, links) => ({ id, duration: String(d), links });
   const T6B = {
     es: 'J. M. Galán, Gestión de Proyectos (UBU), Tema 6b, tipos de prelación con demora, con D = 3',
-    en: 'J. M. Galán, Project Management (University of Burgos), Unit 6b, precedence types with lag, with D = 3',
+    en: 'J. M. Galán, Project Management (Universidad de Burgos), Unit 6b, precedence types with lag, with D = 3',
   };
   const NICH = (where) => ({
     es: `J. M. Nicholas y H. Steyn (2012), Project Management for Engineering, Business and Technology, 4.ª ed., Routledge, cap. 6, ${where.es}`,

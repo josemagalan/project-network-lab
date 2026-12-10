@@ -19,7 +19,7 @@
   const g = (s) => { const [l, r] = s.split('>').map((x) => x.trim().split(/\s+/)); return l.flatMap((p) => r.map((a) => [p, a])); };
   const fromExample = (id) => { const ex = E.get(id); return { mode: ex.mode, rows: ex.rows.map((r) => ({ id: r.id, duration: r.duration, links: r.links, name: r.name })) }; };
   const src = (n) => ({ es: `J. M. Galán, Gestión de Proyectos (UBU), hoja de ejercicios del Tema 6, ejercicio ${n}`,
-    en: `J. M. Galán, Project Management (University of Burgos), Unit 6 exercise sheet, exercise ${n}` });
+    en: `J. M. Galán, Project Management (Universidad de Burgos), Unit 6 exercise sheet, exercise ${n}` });
   const DAYS = { es: 'días', en: 'days' };
 
   // Duraciones «A=5, B=4, …» como fragmentos dA, dB…
@@ -149,7 +149,7 @@
   // Las precedencias salen de la descripción de cada fase; la tabla la validó el autor el 2026-11-10.
   const EJ5_ACTS = [
     ['A', 'Aprovisionamiento de materiales para fabricar los componentes X e Y', 'Procurement of materials to make components X and Y', null],
-    ['B', 'Puesta a punto de la maquinaria que elabora los componentes X, Y y Z', 'Set-up of the machinery that makes components X, Y and Z', null],
+    ['B', 'Puesta a punto de la maquinaria que elabora los componentes X, Y y Z', 'Setup of the machinery that makes components X, Y, and Z', null],
     ['C', 'Aprovisionamiento de materiales para fabricar el componente Z', 'Procurement of materials to make component Z', null],
     ['D', 'Fabricar el componente Y', 'Make component Y', g('A B > D'),
       'Para fabricar Y hacen falta sus materiales (A) y la maquinaria puesta a punto (B).', 'Making Y needs its materials (A) and the machinery set up (B).'],
@@ -157,14 +157,14 @@
       'Para fabricar Z hacen falta la maquinaria puesta a punto (B) y sus materiales (C).', 'Making Z needs the machinery set up (B) and its materials (C).'],
     ['F', 'Fabricar el componente X', 'Make component X', g('A B > F'),
       'Para fabricar X hacen falta sus materiales (A) y la maquinaria puesta a punto (B).', 'Making X needs its materials (A) and the machinery set up (B).'],
-    ['G', 'Transportar el componente X a la segunda sección', 'Carry component X to the second section', g('F > G'),
+    ['G', 'Transportar el componente X a la segunda sección', 'Carry component X to the second workstation', g('F > G'),
       'Solo se puede transportar X cuando está fabricado (F).', 'X can only be carried once it has been made (F).'],
     ['H', 'Ensamblar los componentes Y y Z', 'Assemble components Y and Z', g('D E > H'),
       'Para ensamblar Y y Z tienen que estar fabricados los dos (D y E).', 'Assembling Y and Z needs both of them made (D and E).'],
-    ['I', 'Transportar el subproducto YZ, ya ensamblado, a la segunda sección', 'Carry the assembled YZ subproduct to the second section', g('H > I'),
-      'El subproducto YZ se transporta cuando ya está ensamblado (H).', 'The YZ subproduct is carried once it has been assembled (H).'],
-    ['J', 'Ensamblar el componente X con el subproducto YZ, para obtener el producto final XYZ', 'Assemble component X with the YZ subproduct to obtain the final product XYZ', g('G I > J'),
-      'El ensamblaje final se hace en la segunda sección, así que X (G) e YZ (I) tienen que haber llegado.', 'The final assembly takes place in the second section, so X (G) and YZ (I) must have arrived.'],
+    ['I', 'Transportar el subproducto YZ, ya ensamblado, a la segunda sección', 'Carry the assembled YZ subassembly to the second workstation', g('H > I'),
+      'El subproducto YZ se transporta cuando ya está ensamblado (H).', 'The YZ subassembly is carried once it has been assembled (H).'],
+    ['J', 'Ensamblar el componente X con el subproducto YZ, para obtener el producto final XYZ', 'Assemble component X with the YZ subassembly to obtain the final product XYZ', g('G I > J'),
+      'El ensamblaje final se hace en la segunda sección, así que X (G) e YZ (I) tienen que haber llegado.', 'The final assembly takes place at the second workstation, so X (G) and YZ (I) must have arrived.'],
     ['K', 'Envasado del producto', 'Packaging of the product', g('J > K'),
       'Se envasa el producto final, una vez ensamblado (J).', 'The final product is packaged once it has been assembled (J).']];
   const EJ5_D = [['A', 3], ['B', 1], ['C', 2], ['D', 7], ['E', 5], ['F', 6], ['G', 1], ['H', 2], ['I', 1], ['J', 3], ['K', 1]];

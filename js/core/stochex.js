@@ -42,7 +42,7 @@
       id: 'mec',
       title: { es: 'Mecánicas con tres tiempos', en: 'Mecánicas with three-point estimates' },
       source: { es: 'Ejercicio 6 de J. M. Galán, Gestión de Proyectos (UBU); los tres tiempos los propone el libro Proyectos a la vista (cap. 7)',
-                en: 'Exercise 6 by J. M. Galán, Project Management (University of Burgos); the three-point estimates are proposed in the book Proyectos a la vista (ch. 7)' },
+                en: 'Exercise 6 by J. M. Galán, Project Management (Universidad de Burgos); the three-point estimates are proposed in the book Proyectos a la vista (ch. 7)' },
       unit: { es: 'días', en: 'days' },
       rows: [
         mecRow('A', 1, 2, 3, ''), mecRow('B', 2, 3, 8, ''), mecRow('C', 1, 2, 9, ''), mecRow('D', 6, 8, 16, ''),
@@ -58,7 +58,7 @@
       id: 'elec',
       title: { es: 'Electrona con tres tiempos', en: 'Electrona with three-point estimates' },
       source: { es: 'Ejercicio 5 de J. M. Galán, Gestión de Proyectos (UBU); los tres tiempos los propone el libro Proyectos a la vista (cap. 10)',
-                en: 'Exercise 5 by J. M. Galán, Project Management (University of Burgos); the three-point estimates are proposed in the book Proyectos a la vista (ch. 10)' },
+                en: 'Exercise 5 by J. M. Galán, Project Management (Universidad de Burgos); the three-point estimates are proposed in the book Proyectos a la vista (ch. 10)' },
       unit: { es: 'días', en: 'days' },
       rows: [
         tp('A', 2, 3, 6, '', 'Materiales de X e Y', 'Materials for X and Y'), tp('B', 1, 1, 3, '', 'Puesta a punto', 'Machinery set-up'),

@@ -20,7 +20,7 @@
     ] },
     en: { title: 'Build the AOA', blocks: [
       'You draw the activity-on-arrow network (AOA) of the table, as in the workshop’s dummy challenge: events, one arrow per activity, and the dummies that are needed. The network is correct if it represents every precedence of the table, adding none, and if no two activities share both their start event and their end event.',
-      ['h', 'How it is marked'],
+      ['h', 'How it is graded'],
       ['table', ['Your network', 'Score'], [
         ['Correct, with the minimum number of dummies', '100'],
         ['Correct, with k extra dummies', '100 − 5k, never below 80'],

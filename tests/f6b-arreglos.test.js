@@ -73,7 +73,7 @@ test('F6b K7 · ningún archivo publicado cita slideshowes; la fuente de los des
   for (const f of walk(ROOT).filter((x) => /\.(js|html|css|md|json)$/.test(x))) assert.doesNotMatch(fs.readFileSync(f, 'utf8'), /slideshowes/i, f);
   const src = fs.readFileSync(path.join(ROOT, 'js', 'core', 'gprex.js'), 'utf8');
   assert.match(src, /'J\. M\. Galán, Gestión de Proyectos \(UBU\), Tema 6b, tipos de prelación con demora, con D = 3'/);
-  assert.match(src, /'J\. M\. Galán, Project Management \(University of Burgos\), Unit 6b, precedence types with lag, with D = 3'/);
+  assert.match(src, /'J\. M\. Galán, Project Management \(Universidad de Burgos\), Unit 6b, precedence types with lag, with D = 3'/);
 });
 
 test('F6b E10 · chart-svg: el tornado a 350 px y el histograma con números; sin las opciones, las imágenes de antes (Moodle y examen)', () => {

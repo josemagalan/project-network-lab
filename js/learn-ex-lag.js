@@ -28,7 +28,7 @@
     ] },
     en: { title: 'Lags', blocks: [
       'Each activity comes with its duration and its predecessors, with the type of relation (finish-to-start, start-to-start, finish-to-finish, or start-to-finish) and the lag. Forward, the early start of an activity is the largest of 0 and the terms of the relations that arrive; backward, the late start is the smallest of T − d and the terms of the ones that leave. The project duration is the largest early finish of all the activities: with start-to-start or start-to-finish relations, it can be set by one that is not final. Easy has {fs} and {ss}; medium, all four; hard, also leads, a pair of activities with two relations and, sometimes, the duration set by a non-final activity or a critical activity of a rare class.',
-      ['h', 'How it is marked'],
+      ['h', 'How it is graded'],
       'Cell by cell, as in “Calculation”: a cell is correct if it matches the solution, and correct with an error carried forward if it does not match but follows from what you wrote before; an error counts once.',
       ['table', ['Cell', 'Judged with', 'Error carried forward'], [
         ['{es}', 'the largest of 0 and the terms of the relations that arrive, with your times', 'yes'],

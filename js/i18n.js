@@ -77,7 +77,7 @@
         structureOnlyWarning: 'This example only has precedences, no durations: it opens in the activity-on-arrow network, where you can follow its construction.',
         notaNotice: 'The lab opens with the notation of many Spanish course notes (tᵢ, fᵢ, tᵢ*, fᵢ*). The book uses the English one (ES, EF, LS, LF), that of the PMI guide and of nearly every program. Change it in Settings → Notation.',
         notaNoticeEn: 'Use ES, EF, LS, LF', notaNoticeOk: 'Keep this one',
-        footer: 'Code under the MIT license · teaching content CC BY 4.0 · University of Burgos, University of Salamanca, and Universidad Politécnica de Madrid',
+        footer: 'Code under the MIT license · teaching content CC BY 4.0 · Universidad de Burgos, Universidad de Salamanca, and Universidad Politécnica de Madrid',
         footerTeach: 'For teachers', footerMoodle: 'Moodle question banks', footerExam: 'printable exam',
       },
       ctl: {

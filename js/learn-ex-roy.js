@@ -24,7 +24,7 @@
     ] },
     en: { title: 'Build the AON', blocks: [
       'You draw the activity-on-node network (AON) of the table: one node per activity, Start and End, and one arc for each immediate precedence. You place and join the nodes on the canvas, with the mouse or the keyboard, or type the predecessors in “Your network as a table”: both views are the same network, and the link keeps it.',
-      ['h', 'How it is marked'],
+      ['h', 'How it is graded'],
       'The lab compares your network with the table, without looking at where you put the nodes. Each immediate precedence must be represented by an arc or by a path of arcs; each activity with no predecessors leaves Start and each one with no successors reaches End.',
       ['table', ['Problem', 'What it is', 'In the score'], [
         ['Missing precedence', 'there is no path from the predecessor to the activity', 'does not add'],

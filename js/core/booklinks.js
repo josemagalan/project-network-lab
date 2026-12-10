@@ -97,7 +97,7 @@
         sucesos: 'Event times in the activity-on-arrow network',
         leerRes: 'Reading the results: notations, boxes, and Gantt charts', matriz: 'The chain matrix',
         total: 'Total float', criticos: 'Critical activities and paths', hsucesos: 'Floats calculated on the events',
-        corregir: 'How it marks' } },
+        corregir: 'How exercises are graded' } },
   };
   // Lo que cambia en la línea inglesa con edición inglesa.
   const TX_EN_BOOK = { lead: 'In the book: ', exam: 'How to prepare and mark an exam, in Chapter 18 of the book',

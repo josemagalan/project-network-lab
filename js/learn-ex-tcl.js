@@ -24,7 +24,7 @@
     ] },
     en: { title: 'Probability (CLT)', blocks: [
       'Each activity comes with three durations: optimistic (a), most likely (m), and pessimistic (b). With the PERT formulas, its mean is tₑ = (a + 4m + b) / 6 and its variance σ² = ((b − a) / 6)². The critical path is found with the means; the project duration is approximated by a normal whose mean and variance are the sums along that path (central limit theorem). It gives the probability of finishing by a deadline and the deadline met with a given probability. “The other path” is a path with no activities in common with the critical one: as they are independent, the probability that both finish on time is the product.',
-      ['h', 'How it is marked'],
+      ['h', 'How it is graded'],
       'Cell by cell, as in “Calculation”. A cell is correct if it matches the solution, and correct with an error carried forward if it does not match but follows from what you wrote before: an error counts once.',
       ['table', ['Cell', 'Judged with', 'Error carried forward'], [
         ['tₑ and σ² of each activity', 'a, m, and b of the data', '—'],

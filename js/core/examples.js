@@ -17,7 +17,7 @@
       id: 'ej6',
       title: { es: 'Mecánicas del Sureste', en: 'Mecánicas del Sureste' },
       source: { es: 'J. M. Galán, Gestión de Proyectos (UBU), Tema 6a y hoja de ejercicios del Tema 6, ejercicio 6',
-                en: 'J. M. Galán, Project Management (University of Burgos), Unit 6a and Unit 6 exercise sheet, exercise 6' },
+                en: 'J. M. Galán, Project Management (Universidad de Burgos), Unit 6a and Unit 6 exercise sheet, exercise 6' },
       unit: { es: 'días', en: 'days' },
       mode: 'succ',   // «A, B < E; B, C < G; B < F; D < K; E, F < H, I; G < I; H, J < K; I < J»
       rows: [
@@ -44,7 +44,7 @@
       id: 'roy10',
       title: { es: 'Ejemplo ROY de 10 actividades', en: '10-activity activity-on-node example' },
       source: { es: 'J. M. Galán, Gestión de Proyectos (UBU), Tema 6b, matriz de encadenamiento (a partir de proyectoyciclodevida.blogspot.com)',
-                en: 'J. M. Galán, Project Management (University of Burgos), Unit 6b, chain matrix (after proyectoyciclodevida.blogspot.com)' },
+                en: 'J. M. Galán, Project Management (Universidad de Burgos), Unit 6b, chain matrix (after proyectoyciclodevida.blogspot.com)' },
       unit: { es: 'periodos', en: 'periods' },
       mode: 'pred',
       rows: [
@@ -61,7 +61,7 @@
       id: 'roy6',
       title: { es: 'Ejemplo ROY de 6 actividades', en: '6-activity activity-on-node example' },
       source: { es: 'J. M. Galán, Gestión de Proyectos (UBU), Tema 6b, ejemplo resuelto con la matriz (a partir de slideplayer.es/slide/27079)',
-                en: 'J. M. Galán, Project Management (University of Burgos), Unit 6b, worked example with the chain matrix (after slideplayer.es/slide/27079)' },
+                en: 'J. M. Galán, Project Management (Universidad de Burgos), Unit 6b, worked example with the chain matrix (after slideplayer.es/slide/27079)' },
       unit: { es: 'periodos', en: 'periods' },
       mode: 'pred',
       rows: [r('A', 2, ''), r('B', 3, ''), r('C', 7, 'A, B'), r('D', 8, 'A'), r('E', 3, 'A'), r('F', 9, 'D')],
@@ -123,7 +123,7 @@
       id: 'ej4',
       title: { es: 'Proyecto industrial', en: 'Industrial project' },
       source: { es: 'J. M. Galán, Gestión de Proyectos (UBU), Tema 6a y hoja de ejercicios del Tema 6, ejercicio 4',
-                en: 'J. M. Galán, Project Management (University of Burgos), Unit 6a and Unit 6 exercise sheet, exercise 4' },
+                en: 'J. M. Galán, Project Management (Universidad de Burgos), Unit 6a and Unit 6 exercise sheet, exercise 4' },
       unit: { es: 'días', en: 'days' },
       mode: 'succ',   // «A < C, D, E; B < D, E; C, D, E < G, H; E < F; F, G, H < I; H < J, K; I, J < L; K < M»
       rows: [
@@ -147,7 +147,7 @@
       id: 'ej7',
       title: { es: 'Nueve actividades con duraciones', en: 'Nine activities with durations' },
       source: { es: 'J. M. Galán, Gestión de Proyectos (UBU), hoja de ejercicios del Tema 6, ejercicio 7, y su solución en «Ejercicios CPM PERT»',
-                en: 'J. M. Galán, Project Management (University of Burgos), Unit 6 exercise sheet, exercise 7, and its solution in “Ejercicios CPM PERT”' },
+                en: 'J. M. Galán, Project Management (Universidad de Burgos), Unit 6 exercise sheet, exercise 7, and its solution in “Ejercicios CPM PERT”' },
       unit: { es: 'días', en: 'days' },
       mode: 'succ',   // «A < D, H; B < C, D; E < G, H, I; C, D, H < J»
       rows: [
@@ -169,7 +169,7 @@
       structureOnly: true,
       title: { es: 'Nave almacén', en: 'Warehouse' },
       source: { es: 'J. M. Galán, Gestión de Proyectos (UBU), Tema 6a y hoja de ejercicios del Tema 6, ejercicio 1',
-                en: 'J. M. Galán, Project Management (University of Burgos), Unit 6a and Unit 6 exercise sheet, exercise 1' },
+                en: 'J. M. Galán, Project Management (Universidad de Burgos), Unit 6a and Unit 6 exercise sheet, exercise 1' },
       unit: { es: '—', en: '—' },
       mode: 'succ',   // «A precede a D, E y G. B precede a D. C precede a H e I. D precede a H. G y H preceden a J.»
       rows: [
@@ -196,7 +196,7 @@
       structureOnly: true,
       title: { es: 'Trece actividades sin duraciones', en: 'Thirteen activities, no durations' },
       source: { es: 'J. M. Galán, Gestión de Proyectos (UBU), hoja de ejercicios del Tema 6, ejercicio 2, y su solución en «Ejercicios CPM PERT»',
-                en: 'J. M. Galán, Project Management (University of Burgos), Unit 6 exercise sheet, exercise 2, and its solution in “Ejercicios CPM PERT”' },
+                en: 'J. M. Galán, Project Management (Universidad de Burgos), Unit 6 exercise sheet, exercise 2, and its solution in “Ejercicios CPM PERT”' },
       unit: { es: '—', en: '—' },
       mode: 'succ',   // «A < D, E; B, E < F, G, H; C < I, K; D < G, H; F, H, I < J; J < L, M; K < M»
       rows: [
@@ -217,7 +217,7 @@
       structureOnly: true,
       title: { es: 'Catorce actividades sin duraciones', en: 'Fourteen activities, no durations' },
       source: { es: 'J. M. Galán, Gestión de Proyectos (UBU), hoja de ejercicios del Tema 6, ejercicio 3, y su solución en «Ejercicios CPM PERT»',
-                en: 'J. M. Galán, Project Management (University of Burgos), Unit 6 exercise sheet, exercise 3, and its solution in “Ejercicios CPM PERT”' },
+                en: 'J. M. Galán, Project Management (Universidad de Burgos), Unit 6 exercise sheet, exercise 3, and its solution in “Ejercicios CPM PERT”' },
       unit: { es: '—', en: '—' },
       mode: 'succ',   // «A < D, E, F; B < D, E, F, G, H, I; C < H, I; D < L, M; E < L; F, G, H < J; I < J, K; J, K, L < N»
       rows: [

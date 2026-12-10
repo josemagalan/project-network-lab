@@ -25,7 +25,7 @@
     ] },
     en: { title: 'Monte Carlo', blocks: [
       'Three variants. “Read a simulation”: 10,000 replications with each activity’s beta-PERT, as in M7; you read a percentile, the probability of a deadline, and the criticality of an activity on the charts, and answer interpretation questions. “Discrete by hand”: some activities have two or three durations with their probability; you list the combinations, the project duration in each one, and its probability (the product, as they are independent), and from there E[T], P(T ≤ deadline) and the criticality. “Replications by hand”: a few replications with the durations already drawn; you work out the project duration and the critical activities of each one, and estimate the probability and the criticality as k/n.',
-      ['h', 'How it is marked'],
+      ['h', 'How it is graded'],
       ['table', ['Cell', 'Tolerance', 'Error carried forward'], [
         ['Time read on a chart', '± one histogram class', '—'],
         ['Probability or index read', '±0.05', '—'],

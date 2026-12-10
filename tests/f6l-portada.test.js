@@ -92,7 +92,7 @@ test('F6l · Goonies: nombre completo en alt y title, en los dos idiomas; portal
   assert.match(img, /data-i18n-alt="gooniesAlt"/); assert.match(img, /data-i18n-title="gooniesAlt"/);
   assert.ok(img.includes(`alt="${messages.es.gooniesAlt}"`) && img.includes(`title="${messages.es.gooniesAlt}"`));
   assert.match(messages.es.gooniesAlt, /^Los Goonies \(Group Of OrganizatioN and Industrial ENgineering and Simulation\), grupo de investigación/);
-  assert.match(messages.en.gooniesAlt, /research group at the University of Burgos$/);
+  assert.match(messages.en.gooniesAlt, /research group at the Universidad de Burgos$/);
   for (const m of html.matchAll(/data-i18n-(?:alt|title)="([^"]+)"/g)) {
     for (const lang of ['es', 'en']) assert.ok(messages[lang][m[1]], `${lang}: ${m[1]}`);
   }
@@ -103,7 +103,7 @@ test('F6l · Goonies: nombre completo en alt y title, en los dos idiomas; portal
 test('F6l · pies con las tres universidades; meta de cpm.html con todos los módulos; guion y profesorado en inglés', () => {
   const src = read('js/i18n.js');
   assert.match(src, /Universidad de Burgos, Universidad de Salamanca y Universidad Politécnica de Madrid/);
-  assert.match(src, /University of Burgos, University of Salamanca, and Universidad Politécnica de Madrid/);
+  assert.match(src, /Universidad de Burgos, Universidad de Salamanca, and Universidad Politécnica de Madrid/);
   for (const f of ['cpm.html', 'examen.html', 'moodle.html']) assert.match(read(f), /Universidad de Burgos, Universidad de Salamanca y Universidad Politécnica de Madrid<\//, f);
   const meta = read('cpm.html').match(/<meta name="description" content="([^"]+)"/)[1];
   for (const w of ['PERT', 'Montecarlo', 'desfases', 'coste–tiempo', 'recursos', 'Monte Carlo', 'lags']) assert.ok(meta.includes(w), w);

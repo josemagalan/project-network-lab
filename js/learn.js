@@ -140,7 +140,7 @@
       es: ['En la red PERT (actividad en arco) cada actividad es una flecha y los nodos son sucesos: instantes en que terminan unas actividades y pueden empezar otras. Para dibujarla conviene partir de la tabla de posteriores: qué actividades pueden empezar cuando termina cada una.',
         'Las actividades con el mismo conjunto de posteriores terminan en el mismo suceso. Cuando los conjuntos no coinciden pero se tocan hacen falta actividades ficticias: flechas de duración 0 que solo transmiten precedencias. Las reglas de los conjuntos (iguales, contenidos y compartidos), enunciadas por José Manuel Galán (Universidad de Burgos), dicen dónde.'],
       en: ['In an activity-on-arrow (AOA) network each activity is an arrow and the nodes are events: moments when some activities finish and others can start. To draw it, it helps to start from the successor table: which activities can start when each one finishes.',
-        'Activities with the same successor set end at the same event. When the sets differ but touch, dummy activities are needed: arrows that take 0 time and only carry precedences. The set rules (equal, contained, and shared sets), stated by José Manuel Galán (University of Burgos), say where.'],
+        'Activities with the same successor set end at the same event. When the sets differ but touch, dummy activities are needed: arrows that take 0 time and only carry precedences. The set rules (equal, contained, and shared sets), stated by José Manuel Galán (Universidad de Burgos), say where.'],
     },
     ruleEqual: {
       es: ['Dos actividades con las mismas precedentes y los mismos posteriores irían del mismo suceso al mismo suceso: serían dos flechas paralelas, y el par de sucesos (i, j) ya no identificaría cada actividad. Se resuelve con una ficticia de identidad: una de las dos termina en un suceso propio, unido al común por una ficticia.',
@@ -151,7 +151,7 @@
     ruleContained: {
       es: ['Si los posteriores de X están contenidos en los de Y, lo que sigue a X también sigue a Y, pero no al revés. X e Y terminan en sucesos distintos y una ficticia va del suceso de Y al de X: así, lo que sale del suceso de X espera también a Y. Es una ficticia de dependencia.',
         'En una cadena de contenidos (X dentro de Y e Y dentro de Z) solo se unen los vecinos: Z con Y e Y con X. La ficticia de Z a X sobraría, porque ya está implicada por las otras dos.'],
-      en: ['If the successors of X are contained in those of Y, whatever follows X also follows Y, but not the other way round. X and Y end at different events and a dummy runs from the event of Y to that of X: so whatever leaves the event of X also waits for Y. It is a dependency dummy.',
+      en: ['If the successors of X are contained in those of Y, whatever follows X also follows Y, but not the other way around. X and Y end at different events and a dummy runs from the event of Y to that of X: so whatever leaves the event of X also waits for Y. It is a dependency dummy.',
         'In a chain of contained sets (X inside Y and Y inside Z) only neighbors are joined: Z to Y and Y to X. A dummy from Z to X would be redundant, because the other two already imply it.'],
     },
     ruleShared: {
@@ -231,7 +231,7 @@
   };
   const schemeCredit = {
     es: 'Esquema de los apuntes de José Manuel Galán (Universidad de Burgos), autor de esta formulación de las reglas de los conjuntos.',
-    en: 'Diagram from the course notes of José Manuel Galán (University of Burgos), who wrote this formulation of the set rules.',
+    en: 'Diagram from the course notes of José Manuel Galán (Universidad de Burgos), who wrote this formulation of the set rules.',
   };
 
   const history = {
@@ -296,7 +296,7 @@
       title: { es: 'Reglas de los conjuntos', en: 'Set rules' },
       what: {
         es: ['Son una formulación de José Manuel Galán para sus clases de la Universidad de Burgos, pensada para aplicarla a mano. Las ideas vienen de los primeros programas que dibujaban la red por ordenador (Dimsdale, 1963; Fisher, Liebman y Nemhauser, 1968), y Mouhoub, Benhocine y Belouadah (2011) proponen unas reglas parecidas. Se parte de la tabla de posteriores de cada actividad y se aplican tres reglas, en este orden: conjuntos iguales (ficticia de identidad), conjuntos contenidos (ficticia del conjunto mayor al menor) y conjuntos compartidos (un suceso propio para la parte común). Es el método que se sigue paso a paso en la red PERT del laboratorio.'],
-        en: ['They are a formulation by José Manuel Galán for his classes at the University of Burgos, meant to be applied by hand. The ideas come from the first programs that drew the network by computer (Dimsdale, 1963; Fisher, Liebman, and Nemhauser, 1968), and Mouhoub, Benhocine, and Belouadah (2011) propose similar rules. Starting from the table of successors of each activity, three rules are applied in this order: equal sets (uniqueness dummy), contained sets (a dummy from the larger set to the smaller one) and shared sets (an event of its own for the common part). This is the method followed step by step in the lab’s activity-on-arrow network.'],
+        en: ['They are a formulation by José Manuel Galán for his classes at the Universidad de Burgos, meant to be applied by hand. The ideas come from the first programs that drew the network by computer (Dimsdale, 1963; Fisher, Liebman, and Nemhauser, 1968), and Mouhoub, Benhocine, and Belouadah (2011) propose similar rules. Starting from the table of successors of each activity, three rules are applied in this order: equal sets (uniqueness dummy), contained sets (a dummy from the larger set to the smaller one) and shared sets (an event of its own for the common part). This is the method followed step by step in the lab’s activity-on-arrow network.'],
       },
       guarantee: {
         es: 'Una red correcta, siempre. No siempre la mínima: en tablas pequeñas al azar llegan al mínimo en el 88,6 % de los casos, porque trabajan sin las precedencias implícitas.',
@@ -461,7 +461,7 @@
       '“D can run in parallel with E” gives no precedence, and neither does two activities sharing a resource: that is a resource limit, not an order. “A comes first” or “F is the last task” hold as soon as A has no predecessors or F has no successors; putting A before all the others, or all of them before F, only adds redundancies.',
       'The lab does not interpret the text: it compares your table with the statement’s by what both imply (their transitive closure). A table with redundancies that otherwise matches is correct, with a warning for each redundancy.',
       'Random statement: the lab writes a new statement from a seed, with one of four contexts (refurbishing an apartment, launching a product, organizing a conference, or moving a laboratory) and wording that follows the level. In easy, a list of activities and one sentence per activity, always in the same direction; in medium, sentences in both directions, sentences that give several precedences, and some “at the same time” that gives none; in hard, prose without letters, with a shared resource, a redundant precedence written in the text and, if there is a single start or end activity, “first” or “last”. The activities follow the order of their process, although some precedence may sound unnatural. The link keeps the seed, the level, and the context, not the text: it opens the same statement in the page’s language.',
-      'Your own statement: in “Prepare a statement”, the teacher pastes their text, underlines it, and writes the table, which becomes the solution. “Copy link for students” opens the exercise with an empty table, with marking and the step-by-step route; “Copy link with the solution” opens it already solved, for projecting. Everything travels in the link, with no server: anyone who can read the URL can extract the solution, so it is not an exam mode.'],
+      'Your own statement: in “Prepare a statement”, the instructor pastes their text, underlines it, and writes the table, which becomes the solution. “Copy link for students” opens the exercise with an empty table, with marking and the step-by-step route; “Copy link with the solution” opens it already solved, for projecting. Everything travels in the link, with no server: anyone who can read the URL can extract the solution, so it is not an exam mode.'],
   };
 
   // F3e (T012): «Aprende más» de «Ejercicios» pasa a learn-ex (una sección por tipo; learn-ex-calc tiene la del cálculo).

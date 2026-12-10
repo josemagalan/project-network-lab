@@ -20,7 +20,7 @@
     ] },
     en: { title: 'Detective', blocks: [
       'A finished network, AON or AOA, of a generated table, with some planted errors: in the network (arcs or dummies that are missing, extra, or reversed, cycles, parallel activities with no dummy), in the calculations (times with the wrong formula, floats with the wrong sign, critical activities marked wrong) or in both. You press the element that is wrong and choose what is wrong with it.',
-      ['h', 'How it is marked'],
+      ['h', 'How it is graded'],
       ['table', ['Your mark', 'Counts'], [
         ['On the element of the error and with its type', '1'],
         ['On the element of the error, with another type', '½'],
