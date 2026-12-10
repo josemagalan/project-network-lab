@@ -1,6 +1,6 @@
 # Project Network Lab · PERT · CPM · ROY
 
-An interactive, bilingual (English and Spanish) lab for teaching project networks. It goes from the precedence table to activity-on-node and activity-on-arrow networks, scheduling, floats and critical paths, then to three-point estimates, the central limit theorem and its pitfalls, and Monte Carlo risk analysis. It also covers generalized precedences, time–cost trade-offs and resources. It generates exercises marked with errors carried forward, Moodle question banks and printable exams with their solution and marking guide.
+An interactive, bilingual (English and Spanish) lab for teaching project networks. It goes from the precedence table to activity-on-node and activity-on-arrow networks, scheduling, floats and critical paths, then to three-point estimates, the central limit theorem and its pitfalls, and Monte Carlo risk analysis. It also covers generalized precedences, time–cost trade-offs, and resources. It generates exercises graded with errors carried forward, Moodle question banks, and printable exams with their solution and marking guide.
 
 **Open the lab:** https://josemagalan.github.io/project-network-lab/
 
@@ -42,7 +42,7 @@ The guided tour follows one project, Mecánicas del Sureste, from the table to t
 ## Tools for every module
 
 - **Workshop.** Type or paste any project of up to 30 activities, ask for a random table, or open an MS Project or ProjectLibre `.xml` file, and solve it with the same steps. Projects can also be exported to `.xml`.
-- **Generated exercises** at three levels, reproducible from a seed. There are seven types: calculation, building the activity-on-node network, building the activity-on-arrow network, detective, probability with the CLT, Monte Carlo, and lags. Each cell is marked against the solution and against the formula applied to the student’s own data, so a mistake counts only once. The Practice and Exam modes both lead to the step-by-step solution.
+- **Generated exercises** at three levels, reproducible from a seed. There are seven types: calculation, building the activity-on-node network, building the activity-on-arrow network, detective, probability with the CLT, Monte Carlo, and lags. Each cell is graded against the solution and against the formula applied to the student’s own data, so a mistake counts only once. The Practice and Exam modes both lead to the step-by-step solution.
 - **Moodle question banks** in Moodle XML. Stages 0 to 22 go from “statement → table” to lags, at three levels. Chained series (cloze questions) follow one whole project. Each question links to its exercise and its solution in the lab.
 - **Printable exam.** Thirteen parts on one chained project: a generated table, a cited example or your own table. There can be several forms (Form A, Form B…), on A4 or Letter. The statement, the full solution and a marking guide that explains errors carried forward come with the same numbers as the lab.
 - **Export.** The networks and Gantt charts of the guided tour, the workshop, “Exercises” and the exam can be exported as SVG, PNG or TikZ, blank or solved.
@@ -51,7 +51,7 @@ The guided tour follows one project, Mecánicas del Sureste, from the table to t
 
 Under “Settings” you choose the language, the notation and the node box. The notation is either English (ES, EF, LS, LF, TF, FF, IF, SF) or the Spanish one used in many course notes (tᵢ, fᵢ, tᵢ*, fᵢ*, HT, HL, HI, HS). Pages follow the system’s light or dark mode.
 
-The link stores the example or table, the step, the view, the answers, the language and the notation, so sharing an exercise is copying its address. Everything is computed in the browser, with no server and no account. Exam mode is a self-assessment: anyone who can read the link can rebuild the solution.
+The link stores the example or table, the step, the view, the answers, the language and the notation, so sharing an exercise is copying its URL. Everything is computed in the browser, with no server and no account. Exam mode is a self-assessment: anyone who can read the link can rebuild the solution.
 
 ## Examples and sources
 
@@ -81,7 +81,7 @@ npm run test:browser   # Chromium with Playwright and axe-core, when installed
 npm run lint           # ESLint
 ```
 
-Browser tests need `npm i --no-save playwright axe-core` and `npx playwright install chromium`; continuous integration runs them on every push. They walk every view in both languages, with the mouse and with the keyboard alone. They check that the browser gives the same figures as the Node tests, that layouts work at 1280×720 and 360 px, and that axe finds no issues in light or dark mode.
+Browser tests need `npm i --no-save playwright axe-core` and `npx playwright install chromium`; continuous integration runs them on every push. They walk every view in both languages, with the mouse and with the keyboard alone. They check that the browser gives the same numbers as the Node tests, that layouts work at 1280×720 and 360 px, and that axe finds no issues in light or dark mode.
 
 Code comments and commit messages are in Spanish. [`HISTORY.md`](HISTORY.md) is the development log, phase by phase, in both languages.
 
