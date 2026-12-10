@@ -131,7 +131,7 @@
     classic: 'Overlay the classic beta',
     legend: { pert: 'beta-PERT', tri: 'triangular', classic: 'classic beta (σ = ({b} − {a})/6)', mean: 'PERT mean', sd: 'mean ± standard deviation of the beta-PERT' },
     chartLabel: 'Duration curves of {id} between {a} and {b}: {list}. The PERT mean is {mean}.',
-    cmp: { exam: 'PERT formulas', pert: 'beta-PERT', classic: 'classic beta', tri: 'triangular', mean: 'Mean', var: 'Variance', pM: 'P(≤ m)', pMean: 'P(T ≤ PERT mean)',
+    cmp: { exam: 'PERT formulas', pert: 'beta-PERT', classic: 'classic beta', tri: 'triangular', mean: 'Mean', var: 'Variance', pM: 'P(≤ m)', pMean: 'P(≤ PERT mean)',
       caption: 'Mean and variance of {id} under each curve. The beta-PERT hits the PERT mean; the classic beta, the variance. Neither matches both (see “Learn more”). The last two rows give the probability of not exceeding m and the mean: with a long tail, the one for the mean moves away from 0.5.' },
     fixed: 'No uncertainty ({a} = {m} = {b}): the duration is fixed at {d} and the variance is 0. A mark is drawn instead of a curve.',
     tableTitle: 'Project · mean and variance of each activity', tableTitleUnit: 'Project · mean and variance of each activity ({unit})',
